@@ -183,23 +183,25 @@ Este documento é uma análise técnica e de produto, não parecer jurídico nem
 - Reforma Tributária nas notas fiscais: nota técnica 2025.002 v1.51 (acompanhamento no fórum do Projeto ACBr) e artigos do Contábeis e do Bling sobre os prazos do Simples.
 - EFD para optantes do Simples: respostas da Fazenda de São Paulo e Protocolo ICMS 03/2011; variações estaduais documentadas, por exemplo em Alagoas.
 
-## Apêndice: estado de implementação (protótipo v10.16)
+## Apêndice: estado de implementação (protótipo v10.17 em andamento)
 
 | Item | Estado |
 | --- | --- |
-| A1 | Parcial: valida cliente e fornecedor; falta o cadastro da empresa |
+| A1 | Feito no protótipo: empresa editável com validação CNPJ numérico/alfanumérico; consultar os limites na matriz atual × alvo |
 | A2, A3, A4, A7, A8, A9, A14 | Feito (listas de NCM e CSOSN a confirmar com o contador) |
 | A16 | Feito: tela Despesas fixas alimenta DRE, Painel Executivo e histórico |
-| A17 | Parcial: tela Protótipo × alvo no protótipo; falta a tabela no documento técnico |
+| A17 | Matriz complementar atualizada em docs/estado-atual-e-alvo.md; referência técnica original preservada e versão comentada disponível |
 | B1, B2, NFC-e N1 | Feito (limites no arquivo de alterações) |
 | D1, D2, D3, D4, D8 | Feito; D2 em totais diários, sem vendas individuais; D8 validado em navegador |
-| D5 | Parcial: roteiro de 12 passos, agora com pacote do contador no passo 9; ainda falta explicitar a troca de turno |
+| D5 | Roteiro de 13 passos (cerca de 9 minutos), incluindo troca de turno e pacote; ensaio final de três rodadas pendente |
 | D6 | Feito: tela Protótipo × alvo |
 | A10, A11, A12, A13 | Feito: serviço de 10% como passivo (2.1.02.02), CMV por natureza, fundo de troco por Bancos e pagamento a fornecedor por Bancos ou Caixa |
 | A5 | Feito: taxas editáveis e liquidação do adquirente com tarifa lançada em 3.3.06 (LC-09); a diferença entre tarifa contratada e cobrada fica para a B5 |
 | B3 | Feito: nota por produto e impacto estimado no DAS, com valor a validar separado; compras com ST retido no XML ainda não são cruzadas |
 | B4 | Feito: simulador com cenários de cadastro e de faturamento, faixas e alertas ao sublimite; o ICMS acima do sublimite não é calculado |
-| A6, A15, B5, B7, N2, N3, D7, E1 a E6 | Pendente |
+| A6 | Alternativa mínima concluída: política central de arredondamento e rateio em centavos. Estado legado em reais, sem alegar migração integral de produção |
+| A15, B5, B7, D7 | Em implementação |
+| N2, N3, E1 e E5 reais | Roadmap após captação, conforme escopo esclarecido pelo usuário |
 | B6 | Feito: pacote ZIP genérico com índice, orientações, diário, plano, balancete, duas DREs, DAS e segregação, origens do faturamento e relação de NFC-e; integração com sistemas contábeis é roadmap |
 
 ### B6 — limites de leitura

@@ -5,10 +5,10 @@ Referência de trabalho em 21/10/2026. A documentação técnica original está 
 | Área | Estado verificável no protótipo | Alvo posterior / pendência |
 | --- | --- | --- |
 | Empresa (A1/A2) | Cadastro do Gerente; DV de CNPJ numérico e alfanumérico; dados em relatórios e ZIP | Consulta cadastral e validação oficial de IE/IBGE |
-| Dinheiro (A6) | Money centraliza centavos, arredondamento e rateio; preço unitário canônico em centavos | Estado legado em reais por compatibilidade; migração integral do domínio conforme ADR-08 na produção |
+| Dinheiro (A6) | Money centraliza centavos, arredondamento e rateio; preço unitário canônico em centavos | Estado legado em reais por compatibilidade; migração integral do domínio conforme ADR-08 na produção. Rateio já entrega o resto ao maior item |
 | Receita e DAS (A3/A4/A10) | Gorjeta fora da receita; descontos distribuídos; provisão usa segregação no momento da contabilização | Apuração oficial e ajuste mensal após revisão do contador; lançamentos já contabilizados não são reescritos por simulações |
 | Histórico de venda | Preço/custo capturados no cenário; alterações posteriores não mudam vendas anteriores | Evidência de piloto com documentos reais; snapshots legados capturados na migração do cenário |
-| Serviço de 10% | Passivo; rateio de valores detalhados, conservando centavos e impedindo fechamento repetido | Folha completa e pagamento dos encargos; classificação a confirmar com contador |
+| Serviço de 10% | Passivo; rateio de valores detalhados, conservando centavos, sem repetição e com reclassificação LC-23 em memória | Folha completa e pagamento dos encargos; classificação a confirmar com contador |
 | Fornecedor em dinheiro (A13) | Baixa da gaveta e crédito em Caixa; novo clique não paga outra vez | Conciliação bancária real |
 | Contabilidade | Plano, diário, saldos anteriores, balancete, estorno e eventos pendentes; retry de CMV/imposto independente | Fechamento oficial, revisão do plano e cobertura completa dos modelos LC da especificação de produção |
 | Pacote do contador (B6) | ZIP genérico com 13 arquivos no mês corrente; 9 na competência anterior | Integração homologada com software contábil, SPED, apuração histórica |
@@ -30,3 +30,5 @@ Referência de trabalho em 21/10/2026. A documentação técnica original está 
 - CNPJ alfanumérico: [manual oficial de DV da Receita Federal](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj/manual-dv-cnpj.pdf) e [primeiro CNPJ alfanumérico emitido](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/julho/receita-federal-gera-o-primeiro-cnpj-em-formato-alfanumerico).
 - A referência técnica possui descrições históricas de versões antigas. Esta matriz informa o estado atual sem alterar silenciosamente o original.
 - Parecer contábil, piloto real, certificado, CSC e credenciamento não foram fornecidos e não serão simulados como entregues.
+
+- Alinhamentos após recebimento da referência: LC-23 cria Salários/Encargos a partir da gorjeta; LC-24 separa comissão em 3.3.09; datas operacionais seguem abertura do turno em America/Sao_Paulo. O recebível de marketplace usa subconta 1.1.01.04 na demonstração.

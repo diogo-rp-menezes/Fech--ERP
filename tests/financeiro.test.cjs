@@ -39,8 +39,9 @@ test('delivery registra comissão e recebível líquido sem duplicidade',()=>{
   a.run("dvAdv(7001);dvAdv(7001);dvAdv(7001)");
   const fee=a.run('S.DL.find(x=>x.id==7001).fee'),before=a.run('fin().tx');
   a.run('CX.sync()');
-  assert.equal(a.run("S.LC.find(l=>l.hist=='Venda DL-7001').lin.find(x=>x.c=='3.3.06').v"),a.w.Money.round(fee));
-  assert.equal(a.run("S.LC.find(l=>l.hist=='Venda DL-7001').lin.find(x=>x.c=='1.1.01.04').v"),a.w.Money.round(50-fee));
+  assert.equal(a.run("S.LC.find(l=>l.id==S.cz['COM:DL-7001']).lin.find(x=>x.c=='3.3.09').v"),a.w.Money.round(fee));
+  assert.equal(a.run("S.LC.find(l=>l.hist=='Venda DL-7001').lin.find(x=>x.c=='1.1.01.04').v"),50);
+  assert.equal(a.run("S.LC.flatMap(l=>l.lin).filter(x=>x.c=='1.1.01.04').reduce((v,x)=>v+(x.t=='D'?x.v:-x.v),0)"),a.w.Money.round(50-fee));
   assert(before>=fee);const count=a.run('S.LC.length');a.run('CX.sync()');assert.equal(a.run('S.LC.length'),count);
  }finally{a.close()}
 });
@@ -72,11 +73,17 @@ test('rateio usa serviço efetivo e conserva centavos, sem repetir fechamento',(
  const a=app();try{fixture(a,{id:'TIP',it:[[2,1]],d:0,sv:1,pay:{din:17.60,pix:0,cartao:0,fiado:0}});
   assert.equal(a.run('rtCalc().base'),1.6);assert.equal(a.run('Money.sum(rtCalc().rows.map(r=>r.v))'),a.run('rtCalc().dist'));
   a.run('rtClose()');const count=a.run('S.RT.H.length');assert.equal(a.run('rtCalc().base'),0);a.run('rtClose()');assert.equal(a.run('S.RT.H.length'),count);
+  assert.equal(a.run("S.LC.find(l=>l.or=='Rateio de gorjeta').lin.find(x=>x.c=='2.1.03.02').v"),.32);
  }finally{a.close()}
 });
 test('fornecedor em dinheiro reduz gaveta uma vez e contabiliza contra Caixa',()=>{
  const a=app();try{a.run("S.CP=[{id:99,d:'Teste fornecedor',v:25,pg:0}];S.din=100;pagarF(99,'din')");
   assert.equal(a.run('S.din'),75);a.run("pagarF(99,'din')");assert.equal(a.run('S.din'),75);a.run('CX.sync()');
   assert.equal(a.run("S.LC.find(l=>l.id==S.cz['CPG:99']).lin.find(x=>x.t=='C').c"),'1.1.01.01');
+ }finally{a.close()}
+});
+test('data operacional segue a abertura do turno em São Paulo',()=>{
+ const a=app();try{a.run("S.SS=[{id:808,ini:Date.parse('2026-10-21T02:30:00Z')}];S.cur=808");
+  assert.equal(a.w.Sales.today(Date.parse('2026-10-21T04:30:00Z')),'2026-10-21');assert.equal(a.w.Sales.businessDate(),'2026-10-20');
  }finally{a.close()}
 });

@@ -156,3 +156,20 @@ Verificação: no DOM simulado, 42 telas sem erro; a linha "Hoje" do simulador �
 **Validação em 21/10/2026.** Navegador do Codex: 42 telas percorridas, sem erros capturados de execução; pacote baixado pela interface; CRC de todos os membros conferido por leitor ZIP independente. Outubro: 13 arquivos, débitos = créditos = R$ 41.747,13; DRE contábil = −R$ 40.277,13; DRE gerencial = −R$ 7.405,22; DAS sem segregação = R$ 7.007,65 e com segregação = R$ 5.440,41. Setembro: 9 arquivos, débitos = créditos = R$ 85.000,00. Acesso no perfil Contador conferido. Teste automatizado sem dependências verifica saldos anteriores, filtro mensal, bases históricas, idempotência, estornos, desbalanceamento, vazio, perfis, CSV seguro e números negativos; ZIP com nome/conteúdo Unicode também validado.
 
 Próximos itens de implementação da Onda 2: A6, A15, B5 e B7, além das pendências externas e documentais já registradas.
+
+
+# v10.17 em andamento — consistência e roteiro de demonstração
+
+- A1: cadastro Empresa e Filial exclusivo do Gerente, CNPJ numérico e alfanumérico (DV local), referência preservada em S.emp; emitente não suportado pelo N1 é bloqueado explicitamente.
+- A6: Money centraliza conversão em centavos e arredondamento simétrico, com rateio cujo resto vai ao maior item (ADR-08). O estado legado permanece em reais por compatibilidade; isso atende a alternativa mínima do roteiro, não à migração integral de produção.
+- A3/A4/A10: receita líquida de desconto sem gorjeta; participações somam 100%; provisão por venda usa a classificação vigente ao contabilizar e a mesma fórmula de segregação da apuração. Eventos já contabilizados são preservados.
+- Preço/custo da venda e distribuição da receita sintética ficam congelados no cenário; alterar produto não recalcula o passado. Preço unitário é normalizado a centavos.
+- Eventos contábeis da venda, CMV e DAS têm chaves independentes para permitir recuperar uma falha parcial. Recebimento divergente continua visível como evento pendente.
+- Delivery: bruto em recebível de marketplace (subconta 1.1.01.04), comissão separada em 3.3.09 conforme LC-24, sem misturar tarifa de adquirente.
+- Gorjeta: rateio usa o serviço detalhado efetivamente arrecadado; conserva centavos, impede repetição e gera LC-23 em memória (gorjeta para salários e encargos), sem pagamento nem integração com folha.
+- A13: pagamento em dinheiro reduz a gaveta e registra a saída; não se repete no segundo clique.
+- Datas novas de venda seguem a data operacional do turno; apresentação usa America/Sao_Paulo.
+- D5: roteiro de 13 passos, com troca de turno e pacote do contador; o primeiro botão abre o fluxo real de passagem.
+- A17: documentação técnica recebida pelo usuário preservada sem alterações em docs/referencias e matriz complementar atual × alvo em docs/estado-atual-e-alvo.md. Passagens históricas da especificação não foram reproduzidas como comportamento atual.
+
+Verificações desta etapa: 16 testes Node passaram (incluindo 2.003 rateios de propriedade), além do módulo A1 isolado. No navegador, troca de turno preservou as três comandas, abertura assistida funcionou e conta com desconto/serviço foi paga em dinheiro + PIX; evidência em validacao/v17-pagamento-misto.png. A validação final integral e os diferenciais restantes continuam em andamento.

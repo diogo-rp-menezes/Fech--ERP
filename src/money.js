@@ -23,7 +23,7 @@ function sum(values){
  if(!Array.isArray(values))throw TypeError('Informe uma lista de valores monetários');
  return safe(Array.from(values).reduce((total,value)=>total+BigInt(cents(value)),0n))/100;
 }
-// Retorna CENTAVOS inteiros. Restos: maior fração primeiro, desempate pelo índice.
+// Retorna CENTAVOS inteiros. ADR-08: parcelas truncadas e resto no maior peso.
 function allocate(total,weights){
  const amount=cents(total);
  if(!Array.isArray(weights)||!weights.length)throw TypeError('Informe ao menos um peso para rateio');
@@ -32,8 +32,8 @@ function allocate(total,weights){
  if(!weightSum){if(amount)throw RangeError('O total dos pesos deve ser maior que zero');return weights.map(()=>0)}
  const magnitude=BigInt(Math.abs(amount)),rows=integerWeights.map((weight,index)=>{const numerator=magnitude*weight;return{index,part:numerator/weightSum,remainder:numerator%weightSum}});
  let remaining=magnitude-rows.reduce((value,row)=>value+row.part,0n);
- const ranked=rows.slice().sort((a,b)=>a.remainder>b.remainder?-1:a.remainder<b.remainder?1:a.index-b.index);
- for(let index=0;remaining>0n;index++,remaining--)ranked[index].part++;
+ const largest=integerWeights.reduce((best,weight,index)=>weight>integerWeights[best]?index:best,0);
+ rows[largest].part+=remaining;
  return rows.map(row=>safe(amount<0?-row.part:row.part));
 }
 window.Money=Object.freeze({cents,round,sum,allocate});
