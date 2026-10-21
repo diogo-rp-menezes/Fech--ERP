@@ -15,7 +15,7 @@ Referência de trabalho em 21/10/2026. A documentação técnica original está 
 | Roteiro (D5) | 13 passos com duração estimada de 9 minutos, incluindo troca de turno e ZIP | Ensaio integral de três rodadas ainda pendente |
 | Conciliação (B5) | Vínculo por venda/meio/valor, justificativa, tarifa real, LC-09, idempotência e trilha; legado corrigível | Integração PagBank real e importação de extratos de produção |
 | Cardápio (B7) | Matriz histórica de popularidade/margem e simulador isolado de preço, volume, taxas e contribuição; aplicação explícita pelo Gerente preserva vendas anteriores | Elasticidade e despesas fixas por produto não modeladas |
-| Caixa 30 dias (B8) | Resumo projetado antigo | Calendário por vencimento, sem duplicar liquidações, pendente |
+| Caixa 30 dias (B8) | Calendário diário por recebíveis conciliados, contas a pagar datadas e títulos de fiado; liquidações, duplicidades e dados sem data ficam fora com motivo | Saldo bancário integrado e calendário financeiro real |
 | CMV (B9) | Alerta acima de 5%, com perdas e contagens vinculadas como evidência; hipóteses aparecem como investigação, não como fatos | Inventários em duas fronteiras para análise histórica por intervalo |
 | Fiado (B10) | Títulos para novos fiados, vencimento demonstrativo de 14 dias, baixa parcial por antiguidade, aging e risco; saldo inicial continua explicitamente sem vencimento | Política real de crédito, cobrança e histórico migrado |
 | Relatórios (A15) | 18 relatórios com consulta por natureza, CSV e impressão; período/turno efetivos quando há dado, competência e posição atual explicitamente distintos | Dados legados sem data/turno continuam identificados como desconhecidos; retenção e histórico completos são de produção |

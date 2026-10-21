@@ -64,10 +64,10 @@ test('legado sem vínculo oferece resolução e não burla LC09 pelo sync',()=>{
  a.w.RECON.resolve('LEGACY',{saleId:'SALE-1',date:a.w.Sales.today(),reason:'Vínculo legado conferido pelo comprovante'});
  assert(!a.run('S.CO[0].liq'));a.w.RECON.settle('LEGACY');assert(a.run("!!S.cz['LQ:LEGACY']"));
 }finally{a.close()}});
-test('duplicidade excluída não infla a previsão antiga de caixa',()=>{const a=setup();try{
+test('duplicidade excluída não infla a previsão de caixa',()=>{const a=setup();try{
  receive(a);a.w.RECON.ingest({...event({n:'E2'}),date:a.w.Sales.today()});
  a.w.RECON.resolve('E2',{action:'exclude',saleId:'SALE-1',duplicateOf:'E1',reason:'Duplicidade confirmada pelo comprovante'});
- assert(!a.run('V.fluxo()').includes('R$ 316,80'));assert(a.run('V.fluxo()').includes('R$ 158,40'));
+ const f=a.w.CashForecast.build(a.w.Sales.today(),1);assert.equal(f.events.filter(e=>e.source=='conciliação').length,1);assert.equal(f.incoming,157.9);assert(!a.run('V.fluxo()').includes('R$ 316,80'));
 }finally{a.close()}});
 test('provocação guiada cria contraparte fictícia e permite resolver e liquidar',()=>{const a=setup();try{
  const saleId=a.w.RECON.demo(),r=a.run('S.CO[0]');assert.equal(r.st,'div');assert.equal(r.saleId,saleId);
