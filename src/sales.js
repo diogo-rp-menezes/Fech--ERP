@@ -1,0 +1,68 @@
+/* A3/A4/A6/A10: valores de venda congelados e base tributária sem gorjeta. */
+window.Sales=(()=>{
+const round=v=>Money.round(v),sum=v=>Money.sum(v),today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function order(c){
+ const gross=sum(c.i.map(x=>round(pr(P(x.p))*x.q))),discount=round(Math.min(gross,Math.max(0,c.d||0))),net=round(gross-discount),service=c.sv?round(gross*.1):0;
+ return{gross,discount,net,service,total:sum([net,service])};
+}
+function freeze(s){
+ if(s.snapshot){if(!s.snapshot.fxCaptured&&S.FX){s.snapshot.items.forEach(i=>i.fx={...S.FX[i.id]});s.snapshot.fxCaptured=true}return s.snapshot}
+ const items=s.it.map(([id,q])=>{const p=P(id);return{id,q,u:round(pr(p)),cost:round(p.k||0),cat:p.c,stock:p.bom=='Revenda'?'1.1.04.03':'1.1.04.01',name:p.n,fx:{...(S.FX||{})[id]}}});
+ const gross=sum(items.map(i=>round(i.u*i.q))),discount=round(Math.min(gross,Math.max(0,s.d||0))),net=round(gross-discount),paid=sum(Object.values(s.pay||{})),service=s.sv===undefined?round(Math.max(0,paid-net)):s.sv?round(gross*.1):0;
+ const parts=gross?Money.allocate(net,items.map(i=>i.u*i.q)):items.map(()=>0);
+ items.forEach((i,k)=>i.net=parts[k]/100);
+ s.snapshot={items,gross,discount,net,service,total:sum([net,service]),cmv:sum(items.map(i=>round(i.cost*i.q))),fxCaptured:!!S.FX};
+ s.date=s.date||today();s.snapshotOrigin=s.snapshotOrigin||'Preços e custos capturados no cenário de demonstração';
+ return s.snapshot;
+}
+function fin(rows=S.SL){
+ const abc={},q={},revenues=[],costs=[],fees=[];let service=0;
+ for(const s of rows){const f=freeze(s);revenues.push(f.net);costs.push(f.cmv);service=sum([service,f.service]);
+  for(const i of f.items){abc[i.id]=sum([abc[i.id]||0,i.net]);q[i.id]=(q[i.id]||0)+i.q}
+  for(const [k,v]of Object.entries(s.pay||{}))fees.push(round(v*txr(k)));
+  if(s.src=='Delivery'){const d=(S.DL||[]).find(o=>'DL-'+o.id==s.id);if(d)fees.push(round(d.fee||0))}
+ }
+ return{rev:sum(revenues),cmv:sum(costs),tx:sum(fees),n:rows.length,abc,q,service};
+}
+function historical(h){
+ if(!h.abc){const ids=Object.keys(h.q),weights=ids.map(id=>pr(P(id))*h.q[id]),parts=weights.some(v=>v>0)?Money.allocate(h.rev,weights):weights.map(()=>0);h.abc=Object.fromEntries(ids.map((id,k)=>[id,parts[k]/100]))}
+ return h.abc;
+}
+function all(){
+ const r=fin();
+ for(const h of S.HD||[]){r.rev=sum([r.rev,h.rev]);r.cmv=sum([r.cmv,h.cmv]);r.tx=sum([r.tx,round(h.pay.pix*txr('pix')+h.pay.cartao*txr('cartao'))]);r.n+=h.n;
+  for(const [id,v] of Object.entries(historical(h)))r.abc[id]=sum([r.abc[id]||0,v]);
+  for(const [id,v] of Object.entries(h.q))r.q[id]=(r.q[id]||0)+v;
+ }return r;
+}
+function tax(){
+ const X=S.X,f=all(),rbt=X.rbt,mes=X.mes;let i=ANX.findIndex(a=>rbt<=a[0]);if(i<0)i=5;
+ const a=ANX[i],ef=rbt>0?Math.max(0,(rbt*a[1]-a[2])/rbt):0,ic=i<2?.34:i<5?.335:0,pf=i<5?.155:.344;
+ const o=Object.entries(f.abc).filter(([,v])=>v>0).map(([id,v])=>{const x=S.FX[id]||{};return{id:+id,sh:f.rev?v/f.rev:0,st:X.stCs.includes(String(x.csosn)),mo:X.mono.some(p=>String(x.ncm||'').replace(/\D/g,'').startsWith(p))}});
+ const das=mes*ef,liq=o.length?o.reduce((s,m)=>s+mes*m.sh*ef*(1-(m.st?ic:0)-(m.mo?pf:0)),0):das;
+ return{inc:o.filter(m=>{const x=S.FX[m.id]||{};return String(x.ncm||'').replace(/\D/g,'').length!=8||!x.csosn||!x.cfop||(String(x.csosn)=='500'&&!x.cest)}).map(m=>P(m.id).n),i,a,ef,ic,pf,o,das,liq,eco:das-liq,rate:mes?liq/mes:0,f};
+}
+function post(s,put,date){
+ const key='SL:'+s.id;const f=freeze(s),pay=s.pay||{};
+ if(!f.total)return;
+ const lin=[],add=(c,t,v)=>{v=round(v);if(v>0)lin.push({c,t,v})};
+ if(s.src=='Delivery'){
+  const d=(S.DL||[]).find(o=>'DL-'+o.id==s.id),fee=round(d?.fee||0);add('1.1.01.04','D',f.total-fee);add('3.3.06','D',fee);
+ }else{
+  add('1.1.01.01','D',pay.din||0);add('1.1.01.03','D',sum([pay.pix||0,pay.cartao||0]));add('1.1.02.01','D',pay.fiado||0);
+ }
+ const food=sum(f.items.filter(i=>i.cat!='Bar').map(i=>i.net)),drink=round(f.net-food);
+ add('4.1.01','C',food);add('4.1.02','C',drink);add('2.1.02.02','C',f.service);
+ const ok=S.cz[key]||put(s.date||date(),'Venda','Venda '+s.id,lin,key,'Vendas');if(!ok)return;
+ const cd={},cc={};for(const i of f.items){const v=round(i.cost*i.q),c=i.cat=='Bar'?'3.1.02':'3.1.01';cd[c]=sum([cd[c]||0,v]);cc[i.stock]=sum([cc[i.stock]||0,v])}
+ const cl=[...Object.entries(cd).map(([c,v])=>({c,t:'D',v})),...Object.entries(cc).map(([c,v])=>({c,t:'C',v}))].filter(x=>x.v>0);
+ if(cl.length>=2&&!S.cz['CMV:'+s.id])put(s.date||date(),'Custo da mercadoria vendida (CMV)','CMV da venda '+s.id,cl,'CMV:'+s.id,'Vendas');
+ const t=tax(),due=round(f.items.reduce((v,i)=>{const x=S.FX[i.id]||{},ncm=String(x.ncm||'').replace(/\D/g,''),st=S.X.stCs.includes(String(x.csosn)),mo=S.X.mono.some(p=>ncm.startsWith(p));return v+i.net*t.ef*(1-(st?t.ic:0)-(mo?t.pf:0))},0));
+ if(due>0&&!S.cz['SN:'+s.id])put(s.date||date(),'Provisão do Simples Nacional','Simples Nacional sobre venda '+s.id,[{c:'4.2.01',t:'D',v:due},{c:'2.1.03.01',t:'C',v:due}],'SN:'+s.id,'Fiscal');
+}
+function tips(){
+ const collected=fin().service,closed=sum((S.RT.H||[]).map(h=>h.base||0)),base=round(Math.max(0,collected-closed)),ret=round(base*S.RT.reg/100),dist=round(base-ret),active=S.EQ.filter(e=>e.a),points=active.map(e=>Math.max(0,S.RT.w[e.r]||0)),tp=points.reduce((s,v)=>s+v,0),parts=tp?Money.allocate(dist,points):points.map(()=>0);
+ return{base,ret,dist,tp,rows:active.map((e,i)=>({e,p:points[i],v:parts[i]/100}))};
+}
+return{order,freeze,fin,all,tax,post,tips,today};
+})();
