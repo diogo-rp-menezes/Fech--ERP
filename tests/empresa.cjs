@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync('Fecho_ERP_v10_16.html','utf8');
+const numeric=html.match(/^cnpjOk=s=>.*$/m)[0].replace(/,$/,';');
+const state={role:'Gerente',emp:{n:'CARNE NA LATA LTDA',cnpj:'45.723.174/0001-10',uf:'DF',ie:'0712345600101',mun:'5300108',extra:'preservar'}};
+const ctx={window:{},S:state,NAV:[],ROLE:{Gerente:[],Contador:[]},V:{}};
+vm.createContext(ctx);vm.runInContext('const '+numeric,ctx);
+vm.runInContext(fs.readFileSync('src/empresa.js','utf8'),ctx);
+const api=ctx.window.EMP,input={n:' Loja & Restaurante ',cnpj:'45.723.174/0001-10',uf:'df',ie:'0712345600101',mun:'5300108'};
+assert(api.cnpjValid(input.cnpj));assert(!api.cnpjValid('45.723.174/0001-11'));
+assert(api.cnpjValid('12.ABC.345/01DE-35'),'exemplo oficial RFB');
+assert(api.cnpjValid('12.abc.345/01de-35'),'entrada minúscula normaliza');
+assert(!api.cnpjValid('12.ABC.345/01DE-36'));
+for(const value of ['00000000000000','11111111111111','12.ABC.345/01DE-3A','45.723.174/0001-10X','45.723.174/0001-10!'])assert(!api.cnpjValid(value),value);
+const before=JSON.stringify(state);assert.throws(()=>api.commit({...input,cnpj:'123'},state),/CNPJ/);assert.equal(JSON.stringify(state),before);
+assert.throws(()=>api.normalize({...input,n:' '}),/Razão social/);
+assert.throws(()=>api.normalize({...input,uf:'XX'}),/UF/);
+assert.throws(()=>api.normalize({...input,mun:'530010'}),/município/);
+for(const ie of ['ABC','---','']){assert.throws(()=>api.commit({...input,ie},state),/Inscrição estadual/);assert.equal(JSON.stringify(state),before)}
+const ref=state.emp;api.commit(input,state);assert.equal(state.emp,ref);assert.equal(state.emp.extra,'preservar');assert.equal(state.emp.n,'Loja & Restaurante');assert.equal(state.emp.uf,'DF');
+api.commit({...input,cnpj:'12.abc.345/01de-35'},state);assert.equal(state.emp.cnpj,'12.ABC.345/01DE-35');
+state.role='Contador';assert.throws(()=>api.commit(input,state),/Gerente/);
+assert(ctx.ROLE.Gerente.includes('empresa'));assert(!ctx.ROLE.Contador.includes('empresa'));
+assert.equal(api.normalize(input).cnpj,'45.723.174/0001-10');
+console.log('Empresa A1: CNPJ numérico/alfanumérico, DV, campos, atomicidade, preservação e perfil: OK');

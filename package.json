@@ -1,0 +1,13 @@
+{
+  "name": "fecho-erp-demo",
+  "private": true,
+  "version": "10.17.0",
+  "description": "Ferramentas de montagem e teste do protótipo autocontido",
+  "scripts": {
+    "build": "python scripts/build.py",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

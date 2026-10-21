@@ -1,0 +1,6 @@
+node_modules/
+entrada/
+base/
+fecho*.zip
+*.tmp
+__pycache__/
