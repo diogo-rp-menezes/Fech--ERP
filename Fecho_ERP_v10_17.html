@@ -992,7 +992,7 @@ NAV.unshift(['demo','Modo Demonstração','Demonstração']);ROLE.Gerente.push('
 V.demo=()=>{const b=(f,l,s)=>`<div class="row"><span><b>${l}</b><br><small>${s}</small></span><button class="btn sm s" onclick="${f}">Acionar</button></div>`,st=[['salao','1. Fechar uma conta no Salão/PDV (gera NFC-e)'],['fiscal','2. Conferir a NFC-e, o XML e o DANFE'],['conf','3. Conferir os caixas do turno'],['conc','4. Conciliação PagBank com divergência'],['forn','5. Importar o XML de NF-e de compra'],['trib','6. DAS e segregação de receitas'],['saude','7. Saúde fiscal do cadastro e impacto no DAS'],['simdas','8. Simulador do DAS: cadastro, faturamento e faixas'],['cont','9. Pacote do contador: conferir bases e baixar ZIP'],['dono','10. Painel do Dono e fechamento do dia'],['hist','11. Histórico de 60 dias e faixa do Simples'],['alvo','12. O que é protótipo e o que será construído']];
 return`<h2>Modo demonstração</h2><div class="card"><h3>Cenário</h3><p>Estado fictício, só em memória. Salve um cenário para recuperar a demonstração após qualquer erro.</p><button class="btn" onclick="demoReset()">Reiniciar cenário</button> <button class="btn s" onclick="demoSave()">Salvar no navegador</button> <button class="btn s" onclick="demoRestore()">Carregar salvo</button> <button class="btn s" onclick="demoDown()">Baixar cenário</button> <label style="display:inline-block">Importar arquivo <input type="file" accept=".json,application/json" onchange="demoFile(this.files[0]);this.value=''"></label></div>
 <div class="card"><h3>Provocar situações</h3>${b('demoRede()','Queda de rede ('+(S.on?'online':'OFFLINE')+')','Alterna online/offline: PIX e cartão pausam, NFC-e vai para contingência')}${b('demoRej()',window._fxbak?'Restaurar parametrização fiscal':'Rejeição de NFC-e','Remove a parametrização fiscal de um produto; a próxima venda dele é rejeitada')}${b('demoSub()',window._rbtbak!=null?'Restaurar RBT12':'RBT12 perto do sublimite','Leva o RBT12 para cerca de R$ 2,95 mi (82% do sublimite de R$ 3,6 mi); o Radar e o Simulador do DAS alertam')}${b('demoSaude()',window._fxbak2?'Restaurar cadastro fiscal da cerveja':'Cadastro fiscal sem ST na cerveja','Tira o ICMS-ST da cerveja no cadastro; a Saúde fiscal mostra quanto de DAS se perde')}${b('demoConc()','Divergência de conciliação','Cria um PIX divergente de R$ 150,00')}${b('demoEst()','Estoque crítico','Leva um insumo para abaixo do mínimo')}</div>
-<div class="card"><h3>Roteiro sugerido (7 a 10 minutos)</h3>${st.map(s=>`<div class="row" style="cursor:pointer" onclick="go('${s[0]}')"><span>${s[1]}</span><span>abrir</span></div>`).join('')}</div>`};})();
+${DemoGuide.html()}`};})();
 </script>
 <script>
 /* B3 · Saúde fiscal do cadastro: nota por produto e impacto estimado no DAS */
@@ -1143,6 +1143,30 @@ window.nfEnsure=function(r){if(!r)return{st:'Rejeitada',msg:'Documento não enco
 /* A10/A13: rateio de serviço efetivo e saída física para pagamento em dinheiro. */
 window.rtClose=function(){const c=Sales.tips();if(!c.base)return toast('Nenhum serviço detalhado pendente de rateio',1);if(!c.tp)return toast('Defina pontos para ao menos um perfil',1);S.RT.H.unshift({h:new Date().toLocaleString('pt-BR'),date:Sales.today(),base:c.base,ret:c.ret,dist:c.dist,n:c.rows.filter(r=>r.p).length,rows:c.rows.map(r=>({id:r.e.id,v:r.v}))});log('Rateio interno de gorjeta registrado: '+R(c.dist));toast('Rateio registrado na demonstração, sem pagamento ou envio para folha');render()};
 window.pagarF=function(id,fp){const c=S.CP.find(x=>x.id==id);if(!c||c.pg)return;if(!['din','banco'].includes(fp))return toast('Forma de pagamento inválida',1);const v=Money.round(c.v);if(fp=='din'){if(!S.cur)return toast('Abra o caixa antes de pagar em dinheiro',1);if(v>S.din)return toast('Saldo insuficiente na gaveta',1);S.din=Money.sum([S.din,-v]);S.MOV.unshift({h:new Date().toLocaleTimeString('pt-BR'),date:Sales.today(),t:'Sangria',v,m:'Pagamento ao fornecedor: '+c.d,ss:S.cur})}c.pg=1;c.fp=fp;c.paidDate=Sales.today();closeM();log('Conta paga ('+(fp=='din'?'Caixa':'Bancos')+'): '+R(v));toast('Pagamento registrado em '+(fp=='din'?'Caixa geral':'Bancos'));render()};
+
+</script>
+<script>
+/* D5: roteiro com ações verificáveis, duração estimada e limites explícitos. */
+window.DemoGuide=(()=>{
+const steps=[
+ ['salao','Trocar o turno sem fechar comandas',45,'Use F8, conte a gaveta e confirme. O próximo operador assume com as comandas ainda abertas.'],
+ ['salao','Fechar uma conta com pagamento misto',45,'Receba dinheiro e PIX/cartão, confira troco e serviço opcional. Um cupom e uma NFC-e N1 são gerados.'],
+ ['fiscal','Conferir NFC-e, XML e DANFE',30,'Verifique chave, total e rótulos de simulação. Assinatura e SEFAZ ainda são roadmap.'],
+ ['conf','Conferir o caixa do turno',30,'Compare valores e justifique qualquer diferença antes de concluir.'],
+ ['conc','Tratar a divergência de conciliação',45,'Abra um divergente, justifique a resolução e confira a tarifa cobrada na liquidação.'],
+ ['forn','Importar o XML de uma compra',45,'Use o XML de exemplo. Confira estoque, custo médio e conta a pagar antes e depois da confirmação.'],
+ ['trib','Explicar o DAS com segregação',45,'Mostre origem do RBT12 e do mês, ICMS-ST e monofásico. Valores são estimativas gerenciais.'],
+ ['saude','Corrigir uma pendência fiscal',45,'Provoque cerveja sem ST no Modo Demonstração e confira a economia potencial ao corrigir.'],
+ ['simdas','Simular cadastro e faturamento',45,'Compare hoje e cenário, faixa e sublimite. A simulação não altera o cadastro.'],
+ ['cont','Conferir e baixar o pacote do contador',45,'Abra o ZIP, veja as duas bases de DRE, o diário, o balancete e o apoio ao DAS.'],
+ ['dono','Mostrar o fechamento do dia',30,'Leia as pendências cruzadas. O fechamento fica bloqueado enquanto houver inconsistência.'],
+ ['hist','Mostrar a história de 60 dias',30,'Explique os totais sintéticos: não representam notas individuais nem lançamentos históricos reais.'],
+ ['alvo','Encerrar com o estado atual e o roadmap',30,'Separe o que funciona localmente de integrações, homologação e validação profissional futuras.']
+];
+function open(index){const s=steps[index];if(!s)return;go(s[0]);if(index==0){S.cur?closeCaixa('turno'):openCaixa()}else if(s[0]=='cont')PK.open()}
+function html(){return`<div class="card"><h3>Roteiro sugerido · 13 passos · cerca de 9 minutos</h3><p><small>Tempos estimados. Execute com o perfil Gerente e salve o cenário antes de começar. Recomece pelo Modo Demonstração para repetir a apresentação.</small></p>${steps.map((s,i)=>`<div class="row" style="align-items:flex-start;border-top:1px solid var(--bd);padding:9px 0"><span><b>${i+1}. ${esc(s[1])}</b> <small>· ${s[2]} s</small><br><small>${esc(s[3])}</small></span><button class="btn sm s" onclick="DemoGuide.open(${i})" aria-label="Abrir passo ${i+1}">Abrir</button></div>`).join('')}</div>`}
+return{steps,open,html};
+})();
 
 </script>
 <script>CX.sync();demoRebase();render();</script>

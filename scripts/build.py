@@ -28,6 +28,9 @@ s=s.replace('Serviço arrecadado (estimado)','Serviço detalhado a ratear')
 s=re.sub(r'<label>% das comandas com serviço<input.*?</label>','',s)
 s=s.replace('Fechar competência e enviar para a folha','Registrar rateio para a folha (demo)')
 s=s.replace('A base é estimada a partir do faturamento.','A base é o serviço efetivamente registrado nas vendas detalhadas, descontados os rateios já registrados. O histórico sintético não contém gorjetas. Sem pagamento nem envio externo à folha.')
+guide_start=s.index('<div class="card"><h3>Roteiro sugerido (7 a 10 minutos)</h3>')
+guide_end=s.index('</div>`};})();',guide_start)+len('</div>')
+s=s[:guide_start]+'${DemoGuide.html()}'+s[guide_end:]
 # Moeda única: substituir os antigos helpers monetários mantendo percentuais e quantidades.
 def centralize_rounding(text):
     out=[];pos=0
@@ -53,7 +56,7 @@ s=s.replace('<span>Filial 01 · Brasília · Turno Noite</span>','<span id="fili
 s=s.replace("function render(){let g='';","function render(){const fi=document.getElementById('filial-info');if(fi&&S.emp)fi.textContent='Filial 01 · '+S.emp.uf+' · Turno Noite';let g='';",1)
 s=s.replace('Filial 01 Brasília · Competência','Filial 01 ${esc(S.emp.uf)} · Competência')
 s=s.replace('Filial 01 Brasília\\r\\n','Filial 01 ${S.emp.uf}\\r\\n')
-modules=['empresa.js','nf-empresa.js','finance-ui.js']
+modules=['empresa.js','nf-empresa.js','finance-ui.js','demo-guide.js']
 tail='\n'.join('<script>\n'+(root/'src'/m).read_text(encoding='utf-8')+'\n</script>' for m in modules)
 s=s.replace('<script>render();</script>',tail+'\n<script>CX.sync();demoRebase();render();</script>')
 (root/'Fecho_ERP_v10_17.html').write_text(s,encoding='utf-8')
