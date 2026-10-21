@@ -17,7 +17,7 @@ Referência de trabalho em 21/10/2026. A documentação técnica original está 
 | Cardápio (B7) | Matriz histórica de popularidade/margem e simulador isolado de preço, volume, taxas e contribuição; aplicação explícita pelo Gerente preserva vendas anteriores | Elasticidade e despesas fixas por produto não modeladas |
 | Caixa 30 dias (B8) | Resumo projetado antigo | Calendário por vencimento, sem duplicar liquidações, pendente |
 | CMV (B9) | Alerta acima de 5%, com perdas e contagens vinculadas como evidência; hipóteses aparecem como investigação, não como fatos | Inventários em duas fronteiras para análise histórica por intervalo |
-| Fiado (B10) | Saldo, limite, recebimento e pontos | Títulos com vencimento, aging e risco pendentes |
+| Fiado (B10) | Títulos para novos fiados, vencimento demonstrativo de 14 dias, baixa parcial por antiguidade, aging e risco; saldo inicial continua explicitamente sem vencimento | Política real de crédito, cobrança e histórico migrado |
 | Relatórios (A15) | 18 relatórios com consulta por natureza, CSV e impressão; período/turno efetivos quando há dado, competência e posição atual explicitamente distintos | Dados legados sem data/turno continuam identificados como desconhecidos; retenção e histórico completos são de produção |
 | XML de compra (B1/A14) | Importação local, estoque, custo e conta a pagar | Validar emitente/chave e sugestão fiscal do produto em revisão |
 | NFC-e N1 | XML ilustrativo local apenas para mercadorias; desconto e pagamentos segregados, preços congelados, bloqueios de CNPJ/UF/fiscal/pagamento e serviço puro separado | Assinatura, SEFAZ, N2/N3 e validade fiscal são roadmap |

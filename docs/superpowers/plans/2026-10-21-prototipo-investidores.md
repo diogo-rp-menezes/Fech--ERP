@@ -34,7 +34,7 @@
 - [x] 4. B5/A5: tratamento justificado de divergentes/órfãos, tarifa cobrada e diferença contabilizada, sem duplicidade.
 - [x] 5. B7: simulador de preço e margem integrado à engenharia de cardápio, alteração apenas mediante ação explícita.
 - [x] 6. B9: desvio de CMV acima de 5%, causas prováveis com evidência e ação de investigação.
-- [ ] 7. B10: aging do fiado com títulos/vencimento reais no cenário fictício, recebimentos e risco rastreáveis.
+- [x] 7. B10: aging do fiado com títulos/vencimento reais no cenário fictício, recebimentos e risco rastreáveis.
 - [ ] 8. B8: caixa de 30 dias a partir de saldos e vencimentos, sem duplicar valores já liquidados.
 - [x] 9. A15/D2: datas e turnos nos dados necessários; filtros efetivos nos 18 relatórios, cabeçalhos e exportações coerentes; explicitar relatórios de posição.
 - [ ] 10. B1/A14: revisar importação XML e sugestão fiscal, validar emitente/chave e impedir duplicidade.
@@ -59,3 +59,5 @@ Cada tarefa inclui teste que reproduz o problema, implementação, testes de con
 
 - Tarefas 5, 6 e 9: simulador de cardápio separado do cadastro até a ação explícita do Gerente; CMV alerta acima de 5% e apresenta perdas/contagens vinculadas como evidência; central de relatórios consulta dados sem mutá-los e diferencia movimento, vencimento, competência e posição atual. Testes cobrem centavos, cenário vazio, histórico imutável, São Paulo na virada civil, recortes inclusivos e ausência de turno.
 - N1 complementar: o documento demonstrativo local usa snapshots de produto, exclui couvert e gorjeta, reparte descontos e pagamentos em centavos e bloqueia serviço puro ou parâmetros inválidos antes de gerar XML. Não há assinatura, transmissão ou validade fiscal.
+
+- Tarefa 7: novos lançamentos de fiado geram título com vencimento demonstrativo de 14 dias. A baixa pode ser parcial, preserva centavos e segue o vencimento mais antigo. Saldos iniciais sem origem não recebem vencimento inventado e aparecem como lacuna no aging.
