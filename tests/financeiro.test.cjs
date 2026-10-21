@@ -87,3 +87,8 @@ test('data operacional segue a abertura do turno em São Paulo',()=>{
   assert.equal(a.w.Sales.today(Date.parse('2026-10-21T04:30:00Z')),'2026-10-21');assert.equal(a.w.Sales.businessDate(),'2026-10-20');
  }finally{a.close()}
 });
+test('rateio de desconto nunca aumenta uma linha acima de seu bruto',()=>{
+ const a=app();try{a.run('S.P.slice(0,3).forEach(p=>{p.p=.01;delete p.o})');fixture(a,{id:'MIN',it:[[1,1],[2,1],[3,1]],d:.01,sv:0,pay:{din:.02,pix:0,cartao:0,fiado:0}});
+  assert(a.run('Sales.freeze(S.SL[0]).items.every(i=>i.net>=0&&Money.cents(i.net)<=Money.cents(i.u*i.q))'));
+ }finally{a.close()}
+});

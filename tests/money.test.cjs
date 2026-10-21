@@ -12,6 +12,8 @@ assert.deepEqual(plain(M.allocate(-10,[1,1,1])),[-334,-333,-333]);
 assert.deepEqual(plain(M.allocate(.01,[0,1,1])),[0,1,0]);
 assert.deepEqual(plain(M.allocate(.03,[.1,.2])),[1,2]);
 assert.deepEqual(plain(M.allocate(.03,[3,2,2])),[3,0,0],'ADR-08: resto integral no maior item');
+assert.deepEqual(plain(M.allocateCapped(.02,[.01,.01,.01],[1,1,1])),[1,1,0],'limite por item preserva bruto e pagamentos');
+assert.throws(()=>M.allocateCapped(.04,[1,1,1],[1,1,1]));
 assert.deepEqual(plain(M.allocate(.01,[1e308,1e308])),[1,0]);
 assert.deepEqual(plain(M.allocate(0,[0,0])),[0,0]);
 assert.equal(M.round(-0),0);assert.equal(M.sum([]),0);

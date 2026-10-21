@@ -33,6 +33,19 @@ s=s.replace('Serviço arrecadado (estimado)','Serviço detalhado a ratear')
 s=re.sub(r'<label>% das comandas com serviço<input.*?</label>','',s)
 s=s.replace('Fechar competência e enviar para a folha','Registrar rateio para a folha (demo)')
 s=s.replace('A base é estimada a partir do faturamento.','A base é o serviço efetivamente registrado nas vendas detalhadas, descontados os rateios já registrados. O histórico sintético não contém gorjetas. Sem pagamento nem envio externo à folha.')
+# B5: contrapartes explícitas no seed e nos novos pagamentos, sem vínculo por valor.
+s=s.replace("m:'PIX',b:120,st:'ok'", "m:'PIX',b:120,st:'ok',saleId:'D-01',date:Sales.today(),expectedDate:Sales.today()")
+s=s.replace("m:'Cartão',b:222,st:'ok'", "m:'Cartão',b:222,st:'ok',saleId:'D-01',date:Sales.today(),expectedDate:Sales.today(Date.now()+864e5)")
+s=s.replace("m:l,b:mv(k),st:'ok'", "m:l,b:mv(k),st:'ok',saleId:c.id,date:Sales.today(),expectedDate:Sales.today(Date.now()+(k=='cartao'?864e5:0))")
+s=s.replace("m:'PIX',b:T,st:'ok'", "m:'PIX',b:T,st:'ok',saleId:c.id,date:Sales.today(),expectedDate:Sales.today()")
+s=s.replace("put(iso(),'Liquidação '+r.n,'Repasse de adquirente'", "put(r.date||iso(),'Repasse de adquirente','Liquidação '+r.n")
+s=s.replace("r.fee!=null){const f=rd(r.fee)", "r.fee!=null&&RECON.canPost(r)){const f=rd(r.fee)")
+s=s.replace("S.CO.filter(f).reduce((a,r)=>a+r.b,0)", "S.CO.filter(r=>r.st!='excluido').filter(f).reduce((a,r)=>a+r.b,0)")
+s=s.replace("r=>r.st!='ok'", "r=>r.st!='ok'&&r.st!='excluido'")
+s=s.replace("x=>x.st!='ok'", "x=>x.st!='ok'&&x.st!='excluido'")
+s=s.replace("orf:B('Órfão','wn')", "orf:B('Órfão','wn'),excluido:B('Duplicidade excluída','mu')")
+s=re.sub(r'^window.demoConc=.*$', 'window.demoConc=()=>RECON.demo();',s,flags=re.M)
+s=s.replace('Cria um PIX divergente de R$ 150,00','Cria uma venda fictícia e seu extrato com R$ 1,00 de diferença para tratar')
 guide_start=s.index('<div class="card"><h3>Roteiro sugerido (7 a 10 minutos)</h3>')
 guide_end=s.index('</div>`};})();',guide_start)+len('</div>')
 s=s[:guide_start]+'${DemoGuide.html()}'+s[guide_end:]
@@ -61,7 +74,7 @@ s=s.replace('<span>Filial 01 · Brasília · Turno Noite</span>','<span id="fili
 s=s.replace("function render(){let g='';","function render(){const fi=document.getElementById('filial-info');if(fi&&S.emp)fi.textContent='Filial 01 · '+S.emp.uf+' · Turno Noite';let g='';",1)
 s=s.replace('Filial 01 Brasília · Competência','Filial 01 ${esc(S.emp.uf)} · Competência')
 s=s.replace('Filial 01 Brasília\\r\\n','Filial 01 ${S.emp.uf}\\r\\n')
-modules=['empresa.js','nf-empresa.js','finance-ui.js','demo-guide.js']
+modules=['empresa.js','nf-empresa.js','finance-ui.js','demo-guide.js','reconciliation.js']
 tail='\n'.join('<script>\n'+(root/'src'/m).read_text(encoding='utf-8')+'\n</script>' for m in modules)
 s=s.replace('<script>render();</script>',tail+'\n<script>CX.sync();demoRebase();render();</script>')
 (root/'Fecho_ERP_v10_17.html').write_text(s,encoding='utf-8')

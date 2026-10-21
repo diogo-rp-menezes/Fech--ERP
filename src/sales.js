@@ -11,7 +11,7 @@ function freeze(s){
  if(s.snapshot){if(!s.snapshot.fxCaptured&&S.FX){s.snapshot.items.forEach(i=>i.fx={...S.FX[i.id]});s.snapshot.fxCaptured=true}return s.snapshot}
  const items=s.it.map(([id,q])=>{const p=P(id);return{id,q,u:round(pr(p)),cost:round(p.k||0),cat:p.c,stock:p.bom=='Revenda'?'1.1.04.03':'1.1.04.01',name:p.n,fx:{...(S.FX||{})[id]}}});
  const gross=sum(items.map(i=>round(i.u*i.q))),discount=round(Math.min(gross,Math.max(0,s.d||0))),net=round(gross-discount),paid=sum(Object.values(s.pay||{})),service=s.sv===undefined?round(Math.max(0,paid-net)):s.sv?round(gross*.1):0;
- const parts=gross?Money.allocate(net,items.map(i=>i.u*i.q)):items.map(()=>0);
+ const parts=gross?Money.allocateCapped(net,items.map(i=>i.u*i.q),items.map(i=>Money.cents(i.u*i.q))):items.map(()=>0);
  items.forEach((i,k)=>i.net=parts[k]/100);
  s.snapshot={items,gross,discount,net,service,total:sum([net,service]),cmv:sum(items.map(i=>round(i.cost*i.q))),fxCaptured:!!S.FX};
  s.date=s.date||businessDate(s.ss);s.snapshotOrigin=s.snapshotOrigin||'Preços e custos capturados no cenário de demonstração';

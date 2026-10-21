@@ -31,7 +31,7 @@
 - [x] 1. A1/A2: empresa editável e validação de documento; preservar letras do CNPJ onde aplicável e impedir emissão N1 com chave incompatível.
 - [x] 2. A6 e revisão A3/A4/A10: moeda centralizada, receita sem gorjeta, provisão usando a base correta e conferência entre telas. Testes de centavos, desconto, gorjeta, zero e estorno.
 - [x] 3. D5/A17: roteiro com troca de turno e pacote, estado atual × alvo documentado com evidência.
-- [ ] 4. B5/A5: tratamento justificado de divergentes/órfãos, tarifa cobrada e diferença contabilizada, sem duplicidade.
+- [x] 4. B5/A5: tratamento justificado de divergentes/órfãos, tarifa cobrada e diferença contabilizada, sem duplicidade.
 - [ ] 5. B7: simulador de preço e margem integrado à engenharia de cardápio, alteração apenas mediante ação explícita.
 - [ ] 6. B9: desvio de CMV acima de 5%, causas prováveis com evidência e ação de investigação.
 - [ ] 7. B10: aging do fiado com títulos/vencimento reais no cenário fictício, recebimentos e risco rastreáveis.
@@ -54,3 +54,5 @@ Cada tarefa inclui teste que reproduz o problema, implementação, testes de con
 - Tarefa 2: Sales/Money integrados. 14 testes passaram, incluindo gorjeta, desconto, preço fracionário, histórico, delivery, retry parcial, receita zero, reset, rateio e pagamento em dinheiro. Achados da revisão independente corrigidos com casos RED→GREEN. Política: preços de venda normalizados a centavos; provisão usa cadastro vigente ao contabilizar, sem reescrever lançamentos já feitos. Estado legado continua em reais por compatibilidade, usando fronteira central em centavos.
 
 - Tarefa 3: roteiro de 13 passos (535 s estimados), botão real de troca de turno e abertura direta do pacote; teste passou. Matriz atual × alvo criada em docs/estado-atual-e-alvo.md. Referência técnica original copiada sem alterações do Desktop.
+
+- Tarefa 4: conciliação integrada com referência explícita, justificativa, tarifa cobrada e LC-09. Revisão independente encontrou três falhas de legado/projeção; corrigidas com RED→GREEN. Guardas também estão no CX.sync. Tarifa R$1,50 sobre bruto R$120,00 (contratada R$1,20) liquidada pela UI e registrada em captura. Provocação guiada gera venda fictícia vinculada para resolução demonstrável.

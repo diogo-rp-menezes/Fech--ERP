@@ -24,17 +24,22 @@ function sum(values){
  return safe(Array.from(values).reduce((total,value)=>total+BigInt(cents(value)),0n))/100;
 }
 // Retorna CENTAVOS inteiros. ADR-08: parcelas truncadas e resto no maior peso.
-function allocate(total,weights){
+function allocate(total,weights,capacities){
  const amount=cents(total);
  if(!Array.isArray(weights)||!weights.length)throw TypeError('Informe ao menos um peso para rateio');
  const parsed=Array.from(weights).map(weight=>{const value=decimal(weight);if(weight<0)throw RangeError('Pesos do rateio não podem ser negativos');return value});
  const scale=parsed.reduce((min,value)=>Math.min(min,value.power),Infinity),integerWeights=parsed.map(value=>value.digits*10n**BigInt(value.power-scale)),weightSum=integerWeights.reduce((a,b)=>a+b,0n);
  if(!weightSum){if(amount)throw RangeError('O total dos pesos deve ser maior que zero');return weights.map(()=>0)}
  const magnitude=BigInt(Math.abs(amount)),rows=integerWeights.map((weight,index)=>{const numerator=magnitude*weight;return{index,part:numerator/weightSum,remainder:numerator%weightSum}});
+ if(capacities!==undefined){
+  if(!Array.isArray(capacities)||capacities.length!=rows.length||Array.from(capacities).some(c=>!Number.isSafeInteger(c)||c<0))throw RangeError('Capacidades devem ser centavos inteiros não negativos');
+  if(capacities.reduce((s,c)=>s+BigInt(c),0n)<magnitude)throw RangeError('Rateio excede as capacidades disponíveis');
+  rows.forEach((r,i)=>r.part=r.part>BigInt(capacities[i])?BigInt(capacities[i]):r.part);
+ }
  let remaining=magnitude-rows.reduce((value,row)=>value+row.part,0n);
- const largest=integerWeights.reduce((best,weight,index)=>weight>integerWeights[best]?index:best,0);
- rows[largest].part+=remaining;
+ const ranked=rows.slice().sort((a,b)=>integerWeights[a.index]>integerWeights[b.index]?-1:integerWeights[a.index]<integerWeights[b.index]?1:a.index-b.index);
+ for(const row of ranked){const room=capacities===undefined?remaining:BigInt(capacities[row.index])-row.part,extra=room<remaining?room:remaining;row.part+=extra;remaining-=extra;if(!remaining)break}
  return rows.map(row=>safe(amount<0?-row.part:row.part));
 }
-window.Money=Object.freeze({cents,round,sum,allocate});
+window.Money=Object.freeze({cents,round,sum,allocate,allocateCapped:(total,weights,capacities)=>allocate(total,weights,capacities)});
 })();

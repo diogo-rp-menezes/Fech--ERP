@@ -13,7 +13,7 @@ Referência de trabalho em 21/10/2026. A documentação técnica original está 
 | Contabilidade | Plano, diário, saldos anteriores, balancete, estorno e eventos pendentes; retry de CMV/imposto independente | Fechamento oficial, revisão do plano e cobertura completa dos modelos LC da especificação de produção |
 | Pacote do contador (B6) | ZIP genérico com 13 arquivos no mês corrente; 9 na competência anterior | Integração homologada com software contábil, SPED, apuração histórica |
 | Roteiro (D5) | 13 passos com duração estimada de 9 minutos, incluindo troca de turno e ZIP | Ensaio integral de três rodadas ainda pendente |
-| Conciliação (B5) | Percentuais editáveis, extrato simulado e liquidação básica | Em implementação: justificativa, tarifa cobrada, exceções e ajuste contábil |
+| Conciliação (B5) | Vínculo por venda/meio/valor, justificativa, tarifa real, LC-09, idempotência e trilha; legado corrigível | Integração PagBank real e importação de extratos de produção |
 | Cardápio (B7) | Matriz de popularidade e margem | Simulador de preço/margem pendente |
 | Caixa 30 dias (B8) | Resumo projetado antigo | Calendário por vencimento, sem duplicar liquidações, pendente |
 | CMV (B9) | Consumo real/teórico disponível | Uniformizar limiar de 5% e causas ligadas a evidência |
