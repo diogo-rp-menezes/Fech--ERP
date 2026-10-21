@@ -14,13 +14,13 @@ Referência de trabalho em 21/10/2026. A documentação técnica original está 
 | Pacote do contador (B6) | ZIP genérico com 13 arquivos no mês corrente; 9 na competência anterior | Integração homologada com software contábil, SPED, apuração histórica |
 | Roteiro (D5) | 13 passos com duração estimada de 9 minutos, incluindo troca de turno e ZIP | Ensaio integral de três rodadas ainda pendente |
 | Conciliação (B5) | Vínculo por venda/meio/valor, justificativa, tarifa real, LC-09, idempotência e trilha; legado corrigível | Integração PagBank real e importação de extratos de produção |
-| Cardápio (B7) | Matriz de popularidade e margem | Simulador de preço/margem pendente |
+| Cardápio (B7) | Matriz histórica de popularidade/margem e simulador isolado de preço, volume, taxas e contribuição; aplicação explícita pelo Gerente preserva vendas anteriores | Elasticidade e despesas fixas por produto não modeladas |
 | Caixa 30 dias (B8) | Resumo projetado antigo | Calendário por vencimento, sem duplicar liquidações, pendente |
-| CMV (B9) | Consumo real/teórico disponível | Uniformizar limiar de 5% e causas ligadas a evidência |
+| CMV (B9) | Alerta acima de 5%, com perdas e contagens vinculadas como evidência; hipóteses aparecem como investigação, não como fatos | Inventários em duas fronteiras para análise histórica por intervalo |
 | Fiado (B10) | Saldo, limite, recebimento e pontos | Títulos com vencimento, aging e risco pendentes |
-| Relatórios (A15) | 18 relatórios, CSV e impressão | Período/turno com dados corretamente datados; distinguir relatórios de posição |
+| Relatórios (A15) | 18 relatórios com consulta por natureza, CSV e impressão; período/turno efetivos quando há dado, competência e posição atual explicitamente distintos | Dados legados sem data/turno continuam identificados como desconhecidos; retenção e histórico completos são de produção |
 | XML de compra (B1/A14) | Importação local, estoque, custo e conta a pagar | Validar emitente/chave e sugestão fiscal do produto em revisão |
-| NFC-e N1 | XML e DANFE ilustrativos, sem assinatura/SEFAZ; guarda de CNPJ/UF suportados | Endurecer regras locais e totais; N2/N3 e validade fiscal são roadmap |
+| NFC-e N1 | XML ilustrativo local apenas para mercadorias; desconto e pagamentos segregados, preços congelados, bloqueios de CNPJ/UF/fiscal/pagamento e serviço puro separado | Assinatura, SEFAZ, N2/N3 e validade fiscal são roadmap |
 | Interface (D7/D8) | Temas e atalhos existentes; testes locais das novas regras | Verificação final em tablet/PDV, teclado, estados vazios e roteiro completo |
 | Material investidor (E) | Roteiro e limites documentados | Cenários comerciais, comparação com fontes e uso dos recursos a preparar como hipóteses |
 | Produção | Não implementada nesta fase | Backend, banco, multiusuário, autorização, integrações reais, retenção e observabilidade |

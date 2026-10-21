@@ -9,7 +9,7 @@ function order(c){
 }
 function freeze(s){
  if(s.snapshot){if(!s.snapshot.fxCaptured&&S.FX){s.snapshot.items.forEach(i=>i.fx={...S.FX[i.id]});s.snapshot.fxCaptured=true}return s.snapshot}
- const items=s.it.map(([id,q])=>{const p=P(id);return{id,q,u:round(pr(p)),cost:round(p.k||0),cat:p.c,stock:p.bom=='Revenda'?'1.1.04.03':'1.1.04.01',name:p.n,fx:{...(S.FX||{})[id]}}});
+ const items=s.it.map(([id,q])=>{const p=P(id);return{id,q,u:round(pr(p)),cost:round(p.k||0),cat:p.c,kind:/servi[cç]o/i.test(p.bom||'')||/servi[cç]o/i.test(p.cat||'')?'service':'goods',stock:p.bom=='Revenda'?'1.1.04.03':'1.1.04.01',name:p.n,fx:{...(S.FX||{})[id]}}});
  const gross=sum(items.map(i=>round(i.u*i.q))),discount=round(Math.min(gross,Math.max(0,s.d||0))),net=round(gross-discount),paid=sum(Object.values(s.pay||{})),service=s.sv===undefined?round(Math.max(0,paid-net)):s.sv?round(gross*.1):0;
  const parts=gross?Money.allocateCapped(net,items.map(i=>i.u*i.q),items.map(i=>Money.cents(i.u*i.q))):items.map(()=>0);
  items.forEach((i,k)=>i.net=parts[k]/100);
@@ -67,5 +67,20 @@ function tips(){
  const collected=fin().service,closed=sum((S.RT.H||[]).map(h=>h.base||0)),base=round(Math.max(0,collected-closed)),ret=round(base*S.RT.reg/100),dist=round(base-ret),active=S.EQ.filter(e=>e.a),points=active.map(e=>Math.max(0,S.RT.w[e.r]||0)),tp=points.reduce((s,v)=>s+v,0),parts=tp?Money.allocate(dist,points):points.map(()=>0);
  return{base,ret,dist,tp,rows:active.map((e,i)=>({e,p:points[i],v:parts[i]/100}))};
 }
-return{order,freeze,fin,all,tax,post,tips,today,businessDate};
+function components(s){
+ const f=freeze(s),goodsItems=f.items.filter(i=>(i.kind||'goods')=='goods'),serviceItems=f.items.filter(i=>(i.kind||'goods')=='service');
+ const goodsNet=sum(goodsItems.map(i=>i.net)),serviceNet=sum(serviceItems.map(i=>i.net));
+ return{snapshot:f,goodsItems,serviceItems,goodsNet,serviceNet,tips:f.service,total:f.total};
+}
+function paymentSplit(s){
+ const c=components(s),methods=['din','pix','cartao','fiado'],caps=methods.map(k=>Money.cents((s.pay||{})[k]||0)),out={goods:{},services:{},tips:{}};
+ let remaining=caps.slice();
+ for(const [name,value] of [['goods',c.goodsNet],['services',c.serviceNet],['tips',c.tips]]){
+  const cents=Money.cents(value),parts=cents?Money.allocateCapped(value,caps,remaining):remaining.map(()=>0);
+  methods.forEach((k,i)=>{out[name][k]=parts[i]/100;remaining[i]-=parts[i]});
+ }
+ if(remaining.some(Boolean))throw Error('Pagamentos não fecham com o total da venda');
+ return out;
+}
+return{order,freeze,fin,all,tax,post,tips,today,businessDate,components,paymentSplit};
 })();
