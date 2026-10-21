@@ -1,0 +1,35 @@
+// Execute com Node. Exercita o código efetivamente embutido no HTML, sem dependências.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('Fecho_ERP_v10_16.html','utf8');
+const pkg=html.slice(html.indexOf('const PK=window.PK='),html.indexOf('const CX=window.CX='));
+assert(pkg.includes('function zip(files)'));
+const state={role:'Gerente',cx:{m:'2026-10'},emp:{n:'=HYPERLINK("teste")\nEmpresa; ç',cnpj:'00000000000100',uf:'DF'},fc:[],PC:[],LC:[],NF:[],SL:[],FX:{},X:{rbt:100000,mes:1000,rbt0:98000,mes0:0,fx:{Folha:100}},HD:[]};
+for(const [cod,t] of [['1','S'],['1.1','S'],['1.1.01','A'],['2','S'],['2.1','A'],['3','S'],['3.1.01','A'],['3.1.02','A'],['3.1.03','A'],['3.1.04','A'],['3.2','A'],['3.3','A'],['4','S'],['4.1','S'],['4.1.01','A'],['4.2','S'],['4.2.01','A']])state.PC.push({cod,t,n:cod=='1.1.01'?'=TESTE; "Caixa"\nç':cod,a:1});
+state.LC=[{id:1,d:'2026-09-01',hist:'Abertura',lin:[{c:'1.1.01',t:'D',v:100},{c:'2.1',t:'C',v:100}]},{id:2,d:'2026-10-01',hist:'Venda',lin:[{c:'1.1.01',t:'D',v:50},{c:'4.1.01',t:'C',v:50}]},{id:3,d:'2026-11-01',lin:[{c:'1.1.01',t:'D',v:999},{c:'4.1.01',t:'C',v:999}]}];
+const ctx={window:{},S:state,console,TextEncoder,Blob,Date,rd:v=>Math.round(v*100)/100,mk:d=>d.slice(0,7),months:()=>['2026-11','2026-10','2026-09'],cz:()=>0,finH:()=>({rev:1000,cmv:300,tx:20}),xTax:()=>({i:0,ef:.04,das:40,liq:30,eco:10,inc:[],o:[{id:1,sh:1,st:true,mo:false}],ic:.34,pf:.155}),P:()=>({n:'Produto "ç";\nlinha'}),hdTot:()=>2000,hdMes:()=>1000,slTot:()=>0};
+vm.createContext(ctx);
+vm.runInContext("Date=class extends Date {constructor(...args){super(...(args.length?args:['2026-10-21T12:00:00-03:00']))}}",ctx);
+// Reutiliza sal() e dre() da implementação original, preservando agrupamentos.
+vm.runInContext(html.match(/^function sal\(m\).*$/m)[0]+'\n'+html.match(/^function dre\(a\).*$/m)[0]+'\n'+pkg,ctx);
+const api=ctx.window.PK,before=JSON.stringify(state),p=api.build('2026-10'),again=api.build('2026-10');
+assert.equal(JSON.stringify(state),before,'exportar não pode modificar o cenário');
+assert.equal(p.D,50);assert.equal(p.C,50);assert.equal(p.files.length,13);
+assert.deepEqual(p.files.map(f=>f.name),again.files.map(f=>f.name));
+const text=n=>p.files.find(f=>f.name==n).text;
+assert(text('balancete.csv').includes('"100,00";"0,00";"50,00";"0,00";"150,00";"0,00"'));
+assert(!text('diario.csv').includes('999,00'));
+assert(text('plano_contas.csv').includes("'=TESTE"),'texto de fórmula deve ser neutralizado');
+assert(text('dre_gerencial.csv').includes('"-100,00"'),'valor negativo deve continuar numérico');
+assert(!text('dre_gerencial.csv').includes("'-100,00"));
+assert.equal(api.build('2026-09').files.length,9);
+assert(!api.build('2026-09').files.some(f=>f.name=='apoio_das.csv'));
+assert.throws(()=>api.build('2026-13'),/inválida/);
+state.role='Caixa';assert.throws(()=>api.build(),/Perfil/);
+state.role='Contador';assert.equal(api.build().files.length,13);
+state.LC[1].est=1;state.LC.push({id:4,d:'2026-10-02',rev:2,lin:[{c:'1.1.01',t:'C',v:50},{c:'4.1.01',t:'D',v:50}]});
+const reversed=api.build();assert.equal(reversed.D,100);assert.equal(reversed.C,100);
+state.LC.push({id:5,d:'2026-10-03',lin:[{c:'1.1.01',t:'D',v:1}]});assert.equal(api.build().unbalanced,1);
+state.LC.push({id:6,d:'2026-10-03',lin:[{c:'9.9',t:'D',v:2},{c:'9.8',t:'C',v:2}]});assert(api.build().warnings.some(w=>w.includes('9.9')&&w.includes('9.8')));
+state.LC=[];assert.equal(api.build().D,0);assert.equal(api.build().C,0);
+api.zip([{name:'acentuação.csv',text:'\ufeffa;b\r\nç;"x"\r\n'}]).arrayBuffer().then(b=>fs.writeFileSync('validacao/zip-unicode.zip',Buffer.from(b)));
+console.log('B6: saldos anteriores, filtro mensal, bases históricas, idempotência, estornos, desbalanceamento, vazio, perfis, CSV seguro e números negativos: OK');
