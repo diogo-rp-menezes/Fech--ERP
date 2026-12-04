@@ -17,6 +17,18 @@ test('checks locais bloqueiam parametrização, CNPJ, UF e pagamentos inválidos
 test('offline válido tem XML ilustrativo e reenvio online não duplica',()=>{const a=setup();try{
  a.run('S.on=false;nfEmit(0)');assert.equal(a.run('S.NF[0].st'),'Contingência');assert(a.run('S.NF[0].xml'));a.run('S.on=true;nfRe(S.NF[0].n);nfAuto()');assert.equal(a.run('S.NF.length'),1);assert.equal(a.run('S.NF[0].st'),'Autorizada');
 }finally{a.close()}});
+test('pagamento do PDV gera NFC-e ilustrativa vinculada uma única vez',()=>{const a=app();try{
+ a.run(`S.C=[];S.SL=[];S.NF=[];S.cur=1;S.SS.push({id:1,op:'Teste',st:'Aberto',fund:100,ini:Date.now()});S.din=100;S.C.push({id:900,t:1,i:[{p:2,q:1,s:0}],d:0,sv:0,n:'',cl:0,aw:0});S.cid=900;S.t=1;go('salao')`);
+ a.w.send();a.w.checkout();const total=a.run('tot(cmd())');a.w.document.querySelector('#m_din').value='0';a.w.document.querySelector('#m_pix').value=String(total);a.w.document.querySelector('#m_pix').dispatchEvent(new a.w.Event('input',{bubbles:true}));a.w.pay();
+ assert.equal(a.run('S.SL.length'),1);assert.equal(a.run('S.NF.length'),1);assert.equal(a.run('S.NF[0].c'),900);assert.equal(a.run('S.NF[0].st'),'Autorizada');assert(a.run('S.NF[0].xml').includes('<mod>65</mod>'));
+ const key=a.run('S.NF[0].chave');assert.match(key,/^\d{44}$/);assert.equal(a.w.NFEFiscal?.keyValid?.(key)??a.run(`(()=>{let s=0,w=2;for(let i=42;i>=0;i--){s+=+${JSON.stringify(key)}[i]*w;w=w===9?2:w+1}return (s%11<2?0:11-s%11)===+${JSON.stringify(key)}[43]})()`),true);
+ assert(a.run('S.NF[0].xml').includes('Id="NFe'+key+'"'));assert(a.run('S.NF[0].xml').includes('<cDV>'+key[43]+'</cDV>'));
+ a.w.nfAuto();assert.equal(a.run('S.NF.length'),1);assert.deepEqual(a.errors,[]);
+}finally{a.close()}});
+test('XML N1 usa o grupo ICMS correto para CSOSN 102, 103 e 500',()=>{const a=setup();try{
+ a.run("S.FX[2].csosn='500';S.SL=[{id:'ST',it:[[2,1]],d:0,sv:0,pay:{pix:16,fiado:0}}];nfEmit(0)");let xml=a.run('S.NF[0].xml');assert.match(xml,/<ICMSSN500><orig>0<\/orig><CSOSN>500<\/CSOSN><\/ICMSSN500>/);assert.doesNotMatch(xml,/<ICMSSN102><orig>0<\/orig><CSOSN>500/);
+ a.run("S.FX[2].csosn='103';S.SL=[{id:'SN',it:[[2,1]],d:0,sv:0,pay:{pix:16,fiado:0}}];nfEmit(0)");xml=a.run('S.NF[1].xml');assert.match(xml,/<ICMSSN102><orig>0<\/orig><CSOSN>103<\/CSOSN><\/ICMSSN102>/);assert.doesNotMatch(xml,/<ICMSSN103>/);
+}finally{a.close()}});
 test('split conserva formas/componentes em valores pequenos e pagamentos mistos',()=>{const a=setup();try{for(let n=1;n<20;n++){
  a.run(`P(2).p=${n/100};P(6).p=.03;S.SL=[{id:'SMALL',it:[[2,1],[6,1]],d:0,sv:0,pay:{din:.01,pix:${(n+1)/100},cartao:.01}}]`);
  const c=a.run('Sales.components(S.SL[0])'),p=a.run('Sales.paymentSplit(S.SL[0])');for(const k of ['din','pix','cartao','fiado'])assert.equal(a.w.Money.sum([p.goods[k],p.services[k],p.tips[k]]),a.run(`S.SL[0].pay.${k}||0`));assert.equal(a.w.Money.sum(Object.values(p.goods)),c.goodsNet);assert.equal(a.w.Money.sum(Object.values(p.services)),c.serviceNet);

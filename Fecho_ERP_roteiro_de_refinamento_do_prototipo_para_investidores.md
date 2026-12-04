@@ -2,6 +2,8 @@
 
 21 de outubro de 2026 · Base: protótipo v10.2 e documentação técnica de 17 seções
 
+**Leitura atualizada em 26/10/2026:** a análise e as recomendações abaixo preservam sua base histórica. Para a execução atual de UX, prevalecem `docs/plano-de-ataque-ux-2026-10-23.md` e `docs/matriz-aceite-ux-2026-10-25.md`. O HTML 264fa9… passou 787/787 testes e quatro auditorias DOM; o recorte textual de capacidades recebeu parecer independente 7/7. Isso não promove capturas, emulações ou walkthroughs antigos a validação renderizada atual. Ensaio humano de 7–10 minutos, dispositivos/temas/zoom, download observado e pacote final continuam abertos. N2/N3, integrações e validação profissional permanecem posteriores à captação, conforme a decisão do usuário. A ficha a preencher está em `validacao/ensaio-presencial.md`.
+
 ## 1. Objetivo e critério de “competente”
 
 O protótipo tem hoje um único papel: convencer investidores a financiar o desenvolvimento. Nesse contexto, “competente” significa quatro coisas:
@@ -187,20 +189,24 @@ Este documento é uma análise técnica e de produto, não parecer jurídico nem
 
 | Item | Estado |
 | --- | --- |
-| A1 | Feito no protótipo: empresa editável com validação CNPJ numérico/alfanumérico; consultar os limites na matriz atual × alvo |
-| A2, A3, A4, A7, A8, A9, A14 | Feito (listas de NCM e CSOSN a confirmar com o contador) |
+| A1 | Feito no protótipo: empresa editável com validação CNPJ numérico/alfanumérico e DV de CPF no formulário legado; consultar limites na matriz atual × alvo |
+| A2, A3, A4, A7, A8, A9 | Feito (listas de NCM e CSOSN a confirmar com o contador) |
+| A14 | Demonstração implementada com evidência B1→B3 e revisão explícita de NCM/CEST; lista fiscal aplicável e tratamento de ST aguardam XML real e contador |
 | A16 | Feito: tela Despesas fixas alimenta DRE, Painel Executivo e histórico |
 | A17 | Matriz complementar atualizada em docs/estado-atual-e-alvo.md; referência técnica original preservada e versão comentada disponível |
-| B1, B2, NFC-e N1 | Feito (limites no arquivo de alterações) |
-| D1, D2, D3, D4, D8 | Feito; D2 em totais diários, sem vendas individuais; D8 validado em navegador |
-| D5 | Roteiro de 13 passos (cerca de 9 minutos), incluindo troca de turno e pacote; ensaio final de três rodadas pendente |
+| B1, B2, NFC-e N1 | Feito no cenário demonstrativo: B1 bloqueia divergências entre itens, componentes reconhecidos e total antes de mutar; N1 gera chave de 44 dígitos com DV local. XMLDSig, XSD e SEFAZ seguem fora do protótipo. |
+| D1, D2, D3, D4, D8 | D1–D4 implementados; D2 usa totais diários sem vendas individuais. A passagem Chromium de 44 telas pertence à versão histórica de seu relatório. No HTML atual há auditorias DOM e ampla787/787; erros, geometria e overflow atuais ainda exigem revisão renderizada. |
+| D5 | Guia atual de 13 passos, três histórias e 510s estimados. As três passagens Chromium preservadas são históricas, com versão e seletores anteriores; não comprovam o ensaio do HTML atual. Percursos funcionais DOM e pareceres estão datados em docs/. Ensaio humano cronometrado e download observado continuam pendentes. |
 | D6 | Feito: tela Protótipo × alvo |
 | A10, A11, A12, A13 | Feito: serviço de 10% como passivo (2.1.02.02), CMV por natureza, fundo de troco por Bancos e pagamento a fornecedor por Bancos ou Caixa |
 | A5 | Feito: taxas editáveis e liquidação do adquirente com tarifa lançada em 3.3.06 (LC-09); a diferença entre tarifa contratada e cobrada fica para a B5 |
-| B3 | Feito: nota por produto e impacto estimado no DAS, com valor a validar separado; compras com ST retido no XML ainda não são cruzadas |
+| B3 | Feito no protótipo v10.17: nota por produto e impacto estimado no DAS, com valor a validar separado; evidências e sugestões NCM/CEST de compras pendentes aparecem na tela com decisão explícita; dados de entrada não são promovidos a classificação de saída nem alteram o DAS |
 | B4 | Feito: simulador com cenários de cadastro e de faturamento, faixas e alertas ao sublimite; o ICMS acima do sublimite não é calculado |
 | A6 | Alternativa mínima concluída: política central de arredondamento e rateio em centavos. Estado legado em reais, sem alegar migração integral de produção |
-| A15, B5, B7, D7 | Em implementação |
+| A15, B5, B7 | Feitos; filtros de período/turno, conciliação auditável e simulador de preços isolado |
+| B1/A14 | Feito no protótipo v10.17: guarda local valida chave, parcelas e vencimentos antes de mutar; preserva vencimento no B8; sugestões NCM/CEST são explícitas, identificam a linha, bloqueiam conflito e aparecem também na revisão B3. Associação direta exige nome de item normalizado único; divergências ou nomes duplicados precisam de associação manual. IDs de ação são internos e não incorporam campos externos do XML. NCM/CEST só mudam por ação; CFOP/CSOSN de saída permanecem intocados. Validar regras e vínculo em XMLs reais com contador continua pendente. |
+| D7 | Ajustes e verificações Chromium/emulação touch anteriores mantêm a versão de suas evidências (tablet768×1024 e PDV1024×768); a medição histórica de40px não certifica todos os controles do HTML atual. Revisão renderizada atual, dispositivos físicos e ensaio conduzido pelo apresentador continuam pendentes. |
+| D6/E2–E7 | Minuta de investidor em docs/pacote-investidor-hipoteses.md e deck editável de 9 slides em material-investidor/Fecho_ERP_pitch_investidor_v1.pptx; preço, prazos e métricas marcados como hipótese, sem alegar validação |
 | N2, N3, E1 e E5 reais | Roadmap após captação, conforme escopo esclarecido pelo usuário |
 | B6 | Feito: pacote ZIP genérico com índice, orientações, diário, plano, balancete, duas DREs, DAS e segregação, origens do faturamento e relação de NFC-e; integração com sistemas contábeis é roadmap |
 
@@ -211,3 +217,9 @@ Este documento é uma análise técnica e de produto, não parecer jurídico nem
 - NFC-e e vendas sem nota são instantâneos de todo o cenário, independentes da competência. Os registros não possuem data completa confiável para filtragem mensal. Chaves existentes são preservadas, sem gerar novos XML ou autorizações durante a exportação.
 - A prévia identifica competência aberta, eventos pendentes, desbalanceamento, contas fora do plano, notas pendentes e cadastro incompleto. Exportar não contabiliza nem fecha o mês.
 - Layout CSV genérico UTF-8, separado por ponto e vírgula, decimal vírgula; sem SPED ou integração homologada. ZIP local sem bibliotecas externas.
+
+### Demonstração de Caixa e Conferência — etapa 3
+
+Na tela Caixa, explique o turno e a composição do fundo de R$ 150. Em “Passar o caixa”, conte R$ 140 e retenha R$ 100; a revisão apresenta falta de R$ 10 e recolhimento de R$ 40. Justifique e confirme. Assuma com Renata, conte R$ 100 e marque ciência: as três comandas continuam, identificadas pelo turno de origem. É uma passagem demonstrativa, sem fechamento oficial ou transmissão.
+
+Na Conferência, selecione um fechamento e informe evidências por meio. A decisão de apuração tem motivo e confirmação próprios. A prévia de correção demonstra os efeitos na referência de conferência; original, motivo e estorno continuam consultáveis. A correção não refaz venda, extrato, razão ou gaveta ativa. Mais detalhes em `docs/caixa-ux-2026-10-23.md`.

@@ -1,4 +1,6 @@
-> Nota de versão — 21/10/2026: referência original preservada abaixo. Esta especificação descreve produção e versões anteriores do protótipo. O desenvolvimento atual é exclusivamente a demonstração para investidores; o estado verificável e os limites estão no apêndice final.
+> Atualização de 28/10/2026: o objetivo aprovado passou a ser o piloto operacional de uma unidade, com autoridade local e emissão/pagamentos externos. A implementação separada está em `mvp/`. O ADR-021 (`docs/adr/021-operacao-local.md`) substitui as decisões indicadas de topologia, identidade e escopo inicial. Os aceites de campo estão em `docs/mvp-backlog.md`; não foram concluídos por testes automatizados.
+
+> Nota histórica de versão — 21/10/2026: referência original preservada abaixo. Esta especificação descreve produção e versões anteriores do protótipo. Naquela etapa, o desenvolvimento era exclusivamente a demonstração para investidores; os registros do apêndice mantêm seus limites e datas.
 
 # Fechô ERP — Documentação técnica para desenvolvimento
 
@@ -249,8 +251,8 @@ Leitura: os casos de uso UC03 (fechar conta) e UC04 (emitir NFC-e) concentram o 
 | --- | --- |
 | Atores | Cozinha, Bar |
 | Pré-condições | Existe pedido de produção na praça do operador |
-| Fluxo principal | 1. Sistema exibe a fila da praça ordenada por tempo de espera, com mesa, itens e observações. 2. Operador inicia o preparo e o sistema registra a hora de início. 3. Operador marca pronto e o sistema registra a hora de conclusão. 4. Painel de TV e tablet do garçom mostram o pedido como pronto. 5. Garçom retira e o pedido sai da fila. |
-| Fluxos alternativos | A1. Tempo total acima de 15 minutos: card destacado como atrasado. A2. Cancelamento autorizado: pedido some da fila com aviso. A3. Perda de conexão: KDS mostra aviso e retoma a fila ao reconectar sem duplicar pedidos. |
+| Fluxo principal | 1. Sistema exibe a fila da praça ordenada por tempo de espera, com mesa, itens e observações. 2. Operador inicia o preparo e o sistema registra a hora de início. 3. Operador marca pronto e o sistema registra a hora de conclusão. 4. Painel de TV e tablet do garçom mostram o pedido como pronto. 5. Garçom ou Gerente confere mesa/comanda/ticket e confirma a entrega; o pedido sai da fila e permanece no histórico. |
+| Fluxos alternativos | A1. Tempo total atinge o prazo configurado para a praça (padrão 15 minutos): card destacado como atrasado. A1b. Entrega marcada por engano: Gerente corrige com motivo e devolve o ticket a Pronto, sem nova baixa ou medição. A2. Cancelamento autorizado: pedido some da fila com aviso. A3. Perda de conexão: KDS mostra aviso e retoma a fila ao reconectar sem duplicar pedidos. |
 | Pós-condições | Tempos de preparo gravados para o relatório de desempenho da cozinha (REL-15) |
 | Regras | Meta de 15 minutos parametrizável por praça |
 
@@ -789,14 +791,15 @@ stateDiagram-v2
   [*] --> Novo : enviar à cozinha ou bar
   Novo --> EmPreparo : iniciar preparo
   EmPreparo --> Pronto : marcar pronto
-  Pronto --> Entregue : retirar no passe
+  Pronto --> Entregue : confirmar entrega
+  Entregue --> Pronto : corrigir com motivo (Gerente)
   Novo --> Cancelado : cancelamento autorizado
   EmPreparo --> Cancelado : cancelamento autorizado
   Entregue --> [*]
   Cancelado --> [*]
   note right of EmPreparo
     Alerta de atraso quando o tempo
-    total passa da meta de 15 min
+    total atinge o prazo da praça
   end note
 ```
 
@@ -1323,7 +1326,7 @@ Referência de trabalho em 21/10/2026. A documentação técnica original está 
 
 | Área | Estado verificável no protótipo | Alvo posterior / pendência |
 | --- | --- | --- |
-| Empresa (A1/A2) | Cadastro do Gerente; DV de CNPJ numérico e alfanumérico; dados em relatórios e ZIP | Consulta cadastral e validação oficial de IE/IBGE |
+| Empresa (A1/A2) | Cadastro do Gerente; DV de CNPJ numérico e alfanumérico; formulário legado de cliente valida o DV do CPF; dados em relatórios e ZIP | Consulta cadastral e validação oficial de IE/IBGE |
 | Dinheiro (A6) | Money centraliza centavos, arredondamento e rateio; preço unitário canônico em centavos | Estado legado em reais por compatibilidade; migração integral do domínio conforme ADR-08 na produção. Rateio já entrega o resto ao maior item |
 | Receita e DAS (A3/A4/A10) | Gorjeta fora da receita; descontos distribuídos; provisão usa segregação no momento da contabilização | Apuração oficial e ajuste mensal após revisão do contador; lançamentos já contabilizados não são reescritos por simulações |
 | Histórico de venda | Preço/custo capturados no cenário; alterações posteriores não mudam vendas anteriores | Evidência de piloto com documentos reais; snapshots legados capturados na migração do cenário |
@@ -1331,18 +1334,23 @@ Referência de trabalho em 21/10/2026. A documentação técnica original está 
 | Fornecedor em dinheiro (A13) | Baixa da gaveta e crédito em Caixa; novo clique não paga outra vez | Conciliação bancária real |
 | Contabilidade | Plano, diário, saldos anteriores, balancete, estorno e eventos pendentes; retry de CMV/imposto independente | Fechamento oficial, revisão do plano e cobertura completa dos modelos LC da especificação de produção |
 | Pacote do contador (B6) | ZIP genérico com 13 arquivos no mês corrente; 9 na competência anterior | Integração homologada com software contábil, SPED, apuração histórica |
-| Roteiro (D5) | 13 passos com duração estimada de 9 minutos, incluindo troca de turno e ZIP | Ensaio integral de três rodadas ainda pendente |
-| Conciliação (B5) | Percentuais editáveis, extrato simulado e liquidação básica | Em implementação: justificativa, tarifa cobrada, exceções e ajuste contábil |
-| Cardápio (B7) | Matriz de popularidade e margem | Simulador de preço/margem pendente |
-| Caixa 30 dias (B8) | Resumo projetado antigo | Calendário por vencimento, sem duplicar liquidações, pendente |
-| CMV (B9) | Consumo real/teórico disponível | Uniformizar limiar de 5% e causas ligadas a evidência |
-| Fiado (B10) | Saldo, limite, recebimento e pontos | Títulos com vencimento, aging e risco pendentes |
-| Relatórios (A15) | 18 relatórios, CSV e impressão | Período/turno com dados corretamente datados; distinguir relatórios de posição |
-| XML de compra (B1/A14) | Importação local, estoque, custo e conta a pagar | Validar emitente/chave e sugestão fiscal do produto em revisão |
-| NFC-e N1 | XML e DANFE ilustrativos, sem assinatura/SEFAZ; guarda de CNPJ/UF suportados | Endurecer regras locais e totais; N2/N3 e validade fiscal são roadmap |
-| Interface (D7/D8) | Temas e atalhos existentes; testes locais das novas regras | Verificação final em tablet/PDV, teclado, estados vazios e roteiro completo |
-| Material investidor (E) | Roteiro e limites documentados | Cenários comerciais, comparação com fontes e uso dos recursos a preparar como hipóteses |
+| Roteiro (D5) | 13 passos, duração estimada de 9 minutos; três passagens completas automatizadas no Chromium executaram turno, venda/NFC-e, conciliação, importação XML, cenário fiscal, simulador e download do pacote; sem erro de JavaScript | Ensaio conduzido por apresentador com investidor e teste em tablet/PDV físico |
+| Conciliação (B5) | Vínculo por venda/meio/valor, justificativa, tarifa real, LC-09, idempotência e trilha; legado corrigível | Integração PagBank real e importação de extratos de produção |
+| App do Cliente (23/10) | Catálogo com busca/categorias; detalhes; sacola editável; observações; lotes de cozinha por ID; conta e pagamento PIX demonstrativo transacional; insumos compartilhados com PDV; encerramento externo e nova comanda | Backend/sessão autorizada por mesa, sincronização e PIX real; inspeção visual desta nova tela pendente por restrição de acesso file://. Ver docs/app-cliente-ux-2026-10-23.md |
+| Cardápio (B7) | Matriz histórica de popularidade/margem e simulador isolado de preço, volume, taxas e contribuição; aplicação explícita preserva histórico | Elasticidade e despesas fixas por produto não modeladas |
+| Caixa 30 dias (B8) | Calendário de eventos abertos/datados a partir da gaveta; liquidações, duplicidades e dados sem data excluídos com motivo | Saldo bancário integrado e calendário financeiro real |
+| CMV (B9) | Alerta acima de 5%; perdas e contagens vinculadas como evidência, hipótese marcada como investigação | Inventários em duas fronteiras para análise histórica por intervalo |
+| Fiado (B10) | Títulos para novos fiados, vencimento demonstrativo de 14 dias, baixa parcial por antiguidade, aging/risco; saldo inicial sem data continua desconhecido | Política real de crédito, cobrança e migração de histórico |
+| Relatórios (A15) | 18 relatórios, consultas por natureza/período/turno, CSV e impressão; posição e competência explícitas | Registros legados sem data completa continuam identificados como desconhecidos |
+| XML de compra (B1) / saúde fiscal (B3) / segregação (A14) | Importação local valida chave/DV, CNPJ, modelo, número, valores por item (quantidade × custo), soma dos itens, componentes reconhecidos do total, duplicatas/parcelas e repetição antes de mutar; preserva vencimento no contas a pagar/B8; evidência de entrada aparece na revisão B3 e no Fiscal; associação direta exige nome normalizado único, IDs da ação não usam campos externos do XML e conflitos/duplicidades bloqueiam aplicação; CFOP/CSOSN de entrada não substituem os de saída nem mudam o DAS automaticamente | Importador demonstrado com CNPJ numérico; componentes não reconhecidos não importam e exigem revisão; nomes diferentes ou duplicados exigem associação manual; validar regras e vínculo com XMLs reais e contador; validar segregação de saída e tratamento de ST com parecer profissional |
+| NFC-e N1 | XML local demonstrativo para mercadorias; chave numérica de 44 dígitos com DV calculado; desconto e pagamentos separados, snapshots, bloqueios locais e serviço puro separado; sem assinatura/SEFAZ | XMLDSig, validação XSD, transmissão/retorno SEFAZ, N2/N3 e validade fiscal são roadmap; chave correta não significa documento autorizado |
+| Interface (D7/D8) | Atalhos F2/F4/F8 preservados; layout adaptável, toque e foco visível; Verificação histórica de 44 telas sem erro no Chromium headless em desktop/celular, anterior aos redesenhos do App do Cliente e do PDV; emulação touch em tablet retrato (768×1024) e PDV paisagem (1024×768) sem alvos abaixo de 40 px, sem overflow horizontal da página e com tabelas roláveis localmente; três roteiros automatizados completos sem erro | Dispositivos físicos e avaliação conduzida por apresentador/investidor ainda pendentes; JSDOM permanece teste complementar |
+| Material investidor (D6/E2–E7) | Tela Protótipo × alvo, minuta e deck editável de 9 slides com comparação pública, modelo de receita, prazos/custeio por fórmula, riscos e métricas explicitamente hipotéticas | Testar preço e posicionamento em entrevistas; substituir prazos/custos e métricas por evidência; E1/E5 externos ainda faltam |
 | Produção | Não implementada nesta fase | Backend, banco, multiusuário, autorização, integrações reais, retenção e observabilidade |
+
+| PDV (23/10) | Mapa e catálogo separados; comanda ativa; busca/código/EAN, quantidades e notas por envio; transferência e cancelamento coerentes com KDS; enviados protegidos; recebimento misto vinculado à cobrança, com rollback e integração ao cliente, caixa, fiado, fiscal e contabilidade | Validação visual real do redesenho, equipamentos físicos, cancelamento parcial de enviados, perdas e backend/autorização de produção |
+
+| Cozinha/KDS e TV (23/10) | Tickets e lotes identificáveis, relógios separados, filtro/prazo por praça, estado/versão, confirmação e correção de entrega com histórico; integração Cliente/PDV; TV oculta dados operacionais; SLA alinhado às medições | Conferência visual final aprovada para demonstração (desktop, celular, tablet, TV e diálogos); equipamento físico, produção multiusuário e autenticação reais seguem para a etapa real. Ver docs/kds-ux-2026-10-23.md |
 
 ## Fontes e decisões
 
@@ -1351,3 +1359,9 @@ Referência de trabalho em 21/10/2026. A documentação técnica original está 
 - Parecer contábil, piloto real, certificado, CSC e credenciamento não foram fornecidos e não serão simulados como entregues.
 
 - Alinhamentos após recebimento da referência: LC-23 cria Salários/Encargos a partir da gorjeta; LC-24 separa comissão em 3.3.09; datas operacionais seguem abertura do turno em America/Sao_Paulo. O recebível de marketplace usa subconta 1.1.01.04 na demonstração.
+
+## Caixa e Conferência — etapa 3, 23/10/2026
+
+Resumo por turno/operador/data operacional; gaveta separada de vendas, recebimentos e eletrônico a conferir. Contagem cega, revisão, diferença justificada, fundo retido e abertura com ciência das comandas; encerramento de dia tem decisão distinta. A passagem preserva comandas e produção. Conferência tem fila, evidências por meio, decisão de apuração, prévia de correção e estorno com motivo. Original e revisão aparecem separados no relatório; a correção não reescreve venda, razão, extrato ou gaveta ativa.
+
+Implementação em `src/cash-operations.js/css`, integração com PDV/MOV/fiado/relatórios e 30 regressões específicas. Renders desktop/celular claro/escuro, 320 px e tablet foram inspecionados; juiz independente aprovou as tarefas sem blocker/major. Perfil é guarda demonstrativa local; evidências são declaradas, sem acesso automático a extrato. Documentação e limites: `docs/caixa-ux-2026-10-23.md`.

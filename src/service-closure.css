@@ -1,0 +1,7 @@
+.service-closure{line-height:1.5;overflow-wrap:anywhere;max-width:1100px}
+.service-closure label{display:block;margin:12px 0}
+.service-closure input{width:100%;min-height:44px;font:inherit}
+.service-closure input[type=checkbox]{width:24px;vertical-align:middle;margin:10px}
+.service-closure .btn{min-height:44px;white-space:normal;margin:4px 4px 4px 0}
+.service-closure [role=alert]{padding:10px;border-left:3px solid var(--er);color:var(--er)}
+@media(max-width:600px){.service-closure .btn{width:100%;margin:6px 0}}

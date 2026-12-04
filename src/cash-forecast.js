@@ -1,13 +1,15 @@
 /* B8: calendário de 30 dias. Só agenda evento aberto com data conhecida. */
 (()=>{
- const round=v=>Money.round(v),sum=v=>Money.sum(v),iso=()=>Sales.today(),add=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)},valid=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
+ const round=v=>Money.round(v),sum=v=>Money.sum(v),iso=()=>Sales.today(),add=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)},valid=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v||'')))return false;const d=new Date(v+'T12:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===v};
  function event(date,value,kind,label,source){return{date,value:round(value),kind,label,source}}
  function build(start=iso(),days=30){
   if(!valid(start)||!Number.isInteger(days)||days<1||days>366)throw Error('Período de projeção inválido');
   const end=add(start,days-1),events=[],excluded=[];
   // A gaveta é saldo de abertura observado; saldos bancários não são inferidos.
+  for(const s of S.SL||[])if(s.src==='Delivery'&&s.receivable&&!s.receivable.settlement)excluded.push({source:'Delivery',label:'Pedido '+(s.deliveryId||s.id)+' · '+(s.channel||s.receivable.channel||'canal'),reason:'repasse do canal não confirmado; sem data de liquidação, fora da disponibilidade projetada'});
   for(const r of S.CO||[]){
-   if(r.st==='excluido'||r.liq||(window.RECON&&RECON.isBooked(r)))continue;
+   if(r.st==='excluido'||(window.RECON&&RECON.isBooked(r)))continue;
+   if(r.liq){excluded.push({source:'Conciliação',label:r.n,reason:'marcação legada de liquidado sem contrapartida contábil comprovada'});continue}
    if(r.st!=='ok'){excluded.push({source:'Conciliação',label:r.n,reason:'evento não conciliado'});continue}
    const date=r.expectedDate||r.date;if(!valid(date)){excluded.push({source:'Conciliação',label:r.n,reason:'sem data de liquidação'});continue}
    if(date<start||date>end)continue;if(r.fee==null){excluded.push({source:'Conciliação',label:r.n,reason:'tarifa real ainda não conferida'});continue}
@@ -17,7 +19,7 @@
    if(c.pg)continue;const date=c.dueDate;if(!valid(date)){excluded.push({source:'Contas a pagar',label:c.d,reason:'vencimento sem ano/data ISO'});continue}if(date<start||date>end)continue;events.push(event(date,-c.v,'out','Fornecedor: '+c.d,'contas a pagar'));
   }
   if(window.Fiado)for(const c of S.CL||[])for(const t of Fiado.titles(c.id)){
-   if(!(t.open>0))continue;if(!valid(t.dueDate)){excluded.push({source:'Fiado',label:c.n,reason:'saldo sem vencimento'});continue}if(t.dueDate<start||t.dueDate>end)continue;events.push(event(t.dueDate,t.open,'in','Fiado: '+c.n,'fiado'));
+   if(!(t.open>0))continue;if(!valid(t.dueDate)){excluded.push({source:'Fiado',label:c.n+' · '+t.id,reason:t.dueDate?'vencimento inválido':'saldo sem vencimento'});continue}if(t.dueDate<start){excluded.push({source:'Fiado',label:c.n+' · '+t.id,reason:'título vencido; sem nova data de recebimento confirmada'});continue}if(t.dueDate>end)continue;events.push(event(t.dueDate,t.open,'in','Fiado: '+c.n,'fiado'));
   }
   const rows=[];let balance=round(S.din||0);for(let i=0;i<days;i++){const date=add(start,i),dayEvents=events.filter(e=>e.date===date),incoming=sum(dayEvents.filter(e=>e.value>0).map(e=>e.value)),outgoing=sum(dayEvents.filter(e=>e.value<0).map(e=>-e.value));balance=sum([balance,incoming,-outgoing]);rows.push({date,incoming,outgoing,balance,events:dayEvents})}
   return{start,end,openingCash:round(S.din||0),events,excluded,rows,ending:balance,incoming:sum(events.filter(e=>e.value>0).map(e=>e.value)),outgoing:sum(events.filter(e=>e.value<0).map(e=>-e.value))};

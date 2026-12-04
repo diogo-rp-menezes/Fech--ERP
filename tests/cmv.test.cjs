@@ -17,7 +17,7 @@ test('CMV distingue evidência vinculada de hipótese e não altera estoque',()=
  assert(!/NaN|Infinity/.test(a.run('V.cmv()')));
 }finally{a.close()}});
 test('inventário preserva contagem anterior e nova como evidência',()=>{const a=app();try{
- a.run("go('inv');document.getElementById('iv_1').value=P(1).s-2;ivApply()");
+ a.run("P(1).s=5;go('inv');document.getElementById('iv_1').value=3;ivApply();document.getElementById('stock-count-reason').value='Duas unidades ausentes na contagem física';StockOperations.confirmInventory()");
  const e=a.run('S.inventoryEvidence[0]');
  assert.equal(e.before-e.after,2);
  assert(a.run('CMV.row(1).evidence').some(x=>x.includes('Contagem')));

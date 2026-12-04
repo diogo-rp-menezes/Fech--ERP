@@ -12,3 +12,8 @@ test('recebimento parcial baixa vencimento mais antigo, conserva centavos e regi
  assert.throws(()=>a.w.Fiado.receive(30,999,'din'),/maior/);
 }finally{a.close()}});
 test('cenário vazio não gera NaN no painel de fiado',()=>{const a=app();try{a.run('S.CL=[];S.FI=[]');const v=a.run('V.fiado()');assert(!/NaN|Infinity/.test(v));}finally{a.close()}});
+test('cadastro legado de cliente rejeita CPF inválido e aceita dígitos válidos',()=>{const a=app();try{
+ const before=a.run('S.CL.length');a.w.cli();a.w.document.querySelector('#f_n').value='Cliente de teste';a.w.document.querySelector('#f_cpf').value='00000000000';a.w.saveF();
+ assert.equal(a.run('S.CL.length'),before);assert.equal(a.w.document.querySelector('#mod').style.display,'flex');
+ a.w.document.querySelector('#f_cpf').value='12345678909';a.w.saveF();assert.equal(a.run('S.CL.length'),before+1);assert(a.run("S.CL.some(c=>c.cpf==='123.456.789-09')"));
+}finally{a.close()}});

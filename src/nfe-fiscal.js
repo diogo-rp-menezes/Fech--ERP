@@ -1,0 +1,39 @@
+/* B1/A14: guarda local da NF-e de compra e sugestão fiscal revisável. */
+(()=>{
+ const digits=v=>String(v||'').replace(/\D/g,''),round=v=>Money.round(v);
+ function isoDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||'')))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s}
+ function keyValid(key){const d=digits(key);if(d.length!==44)return false;let sum=0,w=2;for(let i=42;i>=0;i--){sum+=+d[i]*w;w=w===9?2:w+1}const mod=sum%11,dv=mod<2?0:11-mod;return dv===+d[43]}
+ function valid(n){
+  if(!n||!keyValid(n.chave))return 'Chave de acesso inválida (44 dígitos com DV)';
+  if(!EMP.cnpjValid(n.em?.cnpj||''))return 'CNPJ do emitente inválido';
+  const key=digits(n.chave),cnpj=digits(n.em.cnpj),number=String(n.nNF||'');
+  if(key.slice(6,20)!==cnpj||key.slice(20,22)!=='55'||key.slice(25,34)!==number.padStart(9,'0'))return 'Chave não corresponde ao CNPJ, modelo 55 ou número desta NF-e';
+  if(!/^\d+$/.test(number)||number.length>9)return 'Número da NF-e inválido';
+  if(!Array.isArray(n.it)||!n.it.length)return 'NF-e sem itens';
+  if(n.it.some(i=>!(i.q>0)||!(i.u>=0)||digits(i.ncm).length!==8||digits(i.cfop).length!==4||!(i.taxCode||i.csosn||i.cst)))return 'Item com quantidade, custo, NCM, CFOP ou CST/CSOSN ausente';
+  if(!(n.vNF>0)||!Number.isFinite(n.vNF))return 'Total da NF-e inválido';
+  if(n.it.some(i=>round(i.q*i.u)!==round(i.v)))return 'Valor de item diverge de quantidade × custo unitário; revise a NF-e antes de importar';
+  const itemTotal=round(n.it.reduce((s,i)=>s+i.v,0)),parts=n.totals||{},declared=round(parts.hasVProd?parts.vProd:itemTotal);
+  if(itemTotal!==declared)return 'Soma dos itens diverge do total vProd da NF-e';
+  const expected=round(declared-(parts.vDesc||0)+(parts.vFrete||0)+(parts.vSeg||0)+(parts.vOutro||0)+(parts.vII||0)+(parts.vIPI||0)+(parts.vIPIDevol||0)+(parts.vST||0)+(parts.vFCPST||0));
+  if(expected!==round(n.vNF))return 'Total da NF-e não fecha com itens e componentes reconhecidos; requer revisão manual antes de importar';
+  if(n.dup?.length){if(n.dup.some(d=>!Number.isFinite(d.v)||d.v<=0||(d.vc!=='—'&&!isoDate(d.due))))return 'Duplicata com valor ou vencimento inválido';if(round(n.dup.reduce((s,d)=>s+d.v,0))!==round(n.vNF))return 'Soma das duplicatas diverge do total da NF-e'}
+  if((S.NFI||[]).includes(n.chave))return 'XML já importado';return '';
+ }
+ function candidates(item){const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');return (S.P||[]).filter(p=>norm(p.n)===norm(item.n));}
+ function suggest(n){const all=[],key=digits(n.chave).slice(0,44);for(const [index,item] of (n.it||[]).entries()){const matches=candidates(item);for(const product of matches){const pid=digits(product.id);if(!pid)continue;all.push({id:'SUG-'+key+'-'+index+'-'+pid,productId:product.id,sourceLine:index,key:n.chave,line:item.line,item:item.n,ncm:digits(item.ncm),cest:digits(item.cest),cfop:digits(item.cfop),csosn:String(item.csosn||''),cst:String(item.cst||''),taxCode:String(item.taxCode||item.csosn||item.cst||''),st:!!item.st,matchAmbiguous:matches.length>1,status:'pending'});}}const groups=new Map();for(const row of all){if(!groups.has(row.productId))groups.set(row.productId,[]);groups.get(row.productId).push(row)}for(const group of groups.values())if(new Set(group.map(x=>x.ncm+'|'+x.cest)).size>1)for(const row of group)row.ambiguous=true;S.FiscalSuggestions=S.FiscalSuggestions||[];for(const row of all)if(!S.FiscalSuggestions.some(x=>x.id===row.id))S.FiscalSuggestions.push(row);return all}
+ function apply(id){const row=(S.FiscalSuggestions||[]).find(x=>x.id===id);if(!row||row.status!=='pending')throw Error('Sugestão fiscal não encontrada ou já tratada');if(row.matchAmbiguous)throw Error('Mais de um produto corresponde ao nome; faça a associação manual');if(row.ambiguous)throw Error('Linhas desta NF-e divergem para o mesmo produto; revise o cadastro manualmente');const p=P(row.productId);if(!p)throw Error('Produto vendido não encontrado');const f=S.FX[p.id]||(S.FX[p.id]={});Object.assign(f,{ncm:row.ncm,cest:row.cest||f.cest||''});row.status='applied';row.appliedAt=new Date().toISOString();row.note='NCM/CEST atualizados para revisão; CFOP e CSOSN de saída preservados. Dados da NF-e descrevem a entrada do fornecedor.';log('Sugestão NCM/CEST da NF-e '+row.key+' aplicada para revisão em '+p.n);return row}
+ function dismiss(id,reason){const row=(S.FiscalSuggestions||[]).find(x=>x.id===id);if(!row||row.status!=='pending')throw Error('Sugestão fiscal não encontrada ou já tratada');if(String(reason||'').trim().length<10)throw Error('Explique a rejeição com ao menos 10 caracteres');row.status='dismissed';row.reason=String(reason).trim();return row}
+ const apply0=window.nfeApply;window.nfeApply=function(){const n=window._nfe,msg=valid(n);if(msg)return toast(msg,1);const result=apply0.apply(this,arguments);suggest(n);return result};
+ window.NFEFiscal={valid,keyValid,candidates,suggest,apply,dismiss};
+ function decide(action,id,...args){
+  if(!['Gerente','Contador'].includes(S.role))throw Error('Somente Gerente ou Contador pode decidir a classificação fiscal.');
+  const copy=value=>JSON.parse(JSON.stringify(value)),before={FX:copy(S.FX),FiscalSuggestions:copy(S.FiscalSuggestions),AUD:copy(S.AUD)};
+  try{const pending=S.FiscalSuggestions.find(row=>row.id===id),old=copy(S.FX[pending?.productId]||{}),name=pending?.productName||pending?.item||P(pending?.productId)?.n,result=action(id,...args);result.before=old;result.after=copy(S.FX[result.productId]||{});result.productName=name;result.by=S.role;result.decidedAt=new Date().toISOString();if(action===dismiss)log('Sugestão fiscal '+id+' rejeitada · '+result.reason);return result}catch(e){Object.assign(S,before);throw e}
+ }
+ NFEFiscal.apply=(...args)=>decide(apply,...args);NFEFiscal.dismiss=(...args)=>decide(dismiss,...args);
+ function suggestionCard(rows, title='Evidências de compra a revisar') {if(window.FiscalJourney)return FiscalJourney.suggestions(rows,title);return `<div class="card"><h3>${title}</h3>${rows.length?`<p><small>Referência da entrada do fornecedor. Aplique apenas após conferir se corresponde ao produto vendido. Isso atualiza NCM/CEST no cadastro para revisão; não copia CFOP/CSOSN de entrada para a saída nem recalcula o DAS automaticamente.</small></p><div style="overflow:auto"><table><tr><th>Produto<th>NF-e / item<th>NCM<th>CEST<th>CFOP / CST/CSOSN de entrada<th>Ação</tr>${rows.map(x=>`<tr><td>${esc(P(x.productId)?.n||'Produto removido')}<td>${esc(x.key)}<br><small>Linha ${esc(x.line)} · ${esc(x.item)}</small>${x.matchAmbiguous?'<br><span class="tag wn">Nome corresponde a mais de um cadastro: associação manual</span>':x.ambiguous?'<br><span class="tag wn">Classificações conflitantes: revisão manual</span>':''}<td>${esc(x.ncm)}<td>${esc(x.cest||'—')}<td>${esc(x.cfop)} / ${esc(x.taxCode)}${x.st?' · ST retido na entrada':''}<td>${x.ambiguous||x.matchAmbiguous?'<span class="wn">Não aplicar automaticamente</span>':`<button class="btn sm" onclick="try{NFEFiscal.apply('${x.id}');render()}catch(e){toast(e.message,1)}">Aplicar NCM/CEST</button>`} <button class="btn sm s" onclick="let r=prompt('Motivo da rejeição (mín. 10 caracteres)');try{if(r)NFEFiscal.dismiss('${x.id}',r);render()}catch(e){toast(e.message,1)}">Rejeitar</button></tr>`).join('')}</table></div></div>`:`<p><small>Não há evidências pendentes. O histórico das decisões permanece na tela de Fiscal.</small></p>`}</div>`}
+ const fiscal0=V.fiscal;V.fiscal=function(){const rows=(S.FiscalSuggestions||[]).filter(x=>x.status==='pending');return fiscal0.call(this)+suggestionCard(rows,'Sugestões NCM/CEST da NF-e de compra')};
+ NFEFiscal.suggestionsView=suggestionCard;
+ const saude0=V.saude;V.saude=function(){const html=saude0.apply(this,arguments),rows=(S.FiscalSuggestions||[]).filter(x=>x.status==='pending');return html+suggestionCard(rows)};
+})();

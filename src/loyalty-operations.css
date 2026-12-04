@@ -1,0 +1,4 @@
+.loyalty-app { line-height:1.6; overflow-wrap:anywhere; }
+.loyalty-app .btn { min-height:44px; white-space:normal; margin:4px 4px 4px 0; }
+.loyalty-app [hidden] { display:none!important; }
+.loyalty-app [role=alert]:not([hidden]) { border-left:4px solid var(--er); background:var(--hd); padding:12px; }

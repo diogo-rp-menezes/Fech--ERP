@@ -6,7 +6,7 @@ window.CMV=(()=>{
   return {theoretical,actual,delta,percent,alert:theoretical===0?actual>0:delta>theoretical*.05};
  }
  function productForLoss(loss){
-  if(loss.tp==='I') return S.P.find(p=>p.id===loss.ref)||null;
+  if(loss.tp==='I') return null; // IDs de insumo e produto pertencem a cadastros distintos.
   const f=(S.FT||[]).find(x=>x.id===loss.ref);
   return f&&S.P.find(p=>p.id===f.prod)||null;
  }
@@ -18,6 +18,10 @@ window.CMV=(()=>{
   }
   for(const e of S.inventoryEvidence||[]){
    if(e.productId===productId)out.push('Contagem: '+e.before+' → '+e.after+' un. · '+e.date);
+  }
+  for(const o of S.DL||[]){
+   const i=o.st==='Cancelado'&&o.cancellation?.items.find(i=>i.id===productId&&i.lossQty>0);
+   if(i)out.push('Delivery #'+o.id+' cancelado: '+i.lossQty+' perdido(s) · custo capturado '+R(i.lossValue));
   }
   return out;
  }

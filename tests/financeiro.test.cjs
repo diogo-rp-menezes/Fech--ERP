@@ -36,7 +36,7 @@ test('reset mantém a semente contabilizada e captura o estado final dos módulo
 });
 test('delivery registra comissão e recebível líquido sem duplicidade',()=>{
  const a=app();try{
-  a.run("dvAdv(7001);dvAdv(7001);dvAdv(7001)");
+  a.run("dvAdv(7001,'Novo');S.K.filter(k=>k.deliveryId===7001).forEach(k=>{KDS.advance(k.id,0,KDS.token(k));KDS.advance(k.id,1,KDS.token(k))});dvAdv(7001,'Preparo');dvAdv(7001,'Saiu')");
   const fee=a.run('S.DL.find(x=>x.id==7001).fee'),before=a.run('fin().tx');
   a.run('CX.sync()');
   assert.equal(a.run("S.LC.find(l=>l.id==S.cz['COM:DL-7001']).lin.find(x=>x.c=='3.3.09').v"),a.w.Money.round(fee));
@@ -70,9 +70,9 @@ test('recebimento divergente permanece como evento pendente',()=>{
  }finally{a.close()}
 });
 test('rateio usa serviço efetivo e conserva centavos, sem repetir fechamento',()=>{
- const a=app();try{fixture(a,{id:'TIP',it:[[2,1]],d:0,sv:1,pay:{din:17.60,pix:0,cartao:0,fiado:0}});
+ const a=app();try{fixture(a,{id:'TIP',date:a.run('Sales.today()'),it:[[2,1]],d:0,sv:1,pay:{din:17.60,pix:0,cartao:0,fiado:0}});
   assert.equal(a.run('rtCalc().base'),1.6);assert.equal(a.run('Money.sum(rtCalc().rows.map(r=>r.v))'),a.run('rtCalc().dist'));
-  a.run('rtClose()');const count=a.run('S.RT.H.length');assert.equal(a.run('rtCalc().base'),0);a.run('rtClose()');assert.equal(a.run('S.RT.H.length'),count);
+  assert(a.w.rtClose());assert(a.w.Rateio.confirm());const count=a.run('S.RT.H.length');assert.equal(a.run('rtCalc().base'),0);a.run('rtClose()');assert.equal(a.run('S.RT.H.length'),count);
   assert.equal(a.run("S.LC.find(l=>l.or=='Rateio de gorjeta').lin.find(x=>x.c=='2.1.03.02').v"),.32);
  }finally{a.close()}
 });

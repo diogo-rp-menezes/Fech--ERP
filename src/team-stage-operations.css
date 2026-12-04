@@ -1,0 +1,7 @@
+.complement-app{max-width:1100px;line-height:1.5;overflow-wrap:anywhere}
+.complement-app label{display:block;margin:12px 0}
+.complement-app input,.complement-app select{width:100%;max-width:100%;min-height:44px;font:inherit}
+.complement-app .btn{min-height:44px;white-space:normal;margin:4px 4px 4px 0}
+.complement-app [role=alert]{color:var(--bad);border-left:3px solid currentColor;padding:8px}
+.complement-app article{margin:12px 0}
+@media(max-width:600px){.complement-app .btn{width:100%;margin:6px 0}.complement-app{min-width:0}}

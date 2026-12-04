@@ -1,0 +1,9 @@
+.tip-app{max-width:1150px;line-height:1.5;overflow-wrap:anywhere}
+.tip-app label{display:block;margin:12px 0}
+.tip-app input{min-height:44px;width:100%;font:inherit}
+.tip-app input[type=checkbox]{width:24px;vertical-align:middle;margin:10px}
+.tip-app .btn{min-height:44px;white-space:normal;margin:4px 4px 4px 0}
+.tip-app .tip-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tip-app table{display:block;overflow-x:auto;max-width:100%}
+.tip-app [role=alert]{border-left:3px solid var(--er);padding:10px;color:var(--er)}
+@media(max-width:600px){.tip-app .btn{width:100%;margin:6px 0}.tip-app .tip-fields{grid-template-columns:1fr 1fr}}
