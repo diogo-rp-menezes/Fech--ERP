@@ -17,6 +17,11 @@ import {
   parseNcmSnapshot,
   storeNcmSnapshot,
 } from "../services/ncmCatalog.js";
+import {
+  emitNfceForSale,
+  getIssuerConfig,
+  saveIssuerConfig,
+} from "../fiscal/nfceService.js";
 
 export function registerFiscalOperation(
   app: FastifyInstance,
@@ -115,5 +120,41 @@ export function registerFiscalOperation(
     await fiscalActor(req);
     const { purchaseId } = z.object({ purchaseId: z.uuid() }).parse(req.params);
     return db.transaction((c) => fiscalPurchaseDetail(c, purchaseId));
+  });
+  app.get("/v1/fiscal/issuer", { schema }, async (req) => {
+    await fiscalActor(req);
+    return getIssuerConfig(db.pool);
+  });
+  app.put("/v1/fiscal/issuer", { schema }, async (req) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    ensure(actor.role === "Gerente", "Somente Gerente configura emitente.", 403);
+    return saveIssuerConfig(db.pool, actor, req.body);
+  });
+  app.post("/v1/fiscal/nfce/emit", { schema }, async (req) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    ensure(
+      ["Gerente", "Caixa"].includes(actor.role),
+      "Sem permissão para emitir NFC-e.",
+      403,
+    );
+    const { saleId } = z.strictObject({ saleId: z.uuid() }).parse(req.body);
+    return emitNfceForSale(db, actor, saleId);
+  });
+  app.get("/v1/fiscal/nfce/:saleId", { schema }, async (req) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    ensure(
+      ["Gerente", "Caixa", "Contador"].includes(actor.role),
+      "Sem permissão para consultar NFC-e.",
+      403,
+    );
+    const { saleId } = z.object({ saleId: z.uuid() }).parse(req.params);
+    return (
+      (
+        await db.pool.query(
+          "SELECT id,sale_id,environment,series,number,access_key,status,protocol,cstat,xmotivo,qr_url,created_at,updated_at FROM fiscal_nfce_emissions WHERE sale_id=$1",
+          [saleId],
+        )
+      ).rows[0] ?? null
+    );
   });
 }

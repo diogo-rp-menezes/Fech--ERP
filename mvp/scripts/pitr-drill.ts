@@ -60,6 +60,8 @@ const sourceTables = [
   "fiscal_purchase_line_reviews",
   "fiscal_purchase_receipts",
   "sale_adjustments",
+  "fiscal_issuer_config",
+  "fiscal_nfce_emissions",
   "inventory_counts",
 ];
 const snapshotSQL = (table: string) =>
