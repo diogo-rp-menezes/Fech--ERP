@@ -311,7 +311,8 @@ export function CatalogManagement({
                 {p.stock_control && (
                   <TaskLauncher
                     title={`Estoque · ${p.code} ${p.name}`}
-                    label="Entrada, contagem ou perda"
+                    label="Estoque"
+                    ariaLabel="Entrada, contagem ou perda"
                     className="secondary small"
                     disabled={locked}
                   >
@@ -326,7 +327,8 @@ export function CatalogManagement({
 
                 <TaskLauncher
                   title={`Editar · ${p.code} ${p.name}`}
-                  label="Editar produto"
+                  label="Editar"
+                  ariaLabel="Editar produto"
                   className="secondary small"
                   disabled={locked}
                 >
@@ -344,7 +346,8 @@ export function CatalogManagement({
                   !["servico", "insumo"].includes(p.kind) && (
                     <TaskLauncher
                       title={`Ficha simples · ${p.code} ${p.name}`}
-                      label="Ficha simples por unidade"
+                      label="Ficha"
+                      ariaLabel="Ficha simples por unidade"
                       className="secondary small"
                       disabled={locked}
                     >
@@ -362,9 +365,11 @@ export function CatalogManagement({
                   <button
                     type="button"
                     className="secondary small"
+                    aria-label="Dados fiscais"
+                    title="Dados fiscais"
                     onClick={() => openFiscal(p.id)}
                   >
-                    Dados fiscais
+                    Fiscal
                   </button>
                 )}
               </div>

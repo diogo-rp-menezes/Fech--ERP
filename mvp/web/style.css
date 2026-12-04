@@ -818,6 +818,11 @@ button.customer-choice[aria-pressed="true"] {
   align-items: center;
   gap: 8px 12px;
 }
+.catalog-site-summary button {
+  min-height: 32px;
+  padding: 5px 12px;
+  font-size: 0.85rem;
+}
 .catalog-primary-actions {
   display: flex;
   flex-wrap: wrap;
@@ -870,7 +875,7 @@ button.customer-choice[aria-pressed="true"] {
 .catalog-table-head,
 .catalog-row {
   display: grid;
-  grid-template-columns: minmax(220px, 2.2fr) minmax(130px, 1.1fr) minmax(120px, 1fr) minmax(140px, 1.1fr) auto;
+  grid-template-columns: minmax(200px, 2fr) minmax(120px, 1fr) minmax(120px, 1fr) minmax(130px, 1fr) 230px;
   gap: 12px 16px;
   align-items: center;
 }
@@ -925,9 +930,16 @@ button.customer-choice[aria-pressed="true"] {
 }
 .catalog-cell-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
   gap: 6px;
+}
+.catalog-cell-actions button {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .badge-muted {
   font-size: 0.75rem;

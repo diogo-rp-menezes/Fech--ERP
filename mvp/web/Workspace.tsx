@@ -218,12 +218,14 @@ export function TaskWindow({
 export function TaskLauncher({
   title,
   label = title,
+  ariaLabel,
   children,
   disabled = false,
   className = "secondary",
 }: {
   title: string;
   label?: string;
+  ariaLabel?: string;
   children: ReactNode;
   disabled?: boolean;
   className?: string;
@@ -234,6 +236,8 @@ export function TaskLauncher({
       <button
         type="button"
         className={className}
+        aria-label={ariaLabel}
+        title={ariaLabel}
         disabled={disabled}
         onClick={() => setOpen(true)}
       >
