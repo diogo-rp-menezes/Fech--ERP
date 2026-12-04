@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-04T22:58:11.594Z",
-  "head": "ca590b54c93bfaf5c42a6d633da83623c68eae77",
+  "capturedAt": "2026-12-04T23:10:39.534Z",
+  "head": "65c0c9c80d38e4c22c9ee9ce7cf099d1b95484f7",
   "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
   "files": [
     {
@@ -1370,8 +1370,8 @@
     },
     {
       "file": "mvp/server/controllers/FiscalOperationRoutes.ts",
-      "bytes": 6326,
-      "sha256": "2ac9ebf612d5b80328550dfec56830deff7818d4d515e1eb168038790b6ea6e5"
+      "bytes": 8094,
+      "sha256": "bb8e285b09568b9769690e2e0f4453b4c95fcd1fc5d89a3bc57e1c6bd9622bb5"
     },
     {
       "file": "mvp/server/controllers/InventoryRoutes.ts",
@@ -1390,8 +1390,8 @@
     },
     {
       "file": "mvp/server/fiscal/danfeNfce.ts",
-      "bytes": 6807,
-      "sha256": "cfedc5e8c5c3b37bbc0a75c507f96497b334933a17cac461d74a7f3b93308616"
+      "bytes": 9514,
+      "sha256": "579eab85a47ec972e9646c3a68c2dba4264453b43796a9a75f49d779c0f1a87c"
     },
     {
       "file": "mvp/server/fiscal/nfceService.ts",
@@ -1905,8 +1905,8 @@
     },
     {
       "file": "mvp/web/SaleNfceActions.tsx",
-      "bytes": 2977,
-      "sha256": "f3fb2af8c3d83d00fdf5a43a08f2f5430a9792163d4e2291650afb0cbd40b6e1"
+      "bytes": 10398,
+      "sha256": "34b6e6baeb77ee8572aed6e5c45396e29dfc8cd672d347618e27fd8b718f63e4"
     },
     {
       "file": "mvp/web/TrainingFiscalLab.tsx",
@@ -1945,13 +1945,13 @@
     },
     {
       "file": "mvp/web/main.tsx",
-      "bytes": 48547,
-      "sha256": "6e0fb53f43d767e130706b53b8a2741d2b8b0ed2cefd6b61d07af7d07219391b"
+      "bytes": 50056,
+      "sha256": "f4cf3b8a3519a4d742b9944d7218032a4edda41dce849d6b48d63fc0f2d7f79f"
     },
     {
       "file": "mvp/web/style.css",
-      "bytes": 18368,
-      "sha256": "8d23eee094405106df895f2b1978af03324335247966aeac0f2943b92c00d136"
+      "bytes": 20097,
+      "sha256": "06371faac8935e65436962c7d2f4f57ea2fccfeb18a51a5e11d6890060d52225"
     },
     {
       "file": "mvp/web/tokens.css",
@@ -2655,8 +2655,8 @@
     }
   ],
   "snapshot": {
-    "ref": "refs/fecho/baselines/mvp-20261204T225812934Z",
-    "commit": "3a45da0eac02c107309eaabb053bece17bd7d563",
-    "tree": "ffc8c53f68af97bf5b669345a26cd0efd505d07f"
+    "ref": "refs/fecho/baselines/mvp-20261204T231042473Z",
+    "commit": "466214337d36399933390bc56defb805b481a96b",
+    "tree": "6c1001fb73a5c8dff5fe62e40405d5755f47d3e7"
   }
 }
