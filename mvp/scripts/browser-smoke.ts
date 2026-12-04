@@ -156,10 +156,8 @@ try {
   await pos.getByRole("button", { name: "Confirmar fechamento" }).click();
   await expect(pos.getByText(/Diferença R\$\s?0,00/)).toBeVisible();
   await pos.getByRole("tab", { name: "Cadastros", exact: true }).click();
-  await pos.getByText("Editar produto", { exact: true }).click();
-  const edit = pos
-    .locator("details")
-    .filter({ has: pos.getByText("Editar produto", { exact: true }) });
+  await pos.getByRole("button", { name: "Editar produto", exact: true }).first().click();
+  const edit = pos.getByRole("dialog");
   await edit.getByLabel("Preço em reais", { exact: true }).fill("12");
   let product = (
     await f.db.pool.query("SELECT * FROM products WHERE id=$1", [p.id])
@@ -201,10 +199,11 @@ try {
   await pos
     .getByRole("button", { name: "Descartar alterações", exact: true })
     .click();
-  await pos.getByText("Entrada, contagem ou perda", { exact: true }).click();
-  const adjustment = pos.locator("details").filter({
-    has: pos.getByText("Entrada, contagem ou perda", { exact: true }),
-  });
+  await pos
+    .getByRole("button", { name: "Entrada, contagem ou perda", exact: true })
+    .first()
+    .click();
+  const adjustment = pos.getByRole("dialog");
   await adjustment.getByRole("combobox").selectOption("contagem");
   await adjustment.getByLabel("Quantidade em UN", { exact: true }).fill("0");
   await adjustment

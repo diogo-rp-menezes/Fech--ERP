@@ -1,9 +1,10 @@
-import { WorkspaceForm, TaskLauncher, TaskDetails } from "./Workspace.js";
+import { WorkspaceForm, TaskLauncher } from "./Workspace.js";
 import { useState } from "react";
 import type { Product, State } from "../shared/views.js";
 import { decimal, brl } from "./api.js";
 import { Panel, field, type Submit, type FormHandler } from "./components.js";
 import { InventoryWorkspace } from "./InventoryWorkspace.js";
+
 type Props = {
   state: State;
   locked: boolean;
@@ -11,6 +12,39 @@ type Props = {
   form: FormHandler;
   openFiscal?: (productId: string) => void;
 };
+
+type FilterKey = "all" | "low" | Product["kind"];
+
+const kindLabels: Record<Product["kind"], string> = {
+  revenda: "Revenda",
+  preparado: "Preparado",
+  insumo: "Insumo",
+  servico: "Serviço",
+};
+
+const routeLabels: Record<Product["route"], string> = {
+  nenhum: "Sem produção",
+  balcao: "Balcão",
+  cozinha: "Cozinha",
+};
+
+function formatStockQty(quantity: string, unit: Product["unit"]) {
+  const num = Number(quantity);
+  if (unit === "UN" && Number.isInteger(num)) return `${num} UN`;
+  return `${num.toLocaleString("pt-BR", {
+    minimumFractionDigits: unit === "UN" ? 0 : 3,
+    maximumFractionDigits: 3,
+  })} ${unit}`;
+}
+
+function isLowStock(p: Product) {
+  return (
+    p.active &&
+    p.stock_control &&
+    Number(p.quantity) <= Number(p.minimum_quantity)
+  );
+}
+
 export function CatalogManagement({
   state,
   locked,
@@ -19,287 +53,450 @@ export function CatalogManagement({
   openFiscal,
 }: Props) {
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<FilterKey>("all");
+  const [showInactive, setShowInactive] = useState(false);
+
   const operation = (d: FormData) => ({
     kind: d.get("kind") as Product["kind"],
     route: d.get("route") as Product["route"],
     minimumMilli: decimal(d.get("minimum"), 3),
   });
+
+  const baseList = state.products.filter((p) => showInactive || p.active);
+  const lowCount = state.products.filter(isLowStock).length;
+  const chips: { key: FilterKey; label: string; warn?: boolean }[] = [
+    { key: "all", label: `Todos (${baseList.length})` },
+    {
+      key: "low",
+      label: `Estoque baixo (${lowCount})`,
+      warn: lowCount > 0,
+    },
+    {
+      key: "revenda",
+      label: `Revenda (${baseList.filter((p) => p.kind === "revenda").length})`,
+    },
+    {
+      key: "preparado",
+      label: `Preparado (${baseList.filter((p) => p.kind === "preparado").length})`,
+    },
+    {
+      key: "insumo",
+      label: `Insumo (${baseList.filter((p) => p.kind === "insumo").length})`,
+    },
+    {
+      key: "servico",
+      label: `Serviço (${baseList.filter((p) => p.kind === "servico").length})`,
+    },
+  ];
+
+  const filtered = state.products.filter((p) => {
+    if (!showInactive && !p.active) return false;
+    if (filter === "low" && !isLowStock(p)) return false;
+    if (
+      ["revenda", "preparado", "insumo", "servico"].includes(filter) &&
+      p.kind !== filter
+    )
+      return false;
+    const q = query.trim().toLocaleLowerCase();
+    if (!q) return true;
+    return p.name.toLocaleLowerCase().includes(q) || p.code.includes(q);
+  });
+
   return (
     <div className="workspace catalog-workspace">
-      <div className="stack catalog-tools">
-        <TaskLauncher title="Estoque e inventário" label="Estoque e inventário">
-          <InventoryWorkspace
-            products={state.products}
-            actorId={state.actor.id}
-            submit={submit}
-            revision={state.revision}
-          />
-        </TaskLauncher>
-        <TaskLauncher
-          title="Identificação da loja"
-          label="Identificação da loja"
-          disabled={locked}
-        >
-          <p>Informe o emitente usado no sistema fiscal existente.</p>
-          <WorkspaceForm
-            onSubmit={form(async (d) => {
-              await submit({
-                type: "site.configure",
-                name: String(d.get("name")),
-                issuerCnpj: String(d.get("cnpj"))
-                  .toUpperCase()
-                  .replace(/[.\/\s-]/g, ""),
-              });
-            })}
+      <div className="catalog-header">
+        <div className="catalog-site-summary">
+          <strong>{state.site.name || "Loja não identificada"}</strong>
+          <span className="muted">
+            CNPJ {state.site.issuer_cnpj || "não informado"}
+          </span>
+          <TaskLauncher
+            title="Identificação da loja"
+            label="Identificação da loja"
+            className="secondary small"
+            disabled={locked}
           >
-            {field("Nome da loja", "name", "text", state.site.name)}
-            {field(
-              "CNPJ do estabelecimento",
-              "cnpj",
-              "text",
-              state.site.issuer_cnpj ?? "",
-            )}
-            <button disabled={locked}>Salvar identificação</button>
-          </WorkspaceForm>
-        </TaskLauncher>
-        <TaskLauncher
-          title="Cadastrar produto"
-          label="Novo produto"
-          disabled={locked}
-        >
-          <WorkspaceForm
-            onSubmit={form(async (d, f) => {
-              if (
+            <p>Informe o emitente usado no sistema fiscal existente.</p>
+            <WorkspaceForm
+              onSubmit={form(async (d) => {
                 await submit({
-                  type: "product.create",
+                  type: "site.configure",
                   name: String(d.get("name")),
-                  priceCents: decimal(d.get("price")),
-                  costCents: decimal(d.get("cost")),
-                  unit: d.get("unit") as "UN" | "KG" | "L",
-                  stockControl: d.get("stock") === "on",
-                  ...operation(d),
-                })
-              )
-                f.reset();
-            })}
+                  issuerCnpj: String(d.get("cnpj"))
+                    .toUpperCase()
+                    .replace(/[.\/\s-]/g, ""),
+                });
+              })}
+            >
+              {field("Nome da loja", "name", "text", state.site.name)}
+              {field(
+                "CNPJ do estabelecimento",
+                "cnpj",
+                "text",
+                state.site.issuer_cnpj ?? "",
+              )}
+              <button disabled={locked}>Salvar identificação</button>
+            </WorkspaceForm>
+          </TaskLauncher>
+        </div>
+
+        <div className="catalog-primary-actions">
+          <TaskLauncher
+            title="Estoque e inventário"
+            label="Estoque e inventário"
+            className="secondary"
           >
-            {field("Nome", "name")}
-            {field("Preço em reais", "price")}
-            {field("Custo por unidade em reais", "cost")}
-            <OperationFields />
-            <label>
-              Unidade
-              <select name="unit">
-                <option>UN</option>
-                <option>KG</option>
-                <option>L</option>
-              </select>
-            </label>
-            <label className="check">
-              <input type="checkbox" name="stock" defaultChecked /> Controlar
-              saldo direto
-            </label>
-            <p className="muted">
-              Desmarque para produto preparado com ficha simples. Cadastre os
-              ingredientes com saldo.
-            </p>
-            <button disabled={locked}>Cadastrar produto</button>
-          </WorkspaceForm>
-        </TaskLauncher>
+            <InventoryWorkspace
+              products={state.products}
+              actorId={state.actor.id}
+              submit={submit}
+              revision={state.revision}
+            />
+          </TaskLauncher>
+          <TaskLauncher
+            title="Cadastrar produto"
+            label="Novo produto"
+            className="primary"
+            disabled={locked}
+          >
+            <WorkspaceForm
+              onSubmit={form(async (d, f) => {
+                if (
+                  await submit({
+                    type: "product.create",
+                    name: String(d.get("name")),
+                    priceCents: decimal(d.get("price")),
+                    costCents: decimal(d.get("cost")),
+                    unit: d.get("unit") as "UN" | "KG" | "L",
+                    stockControl: d.get("stock") === "on",
+                    ...operation(d),
+                  })
+                )
+                  f.reset();
+              })}
+            >
+              {field("Nome", "name")}
+              {field("Preço em reais", "price")}
+              {field("Custo por unidade em reais", "cost")}
+              <OperationFields />
+              <label>
+                Unidade do produto
+                <select name="unit" defaultValue="UN">
+                  <option>UN</option>
+                  <option>KG</option>
+                  <option>L</option>
+                </select>
+              </label>
+              <label className="check">
+                <input type="checkbox" name="stock" defaultChecked /> Controlar
+                saldo direto
+              </label>
+              <button disabled={locked}>Salvar produto</button>
+            </WorkspaceForm>
+          </TaskLauncher>
+        </div>
       </div>
+
       <Panel
         title="Produtos, fichas e saldos"
         filters={
-          <label>
-            Buscar produtos
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Código ou nome do produto"
-            />
-          </label>
+          <div className="catalog-filters">
+            <div className="catalog-search-row">
+              <label className="catalog-search-field">
+                Buscar produtos
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Código ou nome do produto"
+                />
+              </label>
+              <label className="check catalog-inactive-toggle">
+                <input
+                  type="checkbox"
+                  checked={showInactive}
+                  onChange={(e) => setShowInactive(e.target.checked)}
+                />{" "}
+                Mostrar inativos
+              </label>
+            </div>
+            <div
+              className="catalog-chips"
+              role="group"
+              aria-label="Filtrar produtos por tipo ou estoque"
+            >
+              {chips.map((c) => (
+                <button
+                  key={c.key}
+                  type="button"
+                  className={[
+                    "chip",
+                    filter === c.key ? "chip-active" : "",
+                    c.warn && filter !== c.key ? "chip-warn" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  aria-pressed={filter === c.key}
+                  onClick={() => setFilter(c.key)}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          </div>
         }
       >
-        {state.products
-          .filter(
-            (p) =>
-              p.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ||
-              p.code.includes(query.trim()),
-          )
-          .map((p) => (
-            <article className="list-row" key={p.id}>
-              <div className="row">
-                <strong>
-                  <span className="product-code">{p.code}</span> ·{" "}
-                  <span>{p.name}</span>
-                </strong>
-                <b>{brl(p.price_cents)}</b>
-                <span>
-                  {p.quantity} {p.unit} · {p.active ? "Ativo" : "Inativo"}
-                </span>
-                <span>
-                  {
-                    {
-                      revenda: "Revenda",
-                      preparado: "Preparado",
-                      insumo: "Insumo",
-                      servico: "Serviço",
-                    }[p.kind]
-                  }{" "}
-                  ·{" "}
-                  {p.route === "nenhum"
-                    ? "Sem produção"
-                    : p.route === "balcao"
-                      ? "Balcão"
-                      : "Cozinha"}
+        <div className="catalog-table-head" aria-hidden="true">
+          <span>Produto</span>
+          <span>Tipo · Rota</span>
+          <span className="num">Preço / Custo</span>
+          <span className="num">Estoque</span>
+          <span className="actions-col">Ações</span>
+        </div>
+
+        {!filtered.length && (
+          <p className="muted catalog-empty">
+            Nenhum produto encontrado para os filtros atuais.
+          </p>
+        )}
+
+        {filtered.map((p) => {
+          const low = isLowStock(p);
+          return (
+            <article
+              className={`catalog-row ${!p.active ? "catalog-row-inactive" : ""}`}
+              key={p.id}
+            >
+              <div className="catalog-cell-product">
+                <div className="catalog-title-line">
+                  <span className="product-code">{p.code}</span>
+                  <strong>{p.name}</strong>
+                  {!p.active && <span className="badge-muted">Inativo</span>}
+                </div>
+                <span className="catalog-mobile-meta muted">
+                  {kindLabels[p.kind]} · {routeLabels[p.route]}
                 </span>
               </div>
-              {p.stock_control &&
-                Number(p.quantity) <= Number(p.minimum_quantity) && (
-                  <p role="status">
-                    Estoque no mínimo ou abaixo · mínimo {p.minimum_quantity}{" "}
-                    {p.unit}
-                  </p>
+
+              <div className="catalog-cell-kind">
+                <span>{kindLabels[p.kind]}</span>
+                <span className="muted">{routeLabels[p.route]}</span>
+              </div>
+
+              <div className="catalog-cell-price num">
+                <b>{p.kind === "insumo" ? "—" : brl(p.price_cents)}</b>
+                <span className="muted">Custo {brl(p.cost_cents ?? 0)}</span>
+              </div>
+
+              <div className="catalog-cell-stock num">
+                {p.stock_control ? (
+                  <>
+                    <span className={low ? "stock-warn-text" : ""}>
+                      {formatStockQty(p.quantity, p.unit)}
+                    </span>
+                    <span
+                      className={low ? "stock-warn-badge" : "muted"}
+                      role={low ? "status" : undefined}
+                    >
+                      {low
+                        ? `Estoque no mínimo ou abaixo · mínimo ${p.minimum_quantity} ${p.unit}`
+                        : `Mín. ${formatStockQty(p.minimum_quantity, p.unit)}`}
+                    </span>
+                  </>
+                ) : (
+                  <span className="muted">Sem controle direto</span>
                 )}
-              <TaskDetails
-                onOpen={(element) => {
-                  if (element.open) {
-                    const form = element.querySelector("form")!;
-                    form.dataset.expectedVersion = String(p.version);
-                    form.reset();
-                  }
-                }}
-              >
-                <summary>Editar produto</summary>
-                <WorkspaceForm
-                  onSubmit={form(async (d, f) => {
-                    await submit({
-                      type: "product.update",
-                      productId: p.id,
-                      expectedVersion: Number(f.dataset.expectedVersion),
-                      name: String(d.get("name")),
-                      priceCents: decimal(d.get("price")),
-                      costCents: decimal(d.get("cost")),
-                      unit: d.get("unit") as Product["unit"],
-                      stockControl: d.get("stock") === "on",
-                      ...operation(d),
-                      active: d.get("active") === "on",
-                    });
-                  })}
-                >
-                  {field("Nome", "name", "text", p.name)}
-                  <OperationFields product={p} />
-                  <label>
-                    Unidade do produto
-                    <select name="unit" defaultValue={p.unit}>
-                      <option>UN</option>
-                      <option>KG</option>
-                      <option>L</option>
-                    </select>
-                  </label>
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      name="stock"
-                      defaultChecked={p.stock_control}
-                    />{" "}
-                    Controlar estoque do produto
-                  </label>
-                  {field(
-                    "Preço em reais",
-                    "price",
-                    "text",
-                    (p.price_cents / 100).toFixed(2),
-                  )}
-                  {field(
-                    "Custo de referência em reais",
-                    "cost",
-                    "text",
-                    ((p.cost_cents ?? 0) / 100).toFixed(2),
-                  )}
-                  <label className="check">
-                    <input
-                      name="active"
-                      type="checkbox"
-                      defaultChecked={p.active}
-                    />{" "}
-                    Produto ativo
-                  </label>
-                  <p className="muted">
-                    Vendas e pedidos já enviados preservam seus preços e custos.
-                  </p>
-                  <button disabled={locked}>Salvar produto</button>
-                </WorkspaceForm>
-              </TaskDetails>
-              {openFiscal && p.kind !== "servico" && (
-                <button
-                  type="button"
-                  className="secondary small"
-                  onClick={() => openFiscal(p.id)}
-                >
-                  Dados fiscais
-                </button>
-              )}
-              {p.stock_control && (
-                <TaskDetails
-                  onOpen={(element) => {
-                    if (element.open)
-                      element.querySelector("form")!.dataset.expectedVersion =
-                        String(p.version);
-                  }}
-                >
-                  <summary>Entrada, contagem ou perda</summary>
-                  <WorkspaceForm
-                    onSubmit={form(async (d, f) => {
-                      await submit({
-                        type: "stock.adjust",
-                        productId: p.id,
-                        expectedVersion: Number(f.dataset.expectedVersion),
-                        kind: d.get("kind") as "entrada" | "contagem" | "perda",
-                        quantityMilli: decimal(d.get("quantity"), 3),
-                        ...(String(d.get("cost")).trim()
-                          ? { unitCostCents: decimal(d.get("cost")) }
-                          : {}),
-                        reason: String(d.get("reason")),
-                      });
-                    })}
+              </div>
+
+              <div className="catalog-cell-actions">
+                {p.stock_control && (
+                  <TaskLauncher
+                    title={`Estoque · ${p.code} ${p.name}`}
+                    label="Entrada, contagem ou perda"
+                    className="secondary small"
+                    disabled={locked}
                   >
-                    <label>
-                      Operação
-                      <select name="kind">
-                        <option value="entrada">Entrada</option>
-                        <option value="contagem">Saldo contado</option>
-                        <option value="perda">Perda física</option>
-                      </select>
-                    </label>
-                    {field("Quantidade em " + p.unit, "quantity")}
-                    {field(
-                      "Custo unitário da entrada (opcional)",
-                      "cost",
-                      "text",
-                      "",
-                      false,
-                    )}
-                    {field("Motivo ou documento de origem", "reason")}
-                    <button disabled={locked}>Confirmar ajuste</button>
-                  </WorkspaceForm>
-                </TaskDetails>
-              )}
-              {!p.stock_control &&
-                p.unit === "UN" &&
-                !["servico", "insumo"].includes(p.kind) && (
-                  <RecipeEditor
-                    key={p.id}
-                    product={p}
-                    {...{ state, locked, submit, form }}
-                  />
+                    <StockAdjustModal
+                      product={p}
+                      locked={locked}
+                      submit={submit}
+                      form={form}
+                    />
+                  </TaskLauncher>
                 )}
+
+                <TaskLauncher
+                  title={`Editar · ${p.code} ${p.name}`}
+                  label="Editar produto"
+                  className="secondary small"
+                  disabled={locked}
+                >
+                  <EditProductModal
+                    product={p}
+                    locked={locked}
+                    submit={submit}
+                    form={form}
+                    operation={operation}
+                  />
+                </TaskLauncher>
+
+                {!p.stock_control &&
+                  p.unit === "UN" &&
+                  !["servico", "insumo"].includes(p.kind) && (
+                    <TaskLauncher
+                      title={`Ficha simples · ${p.code} ${p.name}`}
+                      label="Ficha simples por unidade"
+                      className="secondary small"
+                      disabled={locked}
+                    >
+                      <RecipeEditor
+                        product={p}
+                        state={state}
+                        locked={locked}
+                        submit={submit}
+                        form={form}
+                      />
+                    </TaskLauncher>
+                  )}
+
+                {openFiscal && p.kind !== "servico" && (
+                  <button
+                    type="button"
+                    className="secondary small"
+                    onClick={() => openFiscal(p.id)}
+                  >
+                    Dados fiscais
+                  </button>
+                )}
+              </div>
             </article>
-          ))}
+          );
+        })}
       </Panel>
     </div>
   );
 }
+
+function EditProductModal({
+  product,
+  locked,
+  submit,
+  form,
+  operation,
+}: {
+  product: Product;
+  locked: boolean;
+  submit: Submit;
+  form: FormHandler;
+  operation: (d: FormData) => {
+    kind: Product["kind"];
+    route: Product["route"];
+    minimumMilli: number;
+  };
+}) {
+  const [expectedVersion] = useState(product.version);
+  return (
+    <WorkspaceForm
+      onSubmit={form(async (d) => {
+        await submit({
+          type: "product.update",
+          productId: product.id,
+          expectedVersion,
+          name: String(d.get("name")),
+          priceCents: decimal(d.get("price")),
+          costCents: decimal(d.get("cost")),
+          unit: d.get("unit") as Product["unit"],
+          stockControl: d.get("stock") === "on",
+          ...operation(d),
+          active: d.get("active") === "on",
+        });
+      })}
+    >
+      {field("Nome", "name", "text", product.name)}
+      <OperationFields product={product} />
+      <label>
+        Unidade do produto
+        <select name="unit" defaultValue={product.unit}>
+          <option>UN</option>
+          <option>KG</option>
+          <option>L</option>
+        </select>
+      </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          name="stock"
+          defaultChecked={product.stock_control}
+        />{" "}
+        Controlar estoque do produto
+      </label>
+      {field(
+        "Preço em reais",
+        "price",
+        "text",
+        (product.price_cents / 100).toFixed(2),
+      )}
+      {field(
+        "Custo de referência em reais",
+        "cost",
+        "text",
+        ((product.cost_cents ?? 0) / 100).toFixed(2),
+      )}
+      <label className="check">
+        <input name="active" type="checkbox" defaultChecked={product.active} />{" "}
+        Produto ativo
+      </label>
+      <p className="muted">
+        Vendas e pedidos já enviados preservam seus preços e custos.
+      </p>
+      <button disabled={locked}>Salvar produto</button>
+    </WorkspaceForm>
+  );
+}
+
+function StockAdjustModal({
+  product,
+  locked,
+  submit,
+  form,
+}: {
+  product: Product;
+  locked: boolean;
+  submit: Submit;
+  form: FormHandler;
+}) {
+  const [expectedVersion] = useState(product.version);
+  return (
+    <WorkspaceForm
+      onSubmit={form(async (d) => {
+        await submit({
+          type: "stock.adjust",
+          productId: product.id,
+          expectedVersion,
+          kind: d.get("kind") as "entrada" | "contagem" | "perda",
+          quantityMilli: decimal(d.get("quantity"), 3),
+          ...(String(d.get("cost")).trim()
+            ? { unitCostCents: decimal(d.get("cost")) }
+            : {}),
+          reason: String(d.get("reason")),
+        });
+      })}
+    >
+      <label>
+        Operação
+        <select name="kind">
+          <option value="entrada">Entrada</option>
+          <option value="contagem">Saldo contado</option>
+          <option value="perda">Perda física</option>
+        </select>
+      </label>
+      {field("Quantidade em " + product.unit, "quantity")}
+      {field("Custo unitário da entrada (opcional)", "cost", "text", "", false)}
+      {field("Motivo ou documento de origem", "reason")}
+      <button disabled={locked}>Confirmar ajuste</button>
+    </WorkspaceForm>
+  );
+}
+
 function RecipeEditor({
   product,
   state,
@@ -307,102 +504,84 @@ function RecipeEditor({
   submit,
   form,
 }: Props & { product: Product }) {
+  const [expectedVersion] = useState(product.version);
   const [parts, setParts] = useState(
     state.recipes
       .filter((r) => r.product_id === product.id)
       .map((r) => ({ productId: r.component_id, quantity: r.quantity })),
   );
   return (
-    <TaskDetails
-      onOpen={(element) => {
-        if (element.open) {
-          element.querySelector("form")!.dataset.expectedVersion = String(
-            product.version,
-          );
-          setParts(
-            state.recipes
-              .filter((r) => r.product_id === product.id)
-              .map((r) => ({
-                productId: r.component_id,
-                quantity: r.quantity,
-              })),
-          );
-        }
-      }}
+    <WorkspaceForm
+      onSubmit={form(async () => {
+        await submit({
+          type: "recipe.set",
+          productId: product.id,
+          expectedVersion,
+          components: parts.map((p) => ({
+            productId: p.productId,
+            quantityMilli: decimal(p.quantity, 3),
+          })),
+        });
+      })}
     >
-      <summary>Ficha simples por unidade</summary>
-      <WorkspaceForm
-        onSubmit={form(async (_d, f) => {
-          await submit({
-            type: "recipe.set",
-            productId: product.id,
-            expectedVersion: Number(f.dataset.expectedVersion),
-            components: parts.map((p) => ({
-              productId: p.productId,
-              quantityMilli: decimal(p.quantity, 3),
-            })),
-          });
-        })}
-      >
-        {parts.map((part, index) => (
-          <div className="recipe-row" key={index}>
-            <label>
-              Ingrediente {index + 1}
-              <select
-                value={part.productId}
-                onChange={(e) =>
-                  setParts(
-                    parts.map((p, i) =>
-                      i === index ? { ...p, productId: e.target.value } : p,
-                    ),
-                  )
-                }
-                required
-              >
-                <option value="">Selecione</option>
-                {state.products
-                  .filter((p) => p.stock_control && p.active)
-                  .map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({p.unit})
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <label>
-              Quantidade por unidade
-              <input
-                value={part.quantity}
-                onChange={(e) =>
-                  setParts(
-                    parts.map((p, i) =>
-                      i === index ? { ...p, quantity: e.target.value } : p,
-                    ),
-                  )
-                }
-                required
-              />
-            </label>
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => setParts(parts.filter((_, i) => i !== index))}
+      {parts.map((part, index) => (
+        <div className="recipe-row" key={index}>
+          <label>
+            Ingrediente {index + 1}
+            <select
+              value={part.productId}
+              onChange={(e) =>
+                setParts(
+                  parts.map((p, i) =>
+                    i === index ? { ...p, productId: e.target.value } : p,
+                  ),
+                )
+              }
+              required
             >
-              Remover ingrediente {index + 1}
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          className="secondary"
-          disabled={locked || parts.length >= 30}
-          onClick={() => setParts([...parts, { productId: "", quantity: "1" }])}
-        >
-          Adicionar ingrediente
-        </button>
-        <button disabled={locked}>Confirmar ficha completa</button>
-      </WorkspaceForm>
-    </TaskDetails>
+              <option value="">Selecione</option>
+              {state.products
+                .filter((p) => p.stock_control && p.active)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.unit})
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label>
+            Quantidade por unidade
+            <input
+              value={part.quantity}
+              onChange={(e) =>
+                setParts(
+                  parts.map((p, i) =>
+                    i === index ? { ...p, quantity: e.target.value } : p,
+                  ),
+                )
+              }
+              required
+            />
+          </label>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => setParts(parts.filter((_, i) => i !== index))}
+          >
+            Remover ingrediente {index + 1}
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        className="secondary"
+        disabled={locked || parts.length >= 30}
+        onClick={() => setParts([...parts, { productId: "", quantity: "1" }])}
+      >
+        Adicionar ingrediente
+      </button>
+      <button disabled={locked}>Confirmar ficha completa</button>
+    </WorkspaceForm>
   );
 }
 
