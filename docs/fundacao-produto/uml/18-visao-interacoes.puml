@@ -1,0 +1,23 @@
+@startuml 18-visao-interacoes
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+start
+:ref UC-02 / envio e consumo;
+:ref UC-03 / preparo e entrega;
+if (Meio eletrônico integrado?) then (sim)
+  :ref UC-09 / obter confirmação;
+  if (Confirmação disponível?) then (sim)
+  else (não)
+    :Manter pendência e consultar;
+    stop
+  endif
+else (meio externo ou manual)
+  :Conferir evidência pelo operador;
+endif
+:ref UC-05 / registrar venda;
+:ref UC-12 / vincular ou emitir;
+:ref UC-06 / fechar turno;
+stop
+@enduml

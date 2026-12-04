@@ -1,0 +1,28 @@
+@startuml 07-pacotes
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+left to right direction
+package "Interface" as UI
+package "Contratos de comando" as Shared
+package "Identidade" as Auth
+package "Atendimento e cozinha" as Ops
+package "Catálogo e estoque" as Stock
+package "Vendas, caixa e fiado" as Sales
+package "Compras e fiscal" as Fiscal
+package "Integrações" as Jobs
+package "Consultas" as Read
+package "Persistência" as DB
+UI ..> Shared
+Ops ..> Shared
+Auth ..> DB
+Ops ..> Stock : consumo
+Sales ..> Ops : snapshot
+Sales ..> DB
+Fiscal ..> Stock : associação
+Fiscal ..> DB
+Jobs ..> Shared
+Jobs ..> DB
+Read ..> DB
+@enduml

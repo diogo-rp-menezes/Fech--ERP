@@ -1,0 +1,309 @@
+import { z } from "zod";
+import { classificationInput } from "./fiscalClassification.js";
+import { fiscalProductData } from "./fiscalCatalog.js";
+import { cnpjPattern } from "./fiscalIdentity.js";
+const id = z.uuid();
+const cents = z.number().int().min(0).max(1_000_000_000);
+const quantity = z.number().int().positive().max(1_000_000_000);
+const version = z.number().int().positive();
+// A ausência permite somente replay histórico já confirmado. O repositório
+// exige ambos os campos antes de qualquer nova mutação monetária.
+const reviewedShift = {
+  shiftId: id.optional(),
+  expectedShiftVersion: version.optional(),
+};
+const reason = z.string().trim().min(5).max(500);
+const note = z.string().trim().max(300).default("");
+const guestName = z
+  .string()
+  .trim()
+  .max(120)
+  .refine(
+    (value) => !/[\u0000-\u001f\u007f]/.test(value),
+    "Informe um nome sem caracteres de controle.",
+  );
+const customerFields = {
+  name: z.string().trim().min(1).max(120),
+  creditLimitCents: cents,
+  phone: z
+    .string()
+    .trim()
+    .max(30)
+    .refine(
+      (v) => !v || /^\d{10,11}$/.test(v),
+      "Informe telefone com DDD, somente números.",
+    )
+    .optional(),
+  email: z
+    .string()
+    .trim()
+    .max(200)
+    .refine(
+      (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+      "E-mail inválido.",
+    )
+    .optional(),
+  notes: z.string().trim().max(1000).optional(),
+};
+const productFields = {
+  name: z.string().trim().min(1).max(120),
+  priceCents: cents,
+  costCents: cents,
+  unit: z.enum(["UN", "KG", "L"]),
+  stockControl: z.boolean(),
+  kind: z.enum(["revenda", "preparado", "insumo", "servico"]).optional(),
+  route: z.enum(["cozinha", "balcao", "nenhum"]).optional(),
+  minimumMilli: z.number().int().min(0).max(1_000_000_000).optional(),
+};
+export const commandSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("inventory.start"),
+    countId: id,
+    productId: id,
+    expectedVersion: version,
+  }),
+  z.object({
+    type: z.literal("inventory.record"),
+    countId: id,
+    expectedVersion: version,
+    quantityMilli: z.number().int().min(0).max(1_000_000_000),
+    countedAt: z.iso.datetime({ offset: true }),
+  }),
+  z.object({
+    type: z.literal("inventory.apply"),
+    countId: id,
+    expectedVersion: version,
+    reason,
+  }),
+  z.object({
+    type: z.literal("inventory.cancel"),
+    countId: id,
+    expectedVersion: version,
+    reason,
+  }),
+  z.object({ type: z.literal("catalog.seedDemo"), confirm: z.literal(true) }),
+  z.object({
+    type: z.literal("catalog.import"),
+    reason,
+    items: z
+      .array(
+        z
+          .object({
+            externalId: z.string().trim().min(1).max(80),
+            ...productFields,
+            quantityMilli: z.number().int().min(0).max(1_000_000_000),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(500),
+  }),
+  z.object({
+    type: z.literal("site.configure"),
+    name: z.string().trim().min(1).max(120),
+    issuerCnpj: z.string().regex(cnpjPattern),
+  }),
+  z.object({ type: z.literal("product.create"), ...productFields }),
+  z.object({
+    type: z.literal("product.update"),
+    productId: id,
+    expectedVersion: version,
+    ...productFields,
+    active: z.boolean(),
+  }),
+  z.object({
+    type: z.literal("recipe.set"),
+    productId: id,
+    expectedVersion: version,
+    components: z
+      .array(z.object({ productId: id, quantityMilli: quantity }).strict())
+      .max(30),
+  }),
+  z.object({
+    type: z.literal("stock.adjust"),
+    productId: id,
+    expectedVersion: version,
+    kind: z.enum(["entrada", "contagem", "perda"]),
+    quantityMilli: z.number().int().min(0).max(1_000_000_000),
+    unitCostCents: cents.optional(),
+    reason,
+  }),
+  z.object({
+    type: z.literal("customer.create"),
+    ...customerFields,
+  }),
+  z.object({
+    type: z.literal("customer.update"),
+    customerId: id,
+    expectedVersion: version,
+    ...customerFields,
+    active: z.boolean(),
+  }),
+  z.object({
+    type: z.literal("order.customer"),
+    orderId: id,
+    expectedVersion: version,
+    customerId: id.nullable(),
+  }),
+  z.object({
+    type: z.literal("order.name"),
+    orderId: id,
+    expectedVersion: version,
+    guestName,
+  }),
+  z.object({
+    type: z.literal("credit.receive"),
+    ...reviewedShift,
+    customerId: id,
+    expectedVersion: version,
+    amountCents: cents.refine((n) => n > 0),
+    method: z.enum(["dinheiro", "cartao", "pix"]),
+    reference: note,
+  }),
+  z.object({
+    type: z.literal("order.open"),
+    tableNumber: z.number().int().min(1).max(999),
+    guestName: guestName.optional(),
+  }),
+  z.object({
+    type: z.literal("order.send"),
+    orderId: id,
+    expectedVersion: version,
+    items: z
+      .array(
+        z.object({ productId: id, quantityMilli: quantity, note }).strict(),
+      )
+      .min(1)
+      .max(50),
+  }),
+  z.object({
+    type: z.literal("order.cancel"),
+    orderId: id,
+    expectedVersion: version,
+    reason,
+    returnStock: z.boolean(),
+  }),
+  z.object({
+    type: z.literal("ticket.advance"),
+    ticketId: id,
+    expectedVersion: version,
+    status: z.enum(["preparo", "pronto", "entregue"]),
+  }),
+  z.object({
+    type: z.literal("shift.open"),
+    openingCents: cents,
+    previousShiftId: id.optional(),
+    openingReason: note.optional(),
+  }),
+  z.object({
+    type: z.literal("cash.move"),
+    ...reviewedShift,
+    kind: z.enum(["sangria", "suprimento"]),
+    amountCents: cents.refine((n) => n > 0),
+    reason,
+  }),
+  z.object({
+    type: z.literal("shift.close"),
+    shiftId: id,
+    expectedVersion: version,
+    countedCents: cents,
+    retainedCents: cents.optional(),
+    reason: note,
+    handover: note,
+  }),
+  z.object({
+    type: z.literal("sale.pay"),
+    ...reviewedShift,
+    orderId: id,
+    expectedVersion: version,
+    discountCents: cents,
+    service: z.boolean(),
+    customerId: id.optional(),
+    payments: z
+      .array(
+        z
+          .object({
+            method: z.enum(["dinheiro", "cartao", "pix", "fiado"]),
+            amountCents: cents.refine((n) => n > 0),
+            reference: note,
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(4),
+  }),
+  z.object({
+    type: z.literal("sale.reverse"),
+    ...reviewedShift,
+    saleId: id,
+    reason,
+    returnStock: z.boolean(),
+    externalRefundReference: note.optional(),
+  }),
+  z.object({
+    type: z.literal("fiscal.import"),
+    saleId: id,
+    xml: z.string().min(1).max(1_000_000),
+    basis: z.enum(["conta", "sem_servico"]).optional(),
+  }),
+  z.object({ type: z.literal("fiscal.review"), documentId: id, reason }),
+  z.object({
+    type: z.literal("fiscal.classificationTrial"),
+    input: classificationInput,
+    fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
+  }),
+  z.object({
+    type: z.literal("fiscal.supplierReviewRecord"),
+    trialId: id,
+    validUntil: z.iso.date(),
+    reviewReference: reason,
+  }),
+  z.object({
+    type: z.literal("fiscal.supplierReviewEnd"),
+    reviewId: id,
+    reason,
+  }),
+  z.object({
+    type: z.literal("fiscal.productDraft"),
+    productId: id,
+    expectedProduct: z.strictObject({
+      name: z.string().min(1).max(120),
+      unit: z.enum(["UN", "KG", "L"]),
+      kind: z.enum(["revenda", "preparado", "insumo"]),
+    }),
+    expectedRevision: z.number().int().nonnegative(),
+    effectiveFrom: z.iso.date(),
+    data: fiscalProductData,
+  }),
+  z.object({
+    type: z.literal("fiscal.productApprove"),
+    productId: id,
+    expectedRevision: version,
+    reviewReference: reason,
+  }),
+  z.object({
+    type: z.literal("fiscal.purchaseImport"),
+    xml: z.string().min(1).max(500_000),
+  }),
+  z.object({
+    type: z.literal("fiscal.purchaseReview"),
+    purchaseId: id,
+    line: z.number().int().min(1).max(990),
+    productId: id.nullable(),
+    expectedProfileId: id.nullable(),
+    expectedReviewRevision: z.number().int().nonnegative(),
+    reason,
+  }),
+  z.object({
+    type: z.literal("fiscal.cancelExternal"),
+    documentId: id,
+    reason,
+    reference: reason,
+  }),
+  z.object({ type: z.literal("user.active"), userId: id, active: z.boolean() }),
+]);
+export const envelopeSchema = z
+  .object({ commandId: id, command: commandSchema })
+  .strict();
+export type Command = z.infer<typeof commandSchema>;
+export type Envelope = z.infer<typeof envelopeSchema>;

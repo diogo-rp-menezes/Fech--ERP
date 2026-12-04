@@ -1,0 +1,144 @@
+{
+  "at": "2026-10-29T06:28:40.225Z",
+  "passed": true,
+  "scope": "Correções do primeiro ensaio; não equivale a aceite físico ou piloto.",
+  "operationalTests": 35,
+  "prototypeTests": 787,
+  "prototypeSHA256": "264fa9e4604d482bc60b671b5a08097fb2084e694532ceee9fa80833570d1d05",
+  "checks": {
+    "at": "2026-10-29T06:25:23.421Z",
+    "passed": true,
+    "results": [
+      {
+        "check": "build",
+        "status": 0,
+        "elapsedMs": 11857
+      },
+      {
+        "check": "test",
+        "status": 0,
+        "elapsedMs": 32633
+      },
+      {
+        "check": "test:browser",
+        "status": 0,
+        "elapsedMs": 10369
+      },
+      {
+        "check": "test:feedback",
+        "status": 0,
+        "elapsedMs": 9564
+      },
+      {
+        "check": "test:recovery",
+        "status": 0,
+        "elapsedMs": 4283
+      },
+      {
+        "check": "test:pitr",
+        "status": 0,
+        "elapsedMs": 39276
+      }
+    ]
+  },
+  "feedback": {
+    "at": "2026-10-29T06:24:39.441Z",
+    "passed": true,
+    "twoOrdersInSameTable": true,
+    "retainedFundPrefilled": true,
+    "draftBlocksPayment": true,
+    "modalChange": true,
+    "mixedPaymentCents": 4420,
+    "creditRemainingCents": 1000,
+    "partialCreditReceipt": true,
+    "paymentLostResponseRetry": true,
+    "customerEditSearch": true,
+    "seedViaUI": true,
+    "stations": [
+      "balcao",
+      "cozinha"
+    ],
+    "finalCashCountedCents": 18420,
+    "retainedCents": 15000
+  },
+  "electron": {
+    "at": "2026-10-29T06:27:02.270Z",
+    "passed": true,
+    "isolation": {
+      "require": "undefined",
+      "node": "undefined",
+      "bridge": "undefined"
+    },
+    "sessionSurvivesRestart": true,
+    "draftSurvivesRestart": true,
+    "orderPersisted": true,
+    "kds": true,
+    "externalRequestsBlocked": true,
+    "unexpectedWindowsBlocked": true
+  },
+  "deployment": {
+    "at": "2026-10-29T06:27:18.550Z",
+    "passed": true,
+    "tlsVerified": true,
+    "imageId": "sha256:d4787afb4c49461f9404c18a0333766f378217082d46806ff4df4dbf4e24b885",
+    "postgresImageId": "sha256:372621a978f4513b082d946d6320e2b11a3b359648b81fba8a2ba0df33958f62",
+    "unprivilegedUser": "1000",
+    "runtimeDatabaseRoleRestricted": true,
+    "restarted": true,
+    "sameCommandAfterRestart": true,
+    "orders": 1,
+    "scope": "Container no mesmo host e certificado temporário confiado somente pelo cliente de teste; não instala confiança nos dispositivos."
+  },
+  "pitr": {
+    "at": "2026-10-29T06:25:19.517Z",
+    "passed": true,
+    "tablesCompared": [
+      "schema_migrations",
+      "site",
+      "users",
+      "sessions",
+      "terminals",
+      "login_attempts",
+      "products",
+      "recipe_components",
+      "customers",
+      "shifts",
+      "orders",
+      "tickets",
+      "sales",
+      "cash_movements",
+      "stock_movements",
+      "credit_receipts",
+      "credit_allocations",
+      "fiscal_documents",
+      "audit",
+      "commands",
+      "events"
+    ],
+    "targetTime": "2026-10-29T06:24:51.392628Z",
+    "existingDestinationRejected": true,
+    "corruptBackupRejected": true,
+    "timestampTargetVerified": true,
+    "unreachableTargetRejected": true,
+    "scope": "Dois servidores PostgreSQL em containers e volumes distintos no mesmo computador. Não prova recuperação em outro equipamento nem RPO/RTO da loja."
+  },
+  "implementationSnapshot": {
+    "ref": "refs/fecho/baselines/mvp-20261029T062729663Z",
+    "commit": "acb6a4b44ac8ec3efbfc573daf2fd86699813be9",
+    "tree": "ac14331e75c547363e2f83cc60fe9728af9af391"
+  },
+  "migrations": [
+    "001-foundation.sql",
+    "002-multiple-orders.sql",
+    "003-shift-handover.sql",
+    "004-customers.sql",
+    "005-product-operation.sql"
+  ],
+  "review": {
+    "independent": true,
+    "serviceRecipeGuardFixed": true,
+    "customerEditorResetFixed": true
+  },
+  "userDatabaseMigratedByTests": false,
+  "userDatabaseSeededByTests": false
+}

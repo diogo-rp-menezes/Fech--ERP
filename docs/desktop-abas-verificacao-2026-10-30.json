@@ -1,0 +1,96 @@
+{
+  "at": "2026-10-30T06:02:57.618Z",
+  "passed": true,
+  "scope": "Área fixa, abas de consulta preservadas e janelas de tarefa; aceite automatizado e renderizado, não piloto físico.",
+  "verifier": {
+    "at": "2026-10-30T05:58:50.104Z",
+    "passed": true,
+    "results": [
+      {
+        "check": "build",
+        "status": 0,
+        "elapsedMs": 7417
+      },
+      {
+        "check": "test",
+        "status": 0,
+        "elapsedMs": 12360
+      },
+      {
+        "check": "test:browser",
+        "status": 0,
+        "elapsedMs": 8232
+      },
+      {
+        "check": "test:feedback",
+        "status": 0,
+        "elapsedMs": 9077
+      },
+      {
+        "check": "test:customers-ui",
+        "status": 0,
+        "elapsedMs": 5534
+      },
+      {
+        "check": "test:desktop-ui",
+        "status": 0,
+        "elapsedMs": 5688
+      },
+      {
+        "check": "test:financial",
+        "status": 0,
+        "elapsedMs": 7265
+      },
+      {
+        "check": "test:financial-ui",
+        "status": 0,
+        "elapsedMs": 32036
+      },
+      {
+        "check": "test:recovery",
+        "status": 0,
+        "elapsedMs": 3929
+      }
+    ]
+  },
+  "workspace": {
+    "at": "2026-10-30T05:59:59.238Z",
+    "passed": true,
+    "checks": [
+      "moldura fixa",
+      "abas acessíveis",
+      "busca/seleção/campos preservados",
+      "modal e confirmação de descarte",
+      "foco restaurado",
+      "pagamento transacional",
+      "1440/900/390px"
+    ],
+    "productId": "7d5aced0-e9b5-465c-9209-d3967d989185"
+  },
+  "electron": {
+    "at": "2026-10-30T05:56:19.044Z",
+    "passed": true,
+    "isolation": {
+      "require": "undefined",
+      "node": "undefined",
+      "bridge": "undefined"
+    },
+    "sessionSurvivesRestart": true,
+    "draftSurvivesRestart": true,
+    "orderPersisted": true,
+    "kds": true,
+    "externalRequestsBlocked": true,
+    "unexpectedWindowsBlocked": true
+  },
+  "launcherUnitTests": 6,
+  "desktopPolicyTests": 3,
+  "independentUXReview": {
+    "report": "docs/desktop-abas-revisao-2026-10-30.md",
+    "major": 0,
+    "blocker": 0,
+    "minor": "Pista visual de rolagem no recebimento estreito"
+  },
+  "databaseSchemaChanged": false,
+  "userDatabaseUsedForTests": false,
+  "prototypeSHA256": "264fa9e4604d482bc60b671b5a08097fb2084e694532ceee9fa80833570d1d05"
+}

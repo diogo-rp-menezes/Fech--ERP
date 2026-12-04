@@ -1,0 +1,55 @@
+@startuml 22-classes-canais
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+class Estabelecimento
+class Reserva {
+  intervalo: Intervalo
+  pessoas: int
+  estado: EstadoReserva
+}
+class "Entrada de fila" as Fila {
+  instante: Instant
+  prioridade: int
+}
+class Visita
+class "Sessão de mesa" as Sessao {
+  tokenHash: string
+  expiraEm: Instant
+}
+class "Pedido do canal" as Pedido {
+  canal: Canal
+  identidadeExterna: string
+  versaoOferta: int
+}
+class "Solicitação musical" as Musica {
+  faixa: CodigoRepertorio
+  estado: EstadoModeracao
+}
+class "Regra de oferta" as Oferta {
+  vigencia: Intervalo
+  precedencia: int
+}
+class "Conta de fidelidade" as Conta
+class "Evento de pontos" as Pontos {
+  origem: uuid
+  quantidade: int
+  venceEm: LocalDate
+}
+Estabelecimento "1" -- "0..*" Reserva
+Estabelecimento "1" -- "0..*" Fila
+Estabelecimento "1" -- "0..*" Visita
+Estabelecimento "1" -- "0..*" Pedido
+Estabelecimento "1" -- "0..*" Oferta
+Reserva "0..1" -- "0..1" Visita
+Fila "0..1" -- "0..1" Visita
+Visita "1" *-- "0..*" Sessao
+Visita "0..1" -- "0..*" Pedido : QR local
+Visita "1" -- "0..*" Musica
+Conta "1" *-- "0..*" Pontos
+note bottom of Pedido
+  Pedido de marketplace pode seguir
+  sem visita presencial.
+end note
+@enduml

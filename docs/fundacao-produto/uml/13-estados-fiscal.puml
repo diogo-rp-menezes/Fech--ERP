@@ -1,0 +1,31 @@
+@startuml 13-estados-fiscal
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+state "Ficha fiscal" as P {
+ [*] --> Rascunho
+ Rascunho --> Rascunho : nova revisão
+ Rascunho --> Aprovada : revisão e versão válida
+ Aprovada --> Vigente : data de início
+ Vigente --> Historico : nova vigência assume
+}
+state "Compra" as C {
+ [*] --> Importada
+ Importada --> Conferindo : revisar linhas
+ Conferindo --> Conferida : resolver exceções
+ Conferida --> Recebida : confirmar físico no alvo
+ Recebida --> Recebida : complemento ou devolução vinculada
+}
+state "Emissão própria (alvo)" as F {
+ [*] --> Preparada
+ Preparada --> Assinada
+ Assinada --> Enviada
+ Enviada --> Incerta : timeout
+ Enviada --> Autorizada : protocolo
+ Enviada --> Rejeitada : retorno
+ Incerta --> Autorizada : consulta confirma
+ Incerta --> Rejeitada : consulta confirma
+ Autorizada --> Cancelada : evento autorizado
+}
+@enduml

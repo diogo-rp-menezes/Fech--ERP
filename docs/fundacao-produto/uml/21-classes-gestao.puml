@@ -1,0 +1,59 @@
+@startuml 21-classes-gestao
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+class "Título financeiro" as Titulo {
+  natureza: pagar ou receber
+  competencia: Competencia
+  vencimento: LocalDate
+  valorCentavos: int64
+}
+class Liquidação {
+  valorCentavos: int64
+  tarifaCentavos: int64
+  instante: Instant
+}
+class "Alocação financeira" as Alocacao {
+  valorCentavos: int64
+}
+class "Movimento bancário" as Movimento {
+  identidadeExterna: string
+  valorCentavos: int64
+  dataValor: LocalDate
+}
+class Conciliação {
+  status: EstadoConferencia
+  motivo: string
+}
+class "Fato de origem" as Fato {
+  identidade: uuid
+  tipo: TipoFato
+}
+class "Lançamento contábil" as Lancamento {
+  competencia: Competencia
+  planoVersao: string
+}
+class Partida {
+  lado: débito ou crédito
+  conta: CodigoConta
+  valorCentavos: int64
+}
+class "Pacote contábil" as Pacote {
+  competencia: Competencia
+  versao: int
+  hashManifesto: string
+}
+Fato "1" <-- "0..*" Titulo : origem
+Titulo "1" -- "0..*" Alocacao
+Liquidação "1" -- "1..*" Alocacao
+Liquidação "1" -- "0..*" Conciliação : vínculo proposto
+Movimento "1" -- "0..*" Conciliação
+Fato "1" <-- "0..*" Lancamento : origem
+Lancamento "1" *-- "2..*" Partida
+Pacote "0..*" o-- "0..*" Lancamento : versão exportada
+note bottom of Conciliação
+  Vínculos concorrentes preservam a revisão.
+  Alocações aprovadas respeitam o saldo.
+end note
+@enduml

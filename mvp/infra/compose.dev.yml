@@ -1,0 +1,19 @@
+name: fecho-mvp-dev
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: fecho
+      POSTGRES_PASSWORD: fecho-development-only
+      POSTGRES_DB: fecho
+    ports:
+      - "127.0.0.1:${FECHO_DEV_DB_PORT:-15432}:5432"
+    volumes:
+      - fecho-dev-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fecho -d fecho"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  fecho-dev-data:

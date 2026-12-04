@@ -1,0 +1,73 @@
+@startuml 03-classes-operacao
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+class Mesa {
+  id: UUID
+  numero: string
+}
+class Comanda {
+  id: UUID
+  versao: int
+  status: ComandaEstado
+}
+class Pedido {
+  id: UUID
+  canal: Canal
+  enviadoEm: Instant
+}
+class ItemPedido {
+  quantidade: Decimal
+  precoCentavos: int64
+  fichaVersao: UUID
+}
+class Ticket {
+  estacao: Estacao
+  status: TicketEstado
+}
+class Produto {
+  id: UUID
+  codigo: string
+  unidade: Unidade
+}
+class MovimentoEstoque {
+  quantidade: Decimal
+  motivo: string
+  origem: UUID
+}
+class Venda {
+  dataOperacional: LocalDate
+  totalCentavos: int64
+}
+class Pagamento {
+  meio: Meio
+  valorCentavos: int64
+  referenciaExterna: string?
+}
+class Turno {
+  versao: int
+  fundoCentavos: int64
+}
+class Fechamento {
+  contadoCentavos: int64
+  diferencaCentavos: int64
+}
+class Cliente
+class TituloFiado {
+  saldoCentavos: int64
+  vencimento: LocalDate?
+}
+Mesa "1" -- "0..*" Comanda
+Comanda "1" *-- "0..*" Pedido
+Pedido "1" *-- "1..*" ItemPedido
+Pedido "1" -- "0..*" Ticket
+ItemPedido "*" --> "1" Produto
+Produto "1" -- "0..*" MovimentoEstoque
+Comanda "1" -- "0..1" Venda
+Venda "1" *-- "1..*" Pagamento
+Turno "1" -- "0..*" Venda
+Turno "1" *-- "0..1" Fechamento
+Venda "1" -- "0..1" TituloFiado
+Cliente "1" -- "0..*" TituloFiado
+@enduml

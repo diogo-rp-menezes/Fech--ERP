@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup base diario Fecho
+
+[Timer]
+OnCalendar=*-*-* 05:00:00
+Persistent=true
+Unit=fecho-base-backup.service
+
+[Install]
+WantedBy=timers.target

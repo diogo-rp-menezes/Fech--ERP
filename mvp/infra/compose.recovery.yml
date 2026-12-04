@@ -1,0 +1,6 @@
+# Aplicar junto do Compose de produção SOMENTE depois de conferir e promover a recuperação.
+# O volume original continua preservado; este arquivo não remove nem copia dados.
+volumes:
+  store-data:
+    external: true
+    name: ${FECHO_RECOVERY_DATA_VOLUME:?Informe o volume novo recuperado e conferido}

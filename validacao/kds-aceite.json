@@ -1,0 +1,76 @@
+{
+  "date": "2026-10-23",
+  "objective": "Etapas 1 e 2 do plano de UX — Cozinha/KDS e TV",
+  "artifact": "Fecho_ERP_v10_17.html",
+  "sha256": "c2761fdc614012db98928546075718b25727eedbd50281e98147f15fff05aefe",
+  "completionProven": true,
+  "requirements": [
+    {
+      "requirement": "UX-01 a UX-05",
+      "status": "verificado",
+      "evidence": "tests/kds.test.cjs: cenários sem amostra/venda, resultado negativo e transição pronto"
+    },
+    {
+      "requirement": "Identidade mesa/comanda/ticket/lote/praça/quantidade/notas",
+      "status": "verificado",
+      "evidence": "tickets estruturados em src/pos.js e src/guest-app.js; testes de identidade e lotes"
+    },
+    {
+      "requirement": "Espera/preparo/pronto separados e sem tempo inventado",
+      "status": "verificado",
+      "evidence": "src/kds.js elapsed/advance; testes de tempo ausente/futuro/incoerente"
+    },
+    {
+      "requirement": "Filtros, urgência e prazo configurável por praça",
+      "status": "verificado",
+      "evidence": "testes de filtro, prioridade, prazos e relatório com prazo capturado"
+    },
+    {
+      "requirement": "Repetição, confirmação e correção de entrega",
+      "status": "verificado",
+      "evidence": "testes de token/estado, entrega, correção repetida e cancelamento"
+    },
+    {
+      "requirement": "Histórico e transições rastreáveis sem duplicar consumo/métrica",
+      "status": "verificado",
+      "evidence": "S.kdsEvents/S.kdsDone; testes de medição única e sem baixa adicional"
+    },
+    {
+      "requirement": "Integração Cliente/PDV/TV, transferência/cancelamento e pronto parcial",
+      "status": "verificado funcionalmente",
+      "evidence": "testes integrados de lote, mesa atual, cancelamento e TV parcial"
+    },
+    {
+      "requirement": "TV sem detalhes privados e sem shell financeiro",
+      "status": "verificado no navegador e DOM",
+      "evidence": "kds-final-tv-desktop.jpg/mobile.jpg; shell privado display:none; kds-navegacao-final.json"
+    },
+    {
+      "requirement": "Teclado, foco e acesso às etapas no estreito",
+      "status": "verificado no navegador e regressões",
+      "evidence": "Enter, foco na aba/Opções, Tab/ShiftTab, Escape; kds-final-confirm-mobile.jpg; tests/kds.test.cjs"
+    },
+    {
+      "requirement": "Build e regressões completas",
+      "status": "verificado",
+      "evidence": "validacao/teste-final-kds.txt:169/169, zero falhas; kds-tests.txt:37/37; build atual e git diff --check"
+    },
+    {
+      "requirement": "Inspeção visual final largo/estreito, temas, TV e confirmação",
+      "status": "verificado para o protótipo",
+      "evidence": "kds-final-*; kds-revisao-visual.md: reauditoria independente sem blocker/major; contraste e medidas renderizadas"
+    },
+    {
+      "requirement": "Pacote e documentação com limites explícitos",
+      "status": "verificado",
+      "evidence": "fecho14.zip, docs/kds-ux-2026-10-23.md e kds-revisao-visual.md; CRC/conteúdo conferidos após geração"
+    }
+  ],
+  "archive": "fecho14.zip",
+  "limits": [
+    "Ampliação2x simulada via pageScaleFactor separada de reflow320px; não é auditoria WCAG integral.",
+    "API fullscreen acionada sem confirmação fullscreenElement no navegador integrado; modo público da TV verificado.",
+    "Sem equipamento físico/ensaio de distância/multiusuário real."
+  ],
+  "minorFinding": "Feedback da última ação pode persistir durante outra busca e deslocar discretamente o conteúdo; não bloqueia operação."
+}

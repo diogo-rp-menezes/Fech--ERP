@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: Contador: decisão aplicada e rejeitada continuam consultáveis com identidade original e antes/depois
+ok 1 - Contador: decisão aplicada e rejeitada continuam consultáveis com identidade original e antes/depois
+  ---
+  duration_ms: 582.3626
+  type: 'test'
+  ...
+# Subtest: Contador: LEIA-ME e índice declaram referência real e instantâneo documental sem alegar ausência geral de datas
+ok 2 - Contador: LEIA-ME e índice declaram referência real e instantâneo documental sem alegar ausência geral de datas
+  ---
+  duration_ms: 381.985
+  type: 'test'
+  ...
+# Subtest: Contador: prévia mostra datas e permite inspecionar o conteúdo que será exportado
+ok 3 - Contador: prévia mostra datas e permite inspecionar o conteúdo que será exportado
+  ---
+  duration_ms: 490.3715
+  type: 'test'
+  ...
+# Subtest: Contador: download usa somente prévia conferida e não baixa silenciosamente dados novos
+ok 4 - Contador: download usa somente prévia conferida e não baixa silenciosamente dados novos
+  ---
+  duration_ms: 430.6402
+  type: 'test'
+  ...
+# Subtest: Contador: voltar de arquivo e baixar conserva o conteúdo da prévia (DOM normaliza CRLF)
+ok 5 - Contador: voltar de arquivo e baixar conserva o conteúdo da prévia (DOM normaliza CRLF)
+  ---
+  duration_ms: 504.355
+  type: 'test'
+  ...
+# Subtest: Contador: cancelar ou trocar cenário revoga a prévia exportável
+ok 6 - Contador: cancelar ou trocar cenário revoga a prévia exportável
+  ---
+  duration_ms: 633.0977
+  type: 'test'
+  ...
+# Subtest: Contador: documento local rejeitado conserva valor conhecido para entrar no pacote
+ok 7 - Contador: documento local rejeitado conserva valor conhecido para entrar no pacote
+  ---
+  duration_ms: 373.3299
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4136.4076

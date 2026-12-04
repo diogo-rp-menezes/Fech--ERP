@@ -1,0 +1,79 @@
+import { escapeLiteral, escapeIdentifier } from "pg";
+import { ensure } from "../../shared/domain.js";
+import { Database } from "./Database.js";
+export async function provisionRuntimeRole(
+  db: Database,
+  password: string,
+  roleName = "fecho_app",
+) {
+  ensure(
+    password.length >= 20,
+    "Senha de execução deve ter pelo menos 20 caracteres.",
+  );
+  ensure(
+    /^fecho_app(?:_[a-f0-9]{32})?$/.test(roleName),
+    "Nome de papel inválido.",
+  );
+  const role = escapeIdentifier(roleName);
+  await db.transaction(async (c) => {
+    ensure(
+      !(await c.query("SELECT 1 FROM pg_roles WHERE rolname=$1", [roleName]))
+        .rowCount,
+      "Papel já existe. Rotação exige procedimento administrativo explícito.",
+    );
+    await c.query(
+      "CREATE ROLE " + role + " LOGIN PASSWORD " + escapeLiteral(password),
+    );
+    await c.query(
+      "GRANT CONNECT ON DATABASE " +
+        (await c.query("SELECT quote_ident(current_database()) AS name"))
+          .rows[0].name +
+        " TO " +
+        role,
+    );
+    await c.query("GRANT USAGE ON SCHEMA public TO " + role);
+    await c.query("GRANT SELECT ON ALL TABLES IN SCHEMA public TO " + role);
+    await c.query(
+      "GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO " + role,
+    );
+    await c.query(
+      "GRANT INSERT ON users,terminals,sessions,login_attempts,products,recipe_components,customers,shifts,orders,tickets,sales,cash_movements,stock_movements,credit_receipts,credit_allocations,fiscal_documents,audit,commands,events TO " +
+        role,
+    );
+    const fiscalTrials = await c.query(
+      `SELECT to_regclass('public.fiscal_classification_trials') AS trials,
+              to_regclass('public.fiscal_supplier_item_reviews') AS reviews,
+              to_regclass('public.fiscal_product_profiles') AS profiles`,
+    );
+    if (fiscalTrials.rows[0].trials)
+      await c.query("GRANT INSERT ON fiscal_classification_trials TO " + role);
+    if (fiscalTrials.rows[0].reviews) {
+      await c.query("GRANT INSERT ON fiscal_supplier_item_reviews TO " + role);
+      await c.query(
+        "GRANT UPDATE (ended_at) ON fiscal_supplier_item_reviews TO " + role,
+      );
+    }
+    if (fiscalTrials.rows[0].profiles)
+      await c.query(
+        "GRANT INSERT ON fiscal_product_profiles,fiscal_purchases,fiscal_purchase_lines,fiscal_purchase_line_reviews,fiscal_ncm_snapshots TO " +
+          role,
+      );
+    if (
+      (await c.query("SELECT to_regclass('public.integration_jobs') AS name"))
+        .rows[0].name
+    )
+      await c.query("GRANT INSERT,UPDATE ON integration_jobs TO " + role);
+    if (
+      (await c.query("SELECT to_regclass('public.inventory_counts') AS name"))
+        .rows[0].name
+    )
+      await c.query("GRANT INSERT,UPDATE ON inventory_counts TO " + role);
+    await c.query(
+      "GRANT UPDATE ON site,users,terminals,login_attempts,products,customers,shifts,orders,tickets,sales,fiscal_documents TO " +
+        role,
+    );
+    await c.query(
+      "GRANT DELETE ON sessions,login_attempts,recipe_components TO " + role,
+    );
+  });
+}

@@ -1,0 +1,11 @@
+{
+  "package": "fecho15.zip",
+  "zip_sha256": "369a47b4123cc3bf42b2128bf275df11d0fda2c2b616191468d00dcf41721999",
+  "html_sha256": "45380a3ba37904d22540193cf8f902f0fc70e258259d97366aef2033d6a7c246",
+  "members": 85,
+  "crc": "OK",
+  "member_bytes_match_sources": true,
+  "full_tests": 290,
+  "cash_tests": 30,
+  "requirements_proved": 11
+}

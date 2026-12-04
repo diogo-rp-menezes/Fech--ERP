@@ -1,0 +1,171 @@
+TAP version 13
+# Subtest: Caixa: resumo inicial usa somente turno atual, sem PIX/cartão do histórico
+ok 1 - Caixa: resumo inicial usa somente turno atual, sem PIX/cartão do histórico
+  ---
+  duration_ms: 325.9688
+  type: 'test'
+  ...
+# Subtest: Caixa: venda mista é única e só dinheiro líquido de troco entra na gaveta
+ok 2 - Caixa: venda mista é única e só dinheiro líquido de troco entra na gaveta
+  ---
+  duration_ms: 278.5968
+  type: 'test'
+  ...
+# Subtest: Caixa: fiado recebido por PIX pertence ao turno e não é dinheiro nem venda nova
+ok 3 - Caixa: fiado recebido por PIX pertence ao turno e não é dinheiro nem venda nova
+  ---
+  duration_ms: 122.4394
+  type: 'test'
+  ...
+# Subtest: Caixa: movimento valida moeda e motivo, não aceita perfil sem permissão
+ok 4 - Caixa: movimento valida moeda e motivo, não aceita perfil sem permissão
+  ---
+  duration_ms: 119.1408
+  type: 'test'
+  ...
+# Subtest: Caixa: passagem preserva comandas e produção e registra contagem e fundo distintos
+ok 5 - Caixa: passagem preserva comandas e produção e registra contagem e fundo distintos
+  ---
+  duration_ms: 161.188
+  type: 'test'
+  ...
+# Subtest: Caixa: contagem inválida ou fundo maior que contado não fecha caixa
+ok 6 - Caixa: contagem inválida ou fundo maior que contado não fecha caixa
+  ---
+  duration_ms: 138.176
+  type: 'test'
+  ...
+# Subtest: Caixa: ação de fechamento perde validade se a gaveta mudar durante a contagem
+ok 7 - Caixa: ação de fechamento perde validade se a gaveta mudar durante a contagem
+  ---
+  duration_ms: 130.0963
+  type: 'test'
+  ...
+# Subtest: Caixa: abertura exige ciência das comandas e registra diferença sem reescrever fechamento
+ok 8 - Caixa: abertura exige ciência das comandas e registra diferença sem reescrever fechamento
+  ---
+  duration_ms: 139.0808
+  type: 'test'
+  ...
+# Subtest: Caixa: encerrar dia com comandas exige Gerente e motivo específico
+ok 9 - Caixa: encerrar dia com comandas exige Gerente e motivo específico
+  ---
+  duration_ms: 126.1117
+  type: 'test'
+  ...
+# Subtest: Caixa: correção requer prévia, motivo e Gerente; original e venda ficam intactos
+ok 10 - Caixa: correção requer prévia, motivo e Gerente; original e venda ficam intactos
+  ---
+  duration_ms: 122.8582
+  type: 'test'
+  ...
+# Subtest: Caixa: estorno repetido não aplica delta duas vezes e preserva o histórico
+ok 11 - Caixa: estorno repetido não aplica delta duas vezes e preserva o histórico
+  ---
+  duration_ms: 134.7659
+  type: 'test'
+  ...
+# Subtest: Caixa: resumo e relatório do fechamento coincidem e data operacional é explícita
+ok 12 - Caixa: resumo e relatório do fechamento coincidem e data operacional é explícita
+  ---
+  duration_ms: 262.2086
+  type: 'test'
+  ...
+# Subtest: Caixa: F8 não apaga contagem em andamento nem abre diálogo sobre outro
+ok 13 - Caixa: F8 não apaga contagem em andamento nem abre diálogo sobre outro
+  ---
+  duration_ms: 114.6457
+  type: 'test'
+  ...
+# Subtest: Caixa: registros importados sem turno não ganham vínculo com o operador atual
+ok 14 - Caixa: registros importados sem turno não ganham vínculo com o operador atual
+  ---
+  duration_ms: 111.3042
+  type: 'test'
+  ...
+# Subtest: Caixa: dia encerrado continua identificado ao retornar ao Caixa
+ok 15 - Caixa: dia encerrado continua identificado ao retornar ao Caixa
+  ---
+  duration_ms: 118.3822
+  type: 'test'
+  ...
+# Subtest: Caixa: diferença exige motivo após revisão, sem modificar antes de confirmar
+ok 16 - Caixa: diferença exige motivo após revisão, sem modificar antes de confirmar
+  ---
+  duration_ms: 118.6034
+  type: 'test'
+  ...
+# Subtest: Caixa: estorno dependente é bloqueado se tornaria um meio negativo
+ok 17 - Caixa: estorno dependente é bloqueado se tornaria um meio negativo
+  ---
+  duration_ms: 141.7184
+  type: 'test'
+  ...
+# Subtest: Caixa: conferência exige números válidos e registra zero explicitamente
+ok 18 - Caixa: conferência exige números válidos e registra zero explicitamente
+  ---
+  duration_ms: 121.9143
+  type: 'test'
+  ...
+# Subtest: Caixa: relatório separa quebra original da referência alterada na conferência
+ok 19 - Caixa: relatório separa quebra original da referência alterada na conferência
+  ---
+  duration_ms: 133.4705
+  type: 'test'
+  ...
+# Subtest: Caixa: seleção de fechamento mantém foco em controle visível
+not ok 20 - Caixa: seleção de fechamento mantém foco em controle visível
+  ---
+  duration_ms: 121.094
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\cash-operations.test.cjs:3:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + ''
+    - 'cash-queue-102'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'cash-queue-102'
+  actual: ''
+  operator: 'strictEqual'
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\cash-operations.test.cjs:25:110
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\cash-operations.test.cjs:3:121)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Caixa: falha de auditoria desfaz a movimentação física integralmente
+ok 21 - Caixa: falha de auditoria desfaz a movimentação física integralmente
+  ---
+  duration_ms: 104.9767
+  type: 'test'
+  ...
+# Subtest: Caixa: abertura aceita fundo zero mesmo sem qualquer turno anterior
+ok 22 - Caixa: abertura aceita fundo zero mesmo sem qualquer turno anterior
+  ---
+  duration_ms: 113.5271
+  type: 'test'
+  ...
+# Subtest: Caixa: conferência recusa perfil sem permissão e confirmação obsoleta
+ok 23 - Caixa: conferência recusa perfil sem permissão e confirmação obsoleta
+  ---
+  duration_ms: 111.4758
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 22
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4046.696

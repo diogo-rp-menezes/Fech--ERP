@@ -1,0 +1,29 @@
+@startuml 05-componentes
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+left to right direction
+component "UI React" as UI
+component "Cliente Electron" as Electron
+component "Fastify\nHTTP e WebSocket" as API
+component "Sessão e autorização" as Auth
+component "Comandos da loja" as Ops
+component "Consultas e relatórios" as Read
+component "Cadastro e compras fiscais" as Fiscal
+component "Trabalhos externos\nensaios e futuros adaptadores" as Jobs
+database "PostgreSQL" as DB
+cloud "PSP e autoridade fiscal\nhomologação futura" as Ext
+Electron --> UI : renderiza
+UI --> API : mesma origem
+API --> Auth
+API --> Ops
+API --> Read
+Ops --> Fiscal
+Ops --> DB : transação
+Read --> DB
+Fiscal --> DB
+Auth --> DB
+Jobs --> DB : estado de tentativa
+Jobs ..> Ext : integração proposta
+@enduml

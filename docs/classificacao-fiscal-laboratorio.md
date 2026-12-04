@@ -1,0 +1,46 @@
+# Laboratório de classificação fiscal do Fechô
+
+Recorte inicial para simular a NFC-e do DF em 08/11/2026. Abra **Iniciar treinamento Fecho.cmd**. Como gerente, entre em **Laboratório**, selecione um produto de revenda ou preparado e abra **Simular classificação fiscal**. A simulação funciona sem A1, credenciamento ou credenciais bancárias. Na operação da loja, use o [cadastro fiscal e a conferência de compras](fiscal-operacao.md).
+
+## O que o laboratório automatiza
+
+| Dado | Como funciona | Quando entra em revisão |
+|---|---|---|
+| NCM | Busca candidatos pelo nome ou por uma descrição pesquisada. Valida o código selecionado no catálogo local. Uma única linha de NF-e modelo 55 com o mesmo GTIN comercial pode pré-preencher o NCM no ensaio. | Nome semelhante, produto sem GTIN, GTIN duplicado, códigos ausentes na versão disponível ou divergência com o XML. Para preparo próprio, a composição e o processo orientam a classificação. |
+| CEST | Apresenta candidatos para os NCMs de água cobertos pelo recorte do Convênio ICMS 142/18. Aproveita o CEST da linha do fornecedor quando compatível com o NCM no recorte. | O mesmo NCM pode ter vários CESTs conforme embalagem, capacidade e composição. O código por si só não determina substituição tributária na saída no DF. |
+| CSOSN | No cenário de CRT 1, o tratamento informado preenche 102 para tributação sem permissão de crédito ou 500 para ICMS já cobrado por ST ou antecipação. | O tratamento da saída precisa estar definido. CST/CSOSN e CFOP da NF-e do fornecedor descrevem a operação dele. A presença de CEST não escolhe CSOSN. |
+| CST de IBS/CBS e cClassTrib | Filtra dois exemplos pela situação informada. Ao selecionar o cClassTrib do cenário, preenche o CST correspondente. O recorte separa regime regular de IBS/CBS e CRT de ICMS. | A escolha depende da operação, enquadramento e vigência. Tributação integral é uma hipótese de ensaio e pode haver outros tratamentos para mercadorias excluídas do regime de bares e restaurantes. |
+
+A classificação NCM segue as características da mercadoria. Para CEST, cruzar NCM com a descrição do convênio e avaliar o tratamento da saída conforme a legislação do DF. Os arquivos Classif de download trazem a tabela vigente na data publicada. Uma versão importada mais antiga pode apoiar uma simulação futura, com indicação de diferença de datas. Para data anterior às versões disponíveis, consultar o Histórico do Classif. [Receita Federal, NCM e histórico](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/classificacao-fiscal-de-mercadorias) · [Convênio ICMS 142/18](https://www.confaz.fazenda.gov.br/legislacao/convenios/2018/CV142_18) · [RICMS do DF](https://www.sinj.df.gov.br/sinj/Norma/33077/Decreto_18955_22_12_1997.html)
+
+## Reforma Tributária do Consumo
+
+- O documento fiscal precisa representar os tratamentos legados e os novos grupos de IBS/CBS conforme modelo, regime e vigência. No Simples, a forma de apuração de IBS/CBS pode diferir do enquadramento do ICMS. O laboratório recebe o cenário de IBS/CBS separadamente do CRT. A produção precisa de um perfil versionado aprovado pelo escritório, inclusive para distinguir apuração no DAS e no regime regular quando aplicável. [Receita Federal sobre a transição](https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/reforma-tributaria-do-consumo/entenda) · [Orientações do Simples para 2027](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/agosto/cgsn-atualiza-regras-do-simples-nacional-para-adequacao-a-reforma-tributaria-do-consumo)
+- Os arts. 273 a 276 da LC 214/2025 dão tratamento específico ao fornecimento de alimentação e às bebidas não alcoólicas preparadas pelo estabelecimento. O regime prevê redução de 40% nas alíquotas aplicáveis às operações abrangidas. Produtos alimentícios e bebidas não alcoólicas revendidos sem preparo, bebidas alcoólicas e certas operações sob contrato ficam fora desse tratamento. O laboratório permite testar o par CST `200` e cClassTrib `200047` com cenário de preparo, e não calcula a alíquota efetiva. [LC 214/2025, texto atualizado](https://www2.camara.leg.br/legin/fed/leicom/2025/leicomplementar-214-16-janeiro-2025-796905-normaatualizada-pl.pdf) · [Tabela oficial da SVRS](https://dfe-portal.svrs.rs.gov.br/Cff/ClassificacaoTributaria)
+- A tabela de cClassTrib consultada é a do IT 2025.002 v1.70. Para emissão, a aplicação de cada código deve validar versão, data, modelo, CST, indicadores e demais condições do leiaute. O laboratório usa um recorte, com alerta para outra data. [Tabelas NF-e/NFC-e](https://www.nfe.fazenda.gov.br/PORTAl/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=%2FNJarYc9nus%3D) · [Notas Técnicas, incluindo NT 2025.002 e NT 2026.005](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=04BIflQt1aY%3D)
+
+## Testar e importar referências
+
+1. Abra a água mineral de ensaio e clique em **Analisar classificação**. Escolha um candidato NCM e analise novamente. Confira como o mesmo NCM abre várias opções de CEST.
+2. Para testar o cruzamento, abra o [XML fictício de fornecedor](../mvp/tests/fixtures/nfe-fornecedor-ficticia.xml) e use o GTIN `7891234567895`. Deixe NCM e CEST livres para ver a sugestão automática. O sistema verifica a estrutura básica e a consistência da chave e do protocolo. Para homologação, a evidência de fornecedor deve passar pela validação de assinatura, origem e destinatário. O ensaio guarda o hash e a linha quando há evidência utilizável, e descarta o XML bruto.
+3. Abra um produto marcado como **Preparado**, como a porção em **Produtos para ensaio**. Selecione o regime regular de IBS/CBS e o fornecimento de alimento preparado, analise, escolha o cClassTrib e analise novamente. Confira o CST derivado. Compare com a revenda de uma bebida fechada.
+4. Salve o ensaio e reabra a janela para consultar o último resultado. O histórico preserva a versão do produto, as referências, os parâmetros e as pendências. Uma alteração no produto ou no catálogo exige nova prévia antes de salvar.
+
+O recorte local já permite ensaiar sem importação. Para consultar a tabela completa, um administrador pode executar `pnpm import:ncm` na pasta `mvp`, com a `DATABASE_URL` do ambiente escolhido. Também pode carregar um JSON oficial previamente baixado com `pnpm import:ncm -- caminho-do-arquivo.json`. Para treinamento, use o banco identificado e as variáveis do ambiente de treinamento. A importação é explícita e guarda data, ato e SHA-256. A operação da tela usa o PostgreSQL local e independe de acesso à internet. [Download oficial Classif](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/classificacao-fiscal-de-mercadorias/download-ncm-nomenclatura-comum-do-mercosul)
+
+## Reaproveitar uma revisão de fornecedor
+
+1. Em **Laboratório → Simular classificação fiscal**, abra o [XML fictício de fornecedor](../mvp/tests/fixtures/nfe-fornecedor-ficticia.xml) no produto de revenda. Use GTIN `7891234567895`, data `08/11/2026` e deixe NCM e CEST em branco.
+2. Analise e salve. Na seção **Revisão do item do fornecedor**, informe uma referência fictícia, como `Parecer de ensaio 001`, escolha a data final e clique em **Registrar revisão de ensaio**. O registro identifica o gerente, a origem e a vigência.
+3. Analise o mesmo XML para conferir rapidamente a indicação de reaproveitamento. Em compras simuladas subsequentes, o número da NF-e pode ser diferente. O sistema confere fornecedor, código no fornecedor, GTIN, descrição, unidade, data, códigos fiscais e referências do ensaio. Mudança de saldo ou preço permite o reaproveitamento. Mudança de identidade do produto ou apresentação pede revisão.
+4. Para simular uma divergência, altere `<uCom>UN</uCom>` para `<uCom>CX</uCom>` em uma cópia do arquivo e analise. A indicação de reaproveitamento dá lugar à exceção. Com motivo informado, **Encerrar revisão** retira o vínculo de uso e preserva o registro e a auditoria.
+
+Esta etapa cobre NCM e CEST de um item de revenda com XML marcado como ensaio (`tpAmb=2`). A descrição e a unidade representam a apresentação declarada no documento. A revisão inicial também precisa conferir a embalagem e a composição do item. CSOSN e IBS/CBS continuam dependendo do cenário de saída.
+
+## Próxima evolução
+
+1. Carregar as tabelas completas e versionadas de CEST e CST/cClassTrib e indexar a busca no servidor. Conferir os atos locais que determinam a aplicação de ST por operação no DF.
+2. Evoluir a conferência operacional de compras para entradas de estoque com conversões, equivalências revisadas e validação fiscal do documento.
+3. Cadastrar perfis vigentes de estabelecimento e regras aprovadas para revenda e preparo. A saída consulta essas regras por operação e data. Salvar o resultado aplicado por item e reaproveitar o mesmo fato na NFC-e e na escrituração. A classificação usada no ensaio permanece separada do cadastro aprovado.
+
+O laboratório prepara e testa classificações. Seus resultados ficam no banco de treinamento. A revisão simulada de fornecedor usa CNPJ numérico. O importador operacional de compras aceita CNPJ e chave no leiaute alfanumérico. [Modelo fiscal e SPED](modelagem-fiscal-sped.md)

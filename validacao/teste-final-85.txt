@@ -1,0 +1,525 @@
+
+> fecho-erp-demo@10.17.0 test
+> node --test tests/*.test.cjs
+
+TAP version 13
+# Subtest: B6 gera ZIP do build atual com índice, CRC e apoio ao DAS coerentes com Tributos
+ok 1 - B6 gera ZIP do build atual com índice, CRC e apoio ao DAS coerentes com Tributos
+  ---
+  duration_ms: 1021.6358
+  type: 'test'
+  ...
+# Subtest: calendário agenda só eventos abertos, datados e ainda não liquidados
+ok 2 - calendário agenda só eventos abertos, datados e ainda não liquidados
+  ---
+  duration_ms: 945.9635
+  type: 'test'
+  ...
+# Subtest: projeção não altera cenário e não duplica recebíveis a cada consulta
+ok 3 - projeção não altera cenário e não duplica recebíveis a cada consulta
+  ---
+  duration_ms: 583.0501
+  type: 'test'
+  ...
+# Subtest: horizonte vazio e saldo negativo permanecem legíveis
+ok 4 - horizonte vazio e saldo negativo permanecem legíveis
+  ---
+  duration_ms: 398.7777
+  type: 'test'
+  ...
+# Subtest: CMV alerta estritamente acima de 5%, inclusive consumo sem teórico
+ok 5 - CMV alerta estritamente acima de 5%, inclusive consumo sem teórico
+  ---
+  duration_ms: 1070.3817
+  type: 'test'
+  ...
+# Subtest: CMV distingue evidência vinculada de hipótese e não altera estoque
+ok 6 - CMV distingue evidência vinculada de hipótese e não altera estoque
+  ---
+  duration_ms: 709.4117
+  type: 'test'
+  ...
+# Subtest: inventário preserva contagem anterior e nova como evidência
+ok 7 - inventário preserva contagem anterior e nova como evidência
+  ---
+  duration_ms: 425.3605
+  type: 'test'
+  ...
+# Subtest: conciliação exige justificativa e venda real com valor exato
+ok 8 - conciliação exige justificativa e venda real com valor exato
+  ---
+  duration_ms: 1110.7378
+  type: 'test'
+  ...
+# Subtest: idempotência, duplicidade de contraparte e exclusão justificada
+ok 9 - idempotência, duplicidade de contraparte e exclusão justificada
+  ---
+  duration_ms: 611.6836
+  type: 'test'
+  ...
+# Subtest: tarifa real válida e LC09 usa valor cobrado; liquidação repetida não duplica
+ok 10 - tarifa real válida e LC09 usa valor cobrado; liquidação repetida não duplica
+  ---
+  duration_ms: 526.6696
+  type: 'test'
+  ...
+# Subtest: offline, perfil, mês fechado e conta inativa bloqueiam sem efeitos
+ok 11 - offline, perfil, mês fechado e conta inativa bloqueiam sem efeitos
+  ---
+  duration_ms: 384.1281
+  type: 'test'
+  ...
+# Subtest: tarifa ausente não é substituída silenciosamente pela contratada
+ok 12 - tarifa ausente não é substituída silenciosamente pela contratada
+  ---
+  duration_ms: 326.6356
+  type: 'test'
+  ...
+# Subtest: janela de liquidação e rollback se contabilização falhar
+ok 13 - janela de liquidação e rollback se contabilização falhar
+  ---
+  duration_ms: 338.4869
+  type: 'test'
+  ...
+# Subtest: tarifa zero e tarifa igual ao bruto fecham sem linhas zeradas
+ok 14 - tarifa zero e tarifa igual ao bruto fecham sem linhas zeradas
+  ---
+  duration_ms: 552.8047
+  type: 'test'
+  ...
+# Subtest: referências com aspas não quebram ações HTML e trilha renderiza
+ok 15 - referências com aspas não quebram ações HTML e trilha renderiza
+  ---
+  duration_ms: 316.3636
+  type: 'test'
+  ...
+# Subtest: legado sem vínculo oferece resolução e não burla LC09 pelo sync
+ok 16 - legado sem vínculo oferece resolução e não burla LC09 pelo sync
+  ---
+  duration_ms: 319.5075
+  type: 'test'
+  ...
+# Subtest: duplicidade excluída não infla a previsão de caixa
+ok 17 - duplicidade excluída não infla a previsão de caixa
+  ---
+  duration_ms: 273.9721
+  type: 'test'
+  ...
+# Subtest: provocação guiada cria contraparte fictícia e permite resolver e liquidar
+ok 18 - provocação guiada cria contraparte fictícia e permite resolver e liquidar
+  ---
+  duration_ms: 296.5031
+  type: 'test'
+  ...
+# Subtest: Empresa integrada: formulário, erros atômicos, CNPJ preservado e NFC-e bloqueada
+ok 19 - Empresa integrada: formulário, erros atômicos, CNPJ preservado e NFC-e bloqueada
+  ---
+  duration_ms: 1429.7544
+  type: 'test'
+  ...
+# Subtest: saldo legado não ganha vencimento fictício e risco explicita a lacuna
+ok 20 - saldo legado não ganha vencimento fictício e risco explicita a lacuna
+  ---
+  duration_ms: 907.2068
+  type: 'test'
+  ...
+# Subtest: título novo nasce de fiado, vence em 14 dias e mantém limite sincronizado
+ok 21 - título novo nasce de fiado, vence em 14 dias e mantém limite sincronizado
+  ---
+  duration_ms: 491.2589
+  type: 'test'
+  ...
+# Subtest: recebimento parcial baixa vencimento mais antigo, conserva centavos e registra LC
+ok 22 - recebimento parcial baixa vencimento mais antigo, conserva centavos e registra LC
+  ---
+  duration_ms: 447.9623
+  type: 'test'
+  ...
+# Subtest: cenário vazio não gera NaN no painel de fiado
+ok 23 - cenário vazio não gera NaN no painel de fiado
+  ---
+  duration_ms: 277.2431
+  type: 'test'
+  ...
+# Subtest: cadastro legado de cliente rejeita CPF inválido e aceita dígitos válidos
+ok 24 - cadastro legado de cliente rejeita CPF inválido e aceita dígitos válidos
+  ---
+  duration_ms: 534.0086
+  type: 'test'
+  ...
+# Subtest: serviço não compõe receita/DAS e provisão segue a segregação
+ok 25 - serviço não compõe receita/DAS e provisão segue a segregação
+  ---
+  duration_ms: 1134.5817
+  type: 'test'
+  ...
+# Subtest: desconto rateado conserva receita e participações somam 100%
+ok 26 - desconto rateado conserva receita e participações somam 100%
+  ---
+  duration_ms: 725.7221
+  type: 'test'
+  ...
+# Subtest: preço e custo de vendas/histórico ficam estáveis ao editar produtos
+ok 27 - preço e custo de vendas/histórico ficam estáveis ao editar produtos
+  ---
+  duration_ms: 345.1519
+  type: 'test'
+  ...
+# Subtest: sem receita e sem RBT12 não aparece NaN/Infinity nos tributos
+ok 28 - sem receita e sem RBT12 não aparece NaN/Infinity nos tributos
+  ---
+  duration_ms: 378.5691
+  type: 'test'
+  ...
+# Subtest: reset mantém a semente contabilizada e captura o estado final dos módulos
+ok 29 - reset mantém a semente contabilizada e captura o estado final dos módulos
+  ---
+  duration_ms: 469.4033
+  type: 'test'
+  ...
+# Subtest: delivery registra comissão e recebível líquido sem duplicidade
+ok 30 - delivery registra comissão e recebível líquido sem duplicidade
+  ---
+  duration_ms: 456.4876
+  type: 'test'
+  ...
+# Subtest: contabilização parcial pode retomar CMV após reativar a conta
+ok 31 - contabilização parcial pode retomar CMV após reativar a conta
+  ---
+  duration_ms: 292.9815
+  type: 'test'
+  ...
+# Subtest: preço fracionário tem a mesma unidade no checkout e no registro
+ok 32 - preço fracionário tem a mesma unidade no checkout e no registro
+  ---
+  duration_ms: 266.9781
+  type: 'test'
+  ...
+# Subtest: cadastro alterado antes de contabilizar usa o mesmo tratamento da apuração
+ok 33 - cadastro alterado antes de contabilizar usa o mesmo tratamento da apuração
+  ---
+  duration_ms: 298.9802
+  type: 'test'
+  ...
+# Subtest: recebimento divergente permanece como evento pendente
+ok 34 - recebimento divergente permanece como evento pendente
+  ---
+  duration_ms: 283.422
+  type: 'test'
+  ...
+# Subtest: rateio usa serviço efetivo e conserva centavos, sem repetir fechamento
+ok 35 - rateio usa serviço efetivo e conserva centavos, sem repetir fechamento
+  ---
+  duration_ms: 307.6361
+  type: 'test'
+  ...
+# Subtest: fornecedor em dinheiro reduz gaveta uma vez e contabiliza contra Caixa
+ok 36 - fornecedor em dinheiro reduz gaveta uma vez e contabiliza contra Caixa
+  ---
+  duration_ms: 250.4029
+  type: 'test'
+  ...
+# Subtest: data operacional segue a abertura do turno em São Paulo
+ok 37 - data operacional segue a abertura do turno em São Paulo
+  ---
+  duration_ms: 193.7217
+  type: 'test'
+  ...
+# Subtest: rateio de desconto nunca aumenta uma linha acima de seu bruto
+ok 38 - rateio de desconto nunca aumenta uma linha acima de seu bruto
+  ---
+  duration_ms: 151.9801
+  type: 'test'
+  ...
+# Subtest: simulação analítica separa taxas, contribuição e preço para margem alvo
+ok 39 - simulação analítica separa taxas, contribuição e preço para margem alvo
+  ---
+  duration_ms: 1073.3898
+  type: 'test'
+  ...
+# Subtest: zero, preço abaixo do custo, taxas inviáveis e limites são explícitos
+ok 40 - zero, preço abaixo do custo, taxas inviáveis e limites são explícitos
+  ---
+  duration_ms: 524.6239
+  type: 'test'
+  ...
+# Subtest: simular não altera produtos, vendas ou histórico e cenário não entra em S
+ok 41 - simular não altera produtos, vendas ou histórico e cenário não entra em S
+  ---
+  duration_ms: 588.2789
+  type: 'test'
+  ...
+# Subtest: aplicar exige Gerente e confirmação explícita, preserva vendas passadas
+ok 42 - aplicar exige Gerente e confirmação explícita, preserva vendas passadas
+  ---
+  duration_ms: 429.4608
+  type: 'test'
+  ...
+# Subtest: preço promocional mantém preço base e reset/carregar limpam estado volátil
+ok 43 - preço promocional mantém preço base e reset/carregar limpam estado volátil
+  ---
+  duration_ms: 434.6283
+  type: 'test'
+  ...
+# Subtest: serviço não recebe taxa do Anexo I nem contribuição final indevida
+ok 44 - serviço não recebe taxa do Anexo I nem contribuição final indevida
+  ---
+  duration_ms: 324.4454
+  type: 'test'
+  ...
+# Subtest: volume por variação e matriz sem vendas não geram NaN
+ok 45 - volume por variação e matriz sem vendas não geram NaN
+  ---
+  duration_ms: 318.893
+  type: 'test'
+  ...
+# Money: arredondamento simétrico, soma, limites, inválidos e 2003 rateios conservando centavos: OK
+# Subtest: tests\\money.test.cjs
+ok 9 - tests\\money.test.cjs
+  ---
+  duration_ms: 287.2227
+  type: 'test'
+  ...
+# Subtest: mercadoria, couvert e gorjeta: desconto e pagamentos separados no XML
+ok 47 - mercadoria, couvert e gorjeta: desconto e pagamentos separados no XML
+  ---
+  duration_ms: 1119.1846
+  type: 'test'
+  ...
+# Subtest: documento preserva preço, quantidade, desconto e nome históricos
+ok 48 - documento preserva preço, quantidade, desconto e nome históricos
+  ---
+  duration_ms: 442.0461
+  type: 'test'
+  ...
+# Subtest: serviço puro e seed sem venda não geram XML/chave/autorização
+ok 49 - serviço puro e seed sem venda não geram XML/chave/autorização
+  ---
+  duration_ms: 438.0859
+  type: 'test'
+  ...
+# Subtest: checks locais bloqueiam parametrização, CNPJ, UF e pagamentos inválidos
+ok 50 - checks locais bloqueiam parametrização, CNPJ, UF e pagamentos inválidos
+  ---
+  duration_ms: 2110.9092
+  type: 'test'
+  ...
+# Subtest: offline válido tem XML ilustrativo e reenvio online não duplica
+ok 51 - offline válido tem XML ilustrativo e reenvio online não duplica
+  ---
+  duration_ms: 265.9522
+  type: 'test'
+  ...
+# Subtest: pagamento do PDV gera NFC-e ilustrativa vinculada uma única vez
+ok 52 - pagamento do PDV gera NFC-e ilustrativa vinculada uma única vez
+  ---
+  duration_ms: 431.2394
+  type: 'test'
+  ...
+# Subtest: XML N1 usa o grupo ICMS correto para CSOSN 102, 103 e 500
+ok 53 - XML N1 usa o grupo ICMS correto para CSOSN 102, 103 e 500
+  ---
+  duration_ms: 256.0674
+  type: 'test'
+  ...
+# Subtest: split conserva formas/componentes em valores pequenos e pagamentos mistos
+ok 54 - split conserva formas/componentes em valores pequenos e pagamentos mistos
+  ---
+  duration_ms: 213.1306
+  type: 'test'
+  ...
+# Subtest: NF-e exemplo passa por chave, emitente, itens e duplicatas e importa uma vez
+ok 55 - NF-e exemplo passa por chave, emitente, itens e duplicatas e importa uma vez
+  ---
+  duration_ms: 939.3337
+  type: 'test'
+  ...
+# Subtest: chave adulterada ou discordante bloqueia antes de alterar cenário
+ok 56 - chave adulterada ou discordante bloqueia antes de alterar cenário
+  ---
+  duration_ms: 1302.6624
+  type: 'test'
+  ...
+# Subtest: soma das duplicatas precisa fechar com valor da nota
+ok 57 - soma das duplicatas precisa fechar com valor da nota
+  ---
+  duration_ms: 363.8392
+  type: 'test'
+  ...
+# Subtest: duplicatas precisam de valor positivo e vencimento real quando informadas
+ok 58 - duplicatas precisam de valor positivo e vencimento real quando informadas
+  ---
+  duration_ms: 321.6906
+  type: 'test'
+  ...
+# Subtest: importação bloqueia divergência entre quantidade, custo unitário, itens e total da NF-e
+ok 59 - importação bloqueia divergência entre quantidade, custo unitário, itens e total da NF-e
+  ---
+  duration_ms: 356.6888
+  type: 'test'
+  ...
+# Subtest: parser conserva CST 60 e identifica ST recebido sem tratar como CSOSN
+ok 60 - parser conserva CST 60 e identifica ST recebido sem tratar como CSOSN
+  ---
+  duration_ms: 282.9751
+  type: 'test'
+  ...
+# Subtest: sugestão fiscal muda NCM/CEST com ação explícita e preserva CFOP/CSOSN de saída
+ok 61 - sugestão fiscal muda NCM/CEST com ação explícita e preserva CFOP/CSOSN de saída
+  ---
+  duration_ms: 306.5361
+  type: 'test'
+  ...
+# Subtest: coincidência de NCM não associa compra a outro produto com nome diferente
+ok 62 - coincidência de NCM não associa compra a outro produto com nome diferente
+  ---
+  duration_ms: 348.6581
+  type: 'test'
+  ...
+# Subtest: dois produtos com nome equivalente exigem associação manual
+ok 63 - dois produtos com nome equivalente exigem associação manual
+  ---
+  duration_ms: 332.4555
+  type: 'test'
+  ...
+# Subtest: nItem externo nunca entra no ID do handler nem executa JavaScript ao clicar
+ok 64 - nItem externo nunca entra no ID do handler nem executa JavaScript ao clicar
+  ---
+  duration_ms: 370.4242
+  type: 'test'
+  ...
+# Subtest: Saúde fiscal mostra evidência importada e a aplicação explícita a retira da fila
+ok 65 - Saúde fiscal mostra evidência importada e a aplicação explícita a retira da fila
+  ---
+  duration_ms: 236.9204
+  type: 'test'
+  ...
+# Subtest: linhas diferentes têm sugestões distintas e conflito impede aplicação automática
+ok 66 - linhas diferentes têm sugestões distintas e conflito impede aplicação automática
+  ---
+  duration_ms: 182.784
+  type: 'test'
+  ...
+# Subtest: A15 consulta movimentos sem mutar cenário e divulga dados sem turno
+ok 67 - A15 consulta movimentos sem mutar cenário e divulga dados sem turno
+  ---
+  duration_ms: 950.0758
+  type: 'test'
+  ...
+# Subtest: posição e competência passada não simulam histórico inexistente
+ok 68 - posição e competência passada não simulam histórico inexistente
+  ---
+  duration_ms: 659.6067
+  type: 'test'
+  ...
+# Subtest: virada civil de São Paulo e intervalo inclusivo são determinísticos
+ok 69 - virada civil de São Paulo e intervalo inclusivo são determinísticos
+  ---
+  duration_ms: 351.1459
+  type: 'test'
+  ...
+# Subtest: D7: layout responsivo, alvos de toque e foco de teclado entram no HTML final
+ok 70 - D7: layout responsivo, alvos de toque e foco de teclado entram no HTML final
+  ---
+  duration_ms: 777.239
+  type: 'test'
+  ...
+# Subtest: atalhos F2/F4/F8 não disparam quando o operador está digitando
+ok 71 - atalhos F2/F4/F8 não disparam quando o operador está digitando
+  ---
+  duration_ms: 366.9725
+  type: 'test'
+  ...
+# Subtest: checkout rejeita meios negativos sem alterar caixa, comanda ou venda
+ok 72 - checkout rejeita meios negativos sem alterar caixa, comanda ou venda
+  ---
+  duration_ms: 812.9567
+  type: 'test'
+  ...
+# Subtest: recebimento de fiado eletrônico offline não baixa título nem lança banco
+ok 73 - recebimento de fiado eletrônico offline não baixa título nem lança banco
+  ---
+  duration_ms: 347.0606
+  type: 'test'
+  ...
+# Subtest: Couvert Artístico fica fora do Anexo I e vai para receita de serviço
+ok 74 - Couvert Artístico fica fora do Anexo I e vai para receita de serviço
+  ---
+  duration_ms: 284.3281
+  type: 'test'
+  ...
+# Subtest: cadastro de produto com marcação HTML permanece texto no PDV
+ok 75 - cadastro de produto com marcação HTML permanece texto no PDV
+  ---
+  duration_ms: 246.1573
+  type: 'test'
+  ...
+# Subtest: cenário JSON com marcação HTML é recusado antes de substituir o estado
+ok 76 - cenário JSON com marcação HTML é recusado antes de substituir o estado
+  ---
+  duration_ms: 239.9537
+  type: 'test'
+  ...
+# Subtest: nome hostil vindo de XML continua texto após importar e abrir estoque
+ok 77 - nome hostil vindo de XML continua texto após importar e abrir estoque
+  ---
+  duration_ms: 216.7419
+  type: 'test'
+  ...
+# Subtest: nota livre de passagem permanece texto ao abrir caixa e relatório
+ok 78 - nota livre de passagem permanece texto ao abrir caixa e relatório
+  ---
+  duration_ms: 118.286
+  type: 'test'
+  ...
+# Subtest: navegação e cards de produto são acionáveis por teclado
+ok 79 - navegação e cards de produto são acionáveis por teclado
+  ---
+  duration_ms: 126.1259
+  type: 'test'
+  ...
+# Subtest: conferência vazia apresenta percentual válido
+ok 80 - conferência vazia apresenta percentual válido
+  ---
+  duration_ms: 110.561
+  type: 'test'
+  ...
+# Subtest: modal recebe semântica de diálogo, foco e restaura o foco ao fechar
+ok 81 - modal recebe semântica de diálogo, foco e restaura o foco ao fechar
+  ---
+  duration_ms: 93.8427
+  type: 'test'
+  ...
+# Subtest: foco atravessa modal de fechamento seguido imediatamente por relatório
+ok 82 - foco atravessa modal de fechamento seguido imediatamente por relatório
+  ---
+  duration_ms: 106.2241
+  type: 'test'
+  ...
+# Subtest: roteiro tem troca de turno efetiva, pacote e duração de 7–10 minutos
+ok 83 - roteiro tem troca de turno efetiva, pacote e duração de 7–10 minutos
+  ---
+  duration_ms: 854.3519
+  type: 'test'
+  ...
+# Subtest: 13 destinos do roteiro abrem em três passagens de navegação
+ok 84 - 13 destinos do roteiro abrem em três passagens de navegação
+  ---
+  duration_ms: 1371.1104
+  type: 'test'
+  ...
+# Subtest: todas as telas registradas renderizam sem exceção de JavaScript
+ok 85 - todas as telas registradas renderizam sem exceção de JavaScript
+  ---
+  duration_ms: 1617.541
+  type: 'test'
+  ...
+1..85
+# tests 85
+# suites 0
+# pass 85
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7789.0771

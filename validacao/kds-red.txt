@@ -1,0 +1,325 @@
+TAP version 13
+# Subtest: KDS: identifica mesa, comanda, lote, quantidade, praça e observação
+not ok 1 - KDS: identifica mesa, comanda, lote, quantidade, praça e observação
+  ---
+  duration_ms: 310.5922
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /#444/. Input:
+    
+    'Cozinha (KDS): gestão de pedidos por praçaTodosCozinhaBarAbrir painel do salão (TV)Na fila1Em preparo0Atrasados (15+ min)0Tempo médio de preparo0 minNOVOS (1)Mesa 03Bar1× Cerveja IPA (copo separado)2 minIniciar preparoEM PREPARO (0)Sem pedidosPRONTOS (0)Sem pedidosSemáforo: verde até 10 min, amarelo a partir de 10, vermelho a partir de 15 (SLA configurável por praça). Cada mudança de status atualiza o App do Cliente e o Painel do Salão.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Cozinha (KDS): gestão de pedidos por praçaTodosCozinhaBarAbrir painel do salão (TV)Na fila1Em preparo0Atrasados (15+ min)0Tempo médio de preparo0 minNOVOS (1)Mesa 03Bar1× Cerveja IPA (copo separado)2 minIniciar preparoEM PREPARO (0)Sem pedidosPRONTOS (0)Sem pedidosSemáforo: verde até 10 min, amarelo a partir de 10, vermelho a partir de 15 (SLA configurável por praça). Cada mudança de status atualiza o App do Cliente e o Painel do Salão.'
+  operator: 'match'
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:7:129
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: KDS: transição para pronto registra pronto, sem afirmar entrega
+not ok 2 - KDS: transição para pronto registra pronto, sem afirmar entrega
+  ---
+  duration_ms: 159.628
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: 'módulo de produção deve estar integrado'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    advance (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:4:67)
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:8:109
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: KDS: mesma ação repetida não avança duas etapas e não duplica amostra
+not ok 3 - KDS: mesma ação repetida não avança duas etapas e não duplica amostra
+  ---
+  duration_ms: 116.5593
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(a.w.KDS)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:9:96
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: KDS: entrega exige confirmação, preserva histórico e pode ser corrigida com motivo
+not ok 4 - KDS: entrega exige confirmação, preserva histórico e pode ser corrigida com motivo
+  ---
+  duration_ms: 97.0115
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(a.w.KDS)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:10:128
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: KDS: confirmar entrega após transferência não retira o ticket alterado
+not ok 5 - KDS: confirmar entrega após transferência não retira o ticket alterado
+  ---
+  duration_ms: 107.9821
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: 'módulo de produção deve estar integrado'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    advance (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:4:67)
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:11:110
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: KDS: filtros por praça e busca não misturam comandas e recuperam vazio
+not ok 6 - KDS: filtros por praça e busca não misturam comandas e recuperam vazio
+  ---
+  duration_ms: 105.135
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(a.w.KDS)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:12:204
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: KDS: SLA por praça é configurado pelo gerente e aplicado à urgência
+not ok 7 - KDS: SLA por praça é configurado pelo gerente e aplicado à urgência
+  ---
+  duration_ms: 92.7112
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(a.w.KDS)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:13:109
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: KDS: TV não expõe descrição, observação, comanda ou valores e distingue lotes parciais
+not ok 8 - KDS: TV não expõe descrição, observação, comanda ou valores e distingue lotes parciais
+  ---
+  duration_ms: 106.2123
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /parcial|parte/i. Input:
+    
+    'Fechô ERP01:28Tela cheiaEM PREPAROTempo médio da cozinha hoje: cerca de 12 minMESA 03PRONTO! Já vai para a sua mesaMESA 03Peça pelo QR Code da sua mesa: cardápio, comanda e pagamento por PIX no celular · Hoje tem música ao vivo a partir das 21hTela pensada para monitor no salão: atualiza sozinha a cada 5 s e não exibe nomes nem valores, apenas o número da mesa.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Fechô ERP01:28Tela cheiaEM PREPAROTempo médio da cozinha hoje: cerca de 12 minMESA 03PRONTO! Já vai para a sua mesaMESA 03Peça pelo QR Code da sua mesa: cardápio, comanda e pagamento por PIX no celular · Hoje tem música ao vivo a partir das 21hTela pensada para monitor no salão: atualiza sozinha a cada 5 s e não exibe nomes nem valores, apenas o número da mesa.'
+  operator: 'match'
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:14:334
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: KDS: cliente recebe etapas por lote e só recebe entregue após confirmação
+not ok 9 - KDS: cliente recebe etapas por lote e só recebe entregue após confirmação
+  ---
+  duration_ms: 139.6164
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: 'módulo de produção deve estar integrado'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    advance (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:4:67)
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:15:289
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: KDS: PDV envia lotes explícitos sem alterar estoque na evolução de produção
+not ok 10 - KDS: PDV envia lotes explícitos sem alterar estoque na evolução de produção
+  ---
+  duration_ms: 169.9572
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(rows[0].batch)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:16:210
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: KDS: sem amostra e sem vendas não produz NaN, Infinity ou exceção
+not ok 11 - KDS: sem amostra e sem vendas não produz NaN, Infinity ou exceção
+  ---
+  duration_ms: 96.2419
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    Got unwanted exception.
+    Actual message: "Valor monetário deve ser um number finito"
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  actual:
+  error: 'Valor monetário deve ser um number finito'
+  name: 'TypeError'
+  stack: |-
+    decimal (http://localhost/:9:59)
+    cents (http://localhost/:15:15)
+    Object.round (http://localhost/:22:30)
+    R (http://localhost/:2:177)
+    V.exec (http://localhost/:27:217)
+    render (http://localhost/:134:31)
+    render (http://localhost/:33:46)
+    render (http://localhost/:12:197)
+    window.render (http://localhost/:28:83)
+    go (http://localhost/:19:32)
+  operator: 'doesNotThrow'
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:17:158
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: KDS: resultado negativo não é exibido como ganho
+not ok 12 - KDS: resultado negativo não é exibido como ganho
+  ---
+  duration_ms: 96.8037
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:18:79
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 0
+# fail 12
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2167.6268

@@ -1,0 +1,10 @@
+[Unit]
+Description=Verificar Fecho a cada minuto
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1min
+Unit=fecho-monitor.service
+
+[Install]
+WantedBy=timers.target

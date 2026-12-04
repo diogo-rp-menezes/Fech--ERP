@@ -1,0 +1,10 @@
+[Unit]
+Description=Verificar continuidade Fecho
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/fecho/mvp
+EnvironmentFile=/etc/fecho/monitor.env
+Environment=FECHO_CHECK_WAL=1
+ExecStart=/usr/bin/node scripts/monitor.mjs

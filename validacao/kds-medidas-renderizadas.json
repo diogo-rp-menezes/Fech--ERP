@@ -1,0 +1,52 @@
+[
+  {
+    "action": {
+      "bottom": 832.2000122070312,
+      "height": 44,
+      "left": 31.600000381469727,
+      "right": 263.40000343322754,
+      "top": 788.2000122070312,
+      "width": 231.8000030517578,
+      "x": 31.600000381469727,
+      "y": 788.2000122070312
+    },
+    "minButtonHeight": 44,
+    "name": "mobile-light",
+    "page": [
+      390,
+      390
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  {
+    "board": [
+      285,
+      845
+    ],
+    "minButtonHeight": 44,
+    "name": "reflow-320",
+    "page": [
+      320,
+      320
+    ],
+    "viewport": [
+      320,
+      844
+    ]
+  },
+  {
+    "minButtonHeight": 44,
+    "name": "desktop-light",
+    "page": [
+      1366,
+      1366
+    ],
+    "viewport": [
+      1366,
+      900
+    ]
+  }
+]

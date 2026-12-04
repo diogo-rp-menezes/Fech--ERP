@@ -1,0 +1,40 @@
+@startuml 14-entidades-mvp
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+hide circle
+entity orders
+entity tickets
+entity shifts
+entity sales
+entity cash_movements
+entity stock_movements
+entity products
+entity customers
+entity credit_receipts
+entity credit_allocations
+entity fiscal_documents
+entity fiscal_product_profiles
+entity fiscal_purchases
+entity fiscal_purchase_lines
+entity fiscal_purchase_line_reviews
+orders ||--o{ tickets
+orders ||--o| sales
+shifts ||--o{ sales
+shifts ||--o{ cash_movements
+products ||--o{ stock_movements
+customers ||--o{ credit_receipts
+credit_receipts ||--o{ credit_allocations
+sales ||--o{ credit_allocations
+sales ||--o| fiscal_documents
+products ||--o{ fiscal_product_profiles
+fiscal_purchases ||--o{ fiscal_purchase_lines
+fiscal_purchase_lines ||--o{ fiscal_purchase_line_reviews
+products |o--o{ fiscal_purchase_line_reviews
+fiscal_product_profiles |o--o{ fiscal_purchase_line_reviews
+note bottom of sales
+  Itens e meios compõem snapshots
+  no esquema operacional.
+end note
+@enduml

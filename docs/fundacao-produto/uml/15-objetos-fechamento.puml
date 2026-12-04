@@ -1,0 +1,29 @@
+@startuml 15-objetos-fechamento
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+object "mesa12 : Mesa" as M {
+  numero = 12
+}
+object "c31 : Comanda" as C {
+  status = paga
+}
+object "v31 : Venda" as V {
+  total = 7500 centavos
+}
+object "p1 : Pagamento" as P {
+  dinheiro = 5000 centavos
+}
+object "p2 : Pagamento" as Q {
+  PIX externo = 2500 centavos
+}
+object "turno7 : Turno" as T {
+  estado = aberto
+}
+M -- C
+C -- V
+V -- P
+V -- Q
+T -- V
+@enduml

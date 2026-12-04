@@ -1,0 +1,129 @@
+{
+  "at": "2026-10-30T06:49:44.817Z",
+  "passed": true,
+  "fullVerifier": {
+    "at": "2026-10-30T06:44:53.677Z",
+    "passed": true,
+    "results": [
+      {
+        "check": "build",
+        "status": 0,
+        "elapsedMs": 7298
+      },
+      {
+        "check": "test",
+        "status": 0,
+        "elapsedMs": 14871
+      },
+      {
+        "check": "test:browser",
+        "status": 0,
+        "elapsedMs": 8913
+      },
+      {
+        "check": "test:feedback",
+        "status": 0,
+        "elapsedMs": 11391
+      },
+      {
+        "check": "test:customers-ui",
+        "status": 0,
+        "elapsedMs": 5776
+      },
+      {
+        "check": "test:desktop-ui",
+        "status": 0,
+        "elapsedMs": 8512
+      },
+      {
+        "check": "test:order-entry",
+        "status": 0,
+        "elapsedMs": 10686
+      },
+      {
+        "check": "test:financial",
+        "status": 0,
+        "elapsedMs": 14564
+      },
+      {
+        "check": "test:financial-ui",
+        "status": 0,
+        "elapsedMs": 33960
+      },
+      {
+        "check": "test:recovery",
+        "status": 0,
+        "elapsedMs": 6555
+      }
+    ]
+  },
+  "entry": {
+    "at": "2026-10-30T06:46:47.550Z",
+    "passed": true,
+    "code": "0001",
+    "checks": [
+      "F2/F3 e isolamento entre abas/comandas",
+      "modal com busca fixa e observação",
+      "rascunho antes de segundo Enter",
+      "auto-repeat bloqueado",
+      "um envio sob repetição",
+      "código inválido não arma envio",
+      "resposta perdida recuperada sem duplicação",
+      "baixa única e KDS",
+      "1440/390px"
+    ]
+  },
+  "desktop": {
+    "at": "2026-10-30T06:47:51.405Z",
+    "passed": true,
+    "checks": [
+      "moldura fixa",
+      "abas acessíveis",
+      "busca/seleção/campos preservados",
+      "modal e confirmação de descarte",
+      "foco restaurado",
+      "pagamento transacional",
+      "1440/900/390px"
+    ],
+    "productId": "f6dfd21c-8113-4302-ba90-652345771afd"
+  },
+  "electron": {
+    "at": "2026-10-30T06:48:10.859Z",
+    "passed": true,
+    "isolation": {
+      "require": "undefined",
+      "node": "undefined",
+      "bridge": "undefined"
+    },
+    "sessionSurvivesRestart": true,
+    "draftSurvivesRestart": true,
+    "orderPersisted": true,
+    "kds": true,
+    "externalRequestsBlocked": true,
+    "unexpectedWindowsBlocked": true
+  },
+  "recovery": {
+    "passed": true,
+    "elapsedMs": 1383,
+    "backup": "C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\mvp\\.backups\\fecho_test_cdf418558b2046cea85b289b96fea010-2026-10-30T06-48-05-045Z.dump",
+    "restoredOrders": 1,
+    "revision": 2,
+    "originalProductCode": "0001",
+    "newProductCode": "0002",
+    "productCodeSequencePreserved": true,
+    "nonEmptyDestinationRefused": true,
+    "existingDataPreserved": true,
+    "scope": "Backup lógico e banco novo no mesmo host; não comprova RPO/RTO físico nem PITR."
+  },
+  "backendTests": 47,
+  "finalLayoutRechecked": [
+    "build",
+    "test:order-entry",
+    "test:desktop-ui",
+    "test:electron"
+  ],
+  "migration": "006-product-codes.sql",
+  "userDatabaseUsedForTests": false,
+  "userApplicationRestarted": false,
+  "uxReview": "lancamento-produtos-revisao-2026-10-30.md"
+}

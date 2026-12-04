@@ -1,0 +1,132 @@
+{
+  "at": "2026-10-30T08:56:20.770Z",
+  "passed": true,
+  "scope": "Nome livre na comanda, abertura/edição, busca e vínculo cadastrado independente.",
+  "backendAndDomainTests": 59,
+  "verifier": {
+    "at": "2026-10-30T08:53:50.282Z",
+    "passed": true,
+    "results": [
+      {
+        "check": "build",
+        "status": 0,
+        "elapsedMs": 15070
+      },
+      {
+        "check": "test",
+        "status": 0,
+        "elapsedMs": 84565
+      },
+      {
+        "check": "test:browser",
+        "status": 0,
+        "elapsedMs": 31696
+      },
+      {
+        "check": "test:feedback",
+        "status": 0,
+        "elapsedMs": 45646
+      },
+      {
+        "check": "test:customers-ui",
+        "status": 0,
+        "elapsedMs": 41945
+      },
+      {
+        "check": "test:desktop-ui",
+        "status": 0,
+        "elapsedMs": 54204
+      },
+      {
+        "check": "test:order-entry",
+        "status": 0,
+        "elapsedMs": 9999
+      },
+      {
+        "check": "test:kds-keyboard",
+        "status": 0,
+        "elapsedMs": 17431
+      },
+      {
+        "check": "test:order-search",
+        "status": 0,
+        "elapsedMs": 33889
+      },
+      {
+        "check": "test:order-guest",
+        "status": 0,
+        "elapsedMs": 9882
+      },
+      {
+        "check": "test:financial",
+        "status": 0,
+        "elapsedMs": 13924
+      },
+      {
+        "check": "test:financial-ui",
+        "status": 0,
+        "elapsedMs": 32742
+      },
+      {
+        "check": "test:recovery",
+        "status": 0,
+        "elapsedMs": 4361
+      }
+    ]
+  },
+  "guest": {
+    "at": "2026-10-30T08:52:58.771Z",
+    "passed": true,
+    "checks": [
+      "abertura opcional sem cadastro",
+      "nome nos cartões e F4 sem acento",
+      "alterar/remover nome com versão",
+      "conflito preserva texto e exige revisão",
+      "cancelamento protegido",
+      "rascunho mantido após edição/recarregamento",
+      "nome livre não muda vínculo cadastrado",
+      "busca por alias e cadastro",
+      "garçom identifica sem acesso financeiro",
+      "nova comanda não herda nome",
+      "1440/390px"
+    ]
+  },
+  "electron": {
+    "at": "2026-10-30T08:54:53.019Z",
+    "passed": true,
+    "isolation": {
+      "require": "undefined",
+      "node": "undefined",
+      "bridge": "undefined"
+    },
+    "sessionSurvivesRestart": true,
+    "draftSurvivesRestart": true,
+    "guestNameSurvivesRestart": true,
+    "noCustomerCreated": true,
+    "orderPersisted": true,
+    "orderSearch": true,
+    "kds": true,
+    "kdsKeyboard": true,
+    "externalRequestsBlocked": true,
+    "unexpectedWindowsBlocked": true
+  },
+  "recovery": {
+    "passed": true,
+    "elapsedMs": 1339,
+    "backup": "C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\mvp\\.backups\\fecho_test_1f209f2d2dd44c02b0e748eaa2f6ef66-2026-10-30T08-53-48-262Z.dump",
+    "restoredOrders": 1,
+    "revision": 2,
+    "originalProductCode": "0001",
+    "newProductCode": "0002",
+    "productCodeSequencePreserved": true,
+    "guestNamePreserved": true,
+    "nonEmptyDestinationRefused": true,
+    "existingDataPreserved": true,
+    "scope": "Backup lógico e banco novo no mesmo host; não comprova RPO/RTO físico nem PITR."
+  },
+  "migration": "007-order-guest-name.sql",
+  "uxReview": "nome-comanda-revisao-2026-10-30.md",
+  "uxOpenFindings": 0,
+  "userDatabaseUsedForTests": false,
+  "userApplicationRestarted": false
+}

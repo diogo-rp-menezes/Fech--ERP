@@ -1,0 +1,17 @@
+@startuml 17-comunicacao
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+left to right direction
+object "terminal : Cliente" as T
+object "api : Serviço" as A
+object "repositorio : PostgreSQL" as R
+object "cozinha : Sessão" as K
+T --> A : 1. enviar(commandId, versão)
+A --> R : 1.1 validar e persistir
+R --> A : 1.2 confirmar commit
+A --> T : 2. devolver resultado
+A --> K : 3. invalidar visão
+K --> A : 3.1 consultar tickets
+@enduml

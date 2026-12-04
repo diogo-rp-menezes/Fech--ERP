@@ -1,0 +1,2270 @@
+[
+  {
+    "screen": "Caixa desktop escuro",
+    "pairs": [
+      {
+        "bg": "rgb(11, 18, 32)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Turno #201 · Marcos Alves · 23/10, 11:54 → ag",
+        "ratio": 8.71
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Passar o caixa",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Movimentar dinheiro",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Esperado na gaveta",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 150,00",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Vendas líquidas",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 0,00",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Recebido no turno",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 0,00",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Eletrônico a conferir",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 0,00",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Leitura do turno",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fundo inicial",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "+ Dinheiro líquido das vendas",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "+ Fiado recebido em dinheiro",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "+ Suprimentos",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "− Sangrias",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Composição dos movimentos",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Troco já descontado. Receber dívida não aumen",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Recebido de herdadas (0)",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Incluído nos meios acima, sem somar novamente",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Nenhum movimento registrado.",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fiado recebido por PIX",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fiado recebido por cartão",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Mostrados até 50 movimentos; o cenário mantém",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Preparar encerramento do dia",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Este é o primeiro turno aberto do cenário.",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(11, 18, 32)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Recorte: somente o turno #201. Vendas históri",
+        "ratio": 8.71
+      }
+    ],
+    "minimum": 7.14,
+    "pass_4_5": true
+  },
+  {
+    "screen": "Caixa desktop claro",
+    "pairs": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Turno #201 · Marcos Alves · 23/10, 11:54 → ag",
+        "ratio": 5.58
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Passar o caixa",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Movimentar dinheiro",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Esperado na gaveta",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "R$ 150,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Vendas líquidas",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "R$ 0,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Recebido no turno",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "R$ 0,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Eletrônico a conferir",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "R$ 0,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Leitura do turno",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Dinheiro líquido das vendas",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Fiado recebido em dinheiro",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Suprimentos",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "− Sangrias",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Composição dos movimentos",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Troco já descontado. Receber dívida não aumen",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Recebido de herdadas (0)",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Incluído nos meios acima, sem somar novamente",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhum movimento registrado.",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fiado recebido por PIX",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fiado recebido por cartão",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Mostrados até 50 movimentos; o cenário mantém",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Preparar encerramento do dia",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Este é o primeiro turno aberto do cenário.",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Recorte: somente o turno #201. Vendas históri",
+        "ratio": 5.58
+      }
+    ],
+    "minimum": 5.58,
+    "pass_4_5": true
+  },
+  {
+    "screen": "Conferência desktop claro",
+    "pairs": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fechamento preservado, revisão explícita e ne",
+        "ratio": 5.58
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Voltar ao Caixa",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "A tratar no cenário",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "4",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Em apuração",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "1",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Faltas ainda a tratar",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "R$ 48,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Sobras ainda a tratar",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "R$ 15,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "A tratar",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Em apuração",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Conferidos",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Todos",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado original",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Declarado no fechamento",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Diferença original",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado após correções",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Dinheiro informado",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Sangrias antes do fechamento",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Suprimentos",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo deixado",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Registrar decisão da apuração",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Valores e fontes são informados pelo Gerente ",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Registrar conferência",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Ver prévia da correção",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fiado envolve títulos de clientes e não é rec",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhuma correção aplicada.",
+        "ratio": 6.32
+      }
+    ],
+    "minimum": 5.58,
+    "pass_4_5": true
+  },
+  {
+    "screen": "Conferência celular claro",
+    "pairs": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fechamento preservado, revisão explícita e ne",
+        "ratio": 5.58
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Voltar ao Caixa",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "A tratar no cenário",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "4",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Em apuração",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "1",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Faltas ainda a tratar",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "R$ 48,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Sobras ainda a tratar",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "R$ 15,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "A tratar",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Em apuração",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Conferidos",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Todos",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado original",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Declarado no fechamento",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Diferença original",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado após correções",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Dinheiro informado",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Sangrias antes do fechamento",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Suprimentos",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo deixado",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Registrar decisão da apuração",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Valores e fontes são informados pelo Gerente ",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Registrar conferência",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Ver prévia da correção",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fiado envolve títulos de clientes e não é rec",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhuma correção aplicada.",
+        "ratio": 6.32
+      }
+    ],
+    "minimum": 5.58,
+    "pass_4_5": true
+  },
+  {
+    "screen": "Caixa celular claro",
+    "pairs": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Turno #201 · Marcos Alves · 23/10, 11:54 → ag",
+        "ratio": 5.58
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Passar o caixa",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Movimentar dinheiro",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Esperado na gaveta",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 150,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Vendas líquidas",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 0,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Recebido no turno",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 0,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Eletrônico a conferir",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 0,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "11px",
+        "text": "Leitura do turno",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Dinheiro líquido das vendas",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Fiado recebido em dinheiro",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Suprimentos",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "− Sangrias",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Composição dos movimentos",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Troco já descontado. Receber dívida não aumen",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Recebido de herdadas (0)",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Incluído nos meios acima, sem somar novamente",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhum movimento registrado.",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fiado recebido por PIX",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fiado recebido por cartão",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Mostrados até 50 movimentos; o cenário mantém",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Preparar encerramento do dia",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Este é o primeiro turno aberto do cenário.",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Recorte: somente o turno #201. Vendas históri",
+        "ratio": 5.58
+      }
+    ],
+    "minimum": 5.58,
+    "pass_4_5": true
+  },
+  {
+    "screen": "Caixa reflow320 claro",
+    "pairs": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Turno #201 · Marcos Alves · 23/10, 11:54 → ag",
+        "ratio": 5.58
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Passar o caixa",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Movimentar dinheiro",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Esperado na gaveta",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 150,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Vendas líquidas",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 0,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Recebido no turno",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 0,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Eletrônico a conferir",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 0,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "11px",
+        "text": "Leitura do turno",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Dinheiro líquido das vendas",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Fiado recebido em dinheiro",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Suprimentos",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "− Sangrias",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Composição dos movimentos",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Troco já descontado. Receber dívida não aumen",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Recebido de herdadas (0)",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Incluído nos meios acima, sem somar novamente",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhum movimento registrado.",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fiado recebido por PIX",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fiado recebido por cartão",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Mostrados até 50 movimentos; o cenário mantém",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Preparar encerramento do dia",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Este é o primeiro turno aberto do cenário.",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Recorte: somente o turno #201. Vendas históri",
+        "ratio": 5.58
+      }
+    ],
+    "minimum": 5.58,
+    "pass_4_5": true
+  },
+  {
+    "screen": "Conferência reflow320 claro",
+    "pairs": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fechamento preservado, revisão explícita e ne",
+        "ratio": 5.58
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Voltar ao Caixa",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "A tratar no cenário",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "4",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Em apuração",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "1",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Faltas ainda a tratar",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "R$ 48,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Sobras ainda a tratar",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "R$ 15,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "A tratar",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Em apuração",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Conferidos",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Todos",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado original",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Declarado no fechamento",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Diferença original",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado após correções",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Dinheiro informado",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Sangrias antes do fechamento",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Suprimentos",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo deixado",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Registrar decisão da apuração",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Valores e fontes são informados pelo Gerente ",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Registrar conferência",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Ver prévia da correção",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fiado envolve títulos de clientes e não é rec",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhuma correção aplicada.",
+        "ratio": 6.32
+      }
+    ],
+    "minimum": 5.58,
+    "pass_4_5": true
+  },
+  {
+    "screen": "Conferência tablet claro",
+    "pairs": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fechamento preservado, revisão explícita e ne",
+        "ratio": 5.58
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Voltar ao Caixa",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "A tratar no cenário",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "4",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Em apuração",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "1",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Faltas ainda a tratar",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "R$ 48,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Sobras ainda a tratar",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "R$ 15,00",
+        "ratio": 14.63
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "A tratar",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Em apuração",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Conferidos",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Todos",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado original",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Declarado no fechamento",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Diferença original",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado após correções",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Dinheiro informado",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Sangrias antes do fechamento",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Suprimentos",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo deixado",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Registrar decisão da apuração",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Valores e fontes são informados pelo Gerente ",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 6.32
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Registrar conferência",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Ver prévia da correção",
+        "ratio": 13.35
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fiado envolve títulos de clientes e não é rec",
+        "ratio": 5.77
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhuma correção aplicada.",
+        "ratio": 6.32
+      }
+    ],
+    "minimum": 5.58,
+    "pass_4_5": true
+  },
+  {
+    "screen": "Caixa desktop escuro final",
+    "pairs": [
+      {
+        "bg": "rgb(11, 18, 32)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Turno #201 · Marcos Alves · 23/10, 11:54 → ag",
+        "ratio": 8.71
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Passar o caixa",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Movimentar dinheiro",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Esperado na gaveta",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 150,00",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Vendas líquidas",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 0,00",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Recebido no turno",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 0,00",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Eletrônico a conferir",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 0,00",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Leitura do turno",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fundo inicial",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "+ Dinheiro líquido das vendas",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "+ Fiado recebido em dinheiro",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "+ Suprimentos",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "− Sangrias",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Composição dos movimentos",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Troco já descontado. Receber dívida não aumen",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Recebido de herdadas (0)",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Incluído nos meios acima, sem somar novamente",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Nenhum movimento registrado.",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fiado recebido por PIX",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fiado recebido por cartão",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Mostrados até 50 movimentos; o cenário mantém",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Preparar encerramento do dia",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Este é o primeiro turno aberto do cenário.",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(11, 18, 32)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Recorte: somente o turno #201. Vendas históri",
+        "ratio": 8.71
+      }
+    ],
+    "minimum": 7.14,
+    "pass_4_5": true
+  },
+  {
+    "screen": "Conferência desktop escuro",
+    "pairs": [
+      {
+        "bg": "rgb(11, 18, 32)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Fechamento preservado, revisão explícita e ne",
+        "ratio": 8.71
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Voltar ao Caixa",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "A tratar no cenário",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "4",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Em apuração",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "1",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Faltas ainda a tratar",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 48,00",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Sobras ainda a tratar",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 15,00",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "A tratar",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Em apuração",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Conferidos",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Todos",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Esperado original",
+        "ratio": 6.6
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Declarado no fechamento",
+        "ratio": 6.6
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Diferença original",
+        "ratio": 6.6
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Esperado após correções",
+        "ratio": 6.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fundo inicial",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Dinheiro informado",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Sangrias antes do fechamento",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Suprimentos",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fundo deixado",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Registrar decisão da apuração",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Valores e fontes são informados pelo Gerente ",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Registrado na conferência",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Registrar conferência",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Ver prévia da correção",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Fiado envolve títulos de clientes e não é rec",
+        "ratio": 6.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Nenhuma correção aplicada.",
+        "ratio": 7.6
+      }
+    ],
+    "minimum": 6.6,
+    "pass_4_5": true
+  },
+  {
+    "screen": "Diálogo revisão/erro escuro",
+    "pairs": [
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "14px",
+        "text": "As comandas e os pedidos continuam abertos. O",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(251, 113, 133)",
+        "size": "13px",
+        "text": "R$ -10,00",
+        "ratio": 6.07
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Motivo da diferença / apuração",
+        "ratio": 7.6
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "14px",
+        "text": "3 comanda(s) permanecem abertas. A contagem o",
+        "ratio": 13.24
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Voltar à contagem",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Confirmar passagem",
+        "ratio": 7.14
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Cancelar",
+        "ratio": 11.5
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Descreva o motivo com 10 a 300 caracteres.",
+        "ratio": 7.6
+      }
+    ],
+    "minimum": 6.07,
+    "pass_4_5": true
+  }
+]

@@ -1,0 +1,15 @@
+# Delivery — cancelamento após aceite
+
+Gerente pode conferir cancelamento de pedido Em preparo, Pronto ou Saiu, enquanto ainda não há venda. Pedido Novo conserva a recusa; Entregue exige apuração/estorno próprio. A confirmação exige motivo e destinação dos itens. Fechar a prévia, mudar a produção ou repetir a confirmação não reaplica efeitos.
+
+A política local é explícita: preparado vira perda sem segunda baixa física. Revenda pode retornar ao saldo somente se íntegra e fisicamente conferida. O operador escolhe a destinação de cada linha; o padrão é perda. Não se devolvem ingredientes ou lote produzido automaticamente. O cancelamento não promete restituição de dinheiro, documento fiscal ou comunicação ao marketplace.
+
+Os tickets saem da fila ativa e conservam a identidade, os itens e o estado anterior no arquivo do cancelamento; liberações já ocorridas permanecem no histórico de expedição. Não se registra venda, comissão ou recebível novo. A parcela perdida usa o custo cadastrado capturado no aceite, com débito local em perdas comerciais e crédito nas contas de estoque capturadas, sob chave única DLC:pedido. Não reavalia a perda pelo custo atual do produto/insumo. Retorno de revenda gera movimento próprio, sem duplicar a saída original.
+
+Falha contábil ou de auditoria reverte destinação, estoque, tickets, movimentos, lançamento e auditoria. Carga valida a destinação contra o snapshot, o movimento de retorno, arquivo de tickets versus fila/liberação, estado e lançamento correspondente. Cancelamento não é reaplicado na carga; lançamento sem pedido de origem é recusado. A investigação do CMV mostra a perda vinculada ao pedido, uma vez por produto.
+
+Evidência: 11 testes iniciais observados vermelhos e depois verdes; mais guardas de movimentos/tickets/proveniência, rollback após retorno físico e integração da evidência na tela. Total atual: 15 testes específicos. Direcionados Delivery/KDS antes do último ajuste:80/80; cancelamento+CMV após o ajuste:18/18. Suíte completa final436/436, zero falhas,79,9s; na retomada de24/10,22:32, build novamente OK e436/436 confirmados em82,5s (`suite-stage8-current.txt`). Diffcheck sem erros, apenas avisos LF/CRLF.
+
+A revisão independente encontrou DLC-01: a API pública tinha a evidência, mas a função interna usada pela tela não. O teste novo reproduziu a ausência; a fonte lexical foi corrigida. Rechecagem confirmou uma ocorrência por produto na tela e custo do aceite preservado após alterar o custo atual. Probes adicionais cobriram retorno integral sem perda e cancelamento já Pronto/carga. Ver `delivery-cancelamento-revisao-2026-10-24.md`.
+
+Durante a implementação o navegador estava desativado no Work; os resultados acima são de código/harness. Na retomada às22:34, o acesso voltou e a revisão renderizada independente foi iniciada em aba própria sobre o build atual. Ainda não há aceite visual final. Permanecem estados e jornadas completos, estorno de venda já entregue, liquidação do canal, política fiscal por canal e integrações reais. A etapa8 e o plano integral não estão concluídos. Nenhum ZIP final novo foi gerado.

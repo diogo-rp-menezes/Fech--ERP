@@ -1,0 +1,575 @@
+import { WorkspaceForm, TaskWindow, WindowCancel } from "./Workspace.js";
+import { useEffect, useRef, useState } from "react";
+import type { Customer, State, Shift } from "../shared/views.js";
+import {
+  CashReview,
+  useCashReview,
+  reviewedShiftFields,
+} from "./CashReview.js";
+import { brl, decimal } from "./api.js";
+import {
+  formatCustomerPhone,
+  matchesCustomerPhone,
+  parseCustomerLimit,
+  parseCustomerPhone,
+} from "../shared/customer-input.js";
+import { CustomerLimitInput, CustomerPhoneInput } from "./CustomerInputs.js";
+import { Panel, field, type Submit, type FormHandler } from "./components.js";
+type Editor = { mode: "create" } | { mode: "edit"; customer: Customer };
+type Props = {
+  state: State;
+  locked: boolean;
+  submit: Submit;
+  form: FormHandler;
+};
+const normalize = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase();
+const matches = (c: Customer, query: string) =>
+  normalize([c.name, c.phone, c.email].join(" ")).includes(normalize(query)) ||
+  matchesCustomerPhone(c.phone, query);
+const identity = (c: Customer) =>
+  formatCustomerPhone(c.phone) || c.email || "Código " + c.id.slice(0, 8);
+const fields = (d: FormData) => ({
+  name: String(d.get("name")),
+  creditLimitCents: parseCustomerLimit(String(d.get("limit") ?? "")),
+  phone: parseCustomerPhone(String(d.get("phone") ?? "")),
+  email: String(d.get("email") ?? ""),
+  notes: String(d.get("notes") ?? ""),
+});
+export function CustomerManagement({ state, locked, submit, form }: Props) {
+  const [area, setArea] = useState<"clients" | "receipts">("clients"),
+    [query, setQuery] = useState(""),
+    [receiptQuery, setReceiptQuery] = useState(""),
+    [inactive, setInactive] = useState(false),
+    [selectedId, setSelectedId] = useState(""),
+    [editor, setEditor] = useState<Editor | null>(null),
+    [receipt, setReceipt] = useState<Customer | null>(null);
+  const detail = useRef<HTMLElement>(null);
+  const manager = state.actor.role === "Gerente",
+    cashier = manager || state.actor.role === "Caixa";
+  const selected = state.customers.find((c) => c.id === selectedId),
+    debtors = state.customers.filter((c) => c.debt_cents > 0),
+    openShift = state.shifts.some((s) => !s.closed_at);
+  const currentEditor =
+    editor?.mode === "edit"
+      ? state.customers.find((c) => c.id === editor.customer.id)
+      : null;
+  const editorStale =
+    editor?.mode === "edit" &&
+    currentEditor?.version !== editor.customer.version;
+  const currentReceipt = receipt
+      ? state.customers.find((c) => c.id === receipt.id)
+      : null,
+    receiptStale = !!receipt && currentReceipt?.version !== receipt.version;
+  const changing = !!editor || !!receipt;
+  useEffect(() => {
+    if (selectedId || editor || receipt) {
+      detail.current?.focus({ preventScroll: true });
+      detail.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [selectedId, editor, receipt]);
+  return (
+    <div className="customer-app">
+      <div className="customer-toolbar">
+        <div
+          className="customer-switch"
+          role="group"
+          aria-label="Clientes e fiado"
+        >
+          <button
+            type="button"
+            aria-pressed={area === "clients"}
+            disabled={changing || locked}
+            onClick={() => setArea("clients")}
+          >
+            Clientes
+          </button>
+          <button
+            type="button"
+            aria-pressed={area === "receipts"}
+            disabled={changing || locked}
+            onClick={() => setArea("receipts")}
+          >
+            Receber fiado
+          </button>
+        </div>
+        {cashier && (
+          <button
+            type="button"
+            className="secondary"
+            disabled={locked || changing}
+            onClick={() => {
+              setArea("clients");
+              setEditor({ mode: "create" });
+            }}
+          >
+            Novo cliente
+          </button>
+        )}
+      </div>
+      {editor && (
+        <TaskWindow
+          open
+          title={editor.mode === "create" ? "Novo cliente" : "Editar cadastro"}
+          onClose={() => setEditor(null)}
+          compact
+        >
+          {" "}
+          <WorkspaceForm
+            key={
+              editor.mode === "edit"
+                ? editor.customer.id + ":" + editor.customer.version
+                : "new"
+            }
+            onSubmit={form(async (d) => {
+              if (editorStale)
+                throw Error(
+                  "O cadastro mudou. Recarregue os dados antes de salvar.",
+                );
+              if (
+                await submit(
+                  editor.mode === "create"
+                    ? { type: "customer.create", ...fields(d) }
+                    : {
+                        type: "customer.update",
+                        customerId: editor.customer.id,
+                        expectedVersion: editor.customer.version,
+                        ...fields(d),
+                        active: manager
+                          ? d.get("active") === "on"
+                          : editor.customer.active,
+                      },
+                )
+              )
+                setEditor(null);
+            })}
+          >
+            {editor.mode === "edit" && (
+              <p>
+                Você está editando <strong>{editor.customer.name}</strong> ·{" "}
+                {identity(editor.customer)}
+              </p>
+            )}
+            <CustomerFields
+              customer={editor.mode === "edit" ? editor.customer : undefined}
+              manager={manager}
+            />
+            {editor.mode === "edit" && (
+              <label className="check">
+                <input
+                  name="active"
+                  type="checkbox"
+                  defaultChecked={editor.customer.active}
+                  disabled={!manager}
+                />{" "}
+                Cliente ativo
+              </label>
+            )}
+            {editorStale && (
+              <div role="alert" className="customer-warning">
+                <p>
+                  Este cadastro mudou em outro terminal. Recarregue os dados
+                  para conferir antes de salvar.
+                </p>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    if (currentEditor)
+                      setEditor({
+                        mode: "edit",
+                        customer: { ...currentEditor },
+                      });
+                  }}
+                >
+                  Recarregar cadastro
+                </button>
+              </div>
+            )}
+            <p className="muted">
+              Somente gerente altera limite e situação. Inativar preserva o
+              histórico e exige ausência de dívida e de comanda aberta
+              vinculada.
+            </p>
+            <div className="customer-actions">
+              <WindowCancel>Cancelar edição</WindowCancel>
+              <button disabled={locked || editorStale}>
+                {editor.mode === "create"
+                  ? "Cadastrar cliente"
+                  : "Salvar cliente"}
+              </button>
+            </div>
+          </WorkspaceForm>
+        </TaskWindow>
+      )}
+      {area === "clients" ? (
+        <div className="workspace customer-workspace">
+          <Panel
+            title="Selecione um cliente"
+            filters={
+              <>
+                <label>
+                  Buscar clientes
+                  <input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Nome, telefone ou e-mail"
+                  />
+                </label>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={inactive}
+                    onChange={(e) => setInactive(e.target.checked)}
+                  />{" "}
+                  Incluir clientes inativos
+                </label>
+              </>
+            }
+          >
+            <p className="muted">
+              Busque e selecione para consultar os dados ou editar o cadastro.
+            </p>
+            <div className="customer-list">
+              {state.customers
+                .filter((c) => (inactive || c.active) && matches(c, query))
+                .map((c) => (
+                  <button
+                    type="button"
+                    className="customer-choice"
+                    key={c.id}
+                    aria-label={`Selecionar cliente ${c.name} · ${identity(c)}`}
+                    aria-pressed={selectedId === c.id}
+                    disabled={locked || !!editor}
+                    onClick={() => setSelectedId(c.id)}
+                  >
+                    <span className="customer-choice-title">
+                      <strong>{c.name}</strong>
+                      <span className="customer-badge">
+                        {c.active ? "Ativo" : "Inativo"}
+                      </span>
+                    </span>
+                    <span className="muted">{identity(c)}</span>
+                    <span>
+                      Em aberto <b>{brl(c.debt_cents)}</b>
+                      <small>Ver cadastro →</small>
+                    </span>
+                  </button>
+                ))}
+            </div>
+            {!state.customers.some(
+              (c) => (inactive || c.active) && matches(c, query),
+            ) && (
+              <p className="empty">
+                Nenhum cliente encontrado. Ajuste a busca ou cadastre um novo
+                cliente.
+              </p>
+            )}
+          </Panel>
+          <section
+            className="panel customer-detail"
+            ref={detail}
+            tabIndex={-1}
+            aria-labelledby="customer-detail-title"
+          >
+            <h2 id="customer-detail-title">Dados do cliente</h2>
+            {selected ? (
+              <>
+                <h3>{selected.name}</h3>
+                <p>
+                  {selected.active ? "Cliente ativo" : "Cliente inativo"} ·{" "}
+                  {identity(selected)}
+                </p>
+                {selected.email && <p>{selected.email}</p>}
+                <dl className="customer-balances">
+                  <div>
+                    <dt>Em aberto</dt>
+                    <dd>{brl(selected.debt_cents)}</dd>
+                  </div>
+                  <div>
+                    <dt>Limite de fiado</dt>
+                    <dd>{brl(selected.credit_limit_cents)}</dd>
+                  </div>
+                </dl>
+                {selected.notes && (
+                  <p className="customer-notes">{selected.notes}</p>
+                )}
+                {cashier && (
+                  <button
+                    disabled={locked}
+                    type="button"
+                    onClick={() =>
+                      setEditor({ mode: "edit", customer: { ...selected } })
+                    }
+                  >
+                    Editar cliente
+                  </button>
+                )}
+                <p className="muted">
+                  Para registrar um pagamento, acesse Receber fiado no topo
+                  desta área.
+                </p>
+              </>
+            ) : (
+              <div className="empty customer-empty">
+                <h3>Qual cliente deseja consultar?</h3>
+                <p>
+                  Selecione um nome na lista. Os dados e a ação de editar
+                  aparecerão aqui.
+                </p>
+              </div>
+            )}
+          </section>
+        </div>
+      ) : (
+        <>
+          <p className="customer-receivables">
+            <strong>
+              {brl(debtors.reduce((sum, c) => sum + c.debt_cents, 0))}
+            </strong>{" "}
+            em aberto · {debtors.length} cliente(s) com saldo a receber
+          </p>
+          <div className="workspace customer-workspace">
+            <Panel
+              title="Selecione quem vai pagar"
+              filters={
+                <label>
+                  Buscar fiados
+                  <input
+                    value={receiptQuery}
+                    onChange={(e) => setReceiptQuery(e.target.value)}
+                    placeholder="Nome, telefone ou e-mail"
+                  />
+                </label>
+              }
+            >
+              <p className="muted">
+                Esta área registra pagamentos de fiados já lançados.
+              </p>
+              <div className="customer-list">
+                {debtors
+                  .filter((c) => matches(c, receiptQuery))
+                  .map((c) => (
+                    <button
+                      type="button"
+                      className="customer-choice"
+                      key={c.id}
+                      aria-label={`Receber de ${c.name} · ${identity(c)}`}
+                      aria-pressed={receipt?.id === c.id}
+                      disabled={!cashier || locked || !!receipt}
+                      onClick={() => setReceipt({ ...c })}
+                    >
+                      <span className="customer-choice-title">
+                        <strong>{c.name}</strong>
+                        <b>{brl(c.debt_cents)}</b>
+                      </span>
+                      <span className="muted">{identity(c)}</span>
+                      <span>Selecionar para receber →</span>
+                    </button>
+                  ))}
+              </div>
+              {!debtors.some((c) => matches(c, receiptQuery)) && (
+                <p className="empty">Nenhum fiado em aberto para esta busca.</p>
+              )}
+            </Panel>
+            <section
+              className="panel customer-detail"
+              ref={detail}
+              tabIndex={-1}
+              aria-labelledby="customer-receipt-title"
+            >
+              <h2 id="customer-receipt-title">Registrar recebimento</h2>
+              {receipt ? (
+                <TaskWindow
+                  open
+                  title={"Receber de " + receipt.name}
+                  onClose={() => setReceipt(null)}
+                >
+                  <p>{identity(receipt)}</p>
+                  <div className="customer-receipt-balance">
+                    <span>Saldo conferido</span>
+                    <strong>{brl(receipt.debt_cents)}</strong>
+                  </div>
+                  <ReceiptForm
+                    key={receipt.id}
+                    customer={receipt}
+                    shift={state.shifts.find((s) => !s.closed_at)}
+                    disabled={locked || receiptStale || !openShift}
+                    form={form}
+                    submit={submit}
+                    cancel={() => setReceipt(null)}
+                  />
+                  {!openShift && (
+                    <p role="status" className="customer-warning">
+                      Abra um turno na seção Caixa antes de registrar o
+                      recebimento.
+                    </p>
+                  )}
+                  {receiptStale && (
+                    <div role="alert" className="customer-warning">
+                      <p>
+                        O saldo ou o cadastro mudou em outro terminal. Confira
+                        novamente antes de receber.
+                      </p>
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => {
+                          if (currentReceipt?.debt_cents)
+                            setReceipt({ ...currentReceipt });
+                          else setReceipt(null);
+                        }}
+                      >
+                        Conferir saldo atualizado
+                      </button>
+                    </div>
+                  )}
+                </TaskWindow>
+              ) : (
+                <div className="empty customer-empty">
+                  <h3>Receba sem alterar o cadastro</h3>
+                  <p>
+                    Escolha um cliente com saldo em aberto. Depois informe o
+                    valor e a forma de pagamento.
+                  </p>
+                </div>
+              )}
+            </section>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+function CustomerFields({
+  customer,
+  manager,
+}: {
+  customer?: Customer;
+  manager: boolean;
+}) {
+  return (
+    <div className="customer-fields">
+      <div className="customer-fields-grid">
+        <label className="customer-field-wide">
+          {customer ? "Nome do cliente" : "Nome"}
+          <input
+            name="name"
+            defaultValue={customer?.name}
+            maxLength={120}
+            required
+          />
+        </label>
+        <CustomerLimitInput
+          initialCents={customer?.credit_limit_cents ?? 0}
+          readOnly={!manager}
+        />
+        <CustomerPhoneInput
+          label={customer ? "Telefone do cliente" : "Telefone com DDD"}
+          initialValue={customer?.phone ?? ""}
+        />
+        <label className="customer-field-email">
+          {customer ? "E-mail do cliente" : "E-mail"}
+          <input
+            name="email"
+            type="email"
+            defaultValue={customer?.email ?? ""}
+            maxLength={200}
+          />
+        </label>
+        <label className="customer-field-wide">
+          {customer ? "Observações do cliente" : "Observações"}
+          <textarea
+            name="notes"
+            rows={3}
+            defaultValue={customer?.notes ?? ""}
+            maxLength={1000}
+          />
+        </label>
+      </div>
+    </div>
+  );
+}
+function ReceiptForm({
+  customer,
+  shift,
+  disabled,
+  form,
+  submit,
+  cancel,
+}: {
+  customer: Customer;
+  shift: Shift | undefined;
+  disabled: boolean;
+  form: FormHandler;
+  submit: Submit;
+  cancel: () => void;
+}) {
+  const cash = useCashReview(shift);
+  const [method, setMethod] = useState<"dinheiro" | "cartao" | "pix">(
+    "dinheiro",
+  );
+  return (
+    <WorkspaceForm
+      onSubmit={form(async (d) => {
+        if (disabled || cash.stale)
+          throw Error("Confira o saldo e o caixa antes de receber.");
+        if (
+          await submit({
+            type: "credit.receive",
+            ...reviewedShiftFields(cash.review),
+            customerId: customer.id,
+            expectedVersion: customer.version,
+            amountCents: decimal(d.get("amount")),
+            method,
+            reference: String(d.get("reference") ?? ""),
+          })
+        )
+          cancel();
+      })}
+    >
+      <CashReview
+        review={cash.review}
+        current={shift}
+        onReview={cash.confirmCurrent}
+        disabled={disabled}
+      />
+      {field(
+        "Valor recebido",
+        "amount",
+        "text",
+        (customer.debt_cents / 100).toFixed(2),
+      )}
+      <p className="muted">
+        Pode informar um valor parcial. O restante continuará em aberto.
+      </p>
+      <label>
+        Forma
+        <select
+          value={method}
+          onChange={(e) => setMethod(e.target.value as typeof method)}
+        >
+          <option value="dinheiro">Dinheiro</option>
+          <option value="cartao">Cartão externo</option>
+          <option value="pix">PIX externo</option>
+        </select>
+      </label>
+      {method !== "dinheiro" && (
+        <>
+          {field("Referência externa (cartão/PIX)", "reference")}
+          <label className="check">
+            <input type="checkbox" required /> Confirmei o pagamento no
+            equipamento externo
+          </label>
+        </>
+      )}
+      <div className="customer-actions">
+        <WindowCancel>Cancelar recebimento</WindowCancel>
+        <button disabled={disabled || cash.stale}>Confirmar recebimento</button>
+      </div>
+    </WorkspaceForm>
+  );
+}

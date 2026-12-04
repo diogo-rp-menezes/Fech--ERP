@@ -1,0 +1,35 @@
+@startuml 24-inventario-aberto
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+actor Gerente
+participant Coletor
+participant "Servidor local" as API
+database PostgreSQL as DB
+Gerente -> Coletor : Inicia produto conectado
+Coletor -> API : inventory.start (identidade e versão)
+API -> DB : Baseline, unidade, instante e sequência
+API --> Coletor : Referência da contagem e relógio
+Gerente -> Coletor : Conta e conclui
+Coletor -> Coletor : Quantidade e hora no armazenamento local
+note over Coletor
+  Pode concluir sem rede.
+  Referência monotônica detecta mudança de relógio.
+end note
+API -> DB : Saídas posteriores continuam
+Coletor -> API : inventory.record (mesma identidade)
+API -> DB : Quantidade, conclusão e recepção
+API --> Coletor : Prévia de diferença e movimentos
+Gerente -> Coletor : Aprova com justificativa
+Coletor -> API : inventory.apply (identidade e versão)
+API -> DB : Revalida janela sob transação
+alt Movimento na janela ou referência incompatível
+  API --> Coletor : Solicita recontagem do produto
+else Janela consistente
+  API -> DB : Ajuste, saldo resultante, comando e auditoria
+  API --> Coletor : Confirma resultado
+  Coletor -> API : Reenvio da mesma confirmação
+  API --> Coletor : Resultado já confirmado
+end
+@enduml

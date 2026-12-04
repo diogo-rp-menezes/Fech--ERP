@@ -1,0 +1,27 @@
+@startuml 10-sequencia-pagamento
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+actor Caixa
+participant Fechô as ERP
+database "Registro de tentativas" as T
+participant PSP
+Caixa -> ERP : Solicita cobrança
+ERP -> T : Persiste intenção e identidade
+ERP -> PSP : Cria ou consulta pela identidade
+alt Retorno confirmado
+  PSP --> ERP : Estado e referência
+else Resposta perdida
+  ERP -> T : Marca confirmação pendente
+  PSP -->> ERP : Aviso autenticado quando houver
+  ERP -> PSP : Consulta a mesma identidade
+  PSP --> ERP : Resultado recuperado
+end
+ERP -> T : Confere ambiente, conta, valor e unicidade
+alt Pagamento confirmado
+  ERP --> Caixa : Permite confirmar venda
+else Expirado, divergente ou desconhecido
+  ERP --> Caixa : Exibe pendência ou revisão
+end
+@enduml

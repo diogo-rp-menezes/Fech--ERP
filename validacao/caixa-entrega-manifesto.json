@@ -1,0 +1,49 @@
+{
+  "scope": "Etapa 3: Caixa e Conferência",
+  "frozen_at": "2026-10-23T19:12:32.752033+00:00",
+  "html_file": "Fecho_ERP_v10_17.html",
+  "candidate_file": "validacao/caixa-preview/index.html",
+  "html_sha256": "45380a3ba37904d22540193cf8f902f0fc70e258259d97366aef2033d6a7c246",
+  "sources_at_freeze": [
+    {
+      "file": "src/cash-operations.js",
+      "sha256": "174894e4720512bba7cccd7c7a61beaf6d827b0c1e17ed0e18cbdb5c8c865820",
+      "source_present_in_candidate": true
+    },
+    {
+      "file": "src/cash-operations.css",
+      "sha256": "d618bed553dd2a057643704a4a874d1fc274a69972f40192f9888109676f14e9",
+      "source_present_in_candidate": true
+    },
+    {
+      "file": "src/fiado.js",
+      "sha256": "c116218a0200fdcb8e91a1012e9b3289e4edf2c93b3314b60ad41ea5e487f66c",
+      "source_present_in_candidate": true
+    },
+    {
+      "file": "src/reports.js",
+      "sha256": "f4fd6bfabcaf56e4b7fec5470fa638453ad9a9141eee116205ec5393f44c0b7f",
+      "source_present_in_candidate": true
+    },
+    {
+      "file": "src/reconciliation.js",
+      "sha256": "57b4d279875764d203e1ee68b25d8c903302783d1e85943039a55c0fe43e5a70",
+      "source_present_in_candidate": true
+    },
+    {
+      "file": "src/cash-forecast.js",
+      "sha256": "ed27d221077286d9bd995b30dd9766cbf8fc7c06c0168a849667eebbf1fe2001",
+      "source_present_in_candidate": true
+    }
+  ],
+  "validation_command": "PowerShell: $env:FECHO_HTML='validacao/caixa-preview/index.html'; npm test",
+  "note": "Candidato imutável da entrega. O checkout compartilhado pode receber alterações posteriores; esta identidade não afirma auditá-las.",
+  "test_result": {
+    "specific": 30,
+    "full_total": 290,
+    "full_passed": 290,
+    "full_failed": 0,
+    "log_sha256": "52cba0b2465fc86c81afb368319d926da5a2dd25af8ce1bd96ce11ab974bc102"
+  },
+  "historical_kds_preview_sha256": "c2761fdc614012db98928546075718b25727eedbd50281e98147f15fff05aefe"
+}

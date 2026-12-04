@@ -1,0 +1,88 @@
+{
+  "date": "2026-10-23",
+  "artifact": "Fecho_ERP_v10_17.html",
+  "sha256": "ffe9e2554aca94fe65374de28621e725d62f22a0c53c02d50d42372cd64400cc",
+  "method": "Casos isolados em JSDOM. Achados abertos para planejamento; sem inspeção visual.",
+  "cases": [
+    {
+      "id": "UX-01",
+      "title": "Painel sem vendas: exec",
+      "reproduction": "S.SL=[];S.HD=[];go('exec')",
+      "evidence": {
+        "throws": true,
+        "message": "Valor monetário deve ser um number finito"
+      }
+    },
+    {
+      "id": "UX-02",
+      "title": "Painel sem vendas: dash",
+      "reproduction": "S.SL=[];S.HD=[];go('dash')",
+      "evidence": {
+        "throws": true,
+        "message": "Valor monetário deve ser um number finito"
+      }
+    },
+    {
+      "id": "UX-03",
+      "title": "Indicadores sem produção",
+      "reproduction": "S.KH=[];go('indic')",
+      "evidence": {
+        "hasNaN": true,
+        "text": "Retaguarda: Indicadores OperacionaisPreparo médio: cozinha0 minPreparo médio: bar0 minPedidos dentro do SLANaN%Descontos / cancelamentosR$ 0,00 / 0Vendas por hora (média dos últimos 7 dias, simulado)18hR$ 200,0019hR$ 500,0020hR$ 900,0021hR$ 1.400,0022hR$ 1.100,0023hR$ 600,00Use para dimensionar escala de equipe e produção nos picos."
+      }
+    },
+    {
+      "id": "UX-04",
+      "title": "Resultado consolidado negativo em classe positiva",
+      "reproduction": "go('exec') no cenário padrão",
+      "evidence": {
+        "positiveClassValues": [
+          "R$ -4.643,60"
+        ],
+        "negativeInPositiveClass": [
+          "R$ -4.643,60"
+        ]
+      }
+    },
+    {
+      "id": "UX-05",
+      "title": "Mudança para pronto registrada como entregue",
+      "reproduction": "S.K=[{id:90001,c:444,p:2,m:'Mesa 03',n:'1× Cerveja',cat:'Bar',t:Date.now(),st:1}];adv(90001)",
+      "evidence": {
+        "ticketState": 2,
+        "audit": {
+          "h": "01:18:16",
+          "u": "Gerente",
+          "m": "KDS: Mesa 03 → entregue"
+        }
+      }
+    },
+    {
+      "id": "UX-06",
+      "title": "Caixa reúne turno corrente e histórico na mesma página",
+      "reproduction": "go('caixa') no cenário padrão",
+      "evidence": {
+        "text": "Turno de caixaCaixa aberto · Marcos Alves desde 21:18 · fundo R$ 150,00Leitura parcial Fechar caixaVendas no turno0Recebido de herdadasR$ 0,00SangriasR$ 0,00SuprimentosR$ 0,00 Comandas em aberto no salão (3)ComandaMesaValorOrigem#4443R$ 18,00Este turno#4453R$ 16,00Este turno#4425R$ 25,00Este turno Histórico de turnosTurnoOperadorPeríodoTipoDiferençaComandas passadas#201Marcos Alves21:18 – agoraAberto——RelatórioRegras: um caixa aberto por gaveta; contagem cega no fechamento e na abertura; troca de turno nunca exige fechar comandas; encerramento do dia com comanda aberta só com autorização do Gerente; diferença acima de R$ 5,00 vai para a Conferência como divergente.Caixa e TesourariaGaveta (espécie)R$ 150,00PIXR$ 120,00CartãoR$ 222,00Fiado lançadoR$ 85,00 Sangria / SuprimentoTipoSangriaSuprimentoValorMotivoRegistrar Contagem e fechamento Movimentos do turnoHoraTipoMotivoValorSem movimentos"
+      }
+    },
+    {
+      "id": "UX-07",
+      "title": "Afirmações de prontidão na tela fiscal",
+      "reproduction": "go('fiscal') no cenário padrão",
+      "evidence": {
+        "headings": [
+          "Documentos fiscais",
+          "Parametrização fiscal por produto",
+          "Prontidão legal e tributária",
+          "Documentos NFC-e · XML e DANFE (N1)",
+          "Sugestões NCM/CEST da NF-e de compra"
+        ],
+        "claims": [
+          "NFC-e com validação de NCM, CFOP e CSOSN antes da emissãoAtivo",
+          "Contingência offline com transmissão posteriorAtivo",
+          "LGPD: CPF do fidelidade protegido (dívidas nunca aparecem ao cliente)Ativo"
+        ]
+      }
+    }
+  ]
+}

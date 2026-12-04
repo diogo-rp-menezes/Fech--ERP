@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-23",
+  "artifact": "Fecho_ERP_v10_17.html",
+  "sha256": "c2761fdc614012db98928546075718b25727eedbd50281e98147f15fff05aefe",
+  "environment": "Navegador integrado real, prévia loopback autorizada http://127.0.0.1:8765/",
+  "defaultStates": [
+    "desktop 1366x900 escuro/claro",
+    "celular 390x844 escuro/claro",
+    "tablet 768x1024 claro",
+    "reflow 320px",
+    "TV 1366x900 e 390x844"
+  ],
+  "interaction": [
+    "Filtros: origem App sem resultados; recolher preserva identificação; limpar restaura fila.",
+    "Ticket 2: iniciar, marcar pronto; voltar da confirmação mantém na fila; confirmar remove e registra histórico.",
+    "Ticket 2: motivo vazio bloqueia correção com erro junto ao campo; motivo válido devolve a Pronto.",
+    "App: confirmar Mesa01, adicionar Cerveja IPA com nota do item e do pedido, enviar. KDS mostra comanda446/ticket12/lote APP-446-1/notas.",
+    "Ticket12: iniciar, pronto, confirmar entrega; App mostra Entregue; PDV Mesa01/comanda446 mostra 1 entregue.",
+    "TV: Mesa03 parcialmente pronta; descrições/observações/comanda/valores ausentes; header/nav/footer/toast privados ocultos.",
+    "Prazos: editar Bar para atenção3/atraso6 e salvar; feedback de aplicação da nova regra.",
+    "Teclado: Enter inicia; foco retorna à aba visível; ShiftTab/Tab ciclam no modal; Escape fecha sem entregar; entrega retorna foco a Opções quando histórico recolhido."
+  ],
+  "consoleErrorsObserved": [],
+  "review": "validacao/kds-revisao-visual.md; juiz independente aprovou sem blocker/major",
+  "limits": [
+    "Ampliação2x simulada via pageScaleFactor separada de reflow320px; não é auditoria WCAG integral.",
+    "API fullscreen acionada sem confirmação fullscreenElement no navegador integrado; modo público da TV verificado.",
+    "Sem equipamento físico/ensaio de distância/multiusuário real."
+  ],
+  "screenshots": [
+    "validacao/kds-final-ampliacao-200.jpg",
+    "validacao/kds-final-confirm-mobile.jpg",
+    "validacao/kds-final-desktop-dark.jpg",
+    "validacao/kds-final-desktop-light.jpg",
+    "validacao/kds-final-mobile-dark.jpg",
+    "validacao/kds-final-mobile-light.jpg",
+    "validacao/kds-final-prazos.jpg",
+    "validacao/kds-final-reflow-320.jpg",
+    "validacao/kds-final-tablet-light.jpg",
+    "validacao/kds-final-tv-desktop.jpg",
+    "validacao/kds-final-tv-mobile.jpg",
+    "validacao/kds-trace-app-entregue.jpg",
+    "validacao/kds-trace-app-lote.jpg",
+    "validacao/kds-trace-correcao-validacao.jpg",
+    "validacao/kds-trace-historico.jpg",
+    "validacao/kds-trace-pdv-entregue.jpg",
+    "validacao/kds-trace-preparo.jpg"
+  ]
+}

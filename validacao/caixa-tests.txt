@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: Caixa: resumo inicial usa somente turno atual, sem PIX/cartão do histórico
+ok 1 - Caixa: resumo inicial usa somente turno atual, sem PIX/cartão do histórico
+  ---
+  duration_ms: 1213.9847
+  type: 'test'
+  ...
+# Subtest: Caixa: venda mista é única e só dinheiro líquido de troco entra na gaveta
+ok 2 - Caixa: venda mista é única e só dinheiro líquido de troco entra na gaveta
+  ---
+  duration_ms: 578.1938
+  type: 'test'
+  ...
+# Subtest: Caixa: fiado recebido por PIX pertence ao turno e não é dinheiro nem venda nova
+ok 3 - Caixa: fiado recebido por PIX pertence ao turno e não é dinheiro nem venda nova
+  ---
+  duration_ms: 301.5445
+  type: 'test'
+  ...
+# Subtest: Caixa: movimento valida moeda e motivo, não aceita perfil sem permissão
+ok 4 - Caixa: movimento valida moeda e motivo, não aceita perfil sem permissão
+  ---
+  duration_ms: 454.4975
+  type: 'test'
+  ...
+# Subtest: Caixa: passagem preserva comandas e produção e registra contagem e fundo distintos
+ok 5 - Caixa: passagem preserva comandas e produção e registra contagem e fundo distintos
+  ---
+  duration_ms: 512.8553
+  type: 'test'
+  ...
+# Subtest: Caixa: contagem inválida ou fundo maior que contado não fecha caixa
+ok 6 - Caixa: contagem inválida ou fundo maior que contado não fecha caixa
+  ---
+  duration_ms: 348.2276
+  type: 'test'
+  ...
+# Subtest: Caixa: ação de fechamento perde validade se a gaveta mudar durante a contagem
+ok 7 - Caixa: ação de fechamento perde validade se a gaveta mudar durante a contagem
+  ---
+  duration_ms: 370.1561
+  type: 'test'
+  ...
+# Subtest: Caixa: abertura exige ciência das comandas e registra diferença sem reescrever fechamento
+ok 8 - Caixa: abertura exige ciência das comandas e registra diferença sem reescrever fechamento
+  ---
+  duration_ms: 615.4818
+  type: 'test'
+  ...
+# Subtest: Caixa: encerrar dia com comandas exige Gerente e motivo específico
+ok 9 - Caixa: encerrar dia com comandas exige Gerente e motivo específico
+  ---
+  duration_ms: 425.4104
+  type: 'test'
+  ...
+# Subtest: Caixa: correção requer prévia, motivo e Gerente; original e venda ficam intactos
+ok 10 - Caixa: correção requer prévia, motivo e Gerente; original e venda ficam intactos
+  ---
+  duration_ms: 400.0348
+  type: 'test'
+  ...
+# Subtest: Caixa: estorno repetido não aplica delta duas vezes e preserva o histórico
+ok 11 - Caixa: estorno repetido não aplica delta duas vezes e preserva o histórico
+  ---
+  duration_ms: 467.5089
+  type: 'test'
+  ...
+# Subtest: Caixa: resumo e relatório do fechamento coincidem e data operacional é explícita
+ok 12 - Caixa: resumo e relatório do fechamento coincidem e data operacional é explícita
+  ---
+  duration_ms: 767.0218
+  type: 'test'
+  ...
+# Subtest: Caixa: F8 não apaga contagem em andamento nem abre diálogo sobre outro
+ok 13 - Caixa: F8 não apaga contagem em andamento nem abre diálogo sobre outro
+  ---
+  duration_ms: 341.5247
+  type: 'test'
+  ...
+# Subtest: Caixa: registros importados sem turno não ganham vínculo com o operador atual
+ok 14 - Caixa: registros importados sem turno não ganham vínculo com o operador atual
+  ---
+  duration_ms: 429.014
+  type: 'test'
+  ...
+# Subtest: Caixa: dia encerrado continua identificado ao retornar ao Caixa
+ok 15 - Caixa: dia encerrado continua identificado ao retornar ao Caixa
+  ---
+  duration_ms: 449.3538
+  type: 'test'
+  ...
+# Subtest: Caixa: diferença exige motivo após revisão, sem modificar antes de confirmar
+ok 16 - Caixa: diferença exige motivo após revisão, sem modificar antes de confirmar
+  ---
+  duration_ms: 452.2975
+  type: 'test'
+  ...
+# Subtest: Caixa: estorno dependente é bloqueado se tornaria um meio negativo
+ok 17 - Caixa: estorno dependente é bloqueado se tornaria um meio negativo
+  ---
+  duration_ms: 563.0615
+  type: 'test'
+  ...
+# Subtest: Caixa: conferência exige números válidos e registra zero explicitamente
+ok 18 - Caixa: conferência exige números válidos e registra zero explicitamente
+  ---
+  duration_ms: 484.802
+  type: 'test'
+  ...
+# Subtest: Caixa: relatório separa quebra original da referência alterada na conferência
+ok 19 - Caixa: relatório separa quebra original da referência alterada na conferência
+  ---
+  duration_ms: 408.6617
+  type: 'test'
+  ...
+# Subtest: Caixa: seleção de fechamento mantém foco em controle visível
+ok 20 - Caixa: seleção de fechamento mantém foco em controle visível
+  ---
+  duration_ms: 364.8064
+  type: 'test'
+  ...
+# Subtest: Caixa: falha de auditoria desfaz a movimentação física integralmente
+ok 21 - Caixa: falha de auditoria desfaz a movimentação física integralmente
+  ---
+  duration_ms: 318.3836
+  type: 'test'
+  ...
+# Subtest: Caixa: abertura aceita fundo zero mesmo sem qualquer turno anterior
+ok 22 - Caixa: abertura aceita fundo zero mesmo sem qualquer turno anterior
+  ---
+  duration_ms: 411.1898
+  type: 'test'
+  ...
+# Subtest: Caixa: conferência recusa perfil sem permissão e confirmação obsoleta
+ok 23 - Caixa: conferência recusa perfil sem permissão e confirmação obsoleta
+  ---
+  duration_ms: 324.72
+  type: 'test'
+  ...
+# Subtest: Caixa: cancelar prévia no detalhe fecha diálogo e preserva formulário para corrigir novamente
+ok 24 - Caixa: cancelar prévia no detalhe fecha diálogo e preserva formulário para corrigir novamente
+  ---
+  duration_ms: 416.9885
+  type: 'test'
+  ...
+# Subtest: Caixa: atalho de movimento do PDV reabre após registrar ou cancelar
+ok 25 - Caixa: atalho de movimento do PDV reabre após registrar ou cancelar
+  ---
+  duration_ms: 382.6528
+  type: 'test'
+  ...
+# Subtest: Caixa: comandas herdadas identificam origem após assumir o turno
+ok 26 - Caixa: comandas herdadas identificam origem após assumir o turno
+  ---
+  duration_ms: 571.9261
+  type: 'test'
+  ...
+# Subtest: Caixa: recebimento parcial legado pode ser seguido por título datado e novo recebimento
+ok 27 - Caixa: recebimento parcial legado pode ser seguido por título datado e novo recebimento
+  ---
+  duration_ms: 331.0573
+  type: 'test'
+  ...
+# Subtest: Caixa: apuração tem decisão própria com motivo, confirmação e status consistente
+ok 28 - Caixa: apuração tem decisão própria com motivo, confirmação e status consistente
+  ---
+  duration_ms: 374.7676
+  type: 'test'
+  ...
+# Subtest: Caixa: eletrônico a conferir só diminui com liquidação contabilizada, sem mudar gaveta
+ok 29 - Caixa: eletrônico a conferir só diminui com liquidação contabilizada, sem mudar gaveta
+  ---
+  duration_ms: 747.232
+  type: 'test'
+  ...
+# Subtest: Caixa: eletrônico de fiado deixa de ficar a conferir após liquidação comprovada
+ok 30 - Caixa: eletrônico de fiado deixa de ficar a conferir após liquidação comprovada
+  ---
+  duration_ms: 342.0644
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15066.3086

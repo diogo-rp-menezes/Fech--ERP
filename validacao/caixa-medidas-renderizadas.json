@@ -1,0 +1,2925 @@
+[
+  {
+    "label": "Caixa desktop escuro",
+    "colors": [
+      {
+        "bg": "rgb(11, 18, 32)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Turno #201 · Marcos Alves · 23/10, 11:54 → ag"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Passar o caixa"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Movimentar dinheiro"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Esperado na gaveta"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 150,00"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Vendas líquidas"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Recebido no turno"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Eletrônico a conferir"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Leitura do turno"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fundo inicial"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "+ Dinheiro líquido das vendas"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "+ Fiado recebido em dinheiro"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "+ Suprimentos"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "− Sangrias"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Composição dos movimentos"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Troco já descontado. Receber dívida não aumen"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Recebido de herdadas (0)"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Incluído nos meios acima, sem somar novamente"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Nenhum movimento registrado."
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fiado recebido por PIX"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fiado recebido por cartão"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Mostrados até 50 movimentos; o cenário mantém"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Preparar encerramento do dia"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Este é o primeiro turno aberto do cenário."
+      },
+      {
+        "bg": "rgb(11, 18, 32)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Recorte: somente o turno #201. Vendas históri"
+      }
+    ],
+    "controls": [
+      {
+        "h": 44,
+        "label": "Passar o caixa",
+        "w": 105.5625
+      },
+      {
+        "h": 44,
+        "label": "Movimentar dinheiro",
+        "w": 143.921875
+      },
+      {
+        "h": 44,
+        "label": "Leitura do turno",
+        "w": 116.109375
+      },
+      {
+        "h": 44,
+        "label": "Movimentos e recebimentos deste turno (0)",
+        "w": 1081
+      },
+      {
+        "h": 44,
+        "label": "Encerramento do dia",
+        "w": 1081
+      },
+      {
+        "h": 44,
+        "label": "Preparar encerramento do dia",
+        "w": 197.15625
+      },
+      {
+        "h": 44,
+        "label": "Passagens registradas (0)",
+        "w": 1081
+      },
+      {
+        "h": 53,
+        "label": "Conferência de Caixas · 4 fechamento(s) a tratar →",
+        "w": 1123
+      }
+    ],
+    "document": {
+      "scroll": 1366,
+      "w": 1366
+    },
+    "main": {
+      "scroll": 1151,
+      "w": 1151
+    },
+    "viewport": {
+      "h": 900,
+      "w": 1366
+    }
+  },
+  {
+    "label": "Caixa desktop claro",
+    "colors": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Turno #201 · Marcos Alves · 23/10, 11:54 → ag"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Passar o caixa"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Movimentar dinheiro"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Esperado na gaveta"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "R$ 150,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Vendas líquidas"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Recebido no turno"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Eletrônico a conferir"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Leitura do turno"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Dinheiro líquido das vendas"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Fiado recebido em dinheiro"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Suprimentos"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "− Sangrias"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Composição dos movimentos"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Troco já descontado. Receber dívida não aumen"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Recebido de herdadas (0)"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Incluído nos meios acima, sem somar novamente"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhum movimento registrado."
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fiado recebido por PIX"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fiado recebido por cartão"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Mostrados até 50 movimentos; o cenário mantém"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Preparar encerramento do dia"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Este é o primeiro turno aberto do cenário."
+      },
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Recorte: somente o turno #201. Vendas históri"
+      }
+    ],
+    "controls": [
+      {
+        "h": 44,
+        "label": "Passar o caixa",
+        "w": 105.5625
+      },
+      {
+        "h": 44,
+        "label": "Movimentar dinheiro",
+        "w": 143.921875
+      },
+      {
+        "h": 44,
+        "label": "Leitura do turno",
+        "w": 116.109375
+      },
+      {
+        "h": 44,
+        "label": "Movimentos e recebimentos deste turno (0)",
+        "w": 1081
+      },
+      {
+        "h": 44,
+        "label": "Encerramento do dia",
+        "w": 1081
+      },
+      {
+        "h": 44,
+        "label": "Preparar encerramento do dia",
+        "w": 197.15625
+      },
+      {
+        "h": 44,
+        "label": "Passagens registradas (0)",
+        "w": 1081
+      },
+      {
+        "h": 53,
+        "label": "Conferência de Caixas · 4 fechamento(s) a tratar →",
+        "w": 1123
+      }
+    ],
+    "document": {
+      "scroll": 1366,
+      "w": 1366
+    },
+    "main": {
+      "scroll": 1151,
+      "w": 1151
+    },
+    "viewport": {
+      "h": 900,
+      "w": 1366
+    }
+  },
+  {
+    "label": "Conferência desktop claro",
+    "colors": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fechamento preservado, revisão explícita e ne"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Voltar ao Caixa"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "A tratar no cenário"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "4"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Em apuração"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "1"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Faltas ainda a tratar"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "R$ 48,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Sobras ainda a tratar"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "27px",
+        "text": "R$ 15,00"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "A tratar"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Em apuração"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Conferidos"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Todos"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado original"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Declarado no fechamento"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Diferença original"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado após correções"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Dinheiro informado"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Sangrias antes do fechamento"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Suprimentos"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo deixado"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Registrar decisão da apuração"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Valores e fontes são informados pelo Gerente "
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Registrar conferência"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Ver prévia da correção"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fiado envolve títulos de clientes e não é rec"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhuma correção aplicada."
+      }
+    ],
+    "controls": [
+      {
+        "h": 44,
+        "label": "Voltar ao Caixa",
+        "w": 111.4375
+      },
+      {
+        "h": 44,
+        "label": "A tratar",
+        "w": 67.484375
+      },
+      {
+        "h": 44,
+        "label": "Em apuração",
+        "w": 99.671875
+      },
+      {
+        "h": 44,
+        "label": "Conferidos",
+        "w": 88.328125
+      },
+      {
+        "h": 44,
+        "label": "Todos",
+        "w": 59.6875
+      },
+      {
+        "h": 44,
+        "label": "cash-query",
+        "w": 240
+      },
+      {
+        "h": 121,
+        "label": "Lia SantosLegado · fechamento #106 · 16/10Em apuraçãoDi",
+        "w": 260
+      },
+      {
+        "h": 121,
+        "label": "Lia SantosLegado · fechamento #104 · 17/10PendenteDifer",
+        "w": 260
+      },
+      {
+        "h": 121,
+        "label": "Lia SantosLegado · fechamento #102 · 18/10PendenteDifer",
+        "w": 260
+      },
+      {
+        "h": 121,
+        "label": "Marcos AlvesLegado · fechamento #105 · 16/10PendenteDif",
+        "w": 260
+      },
+      {
+        "h": 44,
+        "label": "Ver composição e passagem preservadas",
+        "w": 803
+      },
+      {
+        "h": 44,
+        "label": "Registrar decisão da apuração",
+        "w": 200.09375
+      },
+      {
+        "h": 44,
+        "label": "cv_din",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "Recontagem do maloteContagem na tesouraria",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "cv_pix",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "Extrato PagBankConciliação OFX",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "cv_cartao",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "Relatório da maquininhaExtrato da adquirente",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "cv_fiado",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "Comandas assinadasFicha do cliente",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "Registrar conferência",
+        "w": 146.65625
+      },
+      {
+        "h": 44,
+        "label": "Corrigir classificação ou valor",
+        "w": 773
+      },
+      {
+        "h": 44,
+        "label": "Reclassificar entre meiosCorrigir total registrado",
+        "w": 773
+      },
+      {
+        "h": 44,
+        "label": "DinheiroPIXCartão",
+        "w": 380.5
+      },
+      {
+        "h": 44,
+        "label": "DinheiroPIXCartão",
+        "w": 380.5
+      },
+      {
+        "h": 44,
+        "label": "cvv",
+        "w": 773
+      },
+      {
+        "h": 44,
+        "label": "Ver prévia da correção",
+        "w": 155.375
+      },
+      {
+        "h": 44,
+        "label": "Trilha do fechamento (1)",
+        "w": 803
+      }
+    ],
+    "document": {
+      "scroll": 1366,
+      "w": 1366
+    },
+    "main": {
+      "scroll": 1151,
+      "w": 1151
+    },
+    "viewport": {
+      "h": 900,
+      "w": 1366
+    }
+  },
+  {
+    "label": "Conferência celular claro",
+    "colors": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fechamento preservado, revisão explícita e ne"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Voltar ao Caixa"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "A tratar no cenário"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "4"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Em apuração"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "1"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Faltas ainda a tratar"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "R$ 48,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Sobras ainda a tratar"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "R$ 15,00"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "A tratar"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Em apuração"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Conferidos"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Todos"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado original"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Declarado no fechamento"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Diferença original"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado após correções"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Dinheiro informado"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Sangrias antes do fechamento"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Suprimentos"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo deixado"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Registrar decisão da apuração"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Valores e fontes são informados pelo Gerente "
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Registrar conferência"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Ver prévia da correção"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fiado envolve títulos de clientes e não é rec"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhuma correção aplicada."
+      }
+    ],
+    "controls": [
+      {
+        "h": 44,
+        "label": "Voltar ao Caixa",
+        "w": 111.4375
+      },
+      {
+        "h": 44,
+        "label": "#106 · Lia Santos · Em apuração#104 · Lia Santos · Pend",
+        "w": 355
+      },
+      {
+        "h": 44,
+        "label": "A tratar",
+        "w": 73
+      },
+      {
+        "h": 44,
+        "label": "Em apuração",
+        "w": 99.671875
+      },
+      {
+        "h": 44,
+        "label": "Conferidos",
+        "w": 88.328125
+      },
+      {
+        "h": 44,
+        "label": "Todos",
+        "w": 73
+      },
+      {
+        "h": 44,
+        "label": "cash-query",
+        "w": 355
+      },
+      {
+        "h": 44,
+        "label": "Ver composição e passagem preservadas",
+        "w": 325
+      },
+      {
+        "h": 44,
+        "label": "Registrar decisão da apuração",
+        "w": 200.09375
+      },
+      {
+        "h": 44,
+        "label": "cv_din",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "Recontagem do maloteContagem na tesouraria",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "cv_pix",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "Extrato PagBankConciliação OFX",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "cv_cartao",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "Relatório da maquininhaExtrato da adquirente",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "cv_fiado",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "Comandas assinadasFicha do cliente",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "Registrar conferência",
+        "w": 146.65625
+      },
+      {
+        "h": 44,
+        "label": "Corrigir classificação ou valor",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "Reclassificar entre meiosCorrigir total registrado",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "DinheiroPIXCartão",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "DinheiroPIXCartão",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "cvv",
+        "w": 295
+      },
+      {
+        "h": 44,
+        "label": "Ver prévia da correção",
+        "w": 155.375
+      },
+      {
+        "h": 44,
+        "label": "Trilha do fechamento (1)",
+        "w": 325
+      }
+    ],
+    "document": {
+      "scroll": 390,
+      "w": 390
+    },
+    "main": {
+      "scroll": 375,
+      "w": 375
+    },
+    "viewport": {
+      "h": 844,
+      "w": 390
+    }
+  },
+  {
+    "label": "Caixa celular claro",
+    "colors": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Turno #201 · Marcos Alves · 23/10, 11:54 → ag"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Passar o caixa"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Movimentar dinheiro"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Esperado na gaveta"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 150,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Vendas líquidas"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Recebido no turno"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Eletrônico a conferir"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "11px",
+        "text": "Leitura do turno"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Dinheiro líquido das vendas"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Fiado recebido em dinheiro"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Suprimentos"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "− Sangrias"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Composição dos movimentos"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Troco já descontado. Receber dívida não aumen"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Recebido de herdadas (0)"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Incluído nos meios acima, sem somar novamente"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhum movimento registrado."
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fiado recebido por PIX"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fiado recebido por cartão"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Mostrados até 50 movimentos; o cenário mantém"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Preparar encerramento do dia"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Este é o primeiro turno aberto do cenário."
+      },
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Recorte: somente o turno #201. Vendas históri"
+      }
+    ],
+    "controls": [
+      {
+        "h": 44,
+        "label": "Passar o caixa",
+        "w": 173.5
+      },
+      {
+        "h": 44,
+        "label": "Movimentar dinheiro",
+        "w": 173.5
+      },
+      {
+        "h": 44,
+        "label": "Leitura do turno",
+        "w": 107.609375
+      },
+      {
+        "h": 44,
+        "label": "Movimentos e recebimentos deste turno (0)",
+        "w": 325
+      },
+      {
+        "h": 44,
+        "label": "Encerramento do dia",
+        "w": 325
+      },
+      {
+        "h": 44,
+        "label": "Preparar encerramento do dia",
+        "w": 197.15625
+      },
+      {
+        "h": 44,
+        "label": "Passagens registradas (0)",
+        "w": 325
+      },
+      {
+        "h": 74,
+        "label": "Conferência de Caixas · 4 fechamento(s) a tratar →",
+        "w": 355
+      }
+    ],
+    "document": {
+      "scroll": 390,
+      "w": 390
+    },
+    "main": {
+      "scroll": 375,
+      "w": 375
+    },
+    "viewport": {
+      "h": 844,
+      "w": 390
+    }
+  },
+  {
+    "label": "Caixa reflow320 claro",
+    "colors": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Turno #201 · Marcos Alves · 23/10, 11:54 → ag"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Passar o caixa"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Movimentar dinheiro"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Esperado na gaveta"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 150,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Vendas líquidas"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Recebido no turno"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Eletrônico a conferir"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "23px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "11px",
+        "text": "Leitura do turno"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Dinheiro líquido das vendas"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Fiado recebido em dinheiro"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "+ Suprimentos"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "− Sangrias"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Composição dos movimentos"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Troco já descontado. Receber dívida não aumen"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Recebido de herdadas (0)"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Incluído nos meios acima, sem somar novamente"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhum movimento registrado."
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fiado recebido por PIX"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fiado recebido por cartão"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Mostrados até 50 movimentos; o cenário mantém"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Preparar encerramento do dia"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Este é o primeiro turno aberto do cenário."
+      },
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Recorte: somente o turno #201. Vendas históri"
+      }
+    ],
+    "controls": [
+      {
+        "h": 46,
+        "label": "Passar o caixa",
+        "w": 138.5
+      },
+      {
+        "h": 46,
+        "label": "Movimentar dinheiro",
+        "w": 138.5
+      },
+      {
+        "h": 44,
+        "label": "Leitura do turno",
+        "w": 87.359375
+      },
+      {
+        "h": 59,
+        "label": "Movimentos e recebimentos deste turno (0)",
+        "w": 255
+      },
+      {
+        "h": 44,
+        "label": "Encerramento do dia",
+        "w": 255
+      },
+      {
+        "h": 44,
+        "label": "Preparar encerramento do dia",
+        "w": 197.15625
+      },
+      {
+        "h": 44,
+        "label": "Passagens registradas (0)",
+        "w": 255
+      },
+      {
+        "h": 74,
+        "label": "Conferência de Caixas · 4 fechamento(s) a tratar →",
+        "w": 285
+      }
+    ],
+    "document": {
+      "scroll": 320,
+      "w": 320
+    },
+    "main": {
+      "scroll": 305,
+      "w": 305
+    },
+    "viewport": {
+      "h": 800,
+      "w": 320
+    }
+  },
+  {
+    "label": "Conferência reflow320 claro",
+    "colors": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fechamento preservado, revisão explícita e ne"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Voltar ao Caixa"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "A tratar no cenário"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "4"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Em apuração"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "1"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Faltas ainda a tratar"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "R$ 48,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Sobras ainda a tratar"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "R$ 15,00"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "A tratar"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Em apuração"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Conferidos"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Todos"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado original"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Declarado no fechamento"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Diferença original"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado após correções"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Dinheiro informado"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Sangrias antes do fechamento"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Suprimentos"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo deixado"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Registrar decisão da apuração"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Valores e fontes são informados pelo Gerente "
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Registrar conferência"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Ver prévia da correção"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fiado envolve títulos de clientes e não é rec"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhuma correção aplicada."
+      }
+    ],
+    "controls": [
+      {
+        "h": 44,
+        "label": "Voltar ao Caixa",
+        "w": 111.4375
+      },
+      {
+        "h": 44,
+        "label": "#106 · Lia Santos · Em apuração#104 · Lia Santos · Pend",
+        "w": 285
+      },
+      {
+        "h": 44,
+        "label": "A tratar",
+        "w": 83
+      },
+      {
+        "h": 44,
+        "label": "Em apuração",
+        "w": 99.671875
+      },
+      {
+        "h": 44,
+        "label": "Conferidos",
+        "w": 88.328125
+      },
+      {
+        "h": 44,
+        "label": "Todos",
+        "w": 285
+      },
+      {
+        "h": 44,
+        "label": "cash-query",
+        "w": 285
+      },
+      {
+        "h": 59,
+        "label": "Ver composição e passagem preservadas",
+        "w": 255
+      },
+      {
+        "h": 44,
+        "label": "Registrar decisão da apuração",
+        "w": 200.09375
+      },
+      {
+        "h": 44,
+        "label": "cv_din",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "Recontagem do maloteContagem na tesouraria",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "cv_pix",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "Extrato PagBankConciliação OFX",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "cv_cartao",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "Relatório da maquininhaExtrato da adquirente",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "cv_fiado",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "Comandas assinadasFicha do cliente",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "Registrar conferência",
+        "w": 146.65625
+      },
+      {
+        "h": 44,
+        "label": "Corrigir classificação ou valor",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "Reclassificar entre meiosCorrigir total registrado",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "DinheiroPIXCartão",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "DinheiroPIXCartão",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "cvv",
+        "w": 225
+      },
+      {
+        "h": 44,
+        "label": "Ver prévia da correção",
+        "w": 155.375
+      },
+      {
+        "h": 44,
+        "label": "Trilha do fechamento (1)",
+        "w": 255
+      }
+    ],
+    "document": {
+      "scroll": 320,
+      "w": 320
+    },
+    "main": {
+      "scroll": 305,
+      "w": 305
+    },
+    "viewport": {
+      "h": 800,
+      "w": 320
+    }
+  },
+  {
+    "label": "Conferência tablet claro",
+    "colors": [
+      {
+        "bg": "rgb(238, 241, 244)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fechamento preservado, revisão explícita e ne"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Voltar ao Caixa"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "A tratar no cenário"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "4"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Em apuração"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "1"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Faltas ainda a tratar"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "R$ 48,00"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Sobras ainda a tratar"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "22px",
+        "text": "R$ 15,00"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "A tratar"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Em apuração"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Conferidos"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Todos"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado original"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Declarado no fechamento"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Diferença original"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Esperado após correções"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo inicial"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Dinheiro informado"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Sangrias antes do fechamento"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Suprimentos"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "13px",
+        "text": "Fundo deixado"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Registrar decisão da apuração"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Valores e fontes são informados pelo Gerente "
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Registrar conferência"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(30, 41, 59)",
+        "size": "12px",
+        "text": "Ver prévia da correção"
+      },
+      {
+        "bg": "rgb(241, 245, 249)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Fiado envolve títulos de clientes e não é rec"
+      },
+      {
+        "bg": "rgb(255, 255, 255)",
+        "fg": "rgb(82, 97, 116)",
+        "size": "12px",
+        "text": "Nenhuma correção aplicada."
+      }
+    ],
+    "controls": [
+      {
+        "h": 44,
+        "label": "Voltar ao Caixa",
+        "w": 111.4375
+      },
+      {
+        "h": 44,
+        "label": "#106 · Lia Santos · Em apuração#104 · Lia Santos · Pend",
+        "w": 733
+      },
+      {
+        "h": 44,
+        "label": "A tratar",
+        "w": 67.484375
+      },
+      {
+        "h": 44,
+        "label": "Em apuração",
+        "w": 99.671875
+      },
+      {
+        "h": 44,
+        "label": "Conferidos",
+        "w": 88.328125
+      },
+      {
+        "h": 44,
+        "label": "Todos",
+        "w": 59.6875
+      },
+      {
+        "h": 44,
+        "label": "cash-query",
+        "w": 733
+      },
+      {
+        "h": 44,
+        "label": "Ver composição e passagem preservadas",
+        "w": 691
+      },
+      {
+        "h": 44,
+        "label": "Registrar decisão da apuração",
+        "w": 200.09375
+      },
+      {
+        "h": 44,
+        "label": "cv_din",
+        "w": 305.5
+      },
+      {
+        "h": 44,
+        "label": "Recontagem do maloteContagem na tesouraria",
+        "w": 305.5
+      },
+      {
+        "h": 44,
+        "label": "cv_pix",
+        "w": 305.5
+      },
+      {
+        "h": 44,
+        "label": "Extrato PagBankConciliação OFX",
+        "w": 305.5
+      },
+      {
+        "h": 44,
+        "label": "cv_cartao",
+        "w": 305.5
+      },
+      {
+        "h": 44,
+        "label": "Relatório da maquininhaExtrato da adquirente",
+        "w": 305.5
+      },
+      {
+        "h": 44,
+        "label": "cv_fiado",
+        "w": 305.5
+      },
+      {
+        "h": 44,
+        "label": "Comandas assinadasFicha do cliente",
+        "w": 305.5
+      },
+      {
+        "h": 44,
+        "label": "Registrar conferência",
+        "w": 146.65625
+      },
+      {
+        "h": 44,
+        "label": "Corrigir classificação ou valor",
+        "w": 661
+      },
+      {
+        "h": 44,
+        "label": "Reclassificar entre meiosCorrigir total registrado",
+        "w": 661
+      },
+      {
+        "h": 44,
+        "label": "DinheiroPIXCartão",
+        "w": 324.5
+      },
+      {
+        "h": 44,
+        "label": "DinheiroPIXCartão",
+        "w": 324.5
+      },
+      {
+        "h": 44,
+        "label": "cvv",
+        "w": 661
+      },
+      {
+        "h": 44,
+        "label": "Ver prévia da correção",
+        "w": 155.375
+      },
+      {
+        "h": 44,
+        "label": "Trilha do fechamento (1)",
+        "w": 691
+      }
+    ],
+    "document": {
+      "scroll": 768,
+      "w": 768
+    },
+    "main": {
+      "scroll": 753,
+      "w": 753
+    },
+    "viewport": {
+      "h": 1024,
+      "w": 768
+    }
+  },
+  {
+    "label": "Caixa desktop escuro final",
+    "colors": [
+      {
+        "bg": "rgb(11, 18, 32)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Turno #201 · Marcos Alves · 23/10, 11:54 → ag"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Passar o caixa"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Movimentar dinheiro"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Esperado na gaveta"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 150,00"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Vendas líquidas"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Recebido no turno"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Eletrônico a conferir"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 0,00"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Leitura do turno"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fundo inicial"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "+ Dinheiro líquido das vendas"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "+ Fiado recebido em dinheiro"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "+ Suprimentos"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "− Sangrias"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Composição dos movimentos"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Troco já descontado. Receber dívida não aumen"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Recebido de herdadas (0)"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Incluído nos meios acima, sem somar novamente"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Nenhum movimento registrado."
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fiado recebido por PIX"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fiado recebido por cartão"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Mostrados até 50 movimentos; o cenário mantém"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Preparar encerramento do dia"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Este é o primeiro turno aberto do cenário."
+      },
+      {
+        "bg": "rgb(11, 18, 32)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Recorte: somente o turno #201. Vendas históri"
+      }
+    ],
+    "controls": [
+      {
+        "h": 44,
+        "label": "Passar o caixa",
+        "w": 105.5625
+      },
+      {
+        "h": 44,
+        "label": "Movimentar dinheiro",
+        "w": 143.921875
+      },
+      {
+        "h": 44,
+        "label": "Leitura do turno",
+        "w": 116.109375
+      },
+      {
+        "h": 44,
+        "label": "Movimentos e recebimentos deste turno (0)",
+        "w": 1081
+      },
+      {
+        "h": 44,
+        "label": "Encerramento do dia",
+        "w": 1081
+      },
+      {
+        "h": 44,
+        "label": "Passagens registradas (0)",
+        "w": 1081
+      },
+      {
+        "h": 53,
+        "label": "Conferência de Caixas · 4 fechamento(s) a tratar →",
+        "w": 1123
+      }
+    ],
+    "document": {
+      "scroll": 1366,
+      "w": 1366
+    },
+    "main": {
+      "scroll": 1151,
+      "w": 1151
+    },
+    "viewport": {
+      "h": 900,
+      "w": 1366
+    }
+  },
+  {
+    "label": "Conferência desktop escuro",
+    "colors": [
+      {
+        "bg": "rgb(11, 18, 32)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Fechamento preservado, revisão explícita e ne"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Voltar ao Caixa"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "A tratar no cenário"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "4"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Em apuração"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "1"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Faltas ainda a tratar"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 48,00"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Sobras ainda a tratar"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "27px",
+        "text": "R$ 15,00"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "A tratar"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Em apuração"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Conferidos"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Todos"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Esperado original"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Declarado no fechamento"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Diferença original"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Esperado após correções"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fundo inicial"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Dinheiro informado"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Sangrias antes do fechamento"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Suprimentos"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Fundo deixado"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Registrar decisão da apuração"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Valores e fontes são informados pelo Gerente "
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Registrado na conferência"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Registrar conferência"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Ver prévia da correção"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Fiado envolve títulos de clientes e não é rec"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Nenhuma correção aplicada."
+      }
+    ],
+    "controls": [
+      {
+        "h": 44,
+        "label": "Voltar ao Caixa",
+        "w": 111.4375
+      },
+      {
+        "h": 44,
+        "label": "A tratar",
+        "w": 67.484375
+      },
+      {
+        "h": 44,
+        "label": "Em apuração",
+        "w": 99.671875
+      },
+      {
+        "h": 44,
+        "label": "Conferidos",
+        "w": 88.328125
+      },
+      {
+        "h": 44,
+        "label": "Todos",
+        "w": 59.6875
+      },
+      {
+        "h": 44,
+        "label": "cash-query",
+        "w": 240
+      },
+      {
+        "h": 121,
+        "label": "Lia SantosLegado · fechamento #106 · 16/10Em apuraçãoDi",
+        "w": 260
+      },
+      {
+        "h": 121,
+        "label": "Lia SantosLegado · fechamento #104 · 17/10PendenteDifer",
+        "w": 260
+      },
+      {
+        "h": 121,
+        "label": "Lia SantosLegado · fechamento #102 · 18/10PendenteDifer",
+        "w": 260
+      },
+      {
+        "h": 121,
+        "label": "Marcos AlvesLegado · fechamento #105 · 16/10PendenteDif",
+        "w": 260
+      },
+      {
+        "h": 44,
+        "label": "Ver composição e passagem preservadas",
+        "w": 803
+      },
+      {
+        "h": 44,
+        "label": "Registrar decisão da apuração",
+        "w": 200.09375
+      },
+      {
+        "h": 44,
+        "label": "cv_din",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "Recontagem do maloteContagem na tesouraria",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "cv_pix",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "Extrato PagBankConciliação OFX",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "cv_cartao",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "Relatório da maquininhaExtrato da adquirente",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "cv_fiado",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "Comandas assinadasFicha do cliente",
+        "w": 361.5
+      },
+      {
+        "h": 44,
+        "label": "Registrar conferência",
+        "w": 146.65625
+      },
+      {
+        "h": 44,
+        "label": "Corrigir classificação ou valor",
+        "w": 773
+      },
+      {
+        "h": 44,
+        "label": "Reclassificar entre meiosCorrigir total registrado",
+        "w": 773
+      },
+      {
+        "h": 44,
+        "label": "DinheiroPIXCartão",
+        "w": 380.5
+      },
+      {
+        "h": 44,
+        "label": "DinheiroPIXCartão",
+        "w": 380.5
+      },
+      {
+        "h": 44,
+        "label": "cvv",
+        "w": 773
+      },
+      {
+        "h": 44,
+        "label": "Ver prévia da correção",
+        "w": 155.375
+      },
+      {
+        "h": 44,
+        "label": "Trilha do fechamento (1)",
+        "w": 803
+      }
+    ],
+    "document": {
+      "scroll": 1366,
+      "w": 1366
+    },
+    "main": {
+      "scroll": 1151,
+      "w": 1151
+    },
+    "viewport": {
+      "h": 900,
+      "w": 1366
+    }
+  },
+  {
+    "label": "Diálogo revisão/erro escuro",
+    "colors": [
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "14px",
+        "text": "As comandas e os pedidos continuam abertos. O"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(251, 113, 133)",
+        "size": "13px",
+        "text": "R$ -10,00"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "12px",
+        "text": "Motivo da diferença / apuração"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "14px",
+        "text": "3 comanda(s) permanecem abertas. A contagem o"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Voltar à contagem"
+      },
+      {
+        "bg": "rgb(23, 100, 67)",
+        "fg": "rgb(255, 255, 255)",
+        "size": "12px",
+        "text": "Confirmar passagem"
+      },
+      {
+        "bg": "rgb(29, 43, 68)",
+        "fg": "rgb(226, 232, 240)",
+        "size": "12px",
+        "text": "Cancelar"
+      },
+      {
+        "bg": "rgb(21, 32, 51)",
+        "fg": "rgb(164, 178, 199)",
+        "size": "13px",
+        "text": "Descreva o motivo com 10 a 300 caracteres."
+      }
+    ]
+  }
+]

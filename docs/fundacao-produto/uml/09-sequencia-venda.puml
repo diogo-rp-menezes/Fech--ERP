@@ -1,0 +1,29 @@
+@startuml 09-sequencia-venda
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+actor Caixa
+participant Terminal
+participant "Servidor local" as API
+database PostgreSQL as DB
+participant "Outra sessão" as Outra
+Caixa -> Terminal : Confirma meios e conta
+Terminal -> API : venda, commandId, versões
+API -> DB : Iniciar e serializar transação
+alt Já processado com mesmo conteúdo
+  DB --> API : Resultado anterior
+else Versão conflitante
+  DB --> API : Conflito e sem efeito
+else Válido
+  API -> DB : Venda, efeitos locais, trilha e evento
+  DB --> API : Commit
+  API -->> Outra : Invalidação
+  Outra -> API : Consulta estado autorizado
+end
+API --> Terminal : Resultado estável
+note over Terminal,API
+  Se a resposta se perder, repetir o
+  mesmo commandId e o mesmo conteúdo.
+end note
+@enduml

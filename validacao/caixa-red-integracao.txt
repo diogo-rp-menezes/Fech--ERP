@@ -1,0 +1,187 @@
+TAP version 13
+# Subtest: Caixa: resumo inicial usa somente turno atual, sem PIX/cartão do histórico
+ok 1 - Caixa: resumo inicial usa somente turno atual, sem PIX/cartão do histórico
+  ---
+  duration_ms: 316.0975
+  type: 'test'
+  ...
+# Subtest: Caixa: venda mista é única e só dinheiro líquido de troco entra na gaveta
+ok 2 - Caixa: venda mista é única e só dinheiro líquido de troco entra na gaveta
+  ---
+  duration_ms: 302.4366
+  type: 'test'
+  ...
+# Subtest: Caixa: fiado recebido por PIX pertence ao turno e não é dinheiro nem venda nova
+ok 3 - Caixa: fiado recebido por PIX pertence ao turno e não é dinheiro nem venda nova
+  ---
+  duration_ms: 120.5632
+  type: 'test'
+  ...
+# Subtest: Caixa: movimento valida moeda e motivo, não aceita perfil sem permissão
+ok 4 - Caixa: movimento valida moeda e motivo, não aceita perfil sem permissão
+  ---
+  duration_ms: 117.8607
+  type: 'test'
+  ...
+# Subtest: Caixa: passagem preserva comandas e produção e registra contagem e fundo distintos
+ok 5 - Caixa: passagem preserva comandas e produção e registra contagem e fundo distintos
+  ---
+  duration_ms: 134.7873
+  type: 'test'
+  ...
+# Subtest: Caixa: contagem inválida ou fundo maior que contado não fecha caixa
+ok 6 - Caixa: contagem inválida ou fundo maior que contado não fecha caixa
+  ---
+  duration_ms: 115.2574
+  type: 'test'
+  ...
+# Subtest: Caixa: ação de fechamento perde validade se a gaveta mudar durante a contagem
+ok 7 - Caixa: ação de fechamento perde validade se a gaveta mudar durante a contagem
+  ---
+  duration_ms: 123.0952
+  type: 'test'
+  ...
+# Subtest: Caixa: abertura exige ciência das comandas e registra diferença sem reescrever fechamento
+ok 8 - Caixa: abertura exige ciência das comandas e registra diferença sem reescrever fechamento
+  ---
+  duration_ms: 138.7202
+  type: 'test'
+  ...
+# Subtest: Caixa: encerrar dia com comandas exige Gerente e motivo específico
+ok 9 - Caixa: encerrar dia com comandas exige Gerente e motivo específico
+  ---
+  duration_ms: 126.6368
+  type: 'test'
+  ...
+# Subtest: Caixa: correção requer prévia, motivo e Gerente; original e venda ficam intactos
+ok 10 - Caixa: correção requer prévia, motivo e Gerente; original e venda ficam intactos
+  ---
+  duration_ms: 125.9373
+  type: 'test'
+  ...
+# Subtest: Caixa: estorno repetido não aplica delta duas vezes e preserva o histórico
+ok 11 - Caixa: estorno repetido não aplica delta duas vezes e preserva o histórico
+  ---
+  duration_ms: 141.1043
+  type: 'test'
+  ...
+# Subtest: Caixa: resumo e relatório do fechamento coincidem e data operacional é explícita
+ok 12 - Caixa: resumo e relatório do fechamento coincidem e data operacional é explícita
+  ---
+  duration_ms: 291.4049
+  type: 'test'
+  ...
+# Subtest: Caixa: F8 não apaga contagem em andamento nem abre diálogo sobre outro
+ok 13 - Caixa: F8 não apaga contagem em andamento nem abre diálogo sobre outro
+  ---
+  duration_ms: 119.9087
+  type: 'test'
+  ...
+# Subtest: Caixa: registros importados sem turno não ganham vínculo com o operador atual
+not ok 14 - Caixa: registros importados sem turno não ganham vínculo com o operador atual
+  ---
+  duration_ms: 111.0653
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\cash-operations.test.cjs:3:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    16 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 16
+  operator: 'strictEqual'
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\cash-operations.test.cjs:19:274
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\cash-operations.test.cjs:3:121)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Caixa: dia encerrado continua identificado ao retornar ao Caixa
+not ok 15 - Caixa: dia encerrado continua identificado ao retornar ao Caixa
+  ---
+  duration_ms: 121.1405
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\cash-operations.test.cjs:3:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Dia encerrado/. Input:
+    
+    'Caixa e tesourariaCaixa entre turnosAtendimento continua. Abra o próximo turno para receber pagamentos.Assumir o caixaFundo aguardando o próximo operadorR$ 100,00A abertura exige contagem e ciência das 3 comanda(s) que continuam em atendimento.Ver última passagem · #201Passagens registradas (1)Turno #201 · Marcos Alves22/10, 22:47 → 23/10, 02:47Ver fechamento originalConferência de Caixas · 5 fechamento(s) a tratar →Recorte: posição entre turnos. Vendas históricas sem vínculo não entram no resumo.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Caixa e tesourariaCaixa entre turnosAtendimento continua. Abra o próximo turno para receber pagamentos.Assumir o caixaFundo aguardando o próximo operadorR$ 100,00A abertura exige contagem e ciência das 3 comanda(s) que continuam em atendimento.Ver última passagem · #201Passagens registradas (1)Turno #201 · Marcos Alves22/10, 22:47 → 23/10, 02:47Ver fechamento originalConferência de Caixas · 5 fechamento(s) a tratar →Recorte: posição entre turnos. Vendas históricas sem vínculo não entram no resumo.'
+  operator: 'match'
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\cash-operations.test.cjs:20:141
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\cash-operations.test.cjs:3:121)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Caixa: diferença exige motivo após revisão, sem modificar antes de confirmar
+ok 16 - Caixa: diferença exige motivo após revisão, sem modificar antes de confirmar
+  ---
+  duration_ms: 118.0737
+  type: 'test'
+  ...
+# Subtest: Caixa: estorno dependente é bloqueado se tornaria um meio negativo
+ok 17 - Caixa: estorno dependente é bloqueado se tornaria um meio negativo
+  ---
+  duration_ms: 138.9591
+  type: 'test'
+  ...
+# Subtest: Caixa: conferência exige números válidos e registra zero explicitamente
+ok 18 - Caixa: conferência exige números válidos e registra zero explicitamente
+  ---
+  duration_ms: 127.598
+  type: 'test'
+  ...
+# Subtest: Caixa: relatório separa quebra original da referência alterada na conferência
+not ok 19 - Caixa: relatório separa quebra original da referência alterada na conferência
+  ---
+  duration_ms: 119.5196
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\cash-operations.test.cjs:3:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /280,00/. Input:
+    
+    'R$ 370,00'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'R$ 370,00'
+  operator: 'match'
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\cash-operations.test.cjs:24:445
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\cash-operations.test.cjs:3:121)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 16
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3568.4427

@@ -1,0 +1,113 @@
+{
+  "at": "2026-10-30T08:02:07.142Z",
+  "passed": true,
+  "scope": "Busca de comandas abertas com F4, nome operacional nos cartões/API e integração com lançamento rápido.",
+  "backendAndSearchTests": 54,
+  "verifier": {
+    "at": "2026-10-30T08:01:14.583Z",
+    "passed": true,
+    "results": [
+      {
+        "check": "build",
+        "status": 0,
+        "elapsedMs": 7399
+      },
+      {
+        "check": "test",
+        "status": 0,
+        "elapsedMs": 16272
+      },
+      {
+        "check": "test:browser",
+        "status": 0,
+        "elapsedMs": 8191
+      },
+      {
+        "check": "test:feedback",
+        "status": 0,
+        "elapsedMs": 10198
+      },
+      {
+        "check": "test:customers-ui",
+        "status": 0,
+        "elapsedMs": 5606
+      },
+      {
+        "check": "test:desktop-ui",
+        "status": 0,
+        "elapsedMs": 5761
+      },
+      {
+        "check": "test:order-entry",
+        "status": 0,
+        "elapsedMs": 5075
+      },
+      {
+        "check": "test:kds-keyboard",
+        "status": 0,
+        "elapsedMs": 10116
+      },
+      {
+        "check": "test:order-search",
+        "status": 0,
+        "elapsedMs": 6128
+      },
+      {
+        "check": "test:financial",
+        "status": 0,
+        "elapsedMs": 7238
+      },
+      {
+        "check": "test:financial-ui",
+        "status": 0,
+        "elapsedMs": 31910
+      },
+      {
+        "check": "test:recovery",
+        "status": 0,
+        "elapsedMs": 4723
+      }
+    ]
+  },
+  "search": {
+    "at": "2026-10-30T08:00:30.549Z",
+    "passed": true,
+    "checks": [
+      "F4/↑↓/Enter/Escape",
+      "nome sem acentos e nomes nos cartões",
+      "número/mesa e homônimos",
+      "busca fixa e resultados roláveis",
+      "origem de foco/campo preservados",
+      "foco no lançamento com envio desarmado",
+      "Enter mantido não envia",
+      "rascunho preservado entre comandas",
+      "atalho suspenso fora do Salão e em modal",
+      "abertura remota não muda destaque",
+      "encerramento remoto não escolhe outra comanda",
+      "garçom busca nome sem cadastro financeiro",
+      "1440/390px"
+    ]
+  },
+  "electron": {
+    "at": "2026-10-30T08:01:23.685Z",
+    "passed": true,
+    "isolation": {
+      "require": "undefined",
+      "node": "undefined",
+      "bridge": "undefined"
+    },
+    "sessionSurvivesRestart": true,
+    "draftSurvivesRestart": true,
+    "orderPersisted": true,
+    "orderSearch": true,
+    "kds": true,
+    "kdsKeyboard": true,
+    "externalRequestsBlocked": true,
+    "unexpectedWindowsBlocked": true
+  },
+  "uxReview": "busca-comandas-revisao-2026-10-30.md",
+  "uxOpenFindings": 0,
+  "schemaChanged": false,
+  "userDatabaseUsedForTests": false,
+  "userApplicationRestarted": false
+}

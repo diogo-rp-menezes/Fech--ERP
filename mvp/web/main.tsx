@@ -1,0 +1,1254 @@
+import {
+  TaskStatus,
+  WorkspaceTabs,
+  ModuleView,
+  WorkspaceForm,
+  TaskLauncher,
+  TaskDetails,
+} from "./Workspace.js";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createRoot } from "react-dom/client";
+import { api, ApiError, envelope, decimal, brl } from "./api.js";
+import { businessDate, totals, roles } from "../shared/domain.js";
+import type { Command, Envelope } from "../shared/commands.js";
+import type { State, Order, Report } from "../shared/views.js";
+import "./style.css";
+import "./desktop.css";
+import { actionLabel, fiscalLabel } from "./labels.js";
+import { Panel, field } from "./components.js";
+import { CustomerManagement } from "./CustomerManagement.js";
+import { PaymentDialog } from "./PaymentDialog.js";
+import { DailyReconciliation, SaleReceipts } from "./DailyReconciliation.js";
+import { ClosedShiftReconciliation } from "./ClosedShiftReconciliation.js";
+import {
+  CashMovementForm,
+  ReversalForm,
+  ShiftCloseForm,
+} from "./FinancialForms.js";
+import { CatalogManagement } from "./CatalogManagement.js";
+import { FiscalManagement } from "./FiscalManagement.js";
+import { TrainingFiscalLab } from "./TrainingFiscalLab.js";
+import { OrderProductEntry } from "./OrderProductEntry.js";
+import { KitchenBoard } from "./KitchenBoard.js";
+import { OrderBrowser } from "./OrderBrowser.js";
+import { OrderIdentity } from "./OrderIdentity.js";
+import type { DraftItem } from "../shared/order-entry.js";
+function App() {
+  const [training, setTraining] = useState(false);
+  const [fiscalSelection, setFiscalSelection] = useState({
+    product: "",
+    visit: 0,
+  });
+  useEffect(() => {
+    void fetch("/health")
+      .then((r) => r.json())
+      .then((health) => {
+        if (health.environment === "training") setTraining(true);
+      })
+      .catch(() => {});
+  }, []);
+  const [state, setState] = useState<State | null>(null),
+    [connected, setConnected] = useState(false),
+    [busy, setBusy] = useState(false);
+  const [error, setError] = useState(""),
+    [message, setMessage] = useState(""),
+    [page, setPage] = useState("salão"),
+    [selected, setSelected] = useState("");
+  const [pending, setPending] = useState<Envelope | null>(null),
+    [reportResult, setReport] = useState<{
+      actorId: string;
+      data: Report;
+    } | null>(null),
+    [date, setDate] = useState(businessDate(new Date()));
+  const [draftRevision, setDraftRevision] = useState(0);
+  const [entryFocus, setEntryFocus] = useState({ id: "", request: 0 });
+  const [opened, setOpened] = useState<string[]>([]),
+    [completion, setCompletion] = useState(0);
+  function selectPage(next: string) {
+    setOpened((prev) => (prev.includes(next) ? prev : [...prev, next]));
+    setPage(next);
+    setError("");
+    setMessage("");
+  }
+  const [users, setUsers] = useState<
+      {
+        id: string;
+        username: string;
+        name: string;
+        role: string;
+        active: boolean;
+      }[]
+    >([]),
+    [audit, setAudit] = useState<
+      { id: number; action: string; actor_name: string; created_at: string }[]
+    >([]);
+  const actorId = state?.actor.id;
+  const report =
+    reportResult &&
+    reportResult.actorId === actorId &&
+    reportResult.data.date === date
+      ? reportResult.data
+      : null;
+  const manager = state?.actor.role === "Gerente",
+    cashier = manager || state?.actor.role === "Caixa",
+    finance = cashier || state?.actor.role === "Contador";
+  const operating = cashier || state?.actor.role === "Garçom";
+  async function refresh() {
+    try {
+      const next = await api<State>("state");
+      setState(next);
+      setConnected(true);
+      return next;
+    } catch (e) {
+      setConnected(false);
+      if (e instanceof ApiError && e.status === 401) setState(null);
+      throw e;
+    }
+  }
+  useEffect(() => {
+    void refresh().catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (!actorId) return;
+    try {
+      setPending(
+        JSON.parse(localStorage.getItem("fecho:pending:" + actorId) ?? "null"),
+      );
+    } catch {
+      setError("Pedido local ilegível. Procure o responsável antes de operar.");
+    }
+    const initialPage =
+      state?.actor.role === "Cozinha"
+        ? "cozinha"
+        : state?.actor.role === "Contador"
+          ? "gestão"
+          : "salão";
+    setPage(initialPage);
+    setOpened([initialPage]);
+    let socket: WebSocket | undefined,
+      retry: ReturnType<typeof setTimeout> | undefined,
+      disposed = false;
+    function connect() {
+      if (disposed) return;
+      socket = new WebSocket(
+        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/v1/events`,
+      );
+      socket.onmessage = () => {
+        void refresh().catch(() => {});
+      };
+      socket.onclose = () => {
+        if (!disposed) retry = setTimeout(connect, 2000);
+      };
+      socket.onerror = () => {
+        socket?.close();
+      };
+    }
+    connect();
+    const timer = setInterval(() => {
+      void refresh().catch(() => {});
+    }, 5000);
+    return () => {
+      disposed = true;
+      clearInterval(timer);
+      clearTimeout(retry);
+      socket?.close();
+    };
+  }, [actorId]);
+  useEffect(() => {
+    if (!finance || !actorId || !date || page !== "gestão") return;
+    let obsolete = false;
+    void api<Report>(`reports/daily?date=${date}`)
+      .then((data) => {
+        if (!obsolete) setReport({ actorId, data });
+      })
+      .catch((e) => {
+        if (!obsolete) setError(e.message);
+      });
+    return () => {
+      obsolete = true;
+    };
+  }, [actorId, date, finance, page, state?.revision]);
+  async function run(task: () => Promise<unknown>) {
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      await task();
+      setCompletion((n) => n + 1);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Operação não concluída.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function submit(command: Command, retry?: Envelope) {
+    if (!state) return false;
+    if (!connected || (pending && !retry))
+      throw Error(
+        "Resolva o pedido pendente e confira a conexão com o servidor.",
+      );
+    const request = retry ?? envelope(command),
+      key = "fecho:pending:" + state.actor.id;
+    localStorage.setItem(key, JSON.stringify(request));
+    setPending(request);
+    try {
+      const result = await api<{
+        id: string;
+        externalRefundRequired?: boolean;
+      }>("commands", request);
+      localStorage.removeItem(key);
+      setPending(null);
+      if (request.command.type === "order.send") {
+        localStorage.removeItem(
+          "fecho:draft:" + state.actor.id + ":" + request.command.orderId,
+        );
+        setDraftRevision((n) => n + 1);
+      }
+      setMessage(
+        result.externalRefundRequired
+          ? "Estorno registrado. Confirme também a restituição na maquininha/banco."
+          : "Operação confirmada pelo servidor.",
+      );
+      await refresh();
+      return true;
+    } catch (e) {
+      if (e instanceof ApiError && e.status < 500) {
+        localStorage.removeItem(key);
+        setPending(null);
+        if (e.status === 409) await refresh();
+      } else {
+        setConnected(false);
+      }
+      throw e;
+    }
+  }
+  function form(
+    action: (data: FormData, form: HTMLFormElement) => Promise<unknown>,
+  ) {
+    return (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      void run(() => action(new FormData(form), form));
+    };
+  }
+  const locked = busy || !connected || !!pending;
+  if (!state)
+    return (
+      <main className="login">
+        {training && (
+          <p className="training-notice">TREINAMENTO — dados fictícios</p>
+        )}
+        <div className="brand">
+          fechô<span>OPERAÇÃO LOCAL</span>
+        </div>
+        <h1>Pronto para abrir a casa?</h1>
+        <p>Entre com seu usuário da loja. O acesso funciona pela rede local.</p>
+        <WorkspaceForm
+          onSubmit={form(async (d) => {
+            const actor = await api<State["actor"]>("auth/login", {
+              username: d.get("username"),
+              credential: d.get("credential"),
+              pin: d.get("pin") === "on",
+            });
+            setMessage("Olá, " + actor.name);
+            await refresh();
+          })}
+        >
+          {field("Usuário", "username")}
+          {field("Senha ou PIN", "credential", "password")}
+          <label className="check">
+            <input type="checkbox" name="pin" /> Usar PIN neste terminal
+            cadastrado
+          </label>
+          <button disabled={busy}>Entrar</button>
+        </WorkspaceForm>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <p className="muted">
+          Os usuários são criados pelo responsável pela implantação. Sem
+          credenciais padrão.
+        </p>
+      </main>
+    );
+  const shift = state.shifts.find((s) => !s.closed_at);
+  const previousShift = state.shifts.find((s) => !!s.closed_at);
+  const order = state.orders.find((o) => o.id === selected);
+  const pages = [
+    ...(operating ? ["salão"] : []),
+    ...(state.actor.role !== "Contador" ? ["cozinha"] : []),
+    ...(cashier ? ["caixa"] : []),
+    ...(finance ? ["gestão", "fiado"] : []),
+    ...(manager ? ["cadastros", "equipe"] : []),
+    ...(!training && (manager || state.actor.role === "Contador")
+      ? ["fiscal"]
+      : []),
+    ...(training && manager ? ["laboratório"] : []),
+  ];
+  return (
+    <TaskStatus.Provider
+      value={{
+        error,
+        completion,
+        busy,
+        begin: () => {
+          setError("");
+          setMessage("");
+        },
+      }}
+    >
+      <div className="desktop-shell" key={state.actor.id}>
+        <header className="application-header">
+          {training && (
+            <strong className="training-notice">
+              TREINAMENTO — dados fictícios
+            </strong>
+          )}
+          <button
+            className="brand"
+            type="button"
+            onClick={() => selectPage(pages[0])}
+          >
+            fechô<span>OPERAÇÃO LOCAL</span>
+          </button>
+          <div className="identity">
+            <span
+              className={"connection " + (connected ? "online" : "offline")}
+            >
+              {connected
+                ? "Servidor da loja conectado"
+                : "Servidor indisponível · gravações bloqueadas"}
+            </span>
+            <span title={state.actor.name + " · " + state.actor.role}>
+              {state.actor.name} · {state.actor.role}
+            </span>
+            <button
+              className="secondary"
+              onClick={() =>
+                void run(async () => {
+                  await api("auth/logout", {});
+                  setState(null);
+                  setReport(null);
+                  setSelected("");
+                })
+              }
+            >
+              Trocar operador
+            </button>
+          </div>
+        </header>
+        <WorkspaceTabs pages={pages} current={page} onSelect={selectPage} />
+        <main className="application-main">
+          <div className="page-title">
+            <div>
+              <p className="eyebrow">UMA LOJA · UMA OPERAÇÃO</p>
+              <h1>
+                {
+                  (
+                    {
+                      salão: "Atendimento da casa",
+                      cozinha: "Fila da cozinha",
+                      caixa: "Caixa e passagem",
+                      gestão: "Conferência do dia",
+                      fiado: "Clientes e recebimentos",
+                      cadastros: "Produtos e estoque",
+                      equipe: "Pessoas e acessos",
+                      fiscal: "Cadastro e compras fiscais",
+                      laboratório: "Laboratório de treinamento",
+                    } as Record<string, string>
+                  )[page]
+                }
+              </h1>
+            </div>
+            <span className="muted">
+              {new Date().toLocaleDateString("pt-BR")}
+            </span>
+          </div>
+          <div
+            className="application-notices"
+            aria-label="Situação da operação"
+          >
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            {message && (
+              <p className="success" role="status">
+                {message}
+              </p>
+            )}
+            {pending && (
+              <div className="notice" role="status">
+                <strong>
+                  Confirmação pendente: {actionLabel(pending.command.type)}
+                </strong>
+                <p>
+                  O pedido está guardado neste navegador. Repita com a mesma
+                  identificação para consultar ou concluir sem duplicar.
+                </p>
+                <button
+                  disabled={busy || !connected}
+                  onClick={() =>
+                    void run(() => submit(pending.command, pending))
+                  }
+                >
+                  Conferir pedido pendente
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="module-host">
+            {opened.includes("salão") && (
+              <ModuleView name="salão" active={page === "salão"}>
+                <div
+                  className="workspace salon-workspace"
+                  data-order-selected={!!order}
+                >
+                  <OrderBrowser
+                    orders={state.orders}
+                    selected={selected}
+                    locked={locked}
+                    form={form}
+                    submit={submit}
+                    run={run}
+                    onSelect={(id, fromSearch) => {
+                      setSelected(id);
+                      setEntryFocus((previous) => ({
+                        id: fromSearch ? id : "",
+                        request: previous.request + 1,
+                      }));
+                    }}
+                  />
+                  {order ? (
+                    <OrderPanel
+                      key={order.id}
+                      order={order}
+                      focusRequest={
+                        entryFocus.id === order.id ? entryFocus.request : 0
+                      }
+                      state={state}
+                      error={error}
+                      draftRevision={draftRevision}
+                      locked={locked}
+                      cashier={!!cashier}
+                      manager={!!manager}
+                      submit={submit}
+                      run={run}
+                      form={form}
+                    />
+                  ) : (
+                    <Panel title="Selecione uma mesa">
+                      <p className="empty">
+                        Os itens enviados e os próximos pedidos ficam juntos na
+                        comanda.
+                      </p>
+                    </Panel>
+                  )}
+                </div>
+              </ModuleView>
+            )}
+            {opened.includes("cozinha") && (
+              <ModuleView
+                name="cozinha"
+                active={page === "cozinha"}
+                tabIndex={-1}
+              >
+                <KitchenBoard
+                  tickets={state.tickets}
+                  role={state.actor.role}
+                  locked={locked}
+                  submit={submit}
+                  run={run}
+                />
+              </ModuleView>
+            )}
+            {opened.includes("caixa") && (
+              <ModuleView name="caixa" active={page === "caixa"}>
+                <div className="workspace">
+                  <Panel title={shift ? "Turno aberto" : "Abrir turno"}>
+                    {shift ? (
+                      <>
+                        <p>
+                          Operador: <strong>{shift.operator_name}</strong>
+                        </p>
+                        <p>Data operacional: {shift.business_date}</p>
+                        <p>Fundo inicial: {brl(shift.opening_cents)}</p>
+                        {shift.previous_shift_id && (
+                          <p>
+                            Fundo esperado na passagem:{" "}
+                            {shift.expected_opening_cents === null
+                              ? "Não registrado no fechamento anterior"
+                              : brl(shift.expected_opening_cents)}{" "}
+                            · Diferença na abertura:{" "}
+                            {shift.opening_difference_cents === null
+                              ? "Não apurada"
+                              : brl(shift.opening_difference_cents)}{" "}
+                            {shift.opening_reason}
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <TaskLauncher
+                        title="Abrir turno"
+                        label="Abrir caixa"
+                        disabled={locked}
+                      >
+                        {" "}
+                        <WorkspaceForm
+                          key={previousShift?.id ?? "primeira-abertura"}
+                          onSubmit={form(async (d) => {
+                            await submit({
+                              type: "shift.open",
+                              openingCents: decimal(d.get("opening")),
+                              previousShiftId: previousShift?.id,
+                              openingReason: String(
+                                d.get("openingReason") ?? "",
+                              ),
+                            });
+                          })}
+                        >
+                          {previousShift && (
+                            <>
+                              <p>
+                                Fundo deixado pelo turno anterior:{" "}
+                                <strong>
+                                  {previousShift.retained_cents === null
+                                    ? "Não registrado"
+                                    : brl(previousShift.retained_cents)}
+                                </strong>
+                              </p>
+                              {previousShift.handover && (
+                                <p>Passagem: {previousShift.handover}</p>
+                              )}
+                            </>
+                          )}
+                          {field(
+                            "Fundo contado em reais",
+                            "opening",
+                            "text",
+                            ((previousShift?.retained_cents ?? 0) / 100)
+                              .toFixed(2)
+                              .replace(".", ","),
+                          )}
+                          {previousShift && (
+                            <>
+                              <label className="check">
+                                <input type="checkbox" required /> Conferi o
+                                fundo recebido desta passagem
+                              </label>
+                              {field(
+                                "Justificativa da diferença na abertura ou fundo anterior não registrado",
+                                "openingReason",
+                                "text",
+                                "",
+                                false,
+                              )}
+                            </>
+                          )}
+                          <button disabled={locked}>Abrir caixa</button>
+                        </WorkspaceForm>
+                      </TaskLauncher>
+                    )}
+                  </Panel>
+                  <Panel title="Movimentar caixa">
+                    <TaskLauncher
+                      title="Movimentar caixa"
+                      label="Registrar movimento"
+                      disabled={locked || !shift}
+                    >
+                      {" "}
+                      <CashMovementForm
+                        shift={shift}
+                        locked={locked}
+                        submit={submit}
+                        form={form}
+                      />
+                    </TaskLauncher>
+                  </Panel>
+                  <Panel title="Contagem e passagem">
+                    <p>
+                      Confira a gaveta e registre a passagem para o próximo
+                      turno.
+                    </p>
+                    <TaskLauncher
+                      title="Contagem e passagem"
+                      label="Conferir e fechar caixa"
+                      disabled={locked || !shift}
+                    >
+                      <ShiftCloseForm
+                        shift={shift}
+                        locked={locked}
+                        submit={submit}
+                        form={form}
+                      />
+                    </TaskLauncher>
+                  </Panel>
+                  <Panel title="Fechamentos recentes">
+                    {state.shifts
+                      .filter((s) => s.closed_at)
+                      .map((s) => (
+                        <article className="list-row" key={s.id}>
+                          <strong>
+                            {s.business_date} · {s.operator_name}
+                          </strong>
+                          <p>
+                            Contado {brl(s.counted_cents ?? 0)} · Esperado{" "}
+                            {brl(s.expected_cents ?? 0)} · Diferença{" "}
+                            {brl(s.difference_cents ?? 0)}
+                          </p>
+                          {s.reason && <p>{s.reason}</p>}
+                          {s.handover && <p>Passagem: {s.handover}</p>}
+                          <p>
+                            Fundo retido:{" "}
+                            {s.retained_cents === null
+                              ? "Não registrado"
+                              : brl(s.retained_cents)}{" "}
+                            · Recolhimento:{" "}
+                            {s.remitted_cents === null
+                              ? "Não registrado"
+                              : brl(s.remitted_cents)}
+                          </p>
+                        </article>
+                      ))}
+                  </Panel>
+                </div>
+              </ModuleView>
+            )}
+            {opened.includes("gestão") && (
+              <ModuleView name="gestão" active={page === "gestão"}>
+                <>
+                  <div className="toolbar">
+                    <label>
+                      Data operacional
+                      <input
+                        type="date"
+                        value={date}
+                        onChange={(e) => setDate(e.target.value)}
+                      />
+                    </label>
+                    <a
+                      className="button secondary"
+                      href={`/v1/reports/daily?date=${date}&format=csv`}
+                    >
+                      Exportar vendas CSV
+                    </a>
+                    <TaskLauncher
+                      title="Conferência dos caixas fechados"
+                      label="Conferir caixas fechados"
+                      disabled={!report}
+                    >
+                      {report && (
+                        <ClosedShiftReconciliation
+                          shifts={report.closedShifts}
+                        />
+                      )}
+                    </TaskLauncher>
+                  </div>
+                  {report && (
+                    <div className="report-results">
+                      <div className="metrics">
+                        {[
+                          ["Vendas", String(report.summary.salesCount)],
+                          ["Total vendido", brl(report.summary.totalCents)],
+                          [
+                            "Serviço separado",
+                            brl(report.summary.serviceCents),
+                          ],
+                          [
+                            "Conferências fiscais pendentes",
+                            String(report.summary.fiscalPending),
+                          ],
+                        ].map(([label, value]) => (
+                          <div className="metric" key={label}>
+                            <span>{label}</span>
+                            <strong>{value}</strong>
+                          </div>
+                        ))}
+                      </div>
+                      <DailyReconciliation report={report} />
+                      <Panel title="Vendas e documentos externos">
+                        <p className="notice">
+                          A emissão e eventuais cancelamentos são feitos no
+                          emissor existente. O XML importado não é validado por
+                          assinatura ou consulta à SEFAZ; a conferência é
+                          manual.
+                        </p>
+                        {report.sales.map((s) => (
+                          <article className="sale" key={s.id}>
+                            <div className="row">
+                              <strong>Venda {s.id.slice(0, 8)}</strong>
+                              <b>{brl(s.total_cents)}</b>
+                              <span>
+                                {s.reversed_at
+                                  ? "Estornada"
+                                  : fiscalLabel(s.fiscal_status)}
+                              </span>
+                            </div>
+                            <p>
+                              {s.snapshot.items
+                                .map(
+                                  (i) =>
+                                    `${i.quantityMilli / 1000} × ${i.name}`,
+                                )
+                                .join(" · ")}
+                            </p>
+                            <SaleReceipts sale={s} />
+                            {s.access_key && (
+                              <p className="key">Chave: {s.access_key}</p>
+                            )}
+                            {manager && !s.reversed_at && (
+                              <TaskDetails>
+                                <summary>Documento e revisão da venda</summary>
+                                {!s.document_id ? (
+                                  <WorkspaceForm
+                                    onSubmit={form(async (d) => {
+                                      const file = d.get("xml");
+                                      if (!(file instanceof File))
+                                        throw Error("Selecione o XML.");
+                                      await submit({
+                                        type: "fiscal.import",
+                                        saleId: s.id,
+                                        xml: await file.text(),
+                                        basis:
+                                          d.get("basis") === "sem_servico"
+                                            ? "sem_servico"
+                                            : "conta",
+                                      });
+                                    })}
+                                  >
+                                    <label>
+                                      XML processado do emissor
+                                      <input
+                                        name="xml"
+                                        type="file"
+                                        accept=".xml"
+                                        required
+                                      />
+                                    </label>
+                                    {s.snapshot.serviceCents > 0 && (
+                                      <label>
+                                        Base de comparação com este documento
+                                        <select name="basis" required>
+                                          <option value="conta">
+                                            Total da conta, incluindo serviço
+                                          </option>
+                                          <option value="sem_servico">
+                                            Venda sem o serviço destacado
+                                          </option>
+                                        </select>
+                                        <small>
+                                          Selecione conforme o documento do
+                                          emissor. Esta escolha não define o
+                                          tratamento tributário.
+                                        </small>
+                                      </label>
+                                    )}
+                                    <button disabled={locked}>
+                                      Vincular à venda selecionada
+                                    </button>
+                                  </WorkspaceForm>
+                                ) : (
+                                  ![
+                                    "conferido_manualmente",
+                                    "cancelado_no_emissor",
+                                  ].includes(s.fiscal_status ?? "") && (
+                                    <WorkspaceForm
+                                      onSubmit={form(async (d) => {
+                                        await submit({
+                                          type: "fiscal.review",
+                                          documentId: s.document_id!,
+                                          reason: String(d.get("reason")),
+                                        });
+                                      })}
+                                    >
+                                      {field(
+                                        "Evidência da conferência no emissor",
+                                        "reason",
+                                      )}
+                                      <button disabled={locked}>
+                                        Registrar conferência manual
+                                      </button>
+                                    </WorkspaceForm>
+                                  )
+                                )}
+                                {s.document_id &&
+                                  s.fiscal_status !==
+                                    "cancelado_no_emissor" && (
+                                    <WorkspaceForm
+                                      onSubmit={form(async (d) => {
+                                        await submit({
+                                          type: "fiscal.cancelExternal",
+                                          documentId: s.document_id!,
+                                          reason: String(d.get("reason")),
+                                          reference: String(d.get("reference")),
+                                        });
+                                      })}
+                                    >
+                                      {field(
+                                        "Motivo do cancelamento já feito no emissor",
+                                        "reason",
+                                      )}
+                                      {field(
+                                        "Protocolo ou comprovante externo",
+                                        "reference",
+                                      )}
+                                      <button
+                                        className="danger"
+                                        disabled={locked}
+                                      >
+                                        Registrar cancelamento externo conferido
+                                      </button>
+                                    </WorkspaceForm>
+                                  )}
+                                {(!s.document_id ||
+                                  s.fiscal_status ===
+                                    "cancelado_no_emissor") && (
+                                  <ReversalForm
+                                    sale={s}
+                                    shift={shift}
+                                    locked={locked}
+                                    submit={submit}
+                                    form={form}
+                                  />
+                                )}
+                              </TaskDetails>
+                            )}
+                          </article>
+                        ))}
+                        {!report.sales.length && (
+                          <p className="empty">Nenhuma venda nesta data.</p>
+                        )}
+                      </Panel>
+                    </div>
+                  )}
+                </>
+              </ModuleView>
+            )}
+            {opened.includes("fiado") && (
+              <ModuleView name="fiado" active={page === "fiado"}>
+                <CustomerManagement
+                  state={state}
+                  locked={locked}
+                  submit={submit}
+                  form={form}
+                />
+              </ModuleView>
+            )}
+            {opened.includes("cadastros") && (
+              <ModuleView name="cadastros" active={page === "cadastros"}>
+                <CatalogManagement
+                  state={state}
+                  locked={locked}
+                  submit={submit}
+                  form={form}
+                  openFiscal={
+                    training
+                      ? undefined
+                      : (product) => {
+                          setFiscalSelection((previous) => ({
+                            product,
+                            visit: previous.visit + 1,
+                          }));
+                          selectPage("fiscal");
+                        }
+                  }
+                />
+              </ModuleView>
+            )}
+            {!training &&
+              (manager || state.actor.role === "Contador") &&
+              opened.includes("fiscal") && (
+                <ModuleView name="fiscal" active={page === "fiscal"}>
+                  <FiscalManagement
+                    key={fiscalSelection.visit}
+                    initialProduct={fiscalSelection.product}
+                    active={page === "fiscal"}
+                    locked={locked}
+                    revision={state.revision}
+                    form={form}
+                    submit={submit}
+                  />
+                </ModuleView>
+              )}
+            {training && manager && opened.includes("laboratório") && (
+              <ModuleView name="laboratório" active={page === "laboratório"}>
+                <TrainingFiscalLab
+                  products={state.products}
+                  locked={locked}
+                  form={form}
+                  submit={submit}
+                />
+              </ModuleView>
+            )}
+            {opened.includes("equipe") && (
+              <ModuleView name="equipe" active={page === "equipe"}>
+                <div className="workspace">
+                  <Panel title="Criar usuário">
+                    <TaskLauncher
+                      title="Criar usuário"
+                      label="Novo usuário"
+                      disabled={locked}
+                    >
+                      {" "}
+                      <WorkspaceForm
+                        onSubmit={form(async (d, f) => {
+                          await api("users", {
+                            username: d.get("username"),
+                            name: d.get("name"),
+                            password: d.get("password"),
+                            pin: d.get("pin"),
+                            role: d.get("role"),
+                          });
+                          f.reset();
+                          setMessage("Usuário criado.");
+                          setUsers(await api("users"));
+                        })}
+                      >
+                        {field("Nome", "name")}
+                        {field("Usuário", "username")}
+                        {field(
+                          "Senha (mínimo 12 caracteres)",
+                          "password",
+                          "password",
+                        )}
+                        {field("PIN (6 a 12 dígitos)", "pin", "password")}
+                        <label>
+                          Perfil
+                          <select name="role">
+                            {roles.map((r) => (
+                              <option key={r}>{r}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <button disabled={locked}>Criar usuário</button>
+                      </WorkspaceForm>
+                    </TaskLauncher>
+                    <TaskLauncher
+                      title="Cadastrar terminal"
+                      label="Cadastrar este terminal"
+                      disabled={locked}
+                    >
+                      <WorkspaceForm
+                        onSubmit={form(async (d) => {
+                          await api("terminals", { name: d.get("name") });
+                          setMessage(
+                            "Este navegador foi cadastrado para troca por PIN.",
+                          );
+                        })}
+                      >
+                        {field("Nome deste terminal", "name")}
+                        <button className="secondary" disabled={locked}>
+                          Cadastrar este terminal
+                        </button>
+                      </WorkspaceForm>
+                    </TaskLauncher>
+                  </Panel>
+                  <Panel title="Acessos e histórico">
+                    <button
+                      className="secondary"
+                      onClick={() =>
+                        void run(async () => {
+                          setUsers(await api("users"));
+                          setAudit(await api("audit"));
+                        })
+                      }
+                    >
+                      Consultar usuários e auditoria
+                    </button>
+                    {users.map((u) => (
+                      <article className="list-row" key={u.id}>
+                        <strong>{u.name}</strong>
+                        <p>
+                          {u.username} · {u.role} ·{" "}
+                          {u.active ? "Ativo" : "Inativo"}
+                        </p>
+                        <button
+                          className="secondary"
+                          disabled={locked}
+                          onClick={() =>
+                            void run(async () => {
+                              await submit({
+                                type: "user.active",
+                                userId: u.id,
+                                active: !u.active,
+                              });
+                              setUsers(await api("users"));
+                            })
+                          }
+                        >
+                          {u.active ? "Desativar" : "Reativar"}
+                        </button>
+                      </article>
+                    ))}
+                    {audit.map((a) => (
+                      <p className="audit" key={a.id}>
+                        {new Date(a.created_at).toLocaleString("pt-BR")} ·{" "}
+                        {a.actor_name} · {actionLabel(a.action)}
+                      </p>
+                    ))}
+                  </Panel>
+                </div>
+              </ModuleView>
+            )}
+          </div>
+        </main>
+        <footer className="application-status">
+          Fechô · piloto assistido · emissão fiscal e aprovação de pagamentos
+          nos sistemas externos
+        </footer>
+      </div>
+    </TaskStatus.Provider>
+  );
+}
+type OrderProps = {
+  focusRequest: number;
+  error: string;
+  order: Order;
+  state: State;
+  draftRevision: number;
+  locked: boolean;
+  cashier: boolean;
+  manager: boolean;
+  submit: (command: Command) => Promise<boolean | undefined>;
+  run: (fn: () => Promise<unknown>) => Promise<void>;
+  form: (
+    fn: (d: FormData, f: HTMLFormElement) => Promise<unknown>,
+  ) => (e: FormEvent<HTMLFormElement>) => void;
+};
+function OrderPanel({
+  focusRequest,
+  error,
+  order,
+  state,
+  draftRevision,
+  locked,
+  cashier,
+  manager,
+  submit,
+  run,
+  form,
+}: OrderProps) {
+  const [quote, setQuote] = useState<Order | null>(null);
+  const sending = useRef(false);
+  const draftPreview = useRef<HTMLDivElement>(null);
+  const key = "fecho:draft:" + state.actor.id + ":" + order.id;
+  const [draft, setDraft] = useState<DraftItem[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(key) ?? "[]");
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    try {
+      setDraft(JSON.parse(localStorage.getItem(key) ?? "[]"));
+    } catch {
+      /* Rascunho atual permanece para recuperação manual. */
+    }
+  }, [state.revision, key, draftRevision]);
+  useEffect(() => {
+    const receive = (e: StorageEvent) => {
+      if (e.key === key) {
+        try {
+          setDraft(JSON.parse(e.newValue ?? "[]"));
+        } catch {
+          /* Mantém o rascunho para recuperação manual. */
+        }
+      }
+    };
+    window.addEventListener("storage", receive);
+    return () => window.removeEventListener("storage", receive);
+  }, [key]);
+  function save(next: typeof draft) {
+    localStorage.setItem(key, JSON.stringify(next));
+    setDraft(next);
+  }
+  function addDraft(item: DraftItem) {
+    if (locked || sending.current) return false;
+    if (draft.length >= 50 || order.items.length + draft.length >= 500)
+      throw Error(
+        "Limite de itens atingido. Envie ou revise o rascunho antes de adicionar.",
+      );
+    save([...draft, item]);
+    requestAnimationFrame(() => {
+      if (draftPreview.current?.parentElement)
+        draftPreview.current.parentElement.scrollTop = 0;
+    });
+    return true;
+  }
+  async function sendDraft() {
+    if (locked || sending.current || !draft.length) return;
+    sending.current = true;
+    try {
+      if (
+        await submit({
+          type: "order.send",
+          orderId: order.id,
+          expectedVersion: order.version,
+          items: draft,
+        })
+      )
+        save([]);
+    } finally {
+      sending.current = false;
+    }
+  }
+  return (
+    <Panel
+      title={`Mesa ${order.table_number} · Comanda #${order.order_number}`}
+      toolbar={
+        <OrderProductEntry
+          order={order}
+          products={state.products}
+          focusRequest={focusRequest}
+          draft={draft}
+          locked={locked}
+          onAdd={addDraft}
+          onSend={() => run(sendDraft)}
+        />
+      }
+    >
+      {!!draft.length && (
+        <div className="draft" ref={draftPreview}>
+          <strong>Rascunho · ainda não enviado</strong>
+          {draft.map((i, n) => (
+            <p key={n} className="draft-row">
+              <span>
+                {i.quantityMilli / 1000} ×{" "}
+                {state.products.find((p) => p.id === i.productId)?.name}{" "}
+                {i.note && <small>{i.note}</small>}
+              </span>
+              <button
+                className="link"
+                disabled={locked}
+                onClick={() => save(draft.filter((_, j) => j !== n))}
+              >
+                Remover
+              </button>
+            </p>
+          ))}
+          <WorkspaceForm onSubmit={form(sendDraft)}>
+            <button disabled={locked}>Enviar pedido à cozinha</button>
+          </WorkspaceForm>
+        </div>
+      )}
+      <OrderIdentity
+        order={order}
+        locked={locked}
+        form={form}
+        submit={submit}
+      />
+      {cashier && (
+        <label>
+          Cliente cadastrado (para fiado)
+          <select
+            value={order.customer_id ?? ""}
+            disabled={locked}
+            onChange={(e) => {
+              const customerId = e.target.value || null;
+              void run(() =>
+                submit({
+                  type: "order.customer",
+                  orderId: order.id,
+                  expectedVersion: order.version,
+                  customerId,
+                }),
+              );
+            }}
+          >
+            <option value="">Sem cliente identificado</option>
+            {state.customers
+              .filter((c) => c.active)
+              .map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+          </select>
+        </label>
+      )}
+      <p className="muted">
+        Comanda {order.id.slice(0, 8)} · versão {order.version}
+      </p>
+      {order.items.map((i, n) => (
+        <div className="item" key={n}>
+          <span>
+            {i.quantityMilli / 1000} × {i.name}
+            {i.note && <small>{i.note}</small>}
+          </span>
+          <b>{brl(Math.round((i.unitCents * i.quantityMilli) / 1000))}</b>
+        </div>
+      ))}
+      <p className="total">
+        Subtotal <strong>{brl(totals(order.items).totalCents)}</strong>
+      </p>
+      {cashier && !!order.items.length && (
+        <>
+          {draft.length > 0 && (
+            <p role="status">
+              Envie ou remova os itens do rascunho antes de receber.
+            </p>
+          )}
+          <button
+            disabled={locked || draft.length > 0}
+            className="order-receive"
+            onClick={() => setQuote(order)}
+          >
+            Receber e encerrar comanda
+          </button>
+        </>
+      )}
+      {quote && (
+        <PaymentDialog
+          quote={quote}
+          currentVersion={order.version}
+          state={state}
+          locked={locked}
+          error={error}
+          submit={submit}
+          form={form}
+          close={() => setQuote(null)}
+          hasDraft={() =>
+            JSON.parse(localStorage.getItem(key) ?? "[]").length > 0
+          }
+        />
+      )}
+      {manager && (
+        <TaskDetails
+          onOpen={(element) => {
+            if (element.open)
+              element.querySelector("form")!.dataset.expectedVersion = String(
+                order.version,
+              );
+          }}
+        >
+          <summary>Cancelar comanda</summary>
+          <WorkspaceForm
+            onSubmit={form(async (d, f) => {
+              await submit({
+                type: "order.cancel",
+                orderId: order.id,
+                expectedVersion: Number(f.dataset.expectedVersion),
+                reason: String(d.get("reason")),
+                returnStock: d.get("returnStock") === "on",
+              });
+            })}
+          >
+            {field("Motivo do cancelamento", "reason")}
+            <label className="check">
+              <input name="returnStock" type="checkbox" /> Revenda retornou
+              fisicamente ao estoque
+            </label>
+            <button className="danger" disabled={locked}>
+              Confirmar cancelamento
+            </button>
+          </WorkspaceForm>
+        </TaskDetails>
+      )}
+    </Panel>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

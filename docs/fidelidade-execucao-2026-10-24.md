@@ -1,0 +1,17 @@
+# Fidelidade — execução parcial da etapa 8
+
+O benefício agora reduz de fato o valor da comanda. A regra local é 20 pontos por R$ 10 em mercadorias, com conferência antes de reservar. Não gera dinheiro, vale externo ou quitação de dívida anterior.
+
+Na confirmação, o saldo disponível diminui 20 pontos e o resgate fica reservado à comanda e ao cliente. O pagamento consome a reserva uma única vez. Desfazer o benefício ou cancelar a comanda devolve os pontos, restabelece o desconto manual anterior e mantém o histórico. Trocar cliente/desconto ou reduzir a mercadoria abaixo do benefício exige desfazer a reserva primeiro. PDV e App concluem a mesma trilha, dentro da transação de pagamento.
+
+Vendas novas de clientes com autorização informada acumulam um ponto a cada R$ 10 líquidos em mercadorias. Couvert/serviço e gorjeta ficam fora da base; frações não transitam entre vendas. O saldo anterior permanece legado sem extrato reconstruído. A autorização no cadastro é um registro informado, sem certificação jurídica. Clientes com trilha não podem ser excluídos silenciosamente, mesmo com saldo zero.
+
+O rateio manual mantém a política monetária existente: truncar parcelas e atribuir resto ao maior peso. O desconto de fidelidade é rateado apenas na parcela de mercadorias. Exemplo: mercadoria R$16 + couvert R$8, desconto manual R$1 e benefício R$10 resultam em mercadoria R$5,34 e couvert R$7,66. A expectativa inicial do teste usava outra política de resto e foi corrigida após consultar Money; a política do produto não foi alterada. Outra regressão reproduziu desconto manual R$1,12 recusado pela soma binária; a comparação passou a usar Money.sum.
+
+Carga confere pontos seguros, identidades, valores, comando/venda, eventos e acúmulos. Vendas com metadata nova exigem trilha correspondente nos dois sentidos; cenário legado sem essa metadata pode iniciar uma trilha vazia. Não se reaplica débito/crédito na carga. Reserva importada sem mercadoria suficiente é recusada. Falha contábil, auditoria ou estouro de precisão reverte a operação.
+
+Foi corrigida também a carga de XML fiscal salvo: o bloqueio genérico de HTML recusava o XML inerte produzido pelo próprio protótipo. A exceção é restrita a NF[index].xml, raiz/namespace NFe, sem elementos ativos, entidades, DOCTYPE, instruções externas ou atributos de execução. O XML continua dado escapado, sem certificação/autorização fiscal real.
+
+Verificação em 24/10, 06:09 -03: build OK; 35/35 direcionados (24 fidelidade + 11 achados anteriores); suíte completa **397/397**, zero falhas, 79,1s (`suite-loyalty-final.txt`). Regressões foram observadas falhando antes das correções. Logs no workspace do plano. Revisão independente de código/harness registrada em `fidelidade-revisao-2026-10-24.md`: LOY-01 e reserva importada sem mercadoria passaram na rechecagem, com quatro cargas inválidas recusadas e estado integralmente preservado.
+
+O navegador estava desativado na implementação. Após voltar disponível, o revisor percorreu cliente→pontos→benefício→cancelar/aplicar→desfazer em1365/390, com capturas inline e trilha; ver `complementos-revisao-renderizada-2026-10-24.md`. Não equivale a certificar todos os estados, temas/zoom ou o estorno de venda já paga, que exige política própria. Equipe/música, cancelamento de Delivery aceito e navegação receberam execução posterior com documentos próprios; pendências4–7, aceite integral8–9 e etapa10 continuam abertas. Nenhum ZIP final novo foi gerado.

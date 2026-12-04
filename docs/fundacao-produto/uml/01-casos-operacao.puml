@@ -1,0 +1,43 @@
+@startuml 01-casos-operacao
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+left to right direction
+actor Gerente as G
+actor Garçom as A
+actor Cozinha as K
+actor Caixa as C
+actor Estoquista as E
+actor Contador as F
+rectangle "Fechô operacional e evolução" {
+ (UC-01 Acesso e auditoria) as U1
+ (UC-02 Comanda) as U2
+ (UC-03 Produção e entrega) as U3
+ (UC-04 Estoque e catálogo) as U4
+ (UC-05 Receber venda) as U5
+ (UC-06 Operar turno) as U6
+ (UC-07 Conferir e corrigir) as U7
+ (UC-08 Crédito e baixa) as U8
+ (UC-09 Pagamento e conciliação) as U9
+ (UC-10 Receber compra) as U10
+ (UC-11 Perfil e regra fiscal) as U11
+ (UC-12 Documento fiscal) as U12
+}
+G -- U1
+A -- U2
+A -- U3
+K -- U3
+E -- U4
+E -- U10
+C -- U5
+C -- U6
+C -- U8
+C -- U9
+G -- U7
+G -- U10
+F -- U11
+F -- U12
+U5 ..> U8 : «extend»\nfiado
+U9 ..> U5 : «extend»\nintegração habilitada
+@enduml

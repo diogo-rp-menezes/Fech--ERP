@@ -1,0 +1,25 @@
+@startuml 19-temporizacao
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+robust "Terminal" as U
+robust "Servidor local" as A
+robust "KDS" as K
+@0
+U is Rascunho
+A is Aguardando
+K is Anterior
+@1
+U is Enviado
+A is Validando
+@2
+A is Commit
+U is Confirmado
+@3
+K is Atualizado
+note bottom of K
+  Instantes ilustrativos. Medir
+  confirmação até exibição no piloto.
+end note
+@enduml

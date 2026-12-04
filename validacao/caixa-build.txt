@@ -1,0 +1,5 @@
+
+> fecho-erp-demo@10.17.0 build
+> python scripts/build.py
+
+Fecho_ERP_v10_17.html gerado; m�dulos: empresa.js, nf-empresa.js, finance-ui.js, demo-guide.js, reconciliation.js, cmv.js, menu-simulator.js, nf-local.js, reports.js, fiado.js, cash-forecast.js, nfe-fiscal.js, responsive.js, guest-app.js, pos.js, kds.js, cash-operations.js, owner-dashboard.js, stock-operations.js, fiscal-context.js, accountant-package.js, runtime-guards.js

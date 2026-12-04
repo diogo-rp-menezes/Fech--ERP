@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: cliente: primeiro acesso mostra catálogo e contexto sem câmera fictícia ou controles de cozinha
+ok 1 - cliente: primeiro acesso mostra catálogo e contexto sem câmera fictícia ou controles de cozinha
+  ---
+  duration_ms: 959.3698
+  type: 'test'
+  ...
+# Subtest: cliente: busca sem acento e categorias isoladas do PDV; estado vazio permite recuperação
+ok 2 - cliente: busca sem acento e categorias isoladas do PDV; estado vazio permite recuperação
+  ---
+  duration_ms: 171.6555
+  type: 'test'
+  ...
+# Subtest: cliente: sacola editável preserva observação, separa personalizações e só reserva no envio
+ok 3 - cliente: sacola editável preserva observação, separa personalizações e só reserva no envio
+  ---
+  duration_ms: 241.1111
+  type: 'test'
+  ...
+# Subtest: cliente: valida quantidades, estoque agregado e produtos inativos/serviços sem descartar rascunho
+ok 4 - cliente: valida quantidades, estoque agregado e produtos inativos/serviços sem descartar rascunho
+  ---
+  duration_ms: 202.7324
+  type: 'test'
+  ...
+# Subtest: cliente: confirmação de mesa e envio criam comanda própria e lotes únicos sem acessar vizinhas
+ok 5 - cliente: confirmação de mesa e envio criam comanda própria e lotes únicos sem acessar vizinhas
+  ---
+  duration_ms: 168.859
+  type: 'test'
+  ...
+# Subtest: cliente: falha de estoque no envio é atômica e mantém notas e sacola
+ok 6 - cliente: falha de estoque no envio é atômica e mantém notas e sacola
+  ---
+  duration_ms: 148.5977
+  type: 'test'
+  ...
+# Subtest: cliente: novo lote do mesmo produto não herda status do primeiro, e entrega exige evento KDS
+ok 7 - cliente: novo lote do mesmo produto não herda status do primeiro, e entrega exige evento KDS
+  ---
+  duration_ms: 183.6095
+  type: 'test'
+  ...
+# Subtest: cliente: offline bloqueia envio, atendimento e PIX e conserva estado financeiro
+ok 8 - cliente: offline bloqueia envio, atendimento e PIX e conserva estado financeiro
+  ---
+  duration_ms: 157.0876
+  type: 'test'
+  ...
+# Subtest: cliente: chamados e pedido de conta têm confirmação persistente sem duplicar eventos
+ok 9 - cliente: chamados e pedido de conta têm confirmação persistente sem duplicar eventos
+  ---
+  duration_ms: 265.1369
+  type: 'test'
+  ...
+# Subtest: cliente: pagamento PIX fecha valores com serviço e desconto, registra fiscal/razão uma vez
+ok 10 - cliente: pagamento PIX fecha valores com serviço e desconto, registra fiscal/razão uma vez
+  ---
+  duration_ms: 239.3659
+  type: 'test'
+  ...
+# Subtest: cliente: mudança na conta invalida confirmação e sacola pendente bloqueia cobrança
+ok 11 - cliente: mudança na conta invalida confirmação e sacola pendente bloqueia cobrança
+  ---
+  duration_ms: 229.4463
+  type: 'test'
+  ...
+# Subtest: cliente: falha contábil no pagamento desfaz venda, banco e NFC-e
+ok 12 - cliente: falha contábil no pagamento desfaz venda, banco e NFC-e
+  ---
+  duration_ms: 205.9936
+  type: 'test'
+  ...
+# Subtest: cliente: não troca mesa com rascunho ou comanda ativa e não expõe comanda transferida
+ok 13 - cliente: não troca mesa com rascunho ou comanda ativa e não expõe comanda transferida
+  ---
+  duration_ms: 239.0521
+  type: 'test'
+  ...
+# Subtest: cliente: nomes e notas hostis ficam texto; botões e navegação têm nomes e seleção acessíveis
+ok 14 - cliente: nomes e notas hostis ficam texto; botões e navegação têm nomes e seleção acessíveis
+  ---
+  duration_ms: 148.794
+  type: 'test'
+  ...
+# Subtest: cliente: edição de observação e quantidades mantém foco no controle da sacola
+ok 15 - cliente: edição de observação e quantidades mantém foco no controle da sacola
+  ---
+  duration_ms: 225.1952
+  type: 'test'
+  ...
+# Subtest: cliente: divisão de referência mantém resultado e foco visíveis
+ok 16 - cliente: divisão de referência mantém resultado e foco visíveis
+  ---
+  duration_ms: 185.7627
+  type: 'test'
+  ...
+# Subtest: cliente: consumo de ficha usa a mesma rotina do PDV uma vez e é desfeito se falhar
+ok 17 - cliente: consumo de ficha usa a mesma rotina do PDV uma vez e é desfeito se falhar
+  ---
+  duration_ms: 168.3633
+  type: 'test'
+  ...
+# Subtest: cliente: cancelar o modal PIX revoga a confirmação e reset não reaproveita cobrança
+ok 18 - cliente: cancelar o modal PIX revoga a confirmação e reset não reaproveita cobrança
+  ---
+  duration_ms: 192.9892
+  type: 'test'
+  ...
+# Subtest: cliente: fechamento pelo caixa oferece comprovante e novo atendimento sem perder rascunho
+ok 19 - cliente: fechamento pelo caixa oferece comprovante e novo atendimento sem perder rascunho
+  ---
+  duration_ms: 245.923
+  type: 'test'
+  ...
+# Subtest: cliente: comprovante atual prevalece sobre recibo de uma visita anterior
+ok 20 - cliente: comprovante atual prevalece sobre recibo de uma visita anterior
+  ---
+  duration_ms: 266.9333
+  type: 'test'
+  ...
+# Subtest: cliente: falha no detalhe do item aparece no diálogo sem apagar a observação
+ok 21 - cliente: falha no detalhe do item aparece no diálogo sem apagar a observação
+  ---
+  duration_ms: 131.4201
+  type: 'test'
+  ...
+# Subtest: cliente: extração da baixa compartilhada preserva o envio original do PDV
+ok 22 - cliente: extração da baixa compartilhada preserva o envio original do PDV
+  ---
+  duration_ms: 135.8529
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5979.8747

@@ -1,0 +1,18 @@
+{
+  "artifact": "Fecho_ERP_v10_17.html",
+  "sha256": "c2761fdc614012db98928546075718b25727eedbd50281e98147f15fff05aefe",
+  "archive": "fecho14.zip",
+  "archiveSha256": "eca983b55bcb9e9d1cd071a9dbdcceb6ae1ac99ee53545a8190c856ed5925f5d",
+  "files": 49,
+  "crc": "OK",
+  "membersMatchWorkspace": true,
+  "tests": 169,
+  "kdsTests": 37,
+  "visualFinal": "verificado para o protótipo; reauditoria independente sem blocker/major",
+  "review": "validacao/kds-revisao-visual.md",
+  "limits": [
+    "Ampliação2x simulada via pageScaleFactor separada de reflow320px; não é auditoria WCAG integral.",
+    "API fullscreen acionada sem confirmação fullscreenElement no navegador integrado; modo público da TV verificado.",
+    "Sem equipamento físico/ensaio de distância/multiusuário real."
+  ]
+}

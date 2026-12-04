@@ -1,0 +1,132 @@
+{
+  "at": "2026-10-30T00:31:32.940Z",
+  "implementationComplete": true,
+  "fullTechnicalAcceptance": true,
+  "checks": [
+    {
+      "name": "Verificador completo build/API/banco/navegadores/recuperação/PITR",
+      "status": "passed",
+      "results": [
+        {
+          "check": "build",
+          "status": 0,
+          "elapsedMs": 14267
+        },
+        {
+          "check": "test",
+          "status": 0,
+          "elapsedMs": 23154
+        },
+        {
+          "check": "test:browser",
+          "status": 0,
+          "elapsedMs": 9549
+        },
+        {
+          "check": "test:feedback",
+          "status": 0,
+          "elapsedMs": 7791
+        },
+        {
+          "check": "test:customers-ui",
+          "status": 0,
+          "elapsedMs": 5289
+        },
+        {
+          "check": "test:financial",
+          "status": 0,
+          "elapsedMs": 7179
+        },
+        {
+          "check": "test:financial-ui",
+          "status": 0,
+          "elapsedMs": 31845
+        },
+        {
+          "check": "test:recovery",
+          "status": 0,
+          "elapsedMs": 4956
+        },
+        {
+          "check": "test:pitr",
+          "status": 0,
+          "elapsedMs": 37795
+        }
+      ],
+      "evidence": "mvp/.validation/check-results.json",
+      "log": "mvp/.validation/financial-phase-full-verification.log"
+    },
+    {
+      "name": "Suíte operacional incluindo cinco testes novos de contexto financeiro",
+      "status": "passed",
+      "passed": 42,
+      "total": 42
+    },
+    {
+      "name": "Electron real e política desktop",
+      "status": "passed",
+      "policyTests": 3,
+      "evidence": "desktop/.validation/electron-result.json"
+    },
+    {
+      "name": "Iniciador real e regressões de configuração",
+      "status": "passed",
+      "unitTests": 5,
+      "evidence": "mvp/.validation/launcher-result.json",
+      "log": "mvp/.validation/financial-phase-launcher.log",
+      "at": "2026-10-30T00:31:11.914Z"
+    },
+    {
+      "name": "PITR com venda posterior ao backup",
+      "status": "passed",
+      "tablesCompared": 21,
+      "evidence": "mvp/.validation/pitr-result.json",
+      "limitation": "Dois servidores PostgreSQL em containers e volumes distintos no mesmo computador. Não prova recuperação em outro equipamento nem RPO/RTO da loja."
+    },
+    {
+      "name": "Protótipo com relógio determinístico",
+      "status": "passed",
+      "passed": 789,
+      "total": 789,
+      "evidence": "mvp/.validation/financial-phase-prototype-green.log",
+      "note": "Resultado da entrega anterior mantido; fontes do protótipo não alteradas nesta retomada."
+    }
+  ],
+  "review": {
+    "independent": true,
+    "unresolvedConfirmedImportantFindings": 0,
+    "resolved": "Parâmetros de URL capazes de substituir host/porta foram recusados; regressão RED->GREEN5/5."
+  },
+  "productionDatabaseModified": false,
+  "prototypeSHA256": "264fa9e4604d482bc60b671b5a08097fb2084e694532ceee9fa80833570d1d05",
+  "localDate": "2026-10-29",
+  "acceptanceScope": "Verificação automatizada da fase de conferência financeira no ambiente local; não encerra aceites físicos nem piloto.",
+  "developmentPort": {
+    "previous": 55432,
+    "current": 15432,
+    "reason": "Windows excluiu faixa55382–55481 após reinício.",
+    "volume": "fecho-mvp-dev_fecho-dev-data",
+    "volumePreserved": true,
+    "customPortVariable": "FECHO_DEV_DB_PORT"
+  },
+  "history": [
+    {
+      "at": "2026-10-29T20:16:40.915Z",
+      "fullTechnicalAcceptance": false,
+      "blockedChecks": [
+        {
+          "name": "Cinco testes de banco/API desta fase",
+          "status": "blocked",
+          "reason": "PostgreSQL sem conexão; timeout no hook antes das operações. Docker Desktop em stopping após falta de memória virtual.",
+          "log": "mvp/.validation/financial-phase-final-db.log"
+        },
+        {
+          "name": "Suíte completa PostgreSQL e jornadas reais, recuperação/PITR e Electron real",
+          "status": "pending",
+          "reason": "Reexecutar com motor Docker disponível."
+        }
+      ],
+      "resolution": "PC reiniciado; Docker disponível; porta dev ajustada preservando volume; todos os gates pendentes executados."
+    }
+  ]
+}

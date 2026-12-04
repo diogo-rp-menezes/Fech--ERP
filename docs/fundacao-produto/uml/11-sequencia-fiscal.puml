@@ -1,0 +1,26 @@
+@startuml 11-sequencia-fiscal
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+actor Operador
+participant "Fechô fiscal" as F
+database "Trabalho e evidência" as T
+participant Assinador as A
+participant SEFAZ as S
+Operador -> F : Emitir para venda e ambiente habilitado
+F -> T : Persiste chave, número e versão de regra
+F -> A : Validar leiaute e assinar
+A --> F : XML assinado
+F -> T : Guarda XML e identidade
+F -> S : Transmite
+alt Protocolo recebido
+  S --> F : Autorização ou rejeição
+else Sem resposta
+  F -> T : Preserva resultado incerto
+  F -> S : Consulta chave original
+  S --> F : Situação confirmada
+end
+F -> T : Guarda estado e evidência
+F --> Operador : Exibe situação e ações permitidas
+@enduml

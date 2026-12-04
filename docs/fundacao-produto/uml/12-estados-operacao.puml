@@ -1,0 +1,29 @@
+@startuml 12-estados-operacao
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+state "Comanda" as C {
+ [*] --> Aberta
+ Aberta --> Aberta : adicionar e enviar pedidos
+ Aberta --> Paga : venda confirmada
+ Aberta --> Cancelada : motivo e tratamento físico
+ Paga --> Paga : correção vinculada
+}
+state "Ticket" as T {
+ [*] --> Pendente
+ Pendente --> EmPreparo : iniciar
+ EmPreparo --> Pronto : marcar pronto
+ Pronto --> Entregue : confirmar entrega
+ Pendente --> Interrompido : cancelar
+ EmPreparo --> Interrompido : cancelar com perda ou retorno
+ Pronto --> Interrompido : revisar destino físico
+}
+state "Turno" as G {
+ [*] --> Aberto
+ Aberto --> EmContagem : capturar versão
+ EmContagem --> Aberto : movimento ou nova contagem
+ EmContagem --> Fechado : confirmar contagem
+ Fechado --> Fechado : ajuste vinculado
+}
+@enduml

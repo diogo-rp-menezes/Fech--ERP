@@ -1,0 +1,42 @@
+const actions: Record<string, string> = {
+  "order.open": "Abertura de comanda",
+  "order.send": "Envio do pedido",
+  "order.cancel": "Cancelamento de comanda",
+  "ticket.advance": "Etapa da cozinha",
+  "shift.open": "Abertura de caixa",
+  "shift.close": "Fechamento de caixa",
+  "cash.move": "Movimento de caixa",
+  "sale.pay": "Recebimento da comanda",
+  "sale.reverse": "Estorno de venda",
+  "credit.receive": "Recebimento de fiado",
+  "customer.create": "Cadastro de cliente",
+  "customer.update": "Alteração de cliente",
+  "order.customer": "Identificação do cliente na comanda",
+  "order.name": "Nome na comanda",
+  "catalog.seedDemo": "Carga de produtos para ensaio",
+  "product.create": "Cadastro de produto",
+  "product.update": "Alteração de produto",
+  "recipe.set": "Ficha técnica",
+  "stock.adjust": "Ajuste de estoque",
+  "site.configure": "Identificação da loja",
+  "catalog.import": "Importação de cadastros",
+  "fiscal.import": "Vínculo de documento externo",
+  "fiscal.review": "Conferência do documento",
+  "fiscal.cancelExternal": "Cancelamento no emissor externo",
+  "fiscal.productDraft": "Rascunho de cadastro fiscal",
+  "fiscal.productApprove": "Aprovação de cadastro fiscal",
+  "fiscal.ncmImport": "Carga da tabela NCM",
+  "fiscal.purchaseImport": "Importação de NF-e de compra",
+  "fiscal.purchaseReview": "Conferência de item de compra",
+  "user.active": "Situação do usuário",
+  "user.create": "Criação de usuário",
+  "terminal.register": "Cadastro de terminal",
+};
+export const actionLabel = (action: string) =>
+  actions[action] ?? "Operação registrada";
+export const fiscalLabel = (status: string | null) =>
+  ({
+    informado_pelo_xml: "XML vinculado · conferir no emissor",
+    conferido_manualmente: "Conferido no emissor",
+    cancelado_no_emissor: "Cancelamento externo conferido",
+  })[status ?? ""] ?? "Documento pendente";

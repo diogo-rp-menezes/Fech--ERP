@@ -1,0 +1,1755 @@
+
+> fecho-erp-demo@10.17.0 test
+> node --test tests/*.test.cjs
+
+TAP version 13
+# Subtest: Contador: decisão aplicada e rejeitada continuam consultáveis com identidade original e antes/depois
+ok 1 - Contador: decisão aplicada e rejeitada continuam consultáveis com identidade original e antes/depois
+  ---
+  duration_ms: 2739.6315
+  type: 'test'
+  ...
+# Subtest: Contador: LEIA-ME e índice declaram referência real e instantâneo documental sem alegar ausência geral de datas
+ok 2 - Contador: LEIA-ME e índice declaram referência real e instantâneo documental sem alegar ausência geral de datas
+  ---
+  duration_ms: 1258.2435
+  type: 'test'
+  ...
+# Subtest: Contador: prévia mostra datas e permite inspecionar o conteúdo que será exportado
+ok 3 - Contador: prévia mostra datas e permite inspecionar o conteúdo que será exportado
+  ---
+  duration_ms: 1644.8922
+  type: 'test'
+  ...
+# Subtest: Contador: download usa somente prévia conferida e não baixa silenciosamente dados novos
+ok 4 - Contador: download usa somente prévia conferida e não baixa silenciosamente dados novos
+  ---
+  duration_ms: 1608.1173
+  type: 'test'
+  ...
+# Subtest: Contador: voltar de arquivo e baixar conserva o conteúdo da prévia (DOM normaliza CRLF)
+ok 5 - Contador: voltar de arquivo e baixar conserva o conteúdo da prévia (DOM normaliza CRLF)
+  ---
+  duration_ms: 1889.3461
+  type: 'test'
+  ...
+# Subtest: Contador: cancelar ou trocar cenário revoga a prévia exportável
+ok 6 - Contador: cancelar ou trocar cenário revoga a prévia exportável
+  ---
+  duration_ms: 2069.0397
+  type: 'test'
+  ...
+# Subtest: Contador: documento local rejeitado conserva valor conhecido para entrar no pacote
+ok 7 - Contador: documento local rejeitado conserva valor conhecido para entrar no pacote
+  ---
+  duration_ms: 1186.4386
+  type: 'test'
+  ...
+# Subtest: B6 gera ZIP do build atual com índice, CRC e apoio ao DAS coerentes com Tributos
+ok 8 - B6 gera ZIP do build atual com índice, CRC e apoio ao DAS coerentes com Tributos
+  ---
+  duration_ms: 2908.3284
+  type: 'test'
+  ...
+# Subtest: calendário agenda só eventos abertos, datados e ainda não liquidados
+ok 9 - calendário agenda só eventos abertos, datados e ainda não liquidados
+  ---
+  duration_ms: 2219.9564
+  type: 'test'
+  ...
+# Subtest: projeção não altera cenário e não duplica recebíveis a cada consulta
+ok 10 - projeção não altera cenário e não duplica recebíveis a cada consulta
+  ---
+  duration_ms: 1182.2065
+  type: 'test'
+  ...
+# Subtest: horizonte vazio e saldo negativo permanecem legíveis
+ok 11 - horizonte vazio e saldo negativo permanecem legíveis
+  ---
+  duration_ms: 880.597
+  type: 'test'
+  ...
+# Subtest: Caixa: resumo inicial usa somente turno atual, sem PIX/cartão do histórico
+ok 12 - Caixa: resumo inicial usa somente turno atual, sem PIX/cartão do histórico
+  ---
+  duration_ms: 2192.0552
+  type: 'test'
+  ...
+# Subtest: Caixa: venda mista é única e só dinheiro líquido de troco entra na gaveta
+ok 13 - Caixa: venda mista é única e só dinheiro líquido de troco entra na gaveta
+  ---
+  duration_ms: 2286.6269
+  type: 'test'
+  ...
+# Subtest: Caixa: fiado recebido por PIX pertence ao turno e não é dinheiro nem venda nova
+ok 14 - Caixa: fiado recebido por PIX pertence ao turno e não é dinheiro nem venda nova
+  ---
+  duration_ms: 1025.4071
+  type: 'test'
+  ...
+# Subtest: Caixa: movimento valida moeda e motivo, não aceita perfil sem permissão
+ok 15 - Caixa: movimento valida moeda e motivo, não aceita perfil sem permissão
+  ---
+  duration_ms: 1201.5743
+  type: 'test'
+  ...
+# Subtest: Caixa: passagem preserva comandas e produção e registra contagem e fundo distintos
+ok 16 - Caixa: passagem preserva comandas e produção e registra contagem e fundo distintos
+  ---
+  duration_ms: 1301.0404
+  type: 'test'
+  ...
+# Subtest: Caixa: contagem inválida ou fundo maior que contado não fecha caixa
+ok 17 - Caixa: contagem inválida ou fundo maior que contado não fecha caixa
+  ---
+  duration_ms: 879.1849
+  type: 'test'
+  ...
+# Subtest: Caixa: ação de fechamento perde validade se a gaveta mudar durante a contagem
+ok 18 - Caixa: ação de fechamento perde validade se a gaveta mudar durante a contagem
+  ---
+  duration_ms: 818.7609
+  type: 'test'
+  ...
+# Subtest: Caixa: abertura exige ciência das comandas e registra diferença sem reescrever fechamento
+ok 19 - Caixa: abertura exige ciência das comandas e registra diferença sem reescrever fechamento
+  ---
+  duration_ms: 1500.2733
+  type: 'test'
+  ...
+# Subtest: Caixa: encerrar dia com comandas exige Gerente e motivo específico
+ok 20 - Caixa: encerrar dia com comandas exige Gerente e motivo específico
+  ---
+  duration_ms: 1064.1282
+  type: 'test'
+  ...
+# Subtest: Caixa: correção requer prévia, motivo e Gerente; original e venda ficam intactos
+ok 21 - Caixa: correção requer prévia, motivo e Gerente; original e venda ficam intactos
+  ---
+  duration_ms: 1092.4123
+  type: 'test'
+  ...
+# Subtest: Caixa: estorno repetido não aplica delta duas vezes e preserva o histórico
+ok 22 - Caixa: estorno repetido não aplica delta duas vezes e preserva o histórico
+  ---
+  duration_ms: 1524.9114
+  type: 'test'
+  ...
+# Subtest: Caixa: resumo e relatório do fechamento coincidem e data operacional é explícita
+ok 23 - Caixa: resumo e relatório do fechamento coincidem e data operacional é explícita
+  ---
+  duration_ms: 2162.2621
+  type: 'test'
+  ...
+# Subtest: Caixa: F8 não apaga contagem em andamento nem abre diálogo sobre outro
+ok 24 - Caixa: F8 não apaga contagem em andamento nem abre diálogo sobre outro
+  ---
+  duration_ms: 904.097
+  type: 'test'
+  ...
+# Subtest: Caixa: registros importados sem turno não ganham vínculo com o operador atual
+ok 25 - Caixa: registros importados sem turno não ganham vínculo com o operador atual
+  ---
+  duration_ms: 1043.7534
+  type: 'test'
+  ...
+# Subtest: Caixa: dia encerrado continua identificado ao retornar ao Caixa
+ok 26 - Caixa: dia encerrado continua identificado ao retornar ao Caixa
+  ---
+  duration_ms: 1085.5741
+  type: 'test'
+  ...
+# Subtest: Caixa: diferença exige motivo após revisão, sem modificar antes de confirmar
+ok 27 - Caixa: diferença exige motivo após revisão, sem modificar antes de confirmar
+  ---
+  duration_ms: 1192.0066
+  type: 'test'
+  ...
+# Subtest: Caixa: estorno dependente é bloqueado se tornaria um meio negativo
+ok 28 - Caixa: estorno dependente é bloqueado se tornaria um meio negativo
+  ---
+  duration_ms: 1428.9765
+  type: 'test'
+  ...
+# Subtest: Caixa: conferência exige números válidos e registra zero explicitamente
+ok 29 - Caixa: conferência exige números válidos e registra zero explicitamente
+  ---
+  duration_ms: 1276.3961
+  type: 'test'
+  ...
+# Subtest: Caixa: relatório separa quebra original da referência alterada na conferência
+ok 30 - Caixa: relatório separa quebra original da referência alterada na conferência
+  ---
+  duration_ms: 1027.1051
+  type: 'test'
+  ...
+# Subtest: Caixa: seleção de fechamento mantém foco em controle visível
+ok 31 - Caixa: seleção de fechamento mantém foco em controle visível
+  ---
+  duration_ms: 841.3078
+  type: 'test'
+  ...
+# Subtest: Caixa: falha de auditoria desfaz a movimentação física integralmente
+ok 32 - Caixa: falha de auditoria desfaz a movimentação física integralmente
+  ---
+  duration_ms: 662.4283
+  type: 'test'
+  ...
+# Subtest: Caixa: abertura aceita fundo zero mesmo sem qualquer turno anterior
+ok 33 - Caixa: abertura aceita fundo zero mesmo sem qualquer turno anterior
+  ---
+  duration_ms: 843.3433
+  type: 'test'
+  ...
+# Subtest: Caixa: conferência recusa perfil sem permissão e confirmação obsoleta
+ok 34 - Caixa: conferência recusa perfil sem permissão e confirmação obsoleta
+  ---
+  duration_ms: 587.3617
+  type: 'test'
+  ...
+# Subtest: Caixa: cancelar prévia no detalhe fecha diálogo e preserva formulário para corrigir novamente
+ok 35 - Caixa: cancelar prévia no detalhe fecha diálogo e preserva formulário para corrigir novamente
+  ---
+  duration_ms: 618.6256
+  type: 'test'
+  ...
+# Subtest: Caixa: atalho de movimento do PDV reabre após registrar ou cancelar
+ok 36 - Caixa: atalho de movimento do PDV reabre após registrar ou cancelar
+  ---
+  duration_ms: 533.9244
+  type: 'test'
+  ...
+# Subtest: Caixa: comandas herdadas identificam origem após assumir o turno
+ok 37 - Caixa: comandas herdadas identificam origem após assumir o turno
+  ---
+  duration_ms: 791.3183
+  type: 'test'
+  ...
+# Subtest: Caixa: recebimento parcial legado pode ser seguido por título datado e novo recebimento
+ok 38 - Caixa: recebimento parcial legado pode ser seguido por título datado e novo recebimento
+  ---
+  duration_ms: 429.8819
+  type: 'test'
+  ...
+# Subtest: Caixa: apuração tem decisão própria com motivo, confirmação e status consistente
+ok 39 - Caixa: apuração tem decisão própria com motivo, confirmação e status consistente
+  ---
+  duration_ms: 479.0617
+  type: 'test'
+  ...
+# Subtest: Caixa: eletrônico a conferir só diminui com liquidação contabilizada, sem mudar gaveta
+ok 40 - Caixa: eletrônico a conferir só diminui com liquidação contabilizada, sem mudar gaveta
+  ---
+  duration_ms: 863.8681
+  type: 'test'
+  ...
+# Subtest: Caixa: eletrônico de fiado deixa de ficar a conferir após liquidação comprovada
+ok 41 - Caixa: eletrônico de fiado deixa de ficar a conferir após liquidação comprovada
+  ---
+  duration_ms: 522.9539
+  type: 'test'
+  ...
+# Subtest: CMV alerta estritamente acima de 5%, inclusive consumo sem teórico
+ok 42 - CMV alerta estritamente acima de 5%, inclusive consumo sem teórico
+  ---
+  duration_ms: 2290.427
+  type: 'test'
+  ...
+# Subtest: CMV distingue evidência vinculada de hipótese e não altera estoque
+ok 43 - CMV distingue evidência vinculada de hipótese e não altera estoque
+  ---
+  duration_ms: 1006.5595
+  type: 'test'
+  ...
+# Subtest: inventário preserva contagem anterior e nova como evidência
+ok 44 - inventário preserva contagem anterior e nova como evidência
+  ---
+  duration_ms: 968.7168
+  type: 'test'
+  ...
+# Subtest: conciliação exige justificativa e venda real com valor exato
+ok 45 - conciliação exige justificativa e venda real com valor exato
+  ---
+  duration_ms: 2122.1216
+  type: 'test'
+  ...
+# Subtest: idempotência, duplicidade de contraparte e exclusão justificada
+ok 46 - idempotência, duplicidade de contraparte e exclusão justificada
+  ---
+  duration_ms: 923.1364
+  type: 'test'
+  ...
+# Subtest: tarifa real válida e LC09 usa valor cobrado; liquidação repetida não duplica
+ok 47 - tarifa real válida e LC09 usa valor cobrado; liquidação repetida não duplica
+  ---
+  duration_ms: 1006.7427
+  type: 'test'
+  ...
+# Subtest: offline, perfil, mês fechado e conta inativa bloqueiam sem efeitos
+ok 48 - offline, perfil, mês fechado e conta inativa bloqueiam sem efeitos
+  ---
+  duration_ms: 731.7322
+  type: 'test'
+  ...
+# Subtest: tarifa ausente não é substituída silenciosamente pela contratada
+ok 49 - tarifa ausente não é substituída silenciosamente pela contratada
+  ---
+  duration_ms: 796.5727
+  type: 'test'
+  ...
+# Subtest: janela de liquidação e rollback se contabilização falhar
+ok 50 - janela de liquidação e rollback se contabilização falhar
+  ---
+  duration_ms: 867.1853
+  type: 'test'
+  ...
+# Subtest: tarifa zero e tarifa igual ao bruto fecham sem linhas zeradas
+ok 51 - tarifa zero e tarifa igual ao bruto fecham sem linhas zeradas
+  ---
+  duration_ms: 1461.272
+  type: 'test'
+  ...
+# Subtest: referências com aspas não quebram ações HTML e trilha renderiza
+ok 52 - referências com aspas não quebram ações HTML e trilha renderiza
+  ---
+  duration_ms: 804.2472
+  type: 'test'
+  ...
+# Subtest: legado sem vínculo oferece resolução e não burla LC09 pelo sync
+ok 53 - legado sem vínculo oferece resolução e não burla LC09 pelo sync
+  ---
+  duration_ms: 838.7357
+  type: 'test'
+  ...
+# Subtest: duplicidade excluída não infla a previsão de caixa
+ok 54 - duplicidade excluída não infla a previsão de caixa
+  ---
+  duration_ms: 738.5013
+  type: 'test'
+  ...
+# Subtest: provocação guiada cria contraparte fictícia e permite resolver e liquidar
+ok 55 - provocação guiada cria contraparte fictícia e permite resolver e liquidar
+  ---
+  duration_ms: 737.3933
+  type: 'test'
+  ...
+# Subtest: Empresa integrada: formulário, erros atômicos, CNPJ preservado e NFC-e bloqueada
+ok 56 - Empresa integrada: formulário, erros atômicos, CNPJ preservado e NFC-e bloqueada
+  ---
+  duration_ms: 3028.2109
+  type: 'test'
+  ...
+# Subtest: Recebimento: mesma chave de recebimento parcial não baixa dívida nem aumenta gaveta duas vezes
+ok 57 - Recebimento: mesma chave de recebimento parcial não baixa dívida nem aumenta gaveta duas vezes
+  ---
+  duration_ms: 2265.2931
+  type: 'test'
+  ...
+# Subtest: Recebimento: falha na auditoria reverte título, saldo, movimento e lançamento
+ok 58 - Recebimento: falha na auditoria reverte título, saldo, movimento e lançamento
+  ---
+  duration_ms: 1043.9324
+  type: 'test'
+  ...
+# Subtest: Recebimento: período fechado não recebe nem baixa dívida sem contrapartida contábil
+ok 59 - Recebimento: período fechado não recebe nem baixa dívida sem contrapartida contábil
+  ---
+  duration_ms: 785.9688
+  type: 'test'
+  ...
+# Subtest: Recebimento: conta inativa impede recebimento antes de alterar saldo
+ok 60 - Recebimento: conta inativa impede recebimento antes de alterar saldo
+  ---
+  duration_ms: 791.1765
+  type: 'test'
+  ...
+# Subtest: Recebimento: fluxo UI revisa títulos e motivo antes de confirmar, cancelamento não recebe
+ok 61 - Recebimento: fluxo UI revisa títulos e motivo antes de confirmar, cancelamento não recebe
+  ---
+  duration_ms: 948.8505
+  type: 'test'
+  ...
+# Subtest: Recebimento: confirmação UI obsoleta não baixa dívida que mudou durante revisão
+ok 62 - Recebimento: confirmação UI obsoleta não baixa dívida que mudou durante revisão
+  ---
+  duration_ms: 1041.5821
+  type: 'test'
+  ...
+# Subtest: Recebimento: recebimento concluído tem detalhe por título, forma e origem sem confundir saldo legado com vencido
+ok 63 - Recebimento: recebimento concluído tem detalhe por título, forma e origem sem confundir saldo legado com vencido
+  ---
+  duration_ms: 885.1761
+  type: 'test'
+  ...
+# Subtest: Recebimento: carga legada não reutiliza comprovantes da sessão anterior
+ok 64 - Recebimento: carga legada não reutiliza comprovantes da sessão anterior
+  ---
+  duration_ms: 1165.1689
+  type: 'test'
+  ...
+# Subtest: Recebimento: PIX de fiado tem origem própria na conciliação, liquida uma vez e sai da previsão
+ok 65 - Recebimento: PIX de fiado tem origem própria na conciliação, liquida uma vez e sai da previsão
+  ---
+  duration_ms: 945.7377
+  type: 'test'
+  ...
+# Subtest: Recebimento: falha de ingestão eletrônica reverte inclusive o título e a partida contábil
+ok 66 - Recebimento: falha de ingestão eletrônica reverte inclusive o título e a partida contábil
+  ---
+  duration_ms: 806.4214
+  type: 'test'
+  ...
+# Subtest: Recebimento: voltar da revisão preserva valor, forma e observação digitados
+ok 67 - Recebimento: voltar da revisão preserva valor, forma e observação digitados
+  ---
+  duration_ms: 780.0203
+  type: 'test'
+  ...
+# Subtest: saldo legado não ganha vencimento fictício e risco explicita a lacuna
+ok 68 - saldo legado não ganha vencimento fictício e risco explicita a lacuna
+  ---
+  duration_ms: 2434.8915
+  type: 'test'
+  ...
+# Subtest: título novo nasce de fiado, vence em 14 dias e mantém limite sincronizado
+ok 69 - título novo nasce de fiado, vence em 14 dias e mantém limite sincronizado
+  ---
+  duration_ms: 843.315
+  type: 'test'
+  ...
+# Subtest: recebimento parcial baixa vencimento mais antigo, conserva centavos e registra LC
+ok 70 - recebimento parcial baixa vencimento mais antigo, conserva centavos e registra LC
+  ---
+  duration_ms: 978.3209
+  type: 'test'
+  ...
+# Subtest: cenário vazio não gera NaN no painel de fiado
+ok 71 - cenário vazio não gera NaN no painel de fiado
+  ---
+  duration_ms: 811.5602
+  type: 'test'
+  ...
+# Subtest: cadastro legado de cliente rejeita CPF inválido e aceita dígitos válidos
+ok 72 - cadastro legado de cliente rejeita CPF inválido e aceita dígitos válidos
+  ---
+  duration_ms: 1204.1075
+  type: 'test'
+  ...
+# Subtest: Financeiro operacional: fila filtra situação, mostra líquido e mantém filtro após abrir e voltar da trilha
+ok 73 - Financeiro operacional: fila filtra situação, mostra líquido e mantém filtro após abrir e voltar da trilha
+  ---
+  duration_ms: 2573.5383
+  type: 'test'
+  ...
+# Subtest: Financeiro operacional: falha de auditoria desfaz resolução e trilha por inteiro
+ok 74 - Financeiro operacional: falha de auditoria desfaz resolução e trilha por inteiro
+  ---
+  duration_ms: 1123.4335
+  type: 'test'
+  ...
+# Subtest: Financeiro operacional: falha de auditoria na tarifa não deixa cobrança ou trilha parcial
+ok 75 - Financeiro operacional: falha de auditoria na tarifa não deixa cobrança ou trilha parcial
+  ---
+  duration_ms: 754.4438
+  type: 'test'
+  ...
+# Subtest: Financeiro operacional: falha tardia na liquidação reverte razão e toda a evidência do evento
+ok 76 - Financeiro operacional: falha tardia na liquidação reverte razão e toda a evidência do evento
+  ---
+  duration_ms: 856.092
+  type: 'test'
+  ...
+# Subtest: Financeiro operacional: previsão explicita título vencido e data inválida sem inventar novo vencimento
+ok 77 - Financeiro operacional: previsão explicita título vencido e data inválida sem inventar novo vencimento
+  ---
+  duration_ms: 728.9833
+  type: 'test'
+  ...
+# Subtest: Financeiro operacional: falha de auditoria não deixa rateio de serviço lançado parcialmente
+ok 78 - Financeiro operacional: falha de auditoria não deixa rateio de serviço lançado parcialmente
+  ---
+  duration_ms: 1027.9672
+  type: 'test'
+  ...
+# Subtest: Financeiro operacional: perfil operacional não altera taxa, despesa fixa ou rateio
+ok 79 - Financeiro operacional: perfil operacional não altera taxa, despesa fixa ou rateio
+  ---
+  duration_ms: 817.4812
+  type: 'test'
+  ...
+# Subtest: Financeiro operacional: parâmetros rejeitam vazio, não número e valor fora da faixa sem coerção silenciosa
+ok 80 - Financeiro operacional: parâmetros rejeitam vazio, não número e valor fora da faixa sem coerção silenciosa
+  ---
+  duration_ms: 823.0427
+  type: 'test'
+  ...
+# Subtest: Financeiro operacional: pagamento de fornecedor bloqueado pelo período preserva título e gaveta
+ok 81 - Financeiro operacional: pagamento de fornecedor bloqueado pelo período preserva título e gaveta
+  ---
+  duration_ms: 759.2083
+  type: 'test'
+  ...
+# Subtest: Financeiro operacional: tarifas mostram efeito em estimativa sem reescrever tarifa real liquidada
+ok 82 - Financeiro operacional: tarifas mostram efeito em estimativa sem reescrever tarifa real liquidada
+  ---
+  duration_ms: 1266.6245
+  type: 'test'
+  ...
+# Subtest: serviço não compõe receita/DAS e provisão segue a segregação
+ok 83 - serviço não compõe receita/DAS e provisão segue a segregação
+  ---
+  duration_ms: 2229.9649
+  type: 'test'
+  ...
+# Subtest: desconto rateado conserva receita e participações somam 100%
+ok 84 - desconto rateado conserva receita e participações somam 100%
+  ---
+  duration_ms: 1092.1781
+  type: 'test'
+  ...
+# Subtest: preço e custo de vendas/histórico ficam estáveis ao editar produtos
+ok 85 - preço e custo de vendas/histórico ficam estáveis ao editar produtos
+  ---
+  duration_ms: 778.6875
+  type: 'test'
+  ...
+# Subtest: sem receita e sem RBT12 não aparece NaN/Infinity nos tributos
+ok 86 - sem receita e sem RBT12 não aparece NaN/Infinity nos tributos
+  ---
+  duration_ms: 831.4665
+  type: 'test'
+  ...
+# Subtest: reset mantém a semente contabilizada e captura o estado final dos módulos
+ok 87 - reset mantém a semente contabilizada e captura o estado final dos módulos
+  ---
+  duration_ms: 763.891
+  type: 'test'
+  ...
+# Subtest: delivery registra comissão e recebível líquido sem duplicidade
+ok 88 - delivery registra comissão e recebível líquido sem duplicidade
+  ---
+  duration_ms: 1906.9965
+  type: 'test'
+  ...
+# Subtest: contabilização parcial pode retomar CMV após reativar a conta
+ok 89 - contabilização parcial pode retomar CMV após reativar a conta
+  ---
+  duration_ms: 881.6477
+  type: 'test'
+  ...
+# Subtest: preço fracionário tem a mesma unidade no checkout e no registro
+ok 90 - preço fracionário tem a mesma unidade no checkout e no registro
+  ---
+  duration_ms: 742.095
+  type: 'test'
+  ...
+# Subtest: cadastro alterado antes de contabilizar usa o mesmo tratamento da apuração
+ok 91 - cadastro alterado antes de contabilizar usa o mesmo tratamento da apuração
+  ---
+  duration_ms: 835.1895
+  type: 'test'
+  ...
+# Subtest: recebimento divergente permanece como evento pendente
+ok 92 - recebimento divergente permanece como evento pendente
+  ---
+  duration_ms: 747.1811
+  type: 'test'
+  ...
+# Subtest: rateio usa serviço efetivo e conserva centavos, sem repetir fechamento
+ok 93 - rateio usa serviço efetivo e conserva centavos, sem repetir fechamento
+  ---
+  duration_ms: 827.1416
+  type: 'test'
+  ...
+# Subtest: fornecedor em dinheiro reduz gaveta uma vez e contabiliza contra Caixa
+ok 94 - fornecedor em dinheiro reduz gaveta uma vez e contabiliza contra Caixa
+  ---
+  duration_ms: 1044.3514
+  type: 'test'
+  ...
+# Subtest: data operacional segue a abertura do turno em São Paulo
+ok 95 - data operacional segue a abertura do turno em São Paulo
+  ---
+  duration_ms: 750.8451
+  type: 'test'
+  ...
+# Subtest: rateio de desconto nunca aumenta uma linha acima de seu bruto
+ok 96 - rateio de desconto nunca aumenta uma linha acima de seu bruto
+  ---
+  duration_ms: 960.4075
+  type: 'test'
+  ...
+# Subtest: Fiscal: emissão repetida não cria segundo documento para a mesma venda nem reutiliza número removido
+ok 97 - Fiscal: emissão repetida não cria segundo documento para a mesma venda nem reutiliza número removido
+  ---
+  duration_ms: 1511.7107
+  type: 'test'
+  ...
+# Subtest: Fiscal: aplicar evidência de compra desfaz cadastro e decisão se auditoria falhar
+ok 98 - Fiscal: aplicar evidência de compra desfaz cadastro e decisão se auditoria falhar
+  ---
+  duration_ms: 1610.8415
+  type: 'test'
+  ...
+# Subtest: Fiscal: perfil operacional não pode aplicar classificação fiscal de compra
+ok 99 - Fiscal: perfil operacional não pode aplicar classificação fiscal de compra
+  ---
+  duration_ms: 1110.028
+  type: 'test'
+  ...
+# Subtest: Fiscal: mês não inclui venda antiga, futura ou sem data e consulta não inventa data
+ok 100 - Fiscal: mês não inclui venda antiga, futura ou sem data e consulta não inventa data
+  ---
+  duration_ms: 903.2077
+  type: 'test'
+  ...
+# Subtest: Fiscal: Tributos, Saúde, Hoje e relatório usam a mesma base de mercadorias sem serviço/gorjeta
+ok 101 - Fiscal: Tributos, Saúde, Hoje e relatório usam a mesma base de mercadorias sem serviço/gorjeta
+  ---
+  duration_ms: 722.5573
+  type: 'test'
+  ...
+# Subtest: Fiscal: base zero não produz NaN no cenário atual ou gráfico do simulador
+ok 102 - Fiscal: base zero não produz NaN no cenário atual ou gráfico do simulador
+  ---
+  duration_ms: 735.1687
+  type: 'test'
+  ...
+# Subtest: Fiscal: Executivo sem mix de vendas declara base insuficiente em vez de calcular equilíbrio inválido
+ok 103 - Fiscal: Executivo sem mix de vendas declara base insuficiente em vez de calcular equilíbrio inválido
+  ---
+  duration_ms: 877.9183
+  type: 'test'
+  ...
+# Subtest: Fiscal: telas fiscais mostram origens do mês, exclusões e base de mercadorias
+ok 104 - Fiscal: telas fiscais mostram origens do mês, exclusões e base de mercadorias
+  ---
+  duration_ms: 1272.7624
+  type: 'test'
+  ...
+# Subtest: Fiscal: monitor não transforma status local em autorização real e detalhe é consulta sem mutação
+ok 105 - Fiscal: monitor não transforma status local em autorização real e detalhe é consulta sem mutação
+  ---
+  duration_ms: 993.3284
+  type: 'test'
+  ...
+# Subtest: Fiscal: pacote usa receita rateada de mercadorias e divulga origens sem criar datas
+ok 106 - Fiscal: pacote usa receita rateada de mercadorias e divulga origens sem criar datas
+  ---
+  duration_ms: 899.8278
+  type: 'test'
+  ...
+# Subtest: Fiscal: saúde fiscal e simulador reconciliam o mesmo potencial sem alterar cadastro
+ok 107 - Fiscal: saúde fiscal e simulador reconciliam o mesmo potencial sem alterar cadastro
+  ---
+  duration_ms: 962.5235
+  type: 'test'
+  ...
+# Subtest: cliente: primeiro acesso mostra catálogo e contexto sem câmera fictícia ou controles de cozinha
+ok 108 - cliente: primeiro acesso mostra catálogo e contexto sem câmera fictícia ou controles de cozinha
+  ---
+  duration_ms: 1635.4731
+  type: 'test'
+  ...
+# Subtest: cliente: busca sem acento e categorias isoladas do PDV; estado vazio permite recuperação
+ok 109 - cliente: busca sem acento e categorias isoladas do PDV; estado vazio permite recuperação
+  ---
+  duration_ms: 1249.0921
+  type: 'test'
+  ...
+# Subtest: cliente: sacola editável preserva observação, separa personalizações e só reserva no envio
+ok 110 - cliente: sacola editável preserva observação, separa personalizações e só reserva no envio
+  ---
+  duration_ms: 1210.4418
+  type: 'test'
+  ...
+# Subtest: cliente: valida quantidades, estoque agregado e produtos inativos/serviços sem descartar rascunho
+ok 111 - cliente: valida quantidades, estoque agregado e produtos inativos/serviços sem descartar rascunho
+  ---
+  duration_ms: 1008.8174
+  type: 'test'
+  ...
+# Subtest: cliente: confirmação de mesa e envio criam comanda própria e lotes únicos sem acessar vizinhas
+ok 112 - cliente: confirmação de mesa e envio criam comanda própria e lotes únicos sem acessar vizinhas
+  ---
+  duration_ms: 1437.3851
+  type: 'test'
+  ...
+# Subtest: cliente: falha de estoque no envio é atômica e mantém notas e sacola
+ok 113 - cliente: falha de estoque no envio é atômica e mantém notas e sacola
+  ---
+  duration_ms: 869.5506
+  type: 'test'
+  ...
+# Subtest: cliente: novo lote do mesmo produto não herda status do primeiro, e entrega exige evento KDS
+ok 114 - cliente: novo lote do mesmo produto não herda status do primeiro, e entrega exige evento KDS
+  ---
+  duration_ms: 1871.2067
+  type: 'test'
+  ...
+# Subtest: cliente: offline bloqueia envio, atendimento e PIX e conserva estado financeiro
+ok 115 - cliente: offline bloqueia envio, atendimento e PIX e conserva estado financeiro
+  ---
+  duration_ms: 1686.5692
+  type: 'test'
+  ...
+# Subtest: cliente: chamados e pedido de conta têm confirmação persistente sem duplicar eventos
+ok 116 - cliente: chamados e pedido de conta têm confirmação persistente sem duplicar eventos
+  ---
+  duration_ms: 1435.6652
+  type: 'test'
+  ...
+# Subtest: cliente: pagamento PIX fecha valores com serviço e desconto, registra fiscal/razão uma vez
+ok 117 - cliente: pagamento PIX fecha valores com serviço e desconto, registra fiscal/razão uma vez
+  ---
+  duration_ms: 1468.1944
+  type: 'test'
+  ...
+# Subtest: cliente: mudança na conta invalida confirmação e sacola pendente bloqueia cobrança
+ok 118 - cliente: mudança na conta invalida confirmação e sacola pendente bloqueia cobrança
+  ---
+  duration_ms: 1250.2369
+  type: 'test'
+  ...
+# Subtest: cliente: falha contábil no pagamento desfaz venda, banco e NFC-e
+ok 119 - cliente: falha contábil no pagamento desfaz venda, banco e NFC-e
+  ---
+  duration_ms: 1114.4666
+  type: 'test'
+  ...
+# Subtest: cliente: não troca mesa com rascunho ou comanda ativa e não expõe comanda transferida
+ok 120 - cliente: não troca mesa com rascunho ou comanda ativa e não expõe comanda transferida
+  ---
+  duration_ms: 1208.9586
+  type: 'test'
+  ...
+# Subtest: cliente: nomes e notas hostis ficam texto; botões e navegação têm nomes e seleção acessíveis
+ok 121 - cliente: nomes e notas hostis ficam texto; botões e navegação têm nomes e seleção acessíveis
+  ---
+  duration_ms: 1047.6845
+  type: 'test'
+  ...
+# Subtest: cliente: edição de observação e quantidades mantém foco no controle da sacola
+ok 122 - cliente: edição de observação e quantidades mantém foco no controle da sacola
+  ---
+  duration_ms: 1019.8856
+  type: 'test'
+  ...
+# Subtest: cliente: divisão de referência mantém resultado e foco visíveis
+ok 123 - cliente: divisão de referência mantém resultado e foco visíveis
+  ---
+  duration_ms: 851.7749
+  type: 'test'
+  ...
+# Subtest: cliente: consumo de ficha usa a mesma rotina do PDV uma vez e é desfeito se falhar
+ok 124 - cliente: consumo de ficha usa a mesma rotina do PDV uma vez e é desfeito se falhar
+  ---
+  duration_ms: 1109
+  type: 'test'
+  ...
+# Subtest: cliente: cancelar o modal PIX revoga a confirmação e reset não reaproveita cobrança
+ok 125 - cliente: cancelar o modal PIX revoga a confirmação e reset não reaproveita cobrança
+  ---
+  duration_ms: 913.9635
+  type: 'test'
+  ...
+# Subtest: cliente: fechamento pelo caixa oferece comprovante e novo atendimento sem perder rascunho
+ok 126 - cliente: fechamento pelo caixa oferece comprovante e novo atendimento sem perder rascunho
+  ---
+  duration_ms: 771.7628
+  type: 'test'
+  ...
+# Subtest: cliente: comprovante atual prevalece sobre recibo de uma visita anterior
+ok 127 - cliente: comprovante atual prevalece sobre recibo de uma visita anterior
+  ---
+  duration_ms: 929.2236
+  type: 'test'
+  ...
+# Subtest: cliente: falha no detalhe do item aparece no diálogo sem apagar a observação
+ok 128 - cliente: falha no detalhe do item aparece no diálogo sem apagar a observação
+  ---
+  duration_ms: 445.2137
+  type: 'test'
+  ...
+# Subtest: cliente: extração da baixa compartilhada preserva o envio original do PDV
+ok 129 - cliente: extração da baixa compartilhada preserva o envio original do PDV
+  ---
+  duration_ms: 540.9467
+  type: 'test'
+  ...
+# Subtest: KDS: identifica mesa, comanda, lote, quantidade, praça e observação
+ok 130 - KDS: identifica mesa, comanda, lote, quantidade, praça e observação
+  ---
+  duration_ms: 1551.1962
+  type: 'test'
+  ...
+# Subtest: KDS: transição para pronto registra pronto, sem afirmar entrega
+ok 131 - KDS: transição para pronto registra pronto, sem afirmar entrega
+  ---
+  duration_ms: 1684.7677
+  type: 'test'
+  ...
+# Subtest: KDS: mesma ação repetida não avança duas etapas e não duplica amostra
+ok 132 - KDS: mesma ação repetida não avança duas etapas e não duplica amostra
+  ---
+  duration_ms: 1473.9749
+  type: 'test'
+  ...
+# Subtest: KDS: entrega exige confirmação, preserva histórico e pode ser corrigida com motivo
+ok 133 - KDS: entrega exige confirmação, preserva histórico e pode ser corrigida com motivo
+  ---
+  duration_ms: 1450.5122
+  type: 'test'
+  ...
+# Subtest: KDS: confirmar entrega após transferência não retira o ticket alterado
+ok 134 - KDS: confirmar entrega após transferência não retira o ticket alterado
+  ---
+  duration_ms: 982.5281
+  type: 'test'
+  ...
+# Subtest: KDS: filtros por praça e busca não misturam comandas e recuperam vazio
+ok 135 - KDS: filtros por praça e busca não misturam comandas e recuperam vazio
+  ---
+  duration_ms: 1322.7129
+  type: 'test'
+  ...
+# Subtest: KDS: SLA por praça é configurado pelo gerente e aplicado à urgência
+ok 136 - KDS: SLA por praça é configurado pelo gerente e aplicado à urgência
+  ---
+  duration_ms: 1484.8939
+  type: 'test'
+  ...
+# Subtest: KDS: TV não expõe descrição, observação, comanda ou valores e distingue lotes parciais
+ok 137 - KDS: TV não expõe descrição, observação, comanda ou valores e distingue lotes parciais
+  ---
+  duration_ms: 826.8038
+  type: 'test'
+  ...
+# Subtest: KDS: cliente recebe etapas por lote e só recebe entregue após confirmação
+ok 138 - KDS: cliente recebe etapas por lote e só recebe entregue após confirmação
+  ---
+  duration_ms: 1764.9453
+  type: 'test'
+  ...
+# Subtest: KDS: PDV envia lotes explícitos sem alterar estoque na evolução de produção
+ok 139 - KDS: PDV envia lotes explícitos sem alterar estoque na evolução de produção
+  ---
+  duration_ms: 1686.0911
+  type: 'test'
+  ...
+# Subtest: KDS: sem amostra e sem vendas não produz NaN, Infinity ou exceção
+ok 140 - KDS: sem amostra e sem vendas não produz NaN, Infinity ou exceção
+  ---
+  duration_ms: 816.4437
+  type: 'test'
+  ...
+# Subtest: KDS: resultado negativo não é exibido como ganho
+ok 141 - KDS: resultado negativo não é exibido como ganho
+  ---
+  duration_ms: 970.6575
+  type: 'test'
+  ...
+# Subtest: KDS: corrigir entrega depois de transferência usa a mesa atual da comanda
+ok 142 - KDS: corrigir entrega depois de transferência usa a mesa atual da comanda
+  ---
+  duration_ms: 1461.3841
+  type: 'test'
+  ...
+# Subtest: KDS: ticket legado sem comanda não inventa comanda zero
+ok 143 - KDS: ticket legado sem comanda não inventa comanda zero
+  ---
+  duration_ms: 872.1773
+  type: 'test'
+  ...
+# Subtest: KDS: novos envios não reutilizam IDs já presentes no histórico importado
+ok 144 - KDS: novos envios não reutilizam IDs já presentes no histórico importado
+  ---
+  duration_ms: 1182.6895
+  type: 'test'
+  ...
+# Subtest: KDS: perfil Cozinha prepara mas não confirma entrega nem configura prazos
+ok 145 - KDS: perfil Cozinha prepara mas não confirma entrega nem configura prazos
+  ---
+  duration_ms: 996.4657
+  type: 'test'
+  ...
+# Subtest: KDS: fechar confirmação revoga entrega e reset/carga revogam ações antigas
+ok 146 - KDS: fechar confirmação revoga entrega e reset/carga revogam ações antigas
+  ---
+  duration_ms: 758.403
+  type: 'test'
+  ...
+# Subtest: KDS: lote com dois itens não fica pronto por concluir apenas um
+ok 147 - KDS: lote com dois itens não fica pronto por concluir apenas um
+  ---
+  duration_ms: 931.4554
+  type: 'test'
+  ...
+# Subtest: KDS: cancelamento da comanda bloqueia restaurar entrega e preserva o motivo
+ok 148 - KDS: cancelamento da comanda bloqueia restaurar entrega e preserva o motivo
+  ---
+  duration_ms: 793.7484
+  type: 'test'
+  ...
+# Subtest: KDS: urgência ordena pelo prazo da praça e mantém o mais antigo em cada prioridade
+ok 149 - KDS: urgência ordena pelo prazo da praça e mantém o mais antigo em cada prioridade
+  ---
+  duration_ms: 479.391
+  type: 'test'
+  ...
+# Subtest: KDS: tempo desconhecido é explícito, notas são snapshots e conteúdo hostil fica texto
+ok 150 - KDS: tempo desconhecido é explícito, notas são snapshots e conteúdo hostil fica texto
+  ---
+  duration_ms: 460.6895
+  type: 'test'
+  ...
+# Subtest: KDS: falha de auditoria reverte transição, tempos e amostra sem consumo de estoque
+ok 151 - KDS: falha de auditoria reverte transição, tempos e amostra sem consumo de estoque
+  ---
+  duration_ms: 469.4575
+  type: 'test'
+  ...
+# Subtest: KDS: entregar, corrigir e entregar novamente não duplica preparo e mantém a trilha
+ok 152 - KDS: entregar, corrigir e entregar novamente não duplica preparo e mantém a trilha
+  ---
+  duration_ms: 1057.5165
+  type: 'test'
+  ...
+# Subtest: KDS: reset limpa histórico adicional e carga antiga não herda entregas do cenário anterior
+ok 153 - KDS: reset limpa histórico adicional e carga antiga não herda entregas do cenário anterior
+  ---
+  duration_ms: 752.526
+  type: 'test'
+  ...
+# Subtest: KDS: indicador não trata tempo desconhecido como zero ou cem por cento
+ok 154 - KDS: indicador não trata tempo desconhecido como zero ou cem por cento
+  ---
+  duration_ms: 572.8354
+  type: 'test'
+  ...
+# Subtest: KDS: perfil Painel TV não recebe acesso de navegação à cozinha na tela pública
+ok 155 - KDS: perfil Painel TV não recebe acesso de navegação à cozinha na tela pública
+  ---
+  duration_ms: 405.5794
+  type: 'test'
+  ...
+# Subtest: KDS: TV pública oculta também operador e gaveta do shell, com saída explícita
+ok 156 - KDS: TV pública oculta também operador e gaveta do shell, com saída explícita
+  ---
+  duration_ms: 413.8813
+  type: 'test'
+  ...
+# Subtest: KDS: reset fecha diálogo e libera o fundo inerte
+ok 157 - KDS: reset fecha diálogo e libera o fundo inerte
+  ---
+  duration_ms: 466.1767
+  type: 'test'
+  ...
+# Subtest: KDS: timestamp futuro não é exibido como espera zero ou prazo normal
+ok 158 - KDS: timestamp futuro não é exibido como espera zero ou prazo normal
+  ---
+  duration_ms: 352.7192
+  type: 'test'
+  ...
+# Subtest: KDS: relatório de desempenho usa o prazo capturado por conclusão e exclui desconhecidos
+ok 159 - KDS: relatório de desempenho usa o prazo capturado por conclusão e exclui desconhecidos
+  ---
+  duration_ms: 446.156
+  type: 'test'
+  ...
+# Subtest: KDS: sem início conhecido não apresenta todo o tempo como espera concluída
+ok 160 - KDS: sem início conhecido não apresenta todo o tempo como espera concluída
+  ---
+  duration_ms: 331.7214
+  type: 'test'
+  ...
+# Subtest: KDS: atualização automática preserva a posição horizontal da fila no celular
+ok 161 - KDS: atualização automática preserva a posição horizontal da fila no celular
+  ---
+  duration_ms: 344.2888
+  type: 'test'
+  ...
+# Subtest: KDS: tempos em ordem impossível não viram duração zero nas medições
+ok 162 - KDS: tempos em ordem impossível não viram duração zero nas medições
+  ---
+  duration_ms: 430.6034
+  type: 'test'
+  ...
+# Subtest: KDS: histórico inválido importado é recusado antes de alterar o cenário
+ok 163 - KDS: histórico inválido importado é recusado antes de alterar o cenário
+  ---
+  duration_ms: 371.9175
+  type: 'test'
+  ...
+# Subtest: KDS: avanço do ticket preserva a coluna selecionada e sua posição horizontal
+ok 164 - KDS: avanço do ticket preserva a coluna selecionada e sua posição horizontal
+  ---
+  duration_ms: 452.0969
+  type: 'test'
+  ...
+# Subtest: KDS: opções compactas preservam filtros e anunciam seleção mesmo recolhidas
+ok 165 - KDS: opções compactas preservam filtros e anunciam seleção mesmo recolhidas
+  ---
+  duration_ms: 460.464
+  type: 'test'
+  ...
+# Subtest: KDS: entrega devolve o foco a Opções quando o histórico está recolhido
+ok 166 - KDS: entrega devolve o foco a Opções quando o histórico está recolhido
+  ---
+  duration_ms: 428.8484
+  type: 'test'
+  ...
+# Subtest: simulação analítica separa taxas, contribuição e preço para margem alvo
+ok 167 - simulação analítica separa taxas, contribuição e preço para margem alvo
+  ---
+  duration_ms: 1562.8147
+  type: 'test'
+  ...
+# Subtest: zero, preço abaixo do custo, taxas inviáveis e limites são explícitos
+ok 168 - zero, preço abaixo do custo, taxas inviáveis e limites são explícitos
+  ---
+  duration_ms: 978.7391
+  type: 'test'
+  ...
+# Subtest: simular não altera produtos, vendas ou histórico e cenário não entra em S
+ok 169 - simular não altera produtos, vendas ou histórico e cenário não entra em S
+  ---
+  duration_ms: 1261.2437
+  type: 'test'
+  ...
+# Subtest: aplicar exige Gerente e confirmação explícita, preserva vendas passadas
+ok 170 - aplicar exige Gerente e confirmação explícita, preserva vendas passadas
+  ---
+  duration_ms: 991.224
+  type: 'test'
+  ...
+# Subtest: preço promocional mantém preço base e reset/carregar limpam estado volátil
+ok 171 - preço promocional mantém preço base e reset/carregar limpam estado volátil
+  ---
+  duration_ms: 1267.9186
+  type: 'test'
+  ...
+# Subtest: serviço não recebe taxa do Anexo I nem contribuição final indevida
+ok 172 - serviço não recebe taxa do Anexo I nem contribuição final indevida
+  ---
+  duration_ms: 842.4767
+  type: 'test'
+  ...
+# Subtest: volume por variação e matriz sem vendas não geram NaN
+ok 173 - volume por variação e matriz sem vendas não geram NaN
+  ---
+  duration_ms: 998.8515
+  type: 'test'
+  ...
+# Money: arredondamento simétrico, soma, limites, inválidos e 2003 rateios conservando centavos: OK
+# Subtest: tests\\money.test.cjs
+ok 16 - tests\\money.test.cjs
+  ---
+  duration_ms: 496.1473
+  type: 'test'
+  ...
+# Subtest: mercadoria, couvert e gorjeta: desconto e pagamentos separados no XML
+ok 175 - mercadoria, couvert e gorjeta: desconto e pagamentos separados no XML
+  ---
+  duration_ms: 1424.6657
+  type: 'test'
+  ...
+# Subtest: documento preserva preço, quantidade, desconto e nome históricos
+ok 176 - documento preserva preço, quantidade, desconto e nome históricos
+  ---
+  duration_ms: 942.7678
+  type: 'test'
+  ...
+# Subtest: serviço puro e seed sem venda não geram XML/chave/autorização
+ok 177 - serviço puro e seed sem venda não geram XML/chave/autorização
+  ---
+  duration_ms: 920.9883
+  type: 'test'
+  ...
+# Subtest: checks locais bloqueiam parametrização, CNPJ, UF e pagamentos inválidos
+ok 178 - checks locais bloqueiam parametrização, CNPJ, UF e pagamentos inválidos
+  ---
+  duration_ms: 6329.8721
+  type: 'test'
+  ...
+# Subtest: offline válido tem XML ilustrativo e reenvio online não duplica
+ok 179 - offline válido tem XML ilustrativo e reenvio online não duplica
+  ---
+  duration_ms: 817.2078
+  type: 'test'
+  ...
+# Subtest: pagamento do PDV gera NFC-e ilustrativa vinculada uma única vez
+ok 180 - pagamento do PDV gera NFC-e ilustrativa vinculada uma única vez
+  ---
+  duration_ms: 1584.2594
+  type: 'test'
+  ...
+# Subtest: XML N1 usa o grupo ICMS correto para CSOSN 102, 103 e 500
+ok 181 - XML N1 usa o grupo ICMS correto para CSOSN 102, 103 e 500
+  ---
+  duration_ms: 732.9117
+  type: 'test'
+  ...
+# Subtest: split conserva formas/componentes em valores pequenos e pagamentos mistos
+ok 182 - split conserva formas/componentes em valores pequenos e pagamentos mistos
+  ---
+  duration_ms: 994.5874
+  type: 'test'
+  ...
+# Subtest: NF-e exemplo passa por chave, emitente, itens e duplicatas e importa uma vez
+ok 183 - NF-e exemplo passa por chave, emitente, itens e duplicatas e importa uma vez
+  ---
+  duration_ms: 2131.678
+  type: 'test'
+  ...
+# Subtest: chave adulterada ou discordante bloqueia antes de alterar cenário
+ok 184 - chave adulterada ou discordante bloqueia antes de alterar cenário
+  ---
+  duration_ms: 3404.0735
+  type: 'test'
+  ...
+# Subtest: soma das duplicatas precisa fechar com valor da nota
+ok 185 - soma das duplicatas precisa fechar com valor da nota
+  ---
+  duration_ms: 793.3004
+  type: 'test'
+  ...
+# Subtest: duplicatas precisam de valor positivo e vencimento real quando informadas
+ok 186 - duplicatas precisam de valor positivo e vencimento real quando informadas
+  ---
+  duration_ms: 813.1392
+  type: 'test'
+  ...
+# Subtest: importação bloqueia divergência entre quantidade, custo unitário, itens e total da NF-e
+ok 187 - importação bloqueia divergência entre quantidade, custo unitário, itens e total da NF-e
+  ---
+  duration_ms: 897.3128
+  type: 'test'
+  ...
+# Subtest: parser conserva CST 60 e identifica ST recebido sem tratar como CSOSN
+ok 188 - parser conserva CST 60 e identifica ST recebido sem tratar como CSOSN
+  ---
+  duration_ms: 777.6958
+  type: 'test'
+  ...
+# Subtest: sugestão fiscal muda NCM/CEST com ação explícita e preserva CFOP/CSOSN de saída
+ok 189 - sugestão fiscal muda NCM/CEST com ação explícita e preserva CFOP/CSOSN de saída
+  ---
+  duration_ms: 1097.3167
+  type: 'test'
+  ...
+# Subtest: coincidência de NCM não associa compra a outro produto com nome diferente
+ok 190 - coincidência de NCM não associa compra a outro produto com nome diferente
+  ---
+  duration_ms: 1150.6071
+  type: 'test'
+  ...
+# Subtest: dois produtos com nome equivalente exigem associação manual
+ok 191 - dois produtos com nome equivalente exigem associação manual
+  ---
+  duration_ms: 1014.5442
+  type: 'test'
+  ...
+# Subtest: nItem externo nunca entra no ID do handler nem executa JavaScript ao clicar
+ok 192 - nItem externo nunca entra no ID do handler nem executa JavaScript ao clicar
+  ---
+  duration_ms: 1332.1916
+  type: 'test'
+  ...
+# Subtest: Saúde fiscal mostra evidência importada e a aplicação explícita a retira da fila
+ok 193 - Saúde fiscal mostra evidência importada e a aplicação explícita a retira da fila
+  ---
+  duration_ms: 938.3829
+  type: 'test'
+  ...
+# Subtest: linhas diferentes têm sugestões distintas e conflito impede aplicação automática
+ok 194 - linhas diferentes têm sugestões distintas e conflito impede aplicação automática
+  ---
+  duration_ms: 618.176
+  type: 'test'
+  ...
+# Subtest: Painel do Dono separa realizado, histórico e projeção
+ok 195 - Painel do Dono separa realizado, histórico e projeção
+  ---
+  duration_ms: 1769.3947
+  type: 'test'
+  ...
+# Subtest: Radar prioriza alertas e aponta para os detalhes
+ok 196 - Radar prioriza alertas e aponta para os detalhes
+  ---
+  duration_ms: 1619.7711
+  type: 'test'
+  ...
+# Subtest: fechamento do dono exige gerente, pendências resolvidas e é idempotente
+ok 197 - fechamento do dono exige gerente, pendências resolvidas e é idempotente
+  ---
+  duration_ms: 1260.0111
+  type: 'test'
+  ...
+# Subtest: painel seleciona data operacional e conserva venda legada sem inventar data
+ok 198 - painel seleciona data operacional e conserva venda legada sem inventar data
+  ---
+  duration_ms: 912.8545
+  type: 'test'
+  ...
+# Subtest: fiado vendido entra na receita e fica separado dos recebimentos do dia
+ok 199 - fiado vendido entra na receita e fica separado dos recebimentos do dia
+  ---
+  duration_ms: 845.3797
+  type: 'test'
+  ...
+# Subtest: fechamento bloqueia caixa ativo e comanda aberta mesmo com evidências anteriores conferidas
+ok 200 - fechamento bloqueia caixa ativo e comanda aberta mesmo com evidências anteriores conferidas
+  ---
+  duration_ms: 839.9867
+  type: 'test'
+  ...
+# Subtest: falha da auditoria não deixa fechamento gravado nem remove histórico anterior
+ok 201 - falha da auditoria não deixa fechamento gravado nem remove histórico anterior
+  ---
+  duration_ms: 700.6714
+  type: 'test'
+  ...
+# Subtest: reset e carga antiga removem fechamentos do cenário anterior
+ok 202 - reset e carga antiga removem fechamentos do cenário anterior
+  ---
+  duration_ms: 1205.8678
+  type: 'test'
+  ...
+# Subtest: DRE declara a mesma origem sintética que usa no cálculo
+ok 203 - DRE declara a mesma origem sintética que usa no cálculo
+  ---
+  duration_ms: 858.6815
+  type: 'test'
+  ...
+# Subtest: abrir alerta oferece retorno ao painel preservando a data escolhida
+ok 204 - abrir alerta oferece retorno ao painel preservando a data escolhida
+  ---
+  duration_ms: 1221.4165
+  type: 'test'
+  ...
+# Subtest: alerta do Radar também mantém o caminho de volta à fila
+ok 205 - alerta do Radar também mantém o caminho de volta à fila
+  ---
+  duration_ms: 1023.4569
+  type: 'test'
+  ...
+# Subtest: destino de alerta abre no início e retorno restaura a posição da origem
+ok 206 - destino de alerta abre no início e retorno restaura a posição da origem
+  ---
+  duration_ms: 922.5134
+  type: 'test'
+  ...
+# Subtest: Indicadores mostra somente medições do período e mantém desconhecidos fora do cálculo
+ok 207 - Indicadores mostra somente medições do período e mantém desconhecidos fora do cálculo
+  ---
+  duration_ms: 668.854
+  type: 'test'
+  ...
+# Subtest: importação de fechamento malformado é rejeitada sem alterar cenário
+ok 208 - importação de fechamento malformado é rejeitada sem alterar cenário
+  ---
+  duration_ms: 817.108
+  type: 'test'
+  ...
+# Subtest: PDV: mesa livre → abertura → busca → lançamento → envio → caixa e fiscal
+ok 209 - PDV: mesa livre → abertura → busca → lançamento → envio → caixa e fiscal
+  ---
+  duration_ms: 2728.9942
+  type: 'test'
+  ...
+# Subtest: PDV: menos remove só pendentes e normaliza desconto
+ok 210 - PDV: menos remove só pendentes e normaliza desconto
+  ---
+  duration_ms: 1534.2102
+  type: 'test'
+  ...
+# Subtest: PDV: envios usam somente o delta, conservam notas e consomem ficha uma vez
+ok 211 - PDV: envios usam somente o delta, conservam notas e consomem ficha uma vez
+  ---
+  duration_ms: 1391.4401
+  type: 'test'
+  ...
+# Subtest: PDV: falha na baixa restaura estoque de insumos, tickets e pendências
+ok 212 - PDV: falha na baixa restaura estoque de insumos, tickets e pendências
+  ---
+  duration_ms: 983.7395
+  type: 'test'
+  ...
+# Subtest: PDV: serviço é registrado sem KDS, reserva ou consumo de ingrediente
+ok 213 - PDV: serviço é registrado sem KDS, reserva ou consumo de ingrediente
+  ---
+  duration_ms: 1665.081
+  type: 'test'
+  ...
+# Subtest: PDV: estoque controlado bloqueia quantidade indisponível sem mutação
+ok 214 - PDV: estoque controlado bloqueia quantidade indisponível sem mutação
+  ---
+  duration_ms: 873.8846
+  type: 'test'
+  ...
+# Subtest: PDV: sem comanda catálogo fica desabilitado e nova comanda vazia é reutilizada
+ok 215 - PDV: sem comanda catálogo fica desabilitado e nova comanda vazia é reutilizada
+  ---
+  duration_ms: 1006.0621
+  type: 'test'
+  ...
+# Subtest: PDV: mesa lembra a comanda escolhida e chamado requer reconhecimento explícito
+ok 216 - PDV: mesa lembra a comanda escolhida e chamado requer reconhecimento explícito
+  ---
+  duration_ms: 1094.1641
+  type: 'test'
+  ...
+# Subtest: PDV: transferência muda somente a comanda e os seus tickets
+ok 217 - PDV: transferência muda somente a comanda e os seus tickets
+  ---
+  duration_ms: 1012.2361
+  type: 'test'
+  ...
+# Subtest: PDV: cancelamento de enviado exige gerente, motivo e não restitui consumo
+ok 218 - PDV: cancelamento de enviado exige gerente, motivo e não restitui consumo
+  ---
+  duration_ms: 1037.6384
+  type: 'test'
+  ...
+# Subtest: PDV: cancelamento só de pendentes devolve reserva e não produz venda
+ok 219 - PDV: cancelamento só de pendentes devolve reserva e não produz venda
+  ---
+  duration_ms: 852.8061
+  type: 'test'
+  ...
+# Subtest: PDV: pagamento bloqueia pendentes, perfil e caixa fechado no handler
+ok 220 - PDV: pagamento bloqueia pendentes, perfil e caixa fechado no handler
+  ---
+  duration_ms: 789.6395
+  type: 'test'
+  ...
+# Subtest: PDV: pagamento misto dá troco somente no dinheiro e fecha uma vez
+ok 221 - PDV: pagamento misto dá troco somente no dinheiro e fecha uma vez
+  ---
+  duration_ms: 1019.5315
+  type: 'test'
+  ...
+# Subtest: PDV: excesso eletrônico e fiado sem cliente/limite são recusados
+ok 222 - PDV: excesso eletrônico e fiado sem cliente/limite são recusados
+  ---
+  duration_ms: 664.2539
+  type: 'test'
+  ...
+# Subtest: PDV: fiado permitido gera título, razão e venda sem duplicação
+ok 223 - PDV: fiado permitido gera título, razão e venda sem duplicação
+  ---
+  duration_ms: 784.0802
+  type: 'test'
+  ...
+# Subtest: PDV: offline mantém dinheiro e bloqueia eletrônico mesmo por chamada direta
+ok 224 - PDV: offline mantém dinheiro e bloqueia eletrônico mesmo por chamada direta
+  ---
+  duration_ms: 825.3935
+  type: 'test'
+  ...
+# Subtest: PDV: cobrança fica vinculada a ID, preço, quantidade, serviço e turno
+ok 225 - PDV: cobrança fica vinculada a ID, preço, quantidade, serviço e turno
+  ---
+  duration_ms: 828.3828
+  type: 'test'
+  ...
+# Subtest: PDV: fechar modal e reiniciar cenário revogam autorização de recebimento
+ok 226 - PDV: fechar modal e reiniciar cenário revogam autorização de recebimento
+  ---
+  duration_ms: 915.0232
+  type: 'test'
+  ...
+# Subtest: PDV: falha contábil desfaz efeitos e restaura diálogo sem comprovante de sucesso
+ok 227 - PDV: falha contábil desfaz efeitos e restaura diálogo sem comprovante de sucesso
+  ---
+  duration_ms: 697.8478
+  type: 'test'
+  ...
+# Subtest: PDV: consulta sem acento/código/EAN e estado vazio seguro
+ok 228 - PDV: consulta sem acento/código/EAN e estado vazio seguro
+  ---
+  duration_ms: 487.5062
+  type: 'test'
+  ...
+# Subtest: PDV: Enter em busca exata lança, resultado ambíguo não lança
+ok 229 - PDV: Enter em busca exata lança, resultado ambíguo não lança
+  ---
+  duration_ms: 393.8191
+  type: 'test'
+  ...
+# Subtest: PDV: teclado funciona após busca e foco sobrevive ao lançamento/quantidade
+ok 230 - PDV: teclado funciona após busca e foco sobrevive ao lançamento/quantidade
+  ---
+  duration_ms: 363.6121
+  type: 'test'
+  ...
+# Subtest: PDV: F2/F4/F8 ficam suspensos no diálogo e em campos de edição
+ok 231 - PDV: F2/F4/F8 ficam suspensos no diálogo e em campos de edição
+  ---
+  duration_ms: 393.6755
+  type: 'test'
+  ...
+# Subtest: PDV: cupom e observação tratam conteúdo hostil como texto
+ok 232 - PDV: cupom e observação tratam conteúdo hostil como texto
+  ---
+  duration_ms: 618.6467
+  type: 'test'
+  ...
+# Subtest: PDV: App do Cliente não paga pendências do PDV e mostra cancelamento real
+ok 233 - PDV: App do Cliente não paga pendências do PDV e mostra cancelamento real
+  ---
+  duration_ms: 691.6648
+  type: 'test'
+  ...
+# Subtest: A15 consulta movimentos sem mutar cenário e divulga dados sem turno
+ok 234 - A15 consulta movimentos sem mutar cenário e divulga dados sem turno
+  ---
+  duration_ms: 2166.8669
+  type: 'test'
+  ...
+# Subtest: posição e competência passada não simulam histórico inexistente
+ok 235 - posição e competência passada não simulam histórico inexistente
+  ---
+  duration_ms: 951.6319
+  type: 'test'
+  ...
+# Subtest: virada civil de São Paulo e intervalo inclusivo são determinísticos
+ok 236 - virada civil de São Paulo e intervalo inclusivo são determinísticos
+  ---
+  duration_ms: 666.1499
+  type: 'test'
+  ...
+# Subtest: D7: layout responsivo, alvos de toque e foco de teclado entram no HTML final
+ok 237 - D7: layout responsivo, alvos de toque e foco de teclado entram no HTML final
+  ---
+  duration_ms: 1572.9366
+  type: 'test'
+  ...
+# Subtest: atalhos F2/F4/F8 não disparam quando o operador está digitando
+ok 238 - atalhos F2/F4/F8 não disparam quando o operador está digitando
+  ---
+  duration_ms: 937.8843
+  type: 'test'
+  ...
+# Subtest: checkout rejeita meios negativos sem alterar caixa, comanda ou venda
+ok 239 - checkout rejeita meios negativos sem alterar caixa, comanda ou venda
+  ---
+  duration_ms: 1899.0236
+  type: 'test'
+  ...
+# Subtest: recebimento de fiado eletrônico offline não baixa título nem lança banco
+ok 240 - recebimento de fiado eletrônico offline não baixa título nem lança banco
+  ---
+  duration_ms: 1029.8809
+  type: 'test'
+  ...
+# Subtest: Couvert Artístico fica fora do Anexo I e vai para receita de serviço
+ok 241 - Couvert Artístico fica fora do Anexo I e vai para receita de serviço
+  ---
+  duration_ms: 768.2816
+  type: 'test'
+  ...
+# Subtest: cadastro de produto com marcação HTML permanece texto no PDV
+ok 242 - cadastro de produto com marcação HTML permanece texto no PDV
+  ---
+  duration_ms: 844.8356
+  type: 'test'
+  ...
+# Subtest: cenário JSON com marcação HTML é recusado antes de substituir o estado
+ok 243 - cenário JSON com marcação HTML é recusado antes de substituir o estado
+  ---
+  duration_ms: 1121.0432
+  type: 'test'
+  ...
+# Subtest: nome hostil vindo de XML continua texto após importar e abrir estoque
+ok 244 - nome hostil vindo de XML continua texto após importar e abrir estoque
+  ---
+  duration_ms: 1200.3172
+  type: 'test'
+  ...
+# Subtest: nota livre de passagem permanece texto ao abrir caixa e relatório
+ok 245 - nota livre de passagem permanece texto ao abrir caixa e relatório
+  ---
+  duration_ms: 831.9614
+  type: 'test'
+  ...
+# Subtest: navegação e cards de produto são acionáveis por teclado
+ok 246 - navegação e cards de produto são acionáveis por teclado
+  ---
+  duration_ms: 751.3308
+  type: 'test'
+  ...
+# Subtest: conferência vazia apresenta percentual válido
+ok 247 - conferência vazia apresenta percentual válido
+  ---
+  duration_ms: 600.1706
+  type: 'test'
+  ...
+# Subtest: modal recebe semântica de diálogo, foco e restaura o foco ao fechar
+ok 248 - modal recebe semântica de diálogo, foco e restaura o foco ao fechar
+  ---
+  duration_ms: 639.0532
+  type: 'test'
+  ...
+# Subtest: foco atravessa modal de fechamento seguido imediatamente por relatório
+ok 249 - foco atravessa modal de fechamento seguido imediatamente por relatório
+  ---
+  duration_ms: 801.2632
+  type: 'test'
+  ...
+# Subtest: roteiro tem troca de turno efetiva, pacote e duração de 7–10 minutos
+ok 250 - roteiro tem troca de turno efetiva, pacote e duração de 7–10 minutos
+  ---
+  duration_ms: 2129.6719
+  type: 'test'
+  ...
+# Subtest: 13 destinos do roteiro abrem em três passagens de navegação
+ok 251 - 13 destinos do roteiro abrem em três passagens de navegação
+  ---
+  duration_ms: 9520.3995
+  type: 'test'
+  ...
+# Subtest: todas as telas registradas renderizam sem exceção de JavaScript
+ok 252 - todas as telas registradas renderizam sem exceção de JavaScript
+  ---
+  duration_ms: 5545.0732
+  type: 'test'
+  ...
+# Subtest: Estoque: seleção de lote direciona a perda à OP escolhida em vez de FIFO silencioso
+ok 253 - Estoque: seleção de lote direciona a perda à OP escolhida em vez de FIFO silencioso
+  ---
+  duration_ms: 1601.2424
+  type: 'test'
+  ...
+# Subtest: Estoque: envio com produto repetido não aloca duas vezes o mesmo lote
+ok 254 - Estoque: envio com produto repetido não aloca duas vezes o mesmo lote
+  ---
+  duration_ms: 1041.5485
+  type: 'test'
+  ...
+# Subtest: Estoque: perda de lote pronto usa custo congelado mesmo se insumo estiver inativo
+ok 255 - Estoque: perda de lote pronto usa custo congelado mesmo se insumo estiver inativo
+  ---
+  duration_ms: 832.5547
+  type: 'test'
+  ...
+# Subtest: Estoque: perda em KG preserva milésimos sem arredondar quantidade como dinheiro
+ok 256 - Estoque: perda em KG preserva milésimos sem arredondar quantidade como dinheiro
+  ---
+  duration_ms: 708.4562
+  type: 'test'
+  ...
+# Subtest: Estoque: rendimento abaixo do previsto gera evidência sem reduzir novamente o lote real
+ok 257 - Estoque: rendimento abaixo do previsto gera evidência sem reduzir novamente o lote real
+  ---
+  duration_ms: 744.5106
+  type: 'test'
+  ...
+# Subtest: Estoque: ficha com histórico não pode ser religada a outro produto
+ok 258 - Estoque: ficha com histórico não pode ser religada a outro produto
+  ---
+  duration_ms: 629.9989
+  type: 'test'
+  ...
+# Subtest: Estoque: serviço não aceita ficha de consumo
+ok 259 - Estoque: serviço não aceita ficha de consumo
+  ---
+  duration_ms: 529.944
+  type: 'test'
+  ...
+# Subtest: Estoque: composição duplicada não pode consumir além do saldo disponível
+ok 260 - Estoque: composição duplicada não pode consumir além do saldo disponível
+  ---
+  duration_ms: 462.7904
+  type: 'test'
+  ...
+# Subtest: Estoque: carga legada não herda lotes nem compras do cenário anterior
+ok 261 - Estoque: carga legada não herda lotes nem compras do cenário anterior
+  ---
+  duration_ms: 932.3588
+  type: 'test'
+  ...
+# Subtest: Estoque: carga recusa lote com saldo maior que produção antes de alterar cenário
+ok 262 - Estoque: carga recusa lote com saldo maior que produção antes de alterar cenário
+  ---
+  duration_ms: 510.7047
+  type: 'test'
+  ...
+# Subtest: Estoque: perda revisa impacto antes de consumir o lote pronto e não pode repetir confirmação
+ok 263 - Estoque: perda revisa impacto antes de consumir o lote pronto e não pode repetir confirmação
+  ---
+  duration_ms: 649.8367
+  type: 'test'
+  ...
+# Subtest: Estoque: perda confirmada reverte estoque, lote e evidência quando auditoria falha
+ok 264 - Estoque: perda confirmada reverte estoque, lote e evidência quando auditoria falha
+  ---
+  duration_ms: 392.2033
+  type: 'test'
+  ...
+# Subtest: Estoque: perda bloqueia quantidade fracionária por unidade e registro sem permissão
+ok 265 - Estoque: perda bloqueia quantidade fracionária por unidade e registro sem permissão
+  ---
+  duration_ms: 530.5281
+  type: 'test'
+  ...
+# Subtest: Estoque: devolução registra evidência sem segunda baixa física
+ok 266 - Estoque: devolução registra evidência sem segunda baixa física
+  ---
+  duration_ms: 434.2256
+  type: 'test'
+  ...
+# Subtest: Estoque: formulário de perda obsoleto não pode baixar saldo novo
+ok 267 - Estoque: formulário de perda obsoleto não pode baixar saldo novo
+  ---
+  duration_ms: 383.8551
+  type: 'test'
+  ...
+# Subtest: Estoque: produção intermediária admite rendimento fracionário em KG e registra origem pela ficha
+ok 268 - Estoque: produção intermediária admite rendimento fracionário em KG e registra origem pela ficha
+  ---
+  duration_ms: 474.7601
+  type: 'test'
+  ...
+# Subtest: Estoque: contagem exige prévia do impacto antes de gravar a diferença
+ok 269 - Estoque: contagem exige prévia do impacto antes de gravar a diferença
+  ---
+  duration_ms: 449.5556
+  type: 'test'
+  ...
+# Subtest: Estoque: negativo ou fracionário para produto por unidade não ajusta estoque nem evidência
+ok 270 - Estoque: negativo ou fracionário para produto por unidade não ajusta estoque nem evidência
+  ---
+  duration_ms: 348.0735
+  type: 'test'
+  ...
+# Subtest: Estoque: mudança de saldo durante a conferência invalida a confirmação
+ok 271 - Estoque: mudança de saldo durante a conferência invalida a confirmação
+  ---
+  duration_ms: 383.1359
+  type: 'test'
+  ...
+# Subtest: Estoque: motivo ausente mostra erro dentro da revisão em primeiro plano
+ok 272 - Estoque: motivo ausente mostra erro dentro da revisão em primeiro plano
+  ---
+  duration_ms: 392.1035
+  type: 'test'
+  ...
+# Subtest: Estoque: após cancelar revisão erro de quantidade volta para a página visível
+ok 273 - Estoque: após cancelar revisão erro de quantidade volta para a página visível
+  ---
+  duration_ms: 334.3382
+  type: 'test'
+  ...
+# Subtest: Estoque: cancelar prévia não ajusta e falha na auditoria reverte a contagem
+ok 274 - Estoque: cancelar prévia não ajusta e falha na auditoria reverte a contagem
+  ---
+  duration_ms: 327.0602
+  type: 'test'
+  ...
+# Subtest: Estoque: OP concluída só consome ingredientes uma vez, inclusive ao vender o produto
+ok 275 - Estoque: OP concluída só consome ingredientes uma vez, inclusive ao vender o produto
+  ---
+  duration_ms: 487.0756
+  type: 'test'
+  ...
+# Subtest: Estoque: entrada de produção não vira consumo físico negativo no CMV
+ok 276 - Estoque: entrada de produção não vira consumo físico negativo no CMV
+  ---
+  duration_ms: 351.7903
+  type: 'test'
+  ...
+# Subtest: Estoque: ficha mostra disponível consistente após produzir e enviar
+ok 277 - Estoque: ficha mostra disponível consistente após produzir e enviar
+  ---
+  duration_ms: 488.335
+  type: 'test'
+  ...
+# Subtest: Estoque: falta confirmada na contagem reduz lotes prontos e alinha a ficha ao saldo
+ok 278 - Estoque: falta confirmada na contagem reduz lotes prontos e alinha a ficha ao saldo
+  ---
+  duration_ms: 414.2177
+  type: 'test'
+  ...
+# Subtest: Estoque: detalhe do couvert não apresenta serviço como revenda com estoque
+ok 279 - Estoque: detalhe do couvert não apresenta serviço como revenda com estoque
+  ---
+  duration_ms: 302.9391
+  type: 'test'
+  ...
+# Subtest: Estoque: prévia XML mostra destino e quantidade efetiva antes de confirmar
+ok 280 - Estoque: prévia XML mostra destino e quantidade efetiva antes de confirmar
+  ---
+  duration_ms: 321.0782
+  type: 'test'
+  ...
+# Subtest: Estoque: rendimento inválido de OP não consome insumos
+ok 281 - Estoque: rendimento inválido de OP não consome insumos
+  ---
+  duration_ms: 337.8326
+  type: 'test'
+  ...
+# Subtest: Estoque: insumo sem saldo impede envio e preserva a comanda e seus tickets
+ok 282 - Estoque: insumo sem saldo impede envio e preserva a comanda e seus tickets
+  ---
+  duration_ms: 386.3092
+  type: 'test'
+  ...
+# Subtest: Estoque: perda de insumo com ID coincidente não vira evidência de produto vendido
+ok 283 - Estoque: perda de insumo com ID coincidente não vira evidência de produto vendido
+  ---
+  duration_ms: 229.8486
+  type: 'test'
+  ...
+# Subtest: Estoque: XML com unidade incompatível exige conversão antes de importar
+ok 284 - Estoque: XML com unidade incompatível exige conversão antes de importar
+  ---
+  duration_ms: 230.6293
+  type: 'test'
+  ...
+# Subtest: Estoque: falha de auditoria na importação desfaz estoque, títulos e sugestões
+ok 285 - Estoque: falha de auditoria na importação desfaz estoque, títulos e sugestões
+  ---
+  duration_ms: 240.5769
+  type: 'test'
+  ...
+# Subtest: Estoque: compra de revenda abastece o produto vendido e mantém CMV físico estável
+ok 286 - Estoque: compra de revenda abastece o produto vendido e mantém CMV físico estável
+  ---
+  duration_ms: 313.3624
+  type: 'test'
+  ...
+# Subtest: Estoque: reiniciar cenário revoga prévias de compra e de produção
+ok 287 - Estoque: reiniciar cenário revoga prévias de compra e de produção
+  ---
+  duration_ms: 309.7243
+  type: 'test'
+  ...
+# Subtest: Estoque: ficha referenciada por OP ou perda não pode ser excluída
+ok 288 - Estoque: ficha referenciada por OP ou perda não pode ser excluída
+  ---
+  duration_ms: 237.4976
+  type: 'test'
+  ...
+# Subtest: Estoque: converter duas caixas em 40kg preserva custo unitário e total da compra
+ok 289 - Estoque: converter duas caixas em 40kg preserva custo unitário e total da compra
+  ---
+  duration_ms: 357.2719
+  type: 'test'
+  ...
+# Subtest: Estoque: compra até venda paga conserva origem, saldo e snapshot de preço/custo
+ok 290 - Estoque: compra até venda paga conserva origem, saldo e snapshot de preço/custo
+  ---
+  duration_ms: 593.2236
+  type: 'test'
+  ...
+1..290
+# tests 290
+# suites 0
+# pass 290
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43305.7414

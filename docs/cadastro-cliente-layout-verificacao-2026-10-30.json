@@ -1,0 +1,263 @@
+{
+  "at": "2026-10-30T14:56:52.400Z",
+  "passed": true,
+  "scope": "Disposição dos campos em Novo cliente/Editar cadastro, textarea e janela compacta.",
+  "checks": [
+    "build",
+    "check",
+    "test:customers-ui",
+    "test:feedback",
+    "test:desktop-ui",
+    "desktop:build",
+    "desktop:test:electron"
+  ],
+  "customers": {
+    "at": "2026-10-30T14:50:01.116Z",
+    "passed": true,
+    "explicitCustomerSelection": true,
+    "editingSeparateFromReceiving": true,
+    "receiptAlwaysDiscoverable": true,
+    "partialReceiptCents": 400,
+    "remainingDebtCents": 400,
+    "concurrentReceiptCents": 200,
+    "staleReceiptBlocked": true,
+    "closedShiftBlocked": true,
+    "mobileOverflow": false,
+    "proportionalFieldLayouts": [
+      {
+        "mode": "create",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "limit": {
+          "x": 377,
+          "y": 373.921875,
+          "width": 140,
+          "height": 44
+        },
+        "phone": {
+          "x": 531,
+          "y": 373.921875,
+          "width": 190,
+          "height": 44
+        },
+        "email": {
+          "x": 735,
+          "y": 373.921875,
+          "width": 312,
+          "height": 44
+        }
+      },
+      {
+        "mode": "create",
+        "viewport": {
+          "width": 600,
+          "height": 760
+        },
+        "limit": {
+          "x": 21,
+          "y": 261.859375,
+          "width": 211.1875,
+          "height": 44
+        },
+        "phone": {
+          "x": 246.1875,
+          "y": 261.859375,
+          "width": 316.8125,
+          "height": 44
+        },
+        "email": {
+          "x": 21,
+          "y": 346,
+          "width": 542,
+          "height": 44
+        }
+      },
+      {
+        "mode": "create",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "limit": {
+          "x": 21,
+          "y": 251.71875,
+          "width": 332,
+          "height": 44
+        },
+        "phone": {
+          "x": 21,
+          "y": 335.859375,
+          "width": 332,
+          "height": 44
+        },
+        "email": {
+          "x": 21,
+          "y": 420,
+          "width": 332,
+          "height": 44
+        }
+      },
+      {
+        "mode": "edit",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "limit": {
+          "x": 377,
+          "y": 382.046875,
+          "width": 140,
+          "height": 44
+        },
+        "phone": {
+          "x": 531,
+          "y": 382.046875,
+          "width": 190,
+          "height": 44
+        },
+        "email": {
+          "x": 735,
+          "y": 382.046875,
+          "width": 312,
+          "height": 44
+        }
+      },
+      {
+        "mode": "edit",
+        "viewport": {
+          "width": 600,
+          "height": 760
+        },
+        "limit": {
+          "x": 21,
+          "y": 269.984375,
+          "width": 211.1875,
+          "height": 44
+        },
+        "phone": {
+          "x": 246.1875,
+          "y": 269.984375,
+          "width": 316.8125,
+          "height": 44
+        },
+        "email": {
+          "x": 21,
+          "y": 354.125,
+          "width": 542,
+          "height": 44
+        }
+      },
+      {
+        "mode": "edit",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "limit": {
+          "x": 21,
+          "y": 259.84375,
+          "width": 332,
+          "height": 44
+        },
+        "phone": {
+          "x": 21,
+          "y": 343.984375,
+          "width": 332,
+          "height": 44
+        },
+        "email": {
+          "x": 21,
+          "y": 428.125,
+          "width": 332,
+          "height": 44
+        }
+      }
+    ],
+    "tabOrderPreserved": true,
+    "multilineNotesPersisted": true
+  },
+  "feedback": {
+    "at": "2026-10-30T14:52:01.731Z",
+    "passed": true,
+    "twoOrdersInSameTable": true,
+    "retainedFundPrefilled": true,
+    "draftBlocksPayment": true,
+    "modalChange": true,
+    "mixedPaymentCents": 4420,
+    "creditRemainingCents": 1000,
+    "partialCreditReceipt": true,
+    "paymentLostResponseRetry": true,
+    "customerEditSearch": true,
+    "seedViaUI": true,
+    "stations": [
+      "balcao",
+      "cozinha"
+    ],
+    "finalCashCountedCents": 18420,
+    "retainedCents": 15000
+  },
+  "workspace": {
+    "at": "2026-10-30T14:52:08.747Z",
+    "passed": true,
+    "checks": [
+      "moldura fixa",
+      "abas acessíveis",
+      "busca/seleção/campos preservados",
+      "modal e confirmação de descarte",
+      "foco restaurado",
+      "pagamento transacional",
+      "1440/900/390px"
+    ],
+    "productId": "582d49d9-99da-4b46-9887-b3641ec7f806"
+  },
+  "electron": {
+    "at": "2026-10-30T14:54:23.297Z",
+    "passed": true,
+    "isolation": {
+      "require": "undefined",
+      "node": "undefined",
+      "bridge": "undefined"
+    },
+    "sessionSurvivesRestart": true,
+    "draftSurvivesRestart": true,
+    "guestNameSurvivesRestart": true,
+    "noCustomerCreated": true,
+    "orderPersisted": true,
+    "orderSearch": true,
+    "kds": true,
+    "kdsKeyboard": true,
+    "customerFormZoom200": true,
+    "externalRequestsBlocked": true,
+    "unexpectedWindowsBlocked": true
+  },
+  "zoom": {
+    "passed": true,
+    "zoom": 2,
+    "originalViewport": {
+      "width": 1426,
+      "height": 754
+    },
+    "width": 713,
+    "height": 377,
+    "dialog": {
+      "left": 8,
+      "right": 705.2000122070312,
+      "top": 8,
+      "bottom": 368.8000183105469
+    },
+    "actions": {
+      "left": 20.80000114440918,
+      "right": 692.4000377655029,
+      "top": 299.20001220703125,
+      "bottom": 356.0000114440918
+    }
+  },
+  "uxReview": "cadastro-cliente-layout-revisao-2026-10-30.md",
+  "uxOpenFindings": 0,
+  "schemaChanged": false,
+  "apiChanged": false,
+  "userDatabaseUsedForTests": false,
+  "userApplicationRestarted": false
+}

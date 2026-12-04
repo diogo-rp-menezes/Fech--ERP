@@ -1,0 +1,19 @@
+# Carga financeira — execução parcial da etapa7
+
+O cenário passa a conferir os vínculos financeiros antes de substituir o estado. Uma inconsistência conhecida é recusada com mensagem; não se ajusta saldo, data ou contraparte silenciosamente para fazer os números fecharem.
+
+Títulos de fiado exigem identidade única, cliente existente, valores/status/datas válidos e saldo mais baixas igual ao original. A soma dos títulos em aberto corresponde à dívida do cliente. Venda a prazo identificada tem exatamente um título, com o mesmo cliente e valor. Verificar somente título→venda não bastava: a revisão independente demonstrou como apagar ou duplicar o título e adulterar o saldo do cliente junto. O vínculo inverso foi acrescentado.
+
+Recebimento rastreado conserva chave/payload, comprovante, parcelas dos títulos, movimento, lançamento e evento eletrônico quando aplicável. A carga confere os dois sentidos, valores, meio e data. Não reaplica a entrada na gaveta ou a baixa. Apagar comprovantes mantendo movimentos/razão/baixas não converte a operação em saldo legado novo.
+
+Liquidação rastreada conserva bruto, tarifa efetiva, líquido, diferença para a estimativa, origem do pagamento e lançamento. Cada origem/meio pode ter uma liquidação contabilizada. A revisão demonstrou dois eventos com duas partidas isoladamente balanceadas consumindo a mesma origem; agora esse payload é recusado. Partida adicional inválida não é descartada ao comparar com a operação.
+
+Pagamentos novos de fornecedor precisam conservar título pago, data, forma e contrapartida no razão. Taxas, despesas fixas, valores de contas a pagar e eventos de extrato têm guardas de formato/faixa. O estorno contábil isolado de operações vinculadas é bloqueado para não deixar baixa/liquidação/pagamento e razão contraditórios; a mensagem orienta conferir a origem. Isso não implementa restituição ou correção operacional completa desses recebimentos. Lançamento sem vínculo continua no fluxo contábil existente.
+
+Legado sem lista FI só deriva títulos de saldo inicial informado quando não conserva metadados de baixa rastreada. Não inventa vencimento ou venda individual. Venda a prazo já identificada exige seu título para conferência; não é possível reconstruir automaticamente se o saldo legado incluía aquela obrigação. Uma marcação antiga de “liquidado” sem lançamento pode permanecer para apuração, sem ser tratada como liquidação comprovada; a previsão explicita a exclusão. Esses caminhos não certificam registros antigos sem evidência.
+
+Evidência:12 casos iniciais,10 observados vermelhos e dois percursos já preservados;15/15 após reforço de partidas, duplicidade de liquidação e pagamento a fornecedor. FINM-01 recebeu teste adicional de cardinalidade nos dois sentidos. Há17 testes de carga e uma regressão de precisão da identidade do comprovante em Fiado; validações adicionais foram vistas falhar antes das correções. A revisão independente reexecutou três payloads de FINM-01/02: todos recusados, estado integral preservado, zero erros JS. Ver `financeiro-carga-revisao-2026-10-25.md`.
+
+Verificação final do build estabilizado:55/55 direcionados (17 carga,12 recebimento,26 rateio); suíte completa **494/494**, zero falhas,101,0s (`suite-finance-verified-final.txt`). Build e sintaxe OK; diffcheck sem erros, apenas avisos LF/CRLF. Os cinco testes originais de Delivery continuam com o mesmo SHA256 registrado no ledger.
+
+O recorte é integridade de dados/harness; não é auditoria exaustiva de toda migração ou aceite renderizado. O navegador estava desativado na revisão imediatamente anterior; essa restrição não foi contornada. Permanecem jornadas fiscais/financeiras completas, correções operacionais ligadas à origem, estados visuais, demais frentes do plano e o ensaio/pacote final. Nenhum ZIP, push ou commit agregado novo.

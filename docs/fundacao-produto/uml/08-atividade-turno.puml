@@ -1,0 +1,33 @@
+@startuml 08-atividade-turno
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+start
+:Abrir turno e contar fundo;
+repeat
+  :Abrir ou localizar comanda;
+  :Lançar rascunho e revisar;
+  :Confirmar envio;
+  if (Versão e estoque válidos?) then (sim)
+    :Persistir pedido e consumo;
+    :Preparar e entregar;
+    :Conferir a conta e os meios;
+    if (Recebimento comprovado?) then (sim)
+      :Registrar venda, caixa e crédito;
+      :Vincular documento do emissor externo;
+    else (pendente)
+      :Manter comanda aberta para resolver;
+    endif
+  else (conflito)
+    :Recarregar base e revisar novamente;
+  endif
+repeat while (Continuar atendimento?) is (sim)
+:Iniciar contagem cega;
+if (Turno mudou durante contagem?) then (sim)
+  :Recontar com nova versão;
+endif
+:Fechar e destinar fundos;
+:Passar comandas abertas;
+stop
+@enduml

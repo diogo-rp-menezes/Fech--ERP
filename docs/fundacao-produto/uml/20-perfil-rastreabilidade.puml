@@ -1,0 +1,27 @@
+@startuml 20-perfil-rastreabilidade
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+class "Element" as E <<metaclass>>
+class "Capacidade" as C <<stereotype>> {
+  capId : String
+  origem : String
+  fase : String
+}
+class "Caso de uso" as U <<stereotype>> {
+  ucId : String
+  aceiteId : String
+}
+class "Decisão" as D <<stereotype>> {
+  decisionId : String
+  estado : String
+}
+C ..> E : «extend»
+U ..> E : «extend»
+D ..> E : «extend»
+note bottom of C
+  Convenção documental proposta.
+  A matriz é a fonte dos identificadores.
+end note
+@enduml

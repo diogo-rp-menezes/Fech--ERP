@@ -1,0 +1,257 @@
+TAP version 13
+# Subtest: KDS: identifica mesa, comanda, lote, quantidade, praça e observação
+ok 1 - KDS: identifica mesa, comanda, lote, quantidade, praça e observação
+  ---
+  duration_ms: 322.2045
+  type: 'test'
+  ...
+# Subtest: KDS: transição para pronto registra pronto, sem afirmar entrega
+ok 2 - KDS: transição para pronto registra pronto, sem afirmar entrega
+  ---
+  duration_ms: 165.59
+  type: 'test'
+  ...
+# Subtest: KDS: mesma ação repetida não avança duas etapas e não duplica amostra
+ok 3 - KDS: mesma ação repetida não avança duas etapas e não duplica amostra
+  ---
+  duration_ms: 148.7353
+  type: 'test'
+  ...
+# Subtest: KDS: entrega exige confirmação, preserva histórico e pode ser corrigida com motivo
+ok 4 - KDS: entrega exige confirmação, preserva histórico e pode ser corrigida com motivo
+  ---
+  duration_ms: 149.6693
+  type: 'test'
+  ...
+# Subtest: KDS: confirmar entrega após transferência não retira o ticket alterado
+ok 5 - KDS: confirmar entrega após transferência não retira o ticket alterado
+  ---
+  duration_ms: 135.7644
+  type: 'test'
+  ...
+# Subtest: KDS: filtros por praça e busca não misturam comandas e recuperam vazio
+ok 6 - KDS: filtros por praça e busca não misturam comandas e recuperam vazio
+  ---
+  duration_ms: 146.204
+  type: 'test'
+  ...
+# Subtest: KDS: SLA por praça é configurado pelo gerente e aplicado à urgência
+ok 7 - KDS: SLA por praça é configurado pelo gerente e aplicado à urgência
+  ---
+  duration_ms: 125.0416
+  type: 'test'
+  ...
+# Subtest: KDS: TV não expõe descrição, observação, comanda ou valores e distingue lotes parciais
+ok 8 - KDS: TV não expõe descrição, observação, comanda ou valores e distingue lotes parciais
+  ---
+  duration_ms: 130.5464
+  type: 'test'
+  ...
+# Subtest: KDS: cliente recebe etapas por lote e só recebe entregue após confirmação
+ok 9 - KDS: cliente recebe etapas por lote e só recebe entregue após confirmação
+  ---
+  duration_ms: 194.4601
+  type: 'test'
+  ...
+# Subtest: KDS: PDV envia lotes explícitos sem alterar estoque na evolução de produção
+ok 10 - KDS: PDV envia lotes explícitos sem alterar estoque na evolução de produção
+  ---
+  duration_ms: 203.29
+  type: 'test'
+  ...
+# Subtest: KDS: sem amostra e sem vendas não produz NaN, Infinity ou exceção
+ok 11 - KDS: sem amostra e sem vendas não produz NaN, Infinity ou exceção
+  ---
+  duration_ms: 111.5947
+  type: 'test'
+  ...
+# Subtest: KDS: resultado negativo não é exibido como ganho
+ok 12 - KDS: resultado negativo não é exibido como ganho
+  ---
+  duration_ms: 113.2358
+  type: 'test'
+  ...
+# Subtest: KDS: corrigir entrega depois de transferência usa a mesa atual da comanda
+ok 13 - KDS: corrigir entrega depois de transferência usa a mesa atual da comanda
+  ---
+  duration_ms: 165.2991
+  type: 'test'
+  ...
+# Subtest: KDS: ticket legado sem comanda não inventa comanda zero
+ok 14 - KDS: ticket legado sem comanda não inventa comanda zero
+  ---
+  duration_ms: 106.9593
+  type: 'test'
+  ...
+# Subtest: KDS: novos envios não reutilizam IDs já presentes no histórico importado
+ok 15 - KDS: novos envios não reutilizam IDs já presentes no histórico importado
+  ---
+  duration_ms: 203.1823
+  type: 'test'
+  ...
+# Subtest: KDS: perfil Cozinha prepara mas não confirma entrega nem configura prazos
+ok 16 - KDS: perfil Cozinha prepara mas não confirma entrega nem configura prazos
+  ---
+  duration_ms: 123.0256
+  type: 'test'
+  ...
+# Subtest: KDS: fechar confirmação revoga entrega e reset/carga revogam ações antigas
+ok 17 - KDS: fechar confirmação revoga entrega e reset/carga revogam ações antigas
+  ---
+  duration_ms: 125.596
+  type: 'test'
+  ...
+# Subtest: KDS: lote com dois itens não fica pronto por concluir apenas um
+ok 18 - KDS: lote com dois itens não fica pronto por concluir apenas um
+  ---
+  duration_ms: 182.9607
+  type: 'test'
+  ...
+# Subtest: KDS: cancelamento da comanda bloqueia restaurar entrega e preserva o motivo
+ok 19 - KDS: cancelamento da comanda bloqueia restaurar entrega e preserva o motivo
+  ---
+  duration_ms: 153.2471
+  type: 'test'
+  ...
+# Subtest: KDS: urgência ordena pelo prazo da praça e mantém o mais antigo em cada prioridade
+ok 20 - KDS: urgência ordena pelo prazo da praça e mantém o mais antigo em cada prioridade
+  ---
+  duration_ms: 125.8676
+  type: 'test'
+  ...
+# Subtest: KDS: tempo desconhecido é explícito, notas são snapshots e conteúdo hostil fica texto
+ok 21 - KDS: tempo desconhecido é explícito, notas são snapshots e conteúdo hostil fica texto
+  ---
+  duration_ms: 107.638
+  type: 'test'
+  ...
+# Subtest: KDS: falha de auditoria reverte transição, tempos e amostra sem consumo de estoque
+ok 22 - KDS: falha de auditoria reverte transição, tempos e amostra sem consumo de estoque
+  ---
+  duration_ms: 113.3868
+  type: 'test'
+  ...
+# Subtest: KDS: entregar, corrigir e entregar novamente não duplica preparo e mantém a trilha
+ok 23 - KDS: entregar, corrigir e entregar novamente não duplica preparo e mantém a trilha
+  ---
+  duration_ms: 153.167
+  type: 'test'
+  ...
+# Subtest: KDS: reset limpa histórico adicional e carga antiga não herda entregas do cenário anterior
+ok 24 - KDS: reset limpa histórico adicional e carga antiga não herda entregas do cenário anterior
+  ---
+  duration_ms: 192.4551
+  type: 'test'
+  ...
+# Subtest: KDS: indicador não trata tempo desconhecido como zero ou cem por cento
+ok 25 - KDS: indicador não trata tempo desconhecido como zero ou cem por cento
+  ---
+  duration_ms: 126.0685
+  type: 'test'
+  ...
+# Subtest: KDS: perfil Painel TV não recebe acesso de navegação à cozinha na tela pública
+ok 26 - KDS: perfil Painel TV não recebe acesso de navegação à cozinha na tela pública
+  ---
+  duration_ms: 101.7614
+  type: 'test'
+  ...
+# Subtest: KDS: TV pública oculta também operador e gaveta do shell, com saída explícita
+ok 27 - KDS: TV pública oculta também operador e gaveta do shell, com saída explícita
+  ---
+  duration_ms: 198.5406
+  type: 'test'
+  ...
+# Subtest: KDS: reset fecha diálogo e libera o fundo inerte
+ok 28 - KDS: reset fecha diálogo e libera o fundo inerte
+  ---
+  duration_ms: 187.1096
+  type: 'test'
+  ...
+# Subtest: KDS: timestamp futuro não é exibido como espera zero ou prazo normal
+ok 29 - KDS: timestamp futuro não é exibido como espera zero ou prazo normal
+  ---
+  duration_ms: 107.5749
+  type: 'test'
+  ...
+# Subtest: KDS: relatório de desempenho usa o prazo capturado por conclusão e exclui desconhecidos
+ok 30 - KDS: relatório de desempenho usa o prazo capturado por conclusão e exclui desconhecidos
+  ---
+  duration_ms: 113.1409
+  type: 'test'
+  ...
+# Subtest: KDS: sem início conhecido não apresenta todo o tempo como espera concluída
+ok 31 - KDS: sem início conhecido não apresenta todo o tempo como espera concluída
+  ---
+  duration_ms: 111.5737
+  type: 'test'
+  ...
+# Subtest: KDS: atualização automática preserva a posição horizontal da fila no celular
+ok 32 - KDS: atualização automática preserva a posição horizontal da fila no celular
+  ---
+  duration_ms: 107.3812
+  type: 'test'
+  ...
+# Subtest: KDS: tempos em ordem impossível não viram duração zero nas medições
+not ok 33 - KDS: tempos em ordem impossível não viram duração zero nas medições
+  ---
+  duration_ms: 118.9447
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:39:157
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: KDS: histórico inválido importado é recusado antes de alterar o cenário
+not ok 34 - KDS: histórico inválido importado é recusado antes de alterar o cenário
+  ---
+  duration_ms: 125.8236
+  type: 'test'
+  location: 'C:\\Users\\diogo\\Documents\\ChatGPT\\Fechô ERP\\tests\\kds.test.cjs:2:25'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  operator: 'strictEqual'
+  stack: |-
+    C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:40:201
+    TestContext.<anonymous> (C:\Users\diogo\Documents\ChatGPT\Fechô ERP\tests\kds.test.cjs:2:169)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 32
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5688.0536

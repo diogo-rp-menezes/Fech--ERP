@@ -1,0 +1,50 @@
+@startuml 02-casos-expansao
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+left to right direction
+actor Proprietário as D
+actor Contador as F
+actor Cliente as C
+actor Operador as O
+actor Músico as M
+actor Suporte as S
+actor "Responsável por privacidade" as P
+rectangle "Fechô · evolução, implantação e controle" {
+ (UC-13 Apurar e escriturar) as U13
+ (UC-14 Lote e CMV) as U14
+ (UC-15 Indicadores e fechamento) as U15
+ (UC-16 Tesouraria) as U16
+ (UC-17 Rateio de serviço) as U17
+ (UC-18 App QR) as U18
+ (UC-19 Delivery) as U19
+ (UC-20 Reserva e fila) as U20
+ (UC-21 Preço e cardápio) as U21
+ (UC-22 Música) as U22
+ (UC-23 Benefícios) as U23
+ (UC-24 Treinamento) as U24
+ (UC-25 Instalação e recuperação) as U25
+ (UC-26 Multiunidade) as U26
+ (UC-27 Migração e virada) as U27
+ (UC-28 Dados pessoais e incidente) as U28
+}
+F -- U13
+F -- U17
+O -- U14
+D -- U15
+D -- U16
+D -- U21
+D -- U26
+C -- U18
+O -- U19
+C -- U20
+O -- U20
+C -- U22
+M -- U22
+C -- U23
+S -- U24
+S -- U25
+S -- U27
+P -- U28
+@enduml

@@ -1,0 +1,160 @@
+TAP version 13
+# Subtest: PDV: mesa livre → abertura → busca → lançamento → envio → caixa e fiscal
+ok 1 - PDV: mesa livre → abertura → busca → lançamento → envio → caixa e fiscal
+  ---
+  duration_ms: 1272.5597
+  type: 'test'
+  ...
+# Subtest: PDV: menos remove só pendentes e normaliza desconto
+ok 2 - PDV: menos remove só pendentes e normaliza desconto
+  ---
+  duration_ms: 669.6504
+  type: 'test'
+  ...
+# Subtest: PDV: envios usam somente o delta, conservam notas e consomem ficha uma vez
+ok 3 - PDV: envios usam somente o delta, conservam notas e consomem ficha uma vez
+  ---
+  duration_ms: 682.1215
+  type: 'test'
+  ...
+# Subtest: PDV: falha na baixa restaura estoque de insumos, tickets e pendências
+ok 4 - PDV: falha na baixa restaura estoque de insumos, tickets e pendências
+  ---
+  duration_ms: 582.3797
+  type: 'test'
+  ...
+# Subtest: PDV: serviço é registrado sem KDS, reserva ou consumo de ingrediente
+ok 5 - PDV: serviço é registrado sem KDS, reserva ou consumo de ingrediente
+  ---
+  duration_ms: 674.2538
+  type: 'test'
+  ...
+# Subtest: PDV: estoque controlado bloqueia quantidade indisponível sem mutação
+ok 6 - PDV: estoque controlado bloqueia quantidade indisponível sem mutação
+  ---
+  duration_ms: 479.4007
+  type: 'test'
+  ...
+# Subtest: PDV: sem comanda catálogo fica desabilitado e nova comanda vazia é reutilizada
+ok 7 - PDV: sem comanda catálogo fica desabilitado e nova comanda vazia é reutilizada
+  ---
+  duration_ms: 513.2912
+  type: 'test'
+  ...
+# Subtest: PDV: mesa lembra a comanda escolhida e chamado requer reconhecimento explícito
+ok 8 - PDV: mesa lembra a comanda escolhida e chamado requer reconhecimento explícito
+  ---
+  duration_ms: 657.7519
+  type: 'test'
+  ...
+# Subtest: PDV: transferência muda somente a comanda e os seus tickets
+ok 9 - PDV: transferência muda somente a comanda e os seus tickets
+  ---
+  duration_ms: 615.477
+  type: 'test'
+  ...
+# Subtest: PDV: cancelamento de enviado exige gerente, motivo e não restitui consumo
+ok 10 - PDV: cancelamento de enviado exige gerente, motivo e não restitui consumo
+  ---
+  duration_ms: 642.1181
+  type: 'test'
+  ...
+# Subtest: PDV: cancelamento só de pendentes devolve reserva e não produz venda
+ok 11 - PDV: cancelamento só de pendentes devolve reserva e não produz venda
+  ---
+  duration_ms: 597.7051
+  type: 'test'
+  ...
+# Subtest: PDV: pagamento bloqueia pendentes, perfil e caixa fechado no handler
+ok 12 - PDV: pagamento bloqueia pendentes, perfil e caixa fechado no handler
+  ---
+  duration_ms: 664.7766
+  type: 'test'
+  ...
+# Subtest: PDV: pagamento misto dá troco somente no dinheiro e fecha uma vez
+ok 13 - PDV: pagamento misto dá troco somente no dinheiro e fecha uma vez
+  ---
+  duration_ms: 705.868
+  type: 'test'
+  ...
+# Subtest: PDV: excesso eletrônico e fiado sem cliente/limite são recusados
+ok 14 - PDV: excesso eletrônico e fiado sem cliente/limite são recusados
+  ---
+  duration_ms: 609.4664
+  type: 'test'
+  ...
+# Subtest: PDV: fiado permitido gera título, razão e venda sem duplicação
+ok 15 - PDV: fiado permitido gera título, razão e venda sem duplicação
+  ---
+  duration_ms: 719.4653
+  type: 'test'
+  ...
+# Subtest: PDV: offline mantém dinheiro e bloqueia eletrônico mesmo por chamada direta
+ok 16 - PDV: offline mantém dinheiro e bloqueia eletrônico mesmo por chamada direta
+  ---
+  duration_ms: 786.1495
+  type: 'test'
+  ...
+# Subtest: PDV: cobrança fica vinculada a ID, preço, quantidade, serviço e turno
+ok 17 - PDV: cobrança fica vinculada a ID, preço, quantidade, serviço e turno
+  ---
+  duration_ms: 878.6955
+  type: 'test'
+  ...
+# Subtest: PDV: fechar modal e reiniciar cenário revogam autorização de recebimento
+ok 18 - PDV: fechar modal e reiniciar cenário revogam autorização de recebimento
+  ---
+  duration_ms: 741.5737
+  type: 'test'
+  ...
+# Subtest: PDV: falha contábil desfaz efeitos e restaura diálogo sem comprovante de sucesso
+ok 19 - PDV: falha contábil desfaz efeitos e restaura diálogo sem comprovante de sucesso
+  ---
+  duration_ms: 823.7257
+  type: 'test'
+  ...
+# Subtest: PDV: consulta sem acento/código/EAN e estado vazio seguro
+ok 20 - PDV: consulta sem acento/código/EAN e estado vazio seguro
+  ---
+  duration_ms: 568.8391
+  type: 'test'
+  ...
+# Subtest: PDV: Enter em busca exata lança, resultado ambíguo não lança
+ok 21 - PDV: Enter em busca exata lança, resultado ambíguo não lança
+  ---
+  duration_ms: 725.7396
+  type: 'test'
+  ...
+# Subtest: PDV: teclado funciona após busca e foco sobrevive ao lançamento/quantidade
+ok 22 - PDV: teclado funciona após busca e foco sobrevive ao lançamento/quantidade
+  ---
+  duration_ms: 564.2956
+  type: 'test'
+  ...
+# Subtest: PDV: F2/F4/F8 ficam suspensos no diálogo e em campos de edição
+ok 23 - PDV: F2/F4/F8 ficam suspensos no diálogo e em campos de edição
+  ---
+  duration_ms: 587.2323
+  type: 'test'
+  ...
+# Subtest: PDV: cupom e observação tratam conteúdo hostil como texto
+ok 24 - PDV: cupom e observação tratam conteúdo hostil como texto
+  ---
+  duration_ms: 833.2656
+  type: 'test'
+  ...
+# Subtest: PDV: App do Cliente não paga pendências do PDV e mostra cancelamento real
+ok 25 - PDV: App do Cliente não paga pendências do PDV e mostra cancelamento real
+  ---
+  duration_ms: 984.3945
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19694.8959

@@ -1,0 +1,2272 @@
+{
+  "artifact": "Fecho_ERP_v10_17.html",
+  "date": "2026-10-23",
+  "method": "Inspeção estrutural e renderização DOM/JSDOM. Sem medição visual ou execução de todos os fluxos.",
+  "routes": 44,
+  "navigationEntries": 43,
+  "managerMenu": 43,
+  "rows": [
+    {
+      "route": "salao",
+      "label": "Salão / PDV",
+      "group": "Operação",
+      "roles": [
+        "Gerente",
+        "Caixa",
+        "Garçom"
+      ],
+      "title": "PDV · pedidos e contas",
+      "headings": [
+        "Escolha uma mesa",
+        "O que vamos servir?",
+        "Mesa 03"
+      ],
+      "buttons": [
+        {
+          "text": "Trocar turno · F8",
+          "disabled": false,
+          "action": "closeCaixa('turno')"
+        },
+        {
+          "text": "Mesas",
+          "disabled": false,
+          "action": "POS.mode('tables')"
+        },
+        {
+          "text": "Produtos",
+          "disabled": false,
+          "action": "POS.mode('products')"
+        },
+        {
+          "text": "Comanda · R$ 18,00",
+          "disabled": false,
+          "action": "POS.mode('ticket')"
+        },
+        {
+          "text": "Mapa de mesas",
+          "disabled": false,
+          "action": "POS.mode('tables')"
+        },
+        {
+          "text": "Lançar produtos",
+          "disabled": false,
+          "action": "POS.mode('products')"
+        },
+        {
+          "text": "Todas 12",
+          "disabled": false,
+          "action": "POS.tableFilter(0)"
+        },
+        {
+          "text": "Livres 10",
+          "disabled": false,
+          "action": "POS.tableFilter(1)"
+        },
+        {
+          "text": "Em atendimento 1",
+          "disabled": false,
+          "action": "POS.tableFilter(2)"
+        },
+        {
+          "text": "Conta pedida 1",
+          "disabled": false,
+          "action": "POS.tableFilter(3)"
+        },
+        {
+          "text": "Chamando 0",
+          "disabled": false,
+          "action": "POS.tableFilter(4)"
+        },
+        {
+          "text": "01LivreAbrir atendimento",
+          "disabled": false,
+          "action": "selT(1)"
+        },
+        {
+          "text": "02LivreAbrir atendimento",
+          "disabled": false,
+          "action": "selT(2)"
+        },
+        {
+          "text": "03Em atendimento2 comanda(s) · R$ 34,00",
+          "disabled": false,
+          "action": "selT(3)"
+        },
+        {
+          "text": "04LivreAbrir atendimento",
+          "disabled": false,
+          "action": "selT(4)"
+        },
+        {
+          "text": "05Conta pedida1 comanda(s) · R$ 25,00",
+          "disabled": false,
+          "action": "selT(5)"
+        },
+        {
+          "text": "06LivreAbrir atendimento",
+          "disabled": false,
+          "action": "selT(6)"
+        },
+        {
+          "text": "07LivreAbrir atendimento",
+          "disabled": false,
+          "action": "selT(7)"
+        },
+        {
+          "text": "08LivreAbrir atendimento",
+          "disabled": false,
+          "action": "selT(8)"
+        },
+        {
+          "text": "09LivreAbrir atendimento",
+          "disabled": false,
+          "action": "selT(9)"
+        },
+        {
+          "text": "10LivreAbrir atendimento",
+          "disabled": false,
+          "action": "selT(10)"
+        },
+        {
+          "text": "11LivreAbrir atendimento",
+          "disabled": false,
+          "action": "selT(11)"
+        },
+        {
+          "text": "12LivreAbrir atendimento",
+          "disabled": false,
+          "action": "selT(12)"
+        },
+        {
+          "text": "Todos",
+          "disabled": false,
+          "action": "POS.category(0)"
+        },
+        {
+          "text": "Porções",
+          "disabled": false,
+          "action": "POS.category(1)"
+        },
+        {
+          "text": "Cervejas",
+          "disabled": false,
+          "action": "POS.category(2)"
+        },
+        {
+          "text": "Drinks",
+          "disabled": false,
+          "action": "POS.category(3)"
+        },
+        {
+          "text": "Chopp",
+          "disabled": false,
+          "action": "POS.category(4)"
+        },
+        {
+          "text": "Serviços",
+          "disabled": false,
+          "action": "POS.category(5)"
+        },
+        {
+          "text": "Porções · P001Porção Carne na LataR$ 12,50 R$ 10,001 un. disponíveis · Cozinha",
+          "disabled": false,
+          "action": "add(1)"
+        },
+        {
+          "text": "Cervejas · B001Cerveja IPA 500mlR$ 16,0024 un. disponíveis · Bar",
+          "disabled": false,
+          "action": "add(2)"
+        },
+        {
+          "text": "Porções · P002Torresmo PururucaR$ 18,00 R$ 15,008 un. disponíveis · Cozinha",
+          "disabled": false,
+          "action": "add(3)"
+        },
+        {
+          "text": "Drinks · D001Caipirinha TradicionalR$ 14,00Venda sem bloqueio de saldo · Bar",
+          "disabled": false,
+          "action": "add(4)"
+        },
+        {
+          "text": "Chopp · B002Chopp Pilsen 300mlR$ 9,0060 un. disponíveis · Bar",
+          "disabled": false,
+          "action": "add(5)"
+        },
+        {
+          "text": "Serviços · S001Couvert ArtísticoR$ 8,00Serviço · sem produção · Cozinha",
+          "disabled": false,
+          "action": "add(6)"
+        },
+        {
+          "text": "Leitura parcial",
+          "disabled": false,
+          "action": "rpt(S.cur)"
+        },
+        {
+          "text": "Sangria / suprimento",
+          "disabled": false,
+          "action": "mov()"
+        },
+        {
+          "text": "Encerrar dia",
+          "disabled": false,
+          "action": "closeCaixa('dia')"
+        },
+        {
+          "text": "Trocar mesa",
+          "disabled": false,
+          "action": "POS.mode('tables')"
+        },
+        {
+          "text": "#444Carlos Mendes · R$ 18,00",
+          "disabled": false,
+          "action": "POS.select(444)"
+        },
+        {
+          "text": "#445Salão · R$ 16,00",
+          "disabled": false,
+          "action": "POS.select(445)"
+        },
+        {
+          "text": "+ Nova comanda",
+          "disabled": false,
+          "action": "newC()"
+        },
+        {
+          "text": "−",
+          "disabled": true,
+          "action": "chg(1,-1)"
+        },
+        {
+          "text": "+",
+          "disabled": false,
+          "action": "chg(1,1)"
+        },
+        {
+          "text": "Observação",
+          "disabled": true,
+          "action": "POS.itemNote(1)"
+        },
+        {
+          "text": "Tudo enviado F2",
+          "disabled": true,
+          "action": "send()"
+        },
+        {
+          "text": "Receber R$ 18,00 F4",
+          "disabled": false,
+          "action": "checkout()"
+        },
+        {
+          "text": "Marcar conta pedida",
+          "disabled": false,
+          "action": "ask()"
+        },
+        {
+          "text": "Transferir mesa",
+          "disabled": false,
+          "action": "transfer()"
+        },
+        {
+          "text": "Cancelar comanda",
+          "disabled": false,
+          "action": "canc()"
+        }
+      ],
+      "inputs": 6,
+      "tables": 0,
+      "text": "Operação do salãoPDV · pedidos e contasCaixa aberto · Marcos AlvesGaveta R$ 150,00Trocar turno · F8Selecione a mesa, lance os itens e envie às praças.MesasProdutosComanda · R$ 18,00Mapa de mesasLançar produtosMesa 03 · #444SalãoEscolha uma mesa12 mesasTodas 12Livres 10Em atendimento 1Conta pedida 1Chamando 001LivreAbrir atendimento02LivreAbrir atendimento03Em atendimento2 comanda(s) · R$ 34,0004LivreAbrir atendimento05Conta pedida1 comanda(s) · R$ 25,0006LivreAbrir atendimento07LivreAbrir atendimento08LivreAbrir atendimento09LivreAbrir atendimento10LivreAbrir atendimento11LivreAbrir atendimento12LivreAbrir atendimentoCatálogo de vendaO que vamos servir?OnlineBuscar produtoQuantidadeTodosPorçõesCervejasDrinksChoppServiços6 produto(s) · quantidade por lançamento: 1Porções · P001Porção Carne na LataR$ 12,50 R$ 10,001 un. disponíveis · CozinhaCervejas · B001Cerveja IPA 500mlR$ 16,0024 un. disponíveis · BarPorções · P002Torresmo PururucaR$ 18,00 R$ 15,008 un. disponíveis · CozinhaDrinks · D001Caipirinha TradicionalR$ 14,00Venda sem bloqueio de saldo · BarChopp · B002Chopp Pilsen 300mlR$ 9,0060 un. disponíveis · BarServiços · S001Couvert ArtísticoR$ 8,00Serviço · sem produção · CozinhaContexto e ações do turno · 0 comanda(s) herdada(s)Leitura parcial Sangria / suprimento Encerrar diaPagamentos são registrados no caixa que concluir o recebimento.F2 envia os pendentes · F4 abre o recebimento · / busca produtos. Atalhos ficam suspensos em formulários e diálogos.Atendimento ativoMesa 03Trocar mesa#444Carlos Mendes · R$ 18,00#445Salão · R$ 16,00+ Nova comandaComanda #444Atendimento no salãoPorção Carne na LataR$ 20,00 2 enviado(s)Enviado à produção · acompanhe na Cozinha−2+R$ 10,00/un.ObservaçãoCliente, observações e ajustesCliente da comandaSem cliente vinculadoCarlos MendesAna SouzaObservação para os próximos enviosSem pimentaDesconto em reais Serviço opcional de 10% sobre os produtosProdutosR$ 20,00Desconto− R$ 2,00Serviço não incluídoR$ 0,00TotalR$ 18,00Tudo enviado F2Receber R$ 18,00 F4Outras ações da comandaMarcar conta pedidaTransferir mesaCancelar comanda",
+      "errors": []
+    },
+    {
+      "route": "kds",
+      "label": "Cozinha (KDS)",
+      "group": "Operação",
+      "roles": [
+        "Gerente",
+        "Garçom",
+        "Cozinha"
+      ],
+      "title": "Cozinha (KDS): gestão de pedidos por praça",
+      "headings": [
+        "NOVOS (2)",
+        "EM PREPARO (2)",
+        "PRONTOS (2)"
+      ],
+      "buttons": [
+        {
+          "text": "Abrir painel do salão (TV)",
+          "disabled": false,
+          "action": "go('tv')"
+        },
+        {
+          "text": "Iniciar preparo",
+          "disabled": false,
+          "action": "adv(2)"
+        },
+        {
+          "text": "Iniciar preparo",
+          "disabled": false,
+          "action": "adv(3)"
+        },
+        {
+          "text": "Marcar pronto",
+          "disabled": false,
+          "action": "adv(1)"
+        },
+        {
+          "text": "Marcar pronto",
+          "disabled": false,
+          "action": "adv(11)"
+        },
+        {
+          "text": "Entregue",
+          "disabled": false,
+          "action": "adv(10)"
+        },
+        {
+          "text": "Entregue",
+          "disabled": false,
+          "action": "adv(9)"
+        }
+      ],
+      "inputs": 0,
+      "tables": 0,
+      "text": "Cozinha (KDS): gestão de pedidos por praçaTodosCozinhaBarAbrir painel do salão (TV)Na fila2Em preparo2Atrasados (15+ min)1Tempo médio de preparo9 minNOVOS (2)Mesa 03Cozinha2× Porção Carne na Lata6 minIniciar preparoMesa 03Bar1× Cerveja IPA 500ml2 minIniciar preparoEM PREPARO (2)Mesa 05Cozinha1× Torresmo Pururuca18 min · ATRASADOMarcar prontoMesa 11Cozinha1× Porção Carne na Lata7 minMarcar prontoPRONTOS (2)Mesa 09Cozinha2× Torresmo PururucaPronto há 2 minEntregueMesa 07Bar1× Chopp Pilsen 300mlPronto há 1 minEntregueSemáforo: verde até 10 min, amarelo a partir de 10, vermelho a partir de 15 (SLA configurável por praça). Cada mudança de status atualiza o App do Cliente e o Painel do Salão.",
+      "errors": []
+    },
+    {
+      "route": "cliente",
+      "label": "App do Cliente (QR)",
+      "group": "Operação",
+      "roles": [
+        "Gerente",
+        "Garçom"
+      ],
+      "title": "O melhor da mesacomeça com a sua escolha.",
+      "headings": [
+        "Porção Carne na Lata",
+        "Cerveja IPA 500ml",
+        "Torresmo Pururuca",
+        "Caipirinha Tradicional",
+        "Chopp Pilsen 300ml",
+        "O próximo pedido é seu."
+      ],
+      "buttons": [
+        {
+          "text": "Ajuda",
+          "disabled": false,
+          "action": "Guest.call()"
+        },
+        {
+          "text": "Cardápio",
+          "disabled": false,
+          "action": "Guest.go('menu')"
+        },
+        {
+          "text": "Sacola",
+          "disabled": false,
+          "action": "Guest.go('sacola')"
+        },
+        {
+          "text": "Pedidos",
+          "disabled": false,
+          "action": "Guest.go('pedidos')"
+        },
+        {
+          "text": "Conta",
+          "disabled": false,
+          "action": "Guest.go('conta')"
+        },
+        {
+          "text": "Sim, esta é minha mesa",
+          "disabled": false,
+          "action": "Guest.join()"
+        },
+        {
+          "text": "Todos",
+          "disabled": false,
+          "action": "Guest.categoryIndex(0)"
+        },
+        {
+          "text": "Porções",
+          "disabled": false,
+          "action": "Guest.categoryIndex(1)"
+        },
+        {
+          "text": "Cervejas",
+          "disabled": false,
+          "action": "Guest.categoryIndex(2)"
+        },
+        {
+          "text": "Drinks",
+          "disabled": false,
+          "action": "Guest.categoryIndex(3)"
+        },
+        {
+          "text": "Chopp",
+          "disabled": false,
+          "action": "Guest.categoryIndex(4)"
+        },
+        {
+          "text": "+ Adicionar",
+          "disabled": false,
+          "action": "Guest.detail(1)"
+        },
+        {
+          "text": "+ Adicionar",
+          "disabled": false,
+          "action": "Guest.detail(2)"
+        },
+        {
+          "text": "+ Adicionar",
+          "disabled": false,
+          "action": "Guest.detail(3)"
+        },
+        {
+          "text": "+ Adicionar",
+          "disabled": false,
+          "action": "Guest.detail(4)"
+        },
+        {
+          "text": "+ Adicionar",
+          "disabled": false,
+          "action": "Guest.detail(5)"
+        },
+        {
+          "text": "Usar esta mesa",
+          "disabled": false,
+          "action": "Guest.join(+document.getElementById('ga-demo-table').value)"
+        }
+      ],
+      "inputs": 2,
+      "tables": 0,
+      "text": "f.CARNE NA LATA LTDAFechô à mesaMesa a confirmarAjudaCardápioSacolaPedidosContaBom te receber. Você está na Mesa 01?Explore o cardápio à vontade. Confirme a mesa para enviar seu pedido.Sim, esta é minha mesaSente, escolha e aproveite.O melhor da mesacomeça com a sua escolha.Porções para compartilhar. Bebidas para acompanhar.Peça no seu tempo, a gente cuida do resto.Da nossa cozinhapara a sua mesa.TodosPorçõesCervejasDrinksChopp5 opções para vocêOferta da casaPorçõesPorção Carne na Lata300g carne, tempero, embalagemR$ 12,50R$ 10,00+ AdicionarCervejasCerveja IPA 500mlPara acompanhar sua mesa. Confira o rótulo com a equipe.R$ 16,00+ AdicionarOferta da casaPorçõesTorresmo Pururuca250g barriga, salR$ 18,00R$ 15,00+ AdicionarDrinksCaipirinha Tradicional50ml cachaça, limão, açúcarR$ 14,00+ AdicionarChoppChopp Pilsen 300mlTirado no bar e servido na medida do cardápio.R$ 9,00+ Adicionar Alergias ou restrições? Fale com a equipe antes de pedir.Antes de enviarSua sacola0O próximo pedido é seu.Escolha algo no cardápio. Os itens aparecem aqui para você revisar. Você confere tudo antes de enviar.Fechô à mesa · Pedido e atendimento no mesmo lugar.Controles da demonstração · fora do app do clienteMesa do QR ilustrativoMesa 01Mesa 02Mesa 03Mesa 04Mesa 05Mesa 06Mesa 07Mesa 08Mesa 09Mesa 10Mesa 11Mesa 12Usar esta mesaQR e pagamento são demonstrativos. Na produção, a sessão da mesa precisa de identificação e autorização próprias.Nenhum lote deste atendimento na produção.",
+      "errors": []
+    },
+    {
+      "route": "caixa",
+      "label": "Caixa e Tesouraria",
+      "group": "Financeiro",
+      "roles": [
+        "Gerente",
+        "Caixa"
+      ],
+      "title": "Caixa e Tesouraria",
+      "headings": [
+        "Turno de caixa",
+        "Sangria / Suprimento",
+        "Movimentos do turno"
+      ],
+      "buttons": [
+        {
+          "text": "Leitura parcial",
+          "disabled": false,
+          "action": "rpt(201)"
+        },
+        {
+          "text": "Fechar caixa",
+          "disabled": false,
+          "action": "closeCaixa()"
+        },
+        {
+          "text": "Relatório",
+          "disabled": false,
+          "action": "rpt(201)"
+        },
+        {
+          "text": "Registrar",
+          "disabled": false,
+          "action": "mov()"
+        },
+        {
+          "text": "Contagem e fechamento",
+          "disabled": false,
+          "action": "fech()"
+        }
+      ],
+      "inputs": 3,
+      "tables": 3,
+      "text": "Turno de caixaCaixa aberto · Marcos Alves desde 21:11 · fundo R$ 150,00Leitura parcial Fechar caixaVendas no turno0Recebido de herdadasR$ 0,00SangriasR$ 0,00SuprimentosR$ 0,00 Comandas em aberto no salão (3)ComandaMesaValorOrigem#4443R$ 18,00Este turno#4453R$ 16,00Este turno#4425R$ 25,00Este turno Histórico de turnosTurnoOperadorPeríodoTipoDiferençaComandas passadas#201Marcos Alves21:11 – agoraAberto——RelatórioRegras: um caixa aberto por gaveta; contagem cega no fechamento e na abertura; troca de turno nunca exige fechar comandas; encerramento do dia com comanda aberta só com autorização do Gerente; diferença acima de R$ 5,00 vai para a Conferência como divergente.Caixa e TesourariaGaveta (espécie)R$ 150,00PIXR$ 120,00CartãoR$ 222,00Fiado lançadoR$ 85,00 Sangria / SuprimentoTipoSangriaSuprimentoValorMotivoRegistrar Contagem e fechamento Movimentos do turnoHoraTipoMotivoValorSem movimentos",
+      "errors": []
+    },
+    {
+      "route": "fiado",
+      "label": "Fiado e Fidelidade",
+      "group": "Financeiro",
+      "roles": [
+        "Gerente",
+        "Caixa"
+      ],
+      "title": "Fiado e Fidelidade",
+      "headings": [],
+      "buttons": [
+        {
+          "text": "Receber",
+          "disabled": false,
+          "action": "Fiado.prompt(30)"
+        }
+      ],
+      "inputs": 0,
+      "tables": 1,
+      "text": "Fiado e FidelidadeEm abertoR$ 85,00VencidoR$ 0,00Clientes em risco0Limite comprometido22%ClienteEm abertoLimite usadoAgingRiscoAçãoCarlos MendesR$ 85,0043% de R$ 200,00Saldo inicial sem vencimentoRegularReceberAna SouzaR$ 0,000% de R$ 100,00A vencer / quitadoRegular—Títulos novos vencem em 14 dias nesta demonstração. Saldo legado não é distribuído artificialmente por faixa de atraso. Recebimentos são parciais, auditáveis e baixam o título datado mais antigo primeiro.",
+      "errors": []
+    },
+    {
+      "route": "conc",
+      "label": "Conciliação PagBank",
+      "group": "Financeiro",
+      "roles": [
+        "Gerente",
+        "Caixa"
+      ],
+      "title": "Conciliação PagBank · extrato simulado",
+      "headings": [
+        "Como a liquidação fecha"
+      ],
+      "buttons": [
+        {
+          "text": "Simular evento PIX sem venda",
+          "disabled": false,
+          "action": "hook()"
+        },
+        {
+          "text": "Simular divergência vinculada",
+          "disabled": false,
+          "action": "RECON.demo()"
+        },
+        {
+          "text": "Conferir tarifa",
+          "disabled": false,
+          "action": "RECON.feeDialog(\"PAG-A1B2\")"
+        },
+        {
+          "text": "Liquidar",
+          "disabled": false,
+          "action": "RECON.settleUI(\"PAG-A1B2\")"
+        },
+        {
+          "text": "Trilha",
+          "disabled": false,
+          "action": "RECON.trailDialog(\"PAG-A1B2\")"
+        },
+        {
+          "text": "Conferir tarifa",
+          "disabled": false,
+          "action": "RECON.feeDialog(\"CRE-C3D4\")"
+        },
+        {
+          "text": "Liquidar",
+          "disabled": false,
+          "action": "RECON.settleUI(\"CRE-C3D4\")"
+        },
+        {
+          "text": "Trilha",
+          "disabled": false,
+          "action": "RECON.trailDialog(\"CRE-C3D4\")"
+        },
+        {
+          "text": "Resolver",
+          "disabled": false,
+          "action": "RECON.edit(\"PAG-X9Y8\")"
+        },
+        {
+          "text": "Conferir tarifa",
+          "disabled": false,
+          "action": "RECON.feeDialog(\"PAG-X9Y8\")"
+        },
+        {
+          "text": "Trilha",
+          "disabled": false,
+          "action": "RECON.trailDialog(\"PAG-X9Y8\")"
+        },
+        {
+          "text": "Resolver",
+          "disabled": false,
+          "action": "RECON.edit(\"PAG-Z0W1\")"
+        },
+        {
+          "text": "Conferir tarifa",
+          "disabled": false,
+          "action": "RECON.feeDialog(\"PAG-Z0W1\")"
+        },
+        {
+          "text": "Trilha",
+          "disabled": false,
+          "action": "RECON.trailDialog(\"PAG-Z0W1\")"
+        }
+      ],
+      "inputs": 0,
+      "tables": 1,
+      "text": "Conciliação PagBank · extrato simuladoSem conexão real com PagBank. Correspondência por venda, meio e valor exato; datas simuladas com tolerância de ±1 dia. Tarifa real informada do extrato, distinta da contratada. Eventos sem venda permanecem para apuração.Bruto ativoR$ 797,00Pendências2Tarifa real liquidadaR$ 0,00Diferença para contratadaR$ 0,00Simular evento PIX sem venda Simular divergência vinculadaEvento / dataVendaMeioBrutoContratadaCobradaDiferençaStatusAçõesPAG-A1B22026-10-23D-01PIXR$ 120,00R$ 1,20A conferir—ConciliadoConferir tarifa Liquidar TrilhaCRE-C3D42026-10-23D-01CartãoR$ 222,00R$ 5,55A conferir—ConciliadoConferir tarifa Liquidar TrilhaPAG-X9Y8data a conferirSem vínculoPIXR$ 400,00R$ 4,00A conferir—ÓrfãoResolver Conferir tarifa TrilhaPAG-Z0W1data a conferirSem vínculoPIX diretoR$ 55,00R$ 0,55A conferir—ÓrfãoResolver Conferir tarifa TrilhaComo a liquidação fechaDébito em Bancos pelo líquido + débito em 3.3.06 pela tarifa efetivamente cobrada; crédito em Adquirentes a receber pelo bruto. A diferença para a taxa contratada aparece acima e na trilha, sem duplicar a despesa.Eventos excluídos por duplicidade não liquidam nem criam receita. Período fechado, conta inativa, vínculo inconsistente e offline bloqueiam a liquidação.",
+      "errors": []
+    },
+    {
+      "route": "dash",
+      "label": "DRE e Curva ABC",
+      "group": "Gestão",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Gestão: DRE e Curva ABC",
+      "headings": [
+        "DRE gerencial (competência)",
+        "Curva ABC (itens de venda)"
+      ],
+      "buttons": [],
+      "inputs": 0,
+      "tables": 1,
+      "text": "Gestão: DRE e Curva ABCPeríodo: histórico sintético de 60 dias + vendas de hoje. Despesas fixas do histórico = parâmetros mensais ÷ 30 × dias, mais R$ 800 do dia.FaturamentoR$ 224.318,00Ticket médioR$ 91,75CMV33.3%ResultadoR$ 38.791,91 DRE gerencial (competência)Receita brutaR$ 224.318,00(−) Taxas de adquirênciaR$ -3.375,29(−) CMV (ficha técnica)R$ -74.750,80(−) Despesas fixasR$ -107.400,00ResultadoR$ 38.791,91Curva ABC (itens de venda)ProdutoReceitaAcum.ClasseChopp Pilsen 300mlR$ 51.246,0023%ACerveja IPA 500mlR$ 50.976,0046%ACaipirinha TradicionalR$ 47.348,0067%ATorresmo PururucaR$ 33.690,0082%BPorção Carne na LataR$ 32.130,0096%CCouvert ArtísticoR$ 8.928,00100%CItens técnicos (recebimento de fiado) ficam fora dos relatórios.",
+      "errors": []
+    },
+    {
+      "route": "estoque",
+      "label": "Estoque e Ficha Técnica",
+      "group": "Gestão",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Estoque e Ficha Técnica (BOM)",
+      "headings": [],
+      "buttons": [
+        {
+          "text": "+ Novo produto",
+          "disabled": false,
+          "action": "prod()"
+        },
+        {
+          "text": "Limpar filtros",
+          "disabled": false,
+          "action": "S.f={};render()"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "prod(1)"
+        },
+        {
+          "text": "Inativar",
+          "disabled": false,
+          "action": "toggP(1)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "prod(2)"
+        },
+        {
+          "text": "Inativar",
+          "disabled": false,
+          "action": "toggP(2)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "prod(3)"
+        },
+        {
+          "text": "Inativar",
+          "disabled": false,
+          "action": "toggP(3)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "prod(4)"
+        },
+        {
+          "text": "Inativar",
+          "disabled": false,
+          "action": "toggP(4)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "prod(5)"
+        },
+        {
+          "text": "Inativar",
+          "disabled": false,
+          "action": "toggP(5)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "prod(6)"
+        },
+        {
+          "text": "Inativar",
+          "disabled": false,
+          "action": "toggP(6)"
+        }
+      ],
+      "inputs": 3,
+      "tables": 1,
+      "text": "Estoque e Ficha Técnica (BOM)+ Novo produtoBuscar produtoPraçaTodasCozinhaBarSituaçãoTodosEstoque baixo (menos de 5)InativosLimpar filtrosProdutoPraçaComposiçãoEstoqueCustoMargemPorção Carne na LataCozinha300g carne, tempero, embalagem1R$ 4,0060%Editar InativarCerveja IPA 500mlBarRevenda24R$ 7,0056%Editar InativarTorresmo PururucaCozinha250g barriga, sal8R$ 5,0067%Editar InativarCaipirinha TradicionalBar50ml cachaça, limão, açúcar50R$ 3,0079%Editar InativarChopp Pilsen 300mlBarRevenda60R$ 3,2064%Editar InativarCouvert ArtísticoCozinhaServiço99R$ 0,00100%Editar Inativar",
+      "errors": []
+    },
+    {
+      "route": "aud",
+      "label": "Trilha de Auditoria",
+      "group": "Gestão",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Trilha de Auditoria",
+      "headings": [],
+      "buttons": [
+        {
+          "text": "Limpar filtros",
+          "disabled": false,
+          "action": "S.f={};render()"
+        }
+      ],
+      "inputs": 2,
+      "tables": 1,
+      "text": "Trilha de AuditoriaBuscar eventoPerfilTodosGerenteCaixaGarçomMúsicoCozinhaPainel TVContadorLimpar filtrosHoraPerfilEvento01:11:45GerentePerda registrada: 3,00 Carne na Lata (porção) (Erro de preparo)01:11:45GerentePerda registrada: 12,00 Lata alumínio 350 ml com tampa (Quebra / avaria)01:11:45GerentePerda registrada: 1,20 Limão tahiti (Vencimento / validade)",
+      "errors": []
+    },
+    {
+      "route": "musico",
+      "label": "Palco / Músico",
+      "group": "Palco",
+      "roles": [
+        "Gerente",
+        "Músico"
+      ],
+      "title": "Palco: pedidos de música",
+      "headings": [],
+      "buttons": [
+        {
+          "text": "Tocar",
+          "disabled": false,
+          "action": "S.MU[0].ok=1;render()"
+        },
+        {
+          "text": "Tocar",
+          "disabled": false,
+          "action": "S.MU[1].ok=1;render()"
+        }
+      ],
+      "inputs": 0,
+      "tables": 0,
+      "text": "Palco: pedidos de músicaEvidências · Mesa 05TocarAsa Branca · Mesa 08TocarEste perfil não acessa caixa, comandas nem dívidas.",
+      "errors": []
+    },
+    {
+      "route": "forn",
+      "label": "Fornecedores e Compras",
+      "group": "Cadastros",
+      "roles": [
+        "Gerente",
+        "Contador"
+      ],
+      "title": "Fornecedores e Compras",
+      "headings": [
+        "Fornecedores",
+        "Contas a pagar",
+        "Importar XML de NF-e de compra"
+      ],
+      "buttons": [
+        {
+          "text": "+ Novo fornecedor",
+          "disabled": false,
+          "action": "fo()"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "fo(1)"
+        },
+        {
+          "text": "Excluir",
+          "disabled": false,
+          "action": "delFo(1)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "fo(2)"
+        },
+        {
+          "text": "Excluir",
+          "disabled": false,
+          "action": "delFo(2)"
+        },
+        {
+          "text": "+ Nova compra",
+          "disabled": false,
+          "action": "compra()"
+        },
+        {
+          "text": "Limpar filtros",
+          "disabled": false,
+          "action": "S.f={};render()"
+        },
+        {
+          "text": "Pagar",
+          "disabled": false,
+          "action": "pagar(1)"
+        },
+        {
+          "text": "Excluir",
+          "disabled": false,
+          "action": "delCp(1)"
+        },
+        {
+          "text": "Usar XML de exemplo",
+          "disabled": false,
+          "action": "nfeDemo()"
+        }
+      ],
+      "inputs": 2,
+      "tables": 2,
+      "text": "Fornecedores e ComprasFornecedores+ Novo fornecedorNomeCategoriaTelefoneDistribuidora Bebidas SerraBebidas(61) 3333-1000Editar ExcluirFrigorífico Bom CorteCarnes(61) 3333-2000Editar ExcluirContas a pagar+ Nova compraStatusTodasEm abertoPagasLimpar filtrosFornecedorDescriçãoVencimentoValorStatusDistribuidora Bebidas Serra48 un Cerveja IPA 500ml25/10R$ 336,00Em abertoPagar ExcluirImportar XML de NF-e de compraLeitura local no navegador: cria a compra, atualiza estoque e custo médio, gera a conta a pagar e lê NCM, CEST, CFOP e CST/CSOSN (ST indicado na entrada) do XML. Usar XML de exemplo",
+      "errors": []
+    },
+    {
+      "route": "equipe",
+      "label": "Equipe e Perfis",
+      "group": "Cadastros",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Equipe e Perfis de Acesso",
+      "headings": [],
+      "buttons": [
+        {
+          "text": "+ Novo usuário",
+          "disabled": false,
+          "action": "eq()"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "eq(1)"
+        },
+        {
+          "text": "Desativar",
+          "disabled": false,
+          "action": "togEq(1)"
+        },
+        {
+          "text": "Excluir",
+          "disabled": false,
+          "action": "delEq(1)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "eq(2)"
+        },
+        {
+          "text": "Desativar",
+          "disabled": false,
+          "action": "togEq(2)"
+        },
+        {
+          "text": "Excluir",
+          "disabled": false,
+          "action": "delEq(2)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "eq(3)"
+        },
+        {
+          "text": "Desativar",
+          "disabled": false,
+          "action": "togEq(3)"
+        },
+        {
+          "text": "Excluir",
+          "disabled": false,
+          "action": "delEq(3)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "eq(4)"
+        },
+        {
+          "text": "Desativar",
+          "disabled": false,
+          "action": "togEq(4)"
+        },
+        {
+          "text": "Excluir",
+          "disabled": false,
+          "action": "delEq(4)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "eq(5)"
+        },
+        {
+          "text": "Desativar",
+          "disabled": false,
+          "action": "togEq(5)"
+        },
+        {
+          "text": "Excluir",
+          "disabled": false,
+          "action": "delEq(5)"
+        }
+      ],
+      "inputs": 0,
+      "tables": 1,
+      "text": "Equipe e Perfis de Acesso+ Novo usuárioNomePerfilMódulos liberadosStatusRenata LimaGerente43 de 43AtivoEditar Desativar ExcluirMarcos AlvesCaixa7 de 43AtivoEditar Desativar ExcluirLia SantosGarçom5 de 43AtivoEditar Desativar ExcluirJosué PradoCozinha1 de 43AtivoEditar Desativar ExcluirPaula DiasCozinha1 de 43AtivoEditar Desativar Excluir",
+      "errors": []
+    },
+    {
+      "route": "conf",
+      "label": "Conferência de Caixas",
+      "group": "Retaguarda",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Retaguarda: Conferência de Caixas",
+      "headings": [],
+      "buttons": [
+        {
+          "text": "Conferir",
+          "disabled": false,
+          "action": "cfOpen(101)"
+        },
+        {
+          "text": "Conferir",
+          "disabled": false,
+          "action": "cfOpen(102)"
+        },
+        {
+          "text": "Conferir",
+          "disabled": false,
+          "action": "cfOpen(103)"
+        },
+        {
+          "text": "Conferir",
+          "disabled": false,
+          "action": "cfOpen(104)"
+        },
+        {
+          "text": "Conferir",
+          "disabled": false,
+          "action": "cfOpen(105)"
+        },
+        {
+          "text": "Conferir",
+          "disabled": false,
+          "action": "cfOpen(106)"
+        },
+        {
+          "text": "Anterior",
+          "disabled": false,
+          "action": "tp('cx',-1)"
+        },
+        {
+          "text": "Próxima",
+          "disabled": false,
+          "action": "tp('cx',1)"
+        }
+      ],
+      "inputs": 1,
+      "tables": 1,
+      "text": "Retaguarda: Conferência de CaixasPendentes3Divergentes1Diferença no fechamento (em aberto)R$ -33,00Conferidos33%Correções aplicadas0Todos 6Pendentes 3Divergentes 1Com ressalva 0Com correções 0Diferença no fechamento 3Busca inteligente: texto livre, campo:valor ou campo>número (ex.: op:marcos dif<0 na>0). Mostrando 6 de 6.TurnoDataOperadorEsperadoContado no fechamentoDif. fechamentoFormas conferidasCorreçõesStatus#10118/10Marcos AlvesR$ 370,00R$ 370,00R$ 0,004 de 40ConferidoConferir#10218/10Lia SantosR$ 280,00R$ 272,00R$ -8,000 de 40PendenteConferir#10317/10Marcos AlvesR$ 360,00R$ 360,00R$ 0,004 de 40ConferidoConferir#10417/10Lia SantosR$ 380,00R$ 395,00R$ 15,000 de 40PendenteConferir#10516/10Marcos AlvesR$ 280,00R$ 280,00R$ 0,000 de 40PendenteConferir#10616/10Lia SantosR$ 190,00R$ 150,00R$ -40,000 de 40DivergenteConferirPágina 1 de 1Anterior Próxima",
+      "errors": []
+    },
+    {
+      "route": "vendas",
+      "label": "Histórico de Vendas",
+      "group": "Retaguarda",
+      "roles": [
+        "Gerente",
+        "Contador"
+      ],
+      "title": "Retaguarda: Histórico de Vendas",
+      "headings": [],
+      "buttons": [
+        {
+          "text": "Detalhe",
+          "disabled": false,
+          "action": "vdet(0)"
+        },
+        {
+          "text": "Anterior",
+          "disabled": false,
+          "action": "tp('vd',-1)"
+        },
+        {
+          "text": "Próxima",
+          "disabled": false,
+          "action": "tp('vd',1)"
+        }
+      ],
+      "inputs": 1,
+      "tables": 1,
+      "text": "Retaguarda: Histórico de VendasVendas1TotalR$ 492,00Ticket médioR$ 492,00Todos 1PDV 0App do cliente 0PIX 1Fiado 0Ticket acima de R$ 100 1Busca inteligente: texto livre, campo:valor ou campo>número (ex.: tot>100 src:app). Mostrando 1 de 1.ComandaHoraMesaOrigemItensTotalPagamentoD-0120:30—Histórico40R$ 492,00Dinheiro, PIX, CartãoDetalhePágina 1 de 1Anterior Próxima",
+      "errors": []
+    },
+    {
+      "route": "inv",
+      "label": "Inventário de Estoque",
+      "group": "Retaguarda",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Retaguarda: Inventário de Estoque",
+      "headings": [],
+      "buttons": [
+        {
+          "text": "Aplicar ajustes",
+          "disabled": false,
+          "action": "ivApply()"
+        }
+      ],
+      "inputs": 6,
+      "tables": 1,
+      "text": "Retaguarda: Inventário de EstoqueDigite a quantidade contada. Só os itens preenchidos são ajustados.ProdutoPraçaSistemaContadoDiferençaImpacto (custo)Porção Carne na LataCozinha1——Cerveja IPA 500mlBar24——Torresmo PururucaCozinha8——Caipirinha TradicionalBar50——Chopp Pilsen 300mlBar60——Couvert ArtísticoCozinha99——Aplicar ajustes",
+      "errors": []
+    },
+    {
+      "route": "tv",
+      "label": "Painel do Salão (TV)",
+      "group": "Operação",
+      "roles": [
+        "Gerente",
+        "Garçom",
+        "Painel TV"
+      ],
+      "title": "Fechô ERP",
+      "headings": [],
+      "buttons": [
+        {
+          "text": "Tela cheia",
+          "disabled": false,
+          "action": "$('#main').requestFullscreen()"
+        }
+      ],
+      "inputs": 0,
+      "tables": 0,
+      "text": "Fechô ERP01:11Tela cheiaEM PREPAROTempo médio da cozinha hoje: cerca de 13 minMESA 03MESA 05MESA 11PRONTO! Já vai para a sua mesaMESA 07MESA 09Peça pelo QR Code da sua mesa: cardápio, comanda e pagamento por PIX no celular · Hoje tem música ao vivo a partir das 21hTela pensada para monitor no salão: atualiza sozinha a cada 5 s e não exibe nomes nem valores, apenas o número da mesa.",
+      "errors": []
+    },
+    {
+      "route": "fiscal",
+      "label": "Fiscal e Conformidade",
+      "group": "Retaguarda",
+      "roles": [
+        "Gerente",
+        "Caixa"
+      ],
+      "title": "Retaguarda: Fiscal e Conformidade",
+      "headings": [
+        "Documentos fiscais",
+        "Parametrização fiscal por produto",
+        "Prontidão legal e tributária",
+        "Documentos NFC-e · XML e DANFE (N1)",
+        "Sugestões NCM/CEST da NF-e de compra"
+      ],
+      "buttons": [
+        {
+          "text": "Reenviar",
+          "disabled": false,
+          "action": "nfRe(1203)"
+        },
+        {
+          "text": "Reenviar",
+          "disabled": false,
+          "action": "nfRe(1202)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "fxEdit(1)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "fxEdit(2)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "fxEdit(3)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "fxEdit(4)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "fxEdit(5)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "fxEdit(6)"
+        },
+        {
+          "text": "XML e DANFE",
+          "disabled": false,
+          "action": "nfView(1201)"
+        },
+        {
+          "text": "XML e DANFE",
+          "disabled": false,
+          "action": "nfView(1202)"
+        },
+        {
+          "text": "XML e DANFE",
+          "disabled": false,
+          "action": "nfView(1203)"
+        }
+      ],
+      "inputs": 0,
+      "tables": 3,
+      "text": "Retaguarda: Fiscal e ConformidadeAutorizadas1Contingência1Rejeitadas1Vendas sem NFC-e0 Documentos fiscaisNºHoraComandaValorStatusDetalhe120321:20—R$ 8,00RejeitadaItem sem parametrização fiscal: Couvert Artístico (serviço: definir ISS/NFS-e com o contador)Reenviar120221:02—R$ 82,00ContingênciaReenviar120120:30D-01R$ 496,00Autorizada Parametrização fiscal por produtoProdutoNCMCESTCFOPCSOSNSituaçãoPorção Carne na Lata1602.50.00—5.101102CompletoEditarCerveja IPA 500ml2203.00.0003.002.005.405500CompletoEditarTorresmo Pururuca1602.49.00—5.101102CompletoEditarCaipirinha Tradicional2208.40.00—5.101102CompletoEditarChopp Pilsen 300ml2203.00.0003.002.005.405500CompletoEditarCouvert Artístico————IncompletoEditarValores ilustrativos de demonstração: NCM, CEST, CFOP e CSOSN devem ser validados com o contador responsável (Convênio ICMS 92/15 e legislação do DF) antes da produção. Prontidão legal e tributáriaRegime Simples Nacional: apuração PGDAS-D a partir das vendasPrevistoNFC-e com validação de NCM, CFOP e CSOSN antes da emissãoAtivoContingência offline com transmissão posteriorAtivoReforma Tributária (IBS/CBS): campos da NFC-e conforme cronograma vigenteEm preparaçãoServiço/gorjeta 10%: rateio com a equipe (Lei 13.419/2017)AtivoMúsica ao vivo: direitos autorais (ECAD)PendenteLGPD: CPF do fidelidade protegido (dívidas nunca aparecem ao cliente)AtivoAlvará e licença sanitária: alerta de vencimentoPrevistoDocumentos NFC-e · XML e DANFE (N1)Chave de acesso, XML e validações geradas localmente. Assinatura e autorização são simuladas.NºVendaStatus1201D-01AutorizadaXML e DANFE1202—ContingênciaXML e DANFE1203—RejeitadaXML e DANFESugestões NCM/CEST da NF-e de compraNão há evidências pendentes. O histórico das decisões permanece na tela de Fiscal.",
+      "errors": []
+    },
+    {
+      "route": "fluxo",
+      "label": "Fluxo de Caixa Projetado",
+      "group": "Retaguarda",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Retaguarda: Fluxo de Caixa · 30 dias",
+      "headings": [
+        "Calendário",
+        "Excluídos da projeção"
+      ],
+      "buttons": [],
+      "inputs": 0,
+      "tables": 2,
+      "text": "Retaguarda: Fluxo de Caixa · 30 diasAgenda somente recebimentos e pagamentos em aberto com data conhecida. Saldo inicial é a gaveta observada; saldo bancário não foi inferido. Eventos conciliados já liquidados, duplicidades excluídas e pendências não são contados novamente.Gaveta na aberturaR$ 150,00Entradas agendadasR$ 0,00Saídas agendadasR$ 0,00Saldo no dia 30R$ 150,00CalendárioDataEntradasSaídasSaldo projetadoEventos23/10——R$ 150,00—24/10——R$ 150,00—25/10——R$ 150,00—26/10——R$ 150,00—27/10——R$ 150,00—28/10——R$ 150,00—29/10——R$ 150,00—30/10——R$ 150,00—31/10——R$ 150,00—01/11——R$ 150,00—02/11——R$ 150,00—03/11——R$ 150,00—04/11——R$ 150,00—05/11——R$ 150,00—06/11——R$ 150,00—07/11——R$ 150,00—08/11——R$ 150,00—09/11——R$ 150,00—10/11——R$ 150,00—11/11——R$ 150,00—12/11——R$ 150,00—13/11——R$ 150,00—14/11——R$ 150,00—15/11——R$ 150,00—16/11——R$ 150,00—17/11——R$ 150,00—18/11——R$ 150,00—19/11——R$ 150,00—20/11——R$ 150,00—21/11——R$ 150,00—Excluídos da projeçãoOrigemReferênciaMotivoConciliaçãoPAG-A1B2tarifa real ainda não conferidaConciliaçãoCRE-C3D4tarifa real ainda não conferidaConciliaçãoPAG-X9Y8evento não conciliadoConciliaçãoPAG-Z0W1evento não conciliadoContas a pagar48 un Cerveja IPA 500mlvencimento sem ano/data ISOFiadoCarlos Mendessaldo sem vencimentoNenhum saldo negativo projetado no horizonte.",
+      "errors": []
+    },
+    {
+      "route": "indic",
+      "label": "Indicadores Operacionais",
+      "group": "Retaguarda",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Retaguarda: Indicadores Operacionais",
+      "headings": [
+        "Vendas por hora (média dos últimos 7 dias, simulado)"
+      ],
+      "buttons": [],
+      "inputs": 0,
+      "tables": 0,
+      "text": "Retaguarda: Indicadores OperacionaisPreparo médio: cozinha13 minPreparo médio: bar3 minPedidos dentro do SLA86%Descontos / cancelamentosR$ 0,00 / 0Vendas por hora (média dos últimos 7 dias, simulado)18hR$ 200,0019hR$ 500,0020hR$ 900,0021hR$ 1.400,0022hR$ 1.100,0023hR$ 600,00Use para dimensionar escala de equipe e produção nos picos.",
+      "errors": []
+    },
+    {
+      "route": "rateio",
+      "label": "Rateio de Serviço (Gorjeta)",
+      "group": "Retaguarda",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Retaguarda: Rateio de Serviço (Gorjeta)",
+      "headings": [
+        "Parâmetros",
+        "Distribuição por colaborador"
+      ],
+      "buttons": [
+        {
+          "text": "Registrar rateio para a folha (demo)",
+          "disabled": false,
+          "action": "rtClose()"
+        }
+      ],
+      "inputs": 5,
+      "tables": 1,
+      "text": "Retaguarda: Rateio de Serviço (Gorjeta)Serviço detalhado a ratearR$ 0,00Retido pela empresaR$ 0,00A distribuir à equipeR$ 0,00Pontos totais7 ParâmetrosRegime tributárioSimples Nacional (retenção até 20%)Lucro Presumido/Real (retenção até 33%)Pontos: GarçomPontos: CozinhaPontos: CaixaPontos: Gerente Distribuição por colaboradorColaboradorPerfilPontosValorRenata LimaGerente0R$ 0,00Marcos AlvesCaixa1R$ 0,00Lia SantosGarçom2R$ 0,00Josué PradoCozinha2R$ 0,00Paula DiasCozinha2R$ 0,00Registrar rateio para a folha (demo)Base na Lei 13.419/2017: a retenção cobre encargos e o restante é rateado conforme critério definido em convenção ou acordo coletivo. Valores de demonstração: o critério real deve ser validado com o contador e o sindicato. A base é o serviço efetivamente registrado nas vendas detalhadas, descontados os rateios já registrados. O histórico sintético não contém gorjetas. Sem pagamento nem envio externo à folha.",
+      "errors": []
+    },
+    {
+      "route": "cmv",
+      "label": "CMV Real x Teórico",
+      "group": "Retaguarda",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Retaguarda: CMV Real x Teórico",
+      "headings": [],
+      "buttons": [],
+      "inputs": 0,
+      "tables": 1,
+      "text": "Retaguarda: CMV Real x TeóricoAlerta quando o consumo real excede o teórico em mais de 5%. O consumo físico é acumulado desde o saldo inicial da demonstração; esta tela não apresenta um recorte histórico como inventário fechado.CMV teóricoR$ 202,40CMV realR$ 233,00DesvioR$ 30,60 · 15.1%Itens a investigar4ProdutoTeóricoRealDesvioDesvio %Evidência / investigaçãoSituaçãoPorção Carne na Lata111219.1%Perda #3: Erro de preparo · R$ 24,74InvestigarCerveja IPA 500ml111100.0%Sem evidência vinculada. Hipóteses a verificar: desperdício, cortesia sem registro, porcionamento ou entrada.Dentro da metaTorresmo Pururuca56120.0%Sem evidência vinculada. Hipóteses a verificar: desperdício, cortesia sem registro, porcionamento ou entrada.InvestigarCaipirinha Tradicional610466.7%Sem evidência vinculada. Hipóteses a verificar: desperdício, cortesia sem registro, porcionamento ou entrada.InvestigarChopp Pilsen 300ml1215325.0%Perda #2: Quebra / avaria · R$ 14,40InvestigarAs hipóteses são pontos de checagem, não causas afirmadas pelo sistema. Registrar uma perda ou uma contagem cria a evidência exibida acima.",
+      "errors": []
+    },
+    {
+      "route": "produtos",
+      "label": "Produtos (cadastro)",
+      "group": "Cadastros",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Cadastro de Produtos",
+      "headings": [],
+      "buttons": [
+        {
+          "text": "+ Novo produto",
+          "disabled": false,
+          "action": "pForm()"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "pForm(1)"
+        },
+        {
+          "text": "Inativar",
+          "disabled": false,
+          "action": "toggP(1)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "pForm(2)"
+        },
+        {
+          "text": "Inativar",
+          "disabled": false,
+          "action": "toggP(2)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "pForm(3)"
+        },
+        {
+          "text": "Inativar",
+          "disabled": false,
+          "action": "toggP(3)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "pForm(4)"
+        },
+        {
+          "text": "Inativar",
+          "disabled": false,
+          "action": "toggP(4)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "pForm(5)"
+        },
+        {
+          "text": "Inativar",
+          "disabled": false,
+          "action": "toggP(5)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "pForm(6)"
+        },
+        {
+          "text": "Inativar",
+          "disabled": false,
+          "action": "toggP(6)"
+        },
+        {
+          "text": "Anterior",
+          "disabled": false,
+          "action": "tp('prod',-1)"
+        },
+        {
+          "text": "Próxima",
+          "disabled": false,
+          "action": "tp('prod',1)"
+        }
+      ],
+      "inputs": 1,
+      "tables": 1,
+      "text": "Cadastro de Produtos+ Novo produto Todos 6Estoque abaixo do mínimo 1Fiscal incompleto 1Margem abaixo de 65% 3Em promoção 2Inativos 0Busca inteligente: texto livre, campo:valor ou campo>número (ex.: mg<65 s<5 cat:cerveja). Mostrando 6 de 6.CódigoProdutoCategoriaPraçaPreçoCustoMargemEstoqueFiscalStatusP001Porção Carne na LataPorçõesCozinhaR$ 10,00R$ 4,0060%1 mín. 5CompletoAtivoEditar InativarB001Cerveja IPA 500mlEAN 7891234560012CervejasBarR$ 16,00R$ 7,0056%24 mín. 12CompletoAtivoEditar InativarP002Torresmo PururucaPorçõesCozinhaR$ 15,00R$ 5,0067%8 mín. 5CompletoAtivoEditar InativarD001Caipirinha TradicionalDrinksBarR$ 14,00R$ 3,0079%50 mín. 10CompletoAtivoEditar InativarB002Chopp Pilsen 300mlChoppBarR$ 9,00R$ 3,2064%60 mín. 20CompletoAtivoEditar InativarS001Couvert ArtísticoServiçosCozinhaR$ 8,00R$ 0,00100%99 mín. 0IncompletoAtivoEditar InativarPágina 1 de 1Anterior Próxima",
+      "errors": []
+    },
+    {
+      "route": "clientes",
+      "label": "Clientes (CRM)",
+      "group": "Cadastros",
+      "roles": [
+        "Gerente",
+        "Caixa"
+      ],
+      "title": "Clientes (CRM e Fiado)",
+      "headings": [],
+      "buttons": [
+        {
+          "text": "+ Novo cliente",
+          "disabled": false,
+          "action": "cForm()"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "cForm(30)"
+        },
+        {
+          "text": "Receber",
+          "disabled": false,
+          "action": "quit(30)"
+        },
+        {
+          "text": "Excluir",
+          "disabled": false,
+          "action": "delCli(30)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "cForm(31)"
+        },
+        {
+          "text": "Receber",
+          "disabled": false,
+          "action": "quit(31)"
+        },
+        {
+          "text": "Excluir",
+          "disabled": false,
+          "action": "delCli(31)"
+        },
+        {
+          "text": "Anterior",
+          "disabled": false,
+          "action": "tp('cli',-1)"
+        },
+        {
+          "text": "Próxima",
+          "disabled": false,
+          "action": "tp('cli',1)"
+        }
+      ],
+      "inputs": 1,
+      "tables": 1,
+      "text": "Clientes (CRM e Fiado)+ Novo cliente Todos 2Com dívida 1Limite acima de 80% 0Aniversariantes do mês 1Resgate disponível 1Sem telefone 0Busca inteligente: texto livre, campo:valor ou campo>número (ex.: d>50 pt>20 cid:brasilia). Mostrando 2 de 2.ClienteDocumentoTelefoneCidadeDívidaLimite usadoPontosCarlos Mendescarlos@email.com529.982.247-25(61) 99876-5432BrasíliaR$ 85,0043% de R$ 200,0034Editar Receber ExcluirAna Souzasem e-mail111.444.777-35(61) 98123-4567TaguatingaR$ 0,000% de R$ 100,006Editar Receber ExcluirPágina 1 de 1Anterior Próxima",
+      "errors": []
+    },
+    {
+      "route": "fornec",
+      "label": "Fornecedores (cadastro)",
+      "group": "Cadastros",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Fornecedores",
+      "headings": [],
+      "buttons": [
+        {
+          "text": "+ Novo fornecedor",
+          "disabled": false,
+          "action": "fForm()"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "fForm(1)"
+        },
+        {
+          "text": "Excluir",
+          "disabled": false,
+          "action": "delFo(1)"
+        },
+        {
+          "text": "Editar",
+          "disabled": false,
+          "action": "fForm(2)"
+        },
+        {
+          "text": "Excluir",
+          "disabled": false,
+          "action": "delFo(2)"
+        },
+        {
+          "text": "Anterior",
+          "disabled": false,
+          "action": "tp('for',-1)"
+        },
+        {
+          "text": "Próxima",
+          "disabled": false,
+          "action": "tp('for',1)"
+        }
+      ],
+      "inputs": 1,
+      "tables": 1,
+      "text": "Fornecedores+ Novo fornecedor Todos 2Com títulos em aberto 1Sem CNPJ 0Prazo de 28 dias ou mais 1Inativos 0Busca inteligente: texto livre, campo:valor ou campo>número (ex.: ab>0 prazo>20 cat:bebidas). Mostrando 2 de 2.FornecedorCNPJCategoriaContatoPrazoCidade/UFEm abertoStatusDistribuidora Bebidas SerraSerra Bebidas11.444.777/0001-61BebidasMarcelo (vendas)(61) 3333-100028 diasBrasília/DFR$ 336,00AtivoEditar ExcluirFrigorífico Bom CorteBom Corte11.222.333/0001-81CarnesRita(61) 3333-200014 diasGoiânia/GOR$ 0,00AtivoEditar ExcluirPágina 1 de 1Anterior Próxima",
+      "errors": []
+    },
+    {
+      "route": "trib",
+      "label": "Tributos (Simples Nacional)",
+      "group": "Retaguarda",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Retaguarda: Tributos do Simples Nacional",
+      "headings": [
+        "Parâmetros da apuração",
+        "Segregação de receitas (PGDAS-D)",
+        "Calendário de obrigações"
+      ],
+      "buttons": [
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('saude')"
+        }
+      ],
+      "inputs": 3,
+      "tables": 1,
+      "text": "Retaguarda: Tributos do Simples NacionalFaixa (Anexo I) · alíquota efetiva4ª · 8,9%DAS sem segregaçãoR$ 7.084,21DAS com segregaçãoR$ 5.436,78Economia no mês · no anoR$ 1.647,43 · R$ 19.769,12 Parâmetros da apuraçãoRBT12 = saldo anterior ao histórico (editável) + histórico de 60 dias (R$ 223.826,00) + vendas do sistema (R$ 492,00) = R$ 1.242.318,00Faturamento do mês = saldo inicial (editável) + histórico do mês (R$ 82.509,00) + vendas do sistema = R$ 83.001,00Uso do limite de R$ 4,8 mi do Simples25,9% Segregação de receitas (PGDAS-D)NCMs monofásicos (prefixos separados por vírgula; confirmar a lista com o contador)Produto% da receitaTratamentoRedução do DASPorção Carne na Lata14,9%Tributação normalR$ 0,00Cerveja IPA 500ml23,7%ICMS-ST PIS/COFINS monofásicoR$ 855,59Torresmo Pururuca15,6%Tributação normalR$ 0,00Caipirinha Tradicional22,0%Tributação normalR$ 0,00Chopp Pilsen 300ml23,8%ICMS-ST PIS/COFINS monofásicoR$ 860,12O sistema classifica cada item pela parametrização fiscal (CSOSN 500 e NCM 2203) e retira do DAS as parcelas de ICMS e PIS/COFINS já recolhidas na origem. Estimativa gerencial com a tabela do Anexo I (LC 123/2006, redação da LC 155/2016): a apuração oficial e a elegibilidade de cada item devem ser validadas com o contador. Calendário de obrigaçõesDAS (PGDAS-D)Todo dia 20, referente ao mês anteriorPrevistoFGTS Digital e eSocial (folha e gorjeta rateada)Conforme calendário do eSocial/FGTS DigitalPrevistoDEFIS (declaração anual do Simples)Até 31/03PrevistoECAD: música ao vivoConforme licença/contratoPendenteAlvará, Vigilância Sanitária e AVCBAlerta antecipado de vencimentoPrevistoSaúde fiscal do cadastro: nota 98/100Abrir",
+      "errors": []
+    },
+    {
+      "route": "ctb",
+      "label": "ctb",
+      "group": "Sem entrada no menu",
+      "roles": [],
+      "title": "Retaguarda: Contabilidade Integrada",
+      "headings": [
+        "Balancete",
+        "Livro diário (últimos lançamentos)"
+      ],
+      "buttons": [
+        {
+          "text": "Exportar diário para o contador",
+          "disabled": false,
+          "action": "xCsv()"
+        }
+      ],
+      "inputs": 0,
+      "tables": 2,
+      "text": "Retaguarda: Contabilidade IntegradaLançamentos automáticos9Débitos = CréditosR$ 2.067,38Resultado do períodoR$ 274,62Partidas dobradasConsistente BalanceteContaNomeDébitosCréditosSaldo1.1.1CaixaR$ 300,00R$ 0,00R$ 300,00 D1.1.2Adquirentes a receberR$ 342,00R$ 6,75R$ 335,25 D1.1.3Clientes (fiado)R$ 85,00R$ 0,00R$ 85,00 D1.1.4EstoquesR$ 1.123,00R$ 178,40R$ 944,60 D2.1.1FornecedoresR$ 0,00R$ 336,00R$ 336,00 C2.1.2Impostos a recolherR$ 0,00R$ 32,23R$ 32,23 C2.3.1Capital e resultados acumuladosR$ 0,00R$ 1.022,00R$ 1.022,00 C3.1.1Receita de vendasR$ 0,00R$ 492,00R$ 492,00 C3.2.1Deduções (DAS)R$ 32,23R$ 0,00R$ 32,23 D4.1.1CMVR$ 178,40R$ 0,00R$ 178,40 D4.2.1Despesa com taxasR$ 6,75R$ 0,00R$ 6,75 D1.1.5Marketplaces a receberR$ 0,00R$ 0,00R$ 0,00 D4.3.1Comissões de marketplaceR$ 0,00R$ 0,00R$ 0,00 DExportar diário para o contador Livro diário (últimos lançamentos)Ref.HistóricoDébitoCréditoValor25/10Compra: 48 un Cerveja IPA 500mlEstoquesFornecedoresR$ 336,0020:30Provisão do DAS · Venda #D-01Deduções (DAS)Impostos a recolherR$ 32,2320:30Taxas de adquirência · Venda #D-01Despesa com taxasAdquirentes a receberR$ 6,7520:30CMV · Venda #D-01CMVEstoquesR$ 178,4020:30Venda #D-01 · PIX/cartãoAdquirentes a receberReceita de vendasR$ 342,0020:30Venda #D-01 · espécieCaixaReceita de vendasR$ 150,00AberturaSaldo inicial de fiadoClientes (fiado)Capital e resultados acumuladosR$ 85,00AberturaEstoque inicialEstoquesCapital e resultados acumuladosR$ 787,00AberturaFundo de troco (abertura)CaixaCapital e resultados acumuladosR$ 150,00Cada venda, compra, pagamento e recebimento gera o lançamento contábil sozinho, com histórico e partida dobrada. Plano de contas simplificado para demonstração: o plano definitivo é definido com o contador. A gorjeta (10%) não é receita e é tratada como passivo a distribuir na folha (Lei 13.419/2017).",
+      "errors": []
+    },
+    {
+      "route": "exec",
+      "label": "Painel Executivo",
+      "group": "Gestão",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Painel Executivo",
+      "headings": [
+        "DRE gerencial projetada (mês)",
+        "Equilíbrio e produtividade",
+        "Simulador de expansão (unidades)"
+      ],
+      "buttons": [],
+      "inputs": 3,
+      "tables": 0,
+      "text": "Painel ExecutivoReceita mensal (projeção)R$ 83.001,00EBITDA · margemR$ -4.643,60 · -5,6%Prime cost (meta até 65%)70,7%Ponto de equilíbrioR$ 90.922,33 DRE gerencial projetada (mês)Receita brutaR$ 83.001,00 100,0%(−) DAS com segregaçãoR$ -5.436,78 -6,6%(−) Taxas de adquirênciaR$ -1.248,91 -1,5%= Receita líquidaR$ 76.315,31 91,9%(−) CMV (ficha técnica)R$ -27.658,91 -33,3%= Lucro brutoR$ 48.656,40 58,6%(−) FolhaR$ -31.000,00 -37,3%(−) AluguelR$ -9.500,00 -11,4%(−) Energia, água e outrosR$ -12.800,00 -15,4%= EBITDAR$ -4.643,60 -5,6%Percentuais de CMV e taxas vêm das vendas do sistema; despesas fixas são premissas editáveis. Equilíbrio e produtividadeMargem de contribuição58,6%Margem de segurança-9,5%Ticket médio por comanda (R$)Comandas/dia para empatar (26 dias)39Comandas/dia projetadas35Prime cost = (CMV + folha) ÷ receita, referência usual do setor de bares e restaurantes. Simulador de expansão (unidades)Unidades operandoInvestimento por nova unidade (R$)Receita consolidada/mêsR$ 83.001,00EBITDA consolidado/mêsR$ -4.643,60Payback da nova unidade—Retorno anual sobre o investimento-10,6%Premissa: cada nova unidade opera com 80% da receita e do resultado da unidade-base. Cenário ilustrativo, não é promessa de retorno.",
+      "errors": []
+    },
+    {
+      "route": "menu",
+      "label": "Engenharia de Cardápio",
+      "group": "Gestão",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Engenharia de Cardápio",
+      "headings": [
+        "Matriz de popularidade × margem",
+        "Simulador de preço e margem"
+      ],
+      "buttons": [
+        {
+          "text": "Restaurar hipóteses",
+          "disabled": false,
+          "action": "MENU_SIM.resetUI()"
+        },
+        {
+          "text": "Aplicar preço no cadastro",
+          "disabled": false,
+          "action": "MENU_SIM.requestApply()"
+        }
+      ],
+      "inputs": 8,
+      "tables": 2,
+      "text": "Engenharia de CardápioMatriz de popularidade × margemProdutoVendidosPopularidadeMargem unitária históricaClasseAção sugeridaPorção Carne na Lata820,0%R$ 6,00Cavalo de batalhaRevisar porção, receita ou preçoCerveja IPA 500ml1025,0%R$ 9,00EstrelaManter destaque e proteger qualidadeTorresmo Pururuca410,0%R$ 10,00Quebra-cabeçaDar visibilidade e sugerir no atendimentoCaipirinha Tradicional615,0%R$ 11,00EstrelaManter destaque e proteger qualidadeChopp Pilsen 300ml1230,0%R$ 5,80Cavalo de batalhaRevisar porção, receita ou preçoFonte: vendas detalhadas e seus snapshots, com desconto rateado e custo da venda. A matriz histórica considera receita menos CMV, antes de taxas e tributos. Referência: 70% da participação média e margem média ponderada de R$ 7,84. Não inclui os totais sintéticos de 60 dias.Simulador de preço e margemCenário isolado: simular não altera produtos nem vendas. O botão Aplicar preço abre a escolha explícita entre preço base e promoção.Produto ativoPorção Carne na LataCerveja IPA 500mlTorresmo PururucaCaipirinha TradicionalChopp Pilsen 300mlCouvert ArtísticoPreço no cenário (R$)Custo unitário no cenário (R$)Volume no cenárioVariação do volume (%)Taxa efetiva de adquirência (%)Tributo efetivo gerencial (%)Margem de contribuição alvo (%)Taxa média estimada pelo mix dos pagamentos das vendas detalhadas. Tributo inicial por produto: alíquota efetiva e segregação do motor de Tributos; não há nova apuração fiscal neste cenário. Despesas fixas e elasticidade da demanda não estão modeladas.IndicadorAtualCenárioDiferençaPreço efetivoR$ 10,00R$ 10,00+R$ 0,00Volume88—Custo unitárioR$ 4,00R$ 4,00+R$ 0,00Taxa unitária de adquirênciaR$ 0,14R$ 0,14+R$ 0,00Tributo unitárioR$ 0,89R$ 0,89+R$ 0,00Contribuição unitária antes do tributoR$ 5,86R$ 5,86+R$ 0,00Contribuição unitária após taxas e tributoR$ 4,97R$ 4,97+R$ 0,00Receita totalR$ 80,00R$ 80,00+R$ 0,00Taxas totaisR$ 1,10R$ 1,10+R$ 0,00Tributo totalR$ 7,11R$ 7,11+R$ 0,00Contribuição totalR$ 39,79R$ 39,79+R$ 0,00CMV sobre preço40,00%40,00%—Margem de contribuição49,70%49,70%—Preço indicativo para margem alvo de 30,00%: R$ 6,70Fórmula indicativa: custo ÷ (1 − taxas − tributo − margem alvo), arredondada para cima ao centavo. Arredondamentos dos encargos podem afetar a margem efetiva em centavos. Totais são arredondados sobre a receita simulada e podem diferir de unitário × volume.Restaurar hipóteses Aplicar preço no cadastro",
+      "errors": []
+    },
+    {
+      "route": "radar",
+      "label": "Radar do Gerente",
+      "group": "Gestão",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Radar do Gerente",
+      "headings": [
+        "Central de pendências"
+      ],
+      "buttons": [
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('fiscal')"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('conc')"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('deliv')"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('fiscal')"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('estoque')"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('cmv')"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('conf')"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('trib')"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('resv')"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('forn')"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('fiado')"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "go('saude')"
+        }
+      ],
+      "inputs": 0,
+      "tables": 0,
+      "text": "Radar do GerenteSaúde da operação63/100Críticos3Atenção7Informativos2Central de pendências1 NFC-e rejeitada(s)Itens sem NCM, CFOP ou CSOSN impedem a emissão e geram risco de autuaçãoAbrir2 lançamento(s) sem conciliar no PagBankR$ 455,00 em PIX órfãos ou divergentesAbrir1 pedido(s) de delivery aguardando aceiteMarketplaces penalizam a demora na aceitaçãoAbrir1 NFC-e em contingênciaTransmissão à SEFAZ pendenteAbrirEstoque baixo: Porção Carne na LataItens com bloqueio de venda por falta de saldoAbrirCMV com desvio em 3 item(ns)Perda a investigar: Torresmo Pururuca, Caipirinha Tradicional, Chopp Pilsen 300mlAbrir4 turno(s) de caixa sem conferência finalDiferenças de gaveta aguardando o gerenteAbrirECAD (música ao vivo) pendenteRegularizar a licença antes de nova programaçãoAbrir2 grupo(s) na fila de esperaLibere mesas pelo módulo de reservasAbrir1 conta(s) a pagar em abertoR$ 336,00 · próximo vencimento 25/10AbrirFiado perto do limite: Carlos MendesMais de 40% do limite de crédito utilizadoAbrirCadastro fiscal com pendência em 1 produto(s)Nota 98/100AbrirCruza fiscal, conciliação, estoque, caixa, contas a pagar e conformidade em tempo real.",
+      "errors": []
+    },
+    {
+      "route": "deliv",
+      "label": "Delivery e Marketplaces",
+      "group": "Operação",
+      "roles": [
+        "Gerente",
+        "Caixa"
+      ],
+      "title": "Delivery e Marketplaces",
+      "headings": [
+        "Premissas do marketplace",
+        "Pedidos"
+      ],
+      "buttons": [
+        {
+          "text": "Simular pedido do iFood",
+          "disabled": false,
+          "action": "dvNew()"
+        },
+        {
+          "text": "Aceitar",
+          "disabled": false,
+          "action": "dvAdv(7001)"
+        },
+        {
+          "text": "Recusar",
+          "disabled": false,
+          "action": "dvRef(7001)"
+        },
+        {
+          "text": "Saiu para entrega",
+          "disabled": false,
+          "action": "dvAdv(7002)"
+        }
+      ],
+      "inputs": 2,
+      "tables": 1,
+      "text": "Delivery e MarketplacesSimulação: pedidos, comissões e repasses do iFood de exemplo, sem conexão com o iFood. Ambiente fictício, sem integração real nem valor financeiro.Pedidos hoje2Bruto entregueR$ 0,00Comissões e taxasR$ 0,00Resultado após comissão e CMVR$ 0,00 Premissas do marketplaceComissão do iFood (%)Taxa de pagamento online (%)Percentuais ilustrativos: use os do contrato com o marketplace. Pedidos próprios (WhatsApp) não pagam comissão. PedidosSimular pedido do iFood#CanalClienteItensBrutoComissão e taxaStatus7001iFoodMarina T.2× Cerveja IPA 500ml, 2× Chopp Pilsen 300mlR$ 50,00R$ 7,60NovoAceitar Recusar7002WhatsAppRafael P.1× Torresmo Pururuca, 2× Cerveja IPA 500mlR$ 47,00R$ 0,00PreparoSaiu para entrega Ao aceitar, o estoque é baixado e o pedido vai ao KDS. Ao entregar, a venda entra no faturamento, na fila de NFC-e e na contabilidade (receita bruta, comissão e valor a receber do marketplace).",
+      "errors": []
+    },
+    {
+      "route": "resv",
+      "label": "Reservas e Fila de Espera",
+      "group": "Operação",
+      "roles": [
+        "Gerente",
+        "Garçom"
+      ],
+      "title": "Reservas e Fila de Espera",
+      "headings": [
+        "Reservas",
+        "Fila de espera"
+      ],
+      "buttons": [
+        {
+          "text": "+ Nova reserva",
+          "disabled": false,
+          "action": "rvNew()"
+        },
+        {
+          "text": "Sentar",
+          "disabled": false,
+          "action": "rvSeat('rv',1)"
+        },
+        {
+          "text": "No-show",
+          "disabled": false,
+          "action": "rvNs(1)"
+        },
+        {
+          "text": "Sentar",
+          "disabled": false,
+          "action": "rvSeat('rv',2)"
+        },
+        {
+          "text": "No-show",
+          "disabled": false,
+          "action": "rvNs(2)"
+        },
+        {
+          "text": "+ Entrar na fila",
+          "disabled": false,
+          "action": "wlNew()"
+        },
+        {
+          "text": "Chamar e sentar",
+          "disabled": false,
+          "action": "rvSeat('wl',1)"
+        },
+        {
+          "text": "Chamar e sentar",
+          "disabled": false,
+          "action": "rvSeat('wl',2)"
+        }
+      ],
+      "inputs": 0,
+      "tables": 2,
+      "text": "Reservas e Fila de EsperaReservas3Pessoas reservadas18No-show33%Na fila agora2 Reservas+ Nova reservaHorárioNomePessoasStatus19:00Equipe Contábil8No-show20:00Família Almeida6ConfirmadaSentar No-show20:30Juliana e amigos4ConfirmadaSentar No-show Fila de espera+ Entrar na filaPosiçãoNomePessoasEsperaEstimativa1Patrícia39 mincerca de 12 minChamar e sentar2Henrique24 mincerca de 24 minChamar e sentarAo sentar, a primeira mesa livre recebe uma comanda aberta automaticamente. Estimativa ilustrativa de 12 min por posição.",
+      "errors": []
+    },
+    {
+      "route": "hh",
+      "label": "Preços por Horário",
+      "group": "Gestão",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Preços por Horário (Happy Hour)",
+      "headings": [
+        "Regras",
+        "Impacto na margem"
+      ],
+      "buttons": [
+        {
+          "text": "+ Nova regra",
+          "disabled": false,
+          "action": "S.HH.push({id:nx(S.HH),cat:'Cozinha',ini:11,fim:15,off:15,on:1});render()"
+        }
+      ],
+      "inputs": 6,
+      "tables": 2,
+      "text": "Preços por Horário (Happy Hour)Horário simuladoRelógio real (1h)0h1h2h3h4h5h6h7h8h9h10h11h12h13h14h15h16h17h18h19h20h21h22h23hUse para demonstrar: às 18h o PDV, o app do cliente e o cardápio já mostram o preço promocional. Regras+ Nova regraPraçaInício (h)Fim (h)Desconto %AtivaAgoraTodosBarCozinhaFora do horário Impacto na margemProdutoPreçoPraticado agoraCustoMargem agoraPorção Carne na LataR$ 12,50R$ 10,00R$ 4,0060,0%Cerveja IPA 500mlR$ 16,00R$ 16,00R$ 7,0056,3%Torresmo PururucaR$ 18,00R$ 15,00R$ 5,0066,7%Caipirinha TradicionalR$ 14,00R$ 14,00R$ 3,0078,6%Chopp Pilsen 300mlR$ 9,00R$ 9,00R$ 3,2064,4%Margens abaixo de 35% ficam em vermelho e geram alerta no Radar do Gerente. Promoções cadastradas no produto continuam valendo fora da regra.",
+      "errors": []
+    },
+    {
+      "route": "prod",
+      "label": "Produção e Insumos",
+      "group": "Gestão",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Produção Própria e Insumos",
+      "headings": [
+        "Perdas por motivo",
+        "Alertas",
+        "Como o módulo se conecta ao restante do ERP"
+      ],
+      "buttons": [],
+      "inputs": 0,
+      "tables": 0,
+      "text": "Produção Própria e InsumosPainelInsumosFichas técnicasOrdens de produçãoPerdasKardexEstoque de insumosR$ 2.133,40Abaixo do mínimo1Perdas (R$ e % da receita)R$ 46,94 9,5%Perdas evitáveisR$ 46,94Rendimento médio da produção95% Perdas por motivoErro de preparoR$ 24,74Quebra / avariaR$ 14,40Vencimento / validadeR$ 7,80 AlertasRepor: Tempero da casa (alho, cebola, cominho)2,4 de 3 KGVence em 3 d: Acém bovino resfriado38,0 KGVence em 2 d: Limão tahiti6,0 KGCMV acima da meta: Carne na Lata (porção)82% (meta 32%)CMV acima da meta: Torresmo Pururuca (porção)53% (meta 32%) Como o módulo se conecta ao restante do ERPVenda enviada à cozinha baixa os insumos pela ficha técnica. A ordem de produção consome insumos e dá entrada no produto. A perda gera custo, lançamento contábil e CFOP. A ficha alimenta custo, margem e os dados fiscais da NFC-e.",
+      "errors": []
+    },
+    {
+      "route": "cont",
+      "label": "Contabilidade e exportação",
+      "group": "Gestão",
+      "roles": [
+        "Gerente",
+        "Contador"
+      ],
+      "title": "Contabilidade, Motivos e Exportação ao contador",
+      "headings": [
+        "Integração ERP → contabilidade",
+        "Fechamento de períodos"
+      ],
+      "buttons": [
+        {
+          "text": "Pacote do contador (ZIP)",
+          "disabled": false,
+          "action": "PK.open()"
+        },
+        {
+          "text": "Contabilizar eventos pendentes (0)",
+          "disabled": false,
+          "action": "CX.cz()"
+        },
+        {
+          "text": "Reabrir",
+          "disabled": false,
+          "action": "CX.reab('2026-09')"
+        },
+        {
+          "text": "Fechar período",
+          "disabled": false,
+          "action": "CX.fecha('2026-10')"
+        }
+      ],
+      "inputs": 0,
+      "tables": 0,
+      "text": "Contabilidade, Motivos e Exportação ao contadorPacote do contador (ZIP)Visão geralPlano de contasMotivos de movimentaçãoLançamentosRazãoBalancete, DRE e BalançoExportação ao contadorLançamentos13Resultado do mêsR$ -40.265,40Balanço (A − P − PL)R$ 0,00Eventos a contabilizar0Integração ERP → contabilidadeVendas, compras, pagamentos e perdas são lançados pelos motivos parametrizados, sem digitação.Contabilizar eventos pendentes (0)Fechamento de períodos09/2026FechadoReabrir10/2026AbertoFechar períodoPeríodo fechado bloqueia lançamentos e estornos retroativos.",
+      "errors": []
+    },
+    {
+      "route": "dono",
+      "label": "Painel do Dono",
+      "group": "Gestão",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Painel do Dono · fechamento do dia",
+      "headings": [
+        "Checklist de fechamento",
+        "Alertas prioritários",
+        "Últimos 60 dias (histórico sintético)"
+      ],
+      "buttons": [
+        {
+          "text": "Fechar o dia",
+          "disabled": false,
+          "action": "fechaDia()"
+        }
+      ],
+      "inputs": 0,
+      "tables": 0,
+      "text": "Painel do Dono · fechamento do diaVendasR$ 492,001 comanda(s) · ticket R$ 492,00CMV · margem bruta36,3% · 63,7%Origem: vendas × custo da ficha técnicaCaixa em dinheiro (contábil)R$ 300,00Conta 1.1.01.01 · lançamentos do sistemaDAS provisionadoR$ 32,06Alíquota efetiva da faixa · conta 2.1.03.01 Checklist de fechamento✖ Turnos de caixa conferidos4 turno(s) pendente(s) ou divergente(s)✖ NFC-e emitidas e autorizadas2 pendente(s)/rejeitada(s) · 0 venda(s) sem nota✖ Conciliação PagBank sem divergência2 lançamento(s) · R$ 455,00Fechar o dia Alertas prioritáriosCrítico 1 NFC-e rejeitada(s)Itens sem NCM, CFOP ou CSOSN impedem a emissão e geram risco de autuaçãoCrítico 2 lançamento(s) sem conciliar no PagBankR$ 455,00 em PIX órfãos ou divergentesCrítico 1 pedido(s) de delivery aguardando aceiteMarketplaces penalizam a demora na aceitaçãoAtenção 1 NFC-e em contingênciaTransmissão à SEFAZ pendenteAtenção Estoque baixo: Porção Carne na LataItens com bloqueio de venda por falta de saldoÚltimos 60 dias (histórico sintético)FaturamentoR$ 223.826,00Margem bruta66,7%Ver histórico e faixa do Simplesabrir",
+      "errors": []
+    },
+    {
+      "route": "rel",
+      "label": "Central de Relatórios",
+      "group": "Gestão",
+      "roles": [
+        "Gerente",
+        "Contador"
+      ],
+      "title": "Gestão: Central de Relatórios",
+      "headings": [
+        "Vendas",
+        "Financeiro",
+        "Fiscal",
+        "Contábil",
+        "Estoque",
+        "Pessoas",
+        "Operação",
+        "Compliance"
+      ],
+      "buttons": [
+        {
+          "text": "Pacote do contador (ZIP)",
+          "disabled": false,
+          "action": "PK.open()"
+        },
+        {
+          "text": "Todas",
+          "disabled": false,
+          "action": "rCat('Todas')"
+        },
+        {
+          "text": "Vendas",
+          "disabled": false,
+          "action": "rCat('Vendas')"
+        },
+        {
+          "text": "Financeiro",
+          "disabled": false,
+          "action": "rCat('Financeiro')"
+        },
+        {
+          "text": "Fiscal",
+          "disabled": false,
+          "action": "rCat('Fiscal')"
+        },
+        {
+          "text": "Contábil",
+          "disabled": false,
+          "action": "rCat('Contábil')"
+        },
+        {
+          "text": "Estoque",
+          "disabled": false,
+          "action": "rCat('Estoque')"
+        },
+        {
+          "text": "Pessoas",
+          "disabled": false,
+          "action": "rCat('Pessoas')"
+        },
+        {
+          "text": "Operação",
+          "disabled": false,
+          "action": "rCat('Operação')"
+        },
+        {
+          "text": "Compliance",
+          "disabled": false,
+          "action": "rCat('Compliance')"
+        },
+        {
+          "text": "Vendas por forma de pagamento e canalConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('vpg')"
+        },
+        {
+          "text": "Curva ABC e margem de contribuiçãoConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('abc')"
+        },
+        {
+          "text": "DRE gerencial mensalConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('dre')"
+        },
+        {
+          "text": "Contas a pagar por vencimentoConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('cp')"
+        },
+        {
+          "text": "Fiado: recebíveis e exposição de créditoConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('fia')"
+        },
+        {
+          "text": "Fechamento de caixa e quebras por turnoConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('cxa')"
+        },
+        {
+          "text": "Conciliação com adquirente (PagBank)Consulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('con')"
+        },
+        {
+          "text": "NFC-e: emissão, rejeições e vendas sem notaConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('nfc')"
+        },
+        {
+          "text": "Apuração do Simples Nacional (DAS)Consulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('sim')"
+        },
+        {
+          "text": "Balancete de verificaçãoConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('bal')"
+        },
+        {
+          "text": "CMV real × teóricoConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('cmv')"
+        },
+        {
+          "text": "Posição de estoque, ruptura e validadeConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('est')"
+        },
+        {
+          "text": "Perdas e desperdícioConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('per')"
+        },
+        {
+          "text": "Rateio de serviço (gorjeta)Consulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('gor')"
+        },
+        {
+          "text": "Desempenho da cozinha (SLA de preparo)Consulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('sla')"
+        },
+        {
+          "text": "Trilha de auditoriaConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('aud')"
+        },
+        {
+          "text": "LGPD e qualidade do cadastro de clientesConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('lgp')"
+        },
+        {
+          "text": "Painel de conformidade e obrigaçõesConsulta local com escopo explícito",
+          "disabled": false,
+          "action": "rOpen('cnf')"
+        }
+      ],
+      "inputs": 0,
+      "tables": 0,
+      "text": "Gestão: Central de RelatóriosMovimentos têm período; vencimentos têm janela própria; DRE/DAS têm competência. Posições cadastrais e de estoque são atuais, sem reconstrução histórica.Pacote do contador (ZIP)Todas Vendas Financeiro Fiscal Contábil Estoque Pessoas Operação ComplianceVendasVendas por forma de pagamento e canalConsulta local com escopo explícitoCurva ABC e margem de contribuiçãoConsulta local com escopo explícitoFinanceiroDRE gerencial mensalConsulta local com escopo explícitoContas a pagar por vencimentoConsulta local com escopo explícitoFiado: recebíveis e exposição de créditoConsulta local com escopo explícitoFechamento de caixa e quebras por turnoConsulta local com escopo explícitoConciliação com adquirente (PagBank)Consulta local com escopo explícitoFiscalNFC-e: emissão, rejeições e vendas sem notaConsulta local com escopo explícitoApuração do Simples Nacional (DAS)Consulta local com escopo explícitoContábilBalancete de verificaçãoConsulta local com escopo explícitoEstoqueCMV real × teóricoConsulta local com escopo explícitoPosição de estoque, ruptura e validadeConsulta local com escopo explícitoPerdas e desperdícioConsulta local com escopo explícitoPessoasRateio de serviço (gorjeta)Consulta local com escopo explícitoOperaçãoDesempenho da cozinha (SLA de preparo)Consulta local com escopo explícitoComplianceTrilha de auditoriaConsulta local com escopo explícitoLGPD e qualidade do cadastro de clientesConsulta local com escopo explícitoPainel de conformidade e obrigaçõesConsulta local com escopo explícito",
+      "errors": []
+    },
+    {
+      "route": "hist",
+      "label": "Histórico de 60 dias",
+      "group": "Gestão",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Histórico de 60 dias",
+      "headings": [
+        "Faturamento diário",
+        "Média por dia da semana"
+      ],
+      "buttons": [],
+      "inputs": 0,
+      "tables": 1,
+      "text": "Histórico de 60 diasHistórico sintético: totais diários fictícios gerados por semente fixa (restaurante de porte médio). Não há vendas individuais, NFC-e nem lançamentos contábeis para esses dias; ele alimenta RBT12, faturamento do mês e DAS. Faturamento (60 dias)R$ 223.826,0024/08 a 22/10Vendas2444ticket médio R$ 91,58CMV33,3%margem bruta 66,7%Taxas de adquirênciaR$ 3.368,581,5% do faturamento RBT12R$ 1.242.318,00saldo anterior R$ 1.018.000,00 + histórico + vendas de hojeFaixa do Simples4ª8,9% de alíquota efetivaFaturamento do mêsR$ 83.001,00DAS provisionado R$ 7.084,21Quebra de caixa (60 dias)R$ -71,760,0% do faturamento Faturamento diário24/08 Seg: R$ 1.802,0025/08 Ter: R$ 2.085,0026/08 Qua: R$ 3.082,0027/08 Qui: R$ 3.453,0028/08 Sex: R$ 5.133,0029/08 Sáb: R$ 6.794,0030/08 Dom: R$ 4.809,0031/08 Seg: R$ 2.040,0001/09 Ter: R$ 1.944,0002/09 Qua: R$ 3.115,0003/09 Qui: R$ 3.468,0004/09 Sex: R$ 5.886,0005/09 Sáb: R$ 6.915,0006/09 Dom: R$ 3.867,0007/09 Seg: R$ 1.836,0008/09 Ter: R$ 2.371,0009/09 Qua: R$ 2.464,0010/09 Qui: R$ 3.398,0011/09 Sex: R$ 5.703,0012/09 Sáb: R$ 6.640,0013/09 Dom: R$ 4.791,0014/09 Seg: R$ 1.858,0015/09 Ter: R$ 2.094,0016/09 Qua: R$ 3.111,0017/09 Qui: R$ 3.403,0018/09 Sex: R$ 5.759,0019/09 Sáb: R$ 6.159,0020/09 Dom: R$ 3.841,0021/09 Seg: R$ 1.775,0022/09 Ter: R$ 2.121,0023/09 Qua: R$ 2.909,0024/09 Qui: R$ 3.211,0025/09 Sex: R$ 5.101,0026/09 Sáb: R$ 7.167,0027/09 Dom: R$ 4.083,0028/09 Seg: R$ 2.180,0029/09 Ter: R$ 2.144,0030/09 Qua: R$ 2.805,0001/10 Qui: R$ 3.090,0002/10 Sex: R$ 5.148,0003/10 Sáb: R$ 6.745,0004/10 Dom: R$ 4.530,0005/10 Seg: R$ 2.320,0006/10 Ter: R$ 2.527,0007/10 Qua: R$ 2.811,0008/10 Qui: R$ 3.814,0009/10 Sex: R$ 5.490,0010/10 Sáb: R$ 6.395,0011/10 Dom: R$ 4.256,0012/10 Seg: R$ 1.866,0013/10 Ter: R$ 2.228,0014/10 Qua: R$ 2.399,0015/10 Qui: R$ 3.329,0016/10 Sex: R$ 4.764,0017/10 Sáb: R$ 6.380,0018/10 Dom: R$ 3.981,0019/10 Seg: R$ 2.045,0020/10 Ter: R$ 2.184,0021/10 Qua: R$ 2.527,0022/10 Qui: R$ 3.680,00Destaque nas sextas e sábados. Passe o cursor para ver o dia. Média por dia da semanaDiaDiasVendas/diaFaturamento/diaDom847R$ 4.269,75Seg922R$ 1.969,11Ter924R$ 2.188,67Qua930R$ 2.802,56Qui937R$ 3.427,33Sex859R$ 5.373,00Sáb873R$ 6.649,38",
+      "errors": []
+    },
+    {
+      "route": "fixas",
+      "label": "Despesas fixas",
+      "group": "Cadastros",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Despesas fixas",
+      "headings": [
+        "Nova despesa"
+      ],
+      "buttons": [
+        {
+          "text": "Remover",
+          "disabled": false,
+          "action": "fxDel(0)"
+        },
+        {
+          "text": "Remover",
+          "disabled": false,
+          "action": "fxDel(1)"
+        },
+        {
+          "text": "Remover",
+          "disabled": false,
+          "action": "fxDel(2)"
+        },
+        {
+          "text": "Incluir",
+          "disabled": false,
+          "action": "fxAdd()"
+        }
+      ],
+      "inputs": 5,
+      "tables": 1,
+      "text": "Despesas fixasValores mensais fictícios, editáveis. Alimentam a DRE, o Painel Executivo, o ponto de equilíbrio e as despesas do histórico de 60 dias. Entram no cenário salvo.DespesaValor mensalFolhaRemoverAluguelRemoverEnergia, água e outrosRemoverTotalR$ 53.300,00Equivale a 64,2% do faturamento do mês corrente (R$ 83.001,00).Nova despesaNomeValor mensalIncluir",
+      "errors": []
+    },
+    {
+      "route": "alvo",
+      "label": "Protótipo × alvo",
+      "group": "Gestão",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Protótipo × alvo",
+      "headings": [],
+      "buttons": [],
+      "inputs": 0,
+      "tables": 1,
+      "text": "Protótipo × alvoResumo do que é demonstração e do que será construído. Nada aqui tem validade fiscal.ComponenteHoje no protótipoSituaçãoAlvoPDV, comandas, KDS, caixa e turnosFunciona em memória, com perfis de demonstraçãoReal no protótipoPersistência em banco, multiusuário e autenticação (fora do escopo desta fase)NFC-eXML modelo 65, chave de acesso com DV e DANFE gerados localmente (N1)Parcialmente simuladoAssinatura XMLDSig, validação XSD (N2) e autorização na SEFAZ-DF com certificado A1 (N3)Simples Nacional (DAS)Cálculo por faixa e alíquota efetiva, com segregação de ST e monofásicoPremissas a validarValidação das listas de NCM e CSOSN com o contador; sem transmissão ao PGDAS-DImportação de NF-e de compraLeitura local do XML, estoque, custo médio e contas a pagarReal no protótipoTeste com XML reais de fornecedores e conversão por embalagemConciliação PagBankExtrato de exemplo com divergências provocadasSimuladoIntegração e arquivo OFX real, tarifa real na liquidaçãoDelivery iFoodPedidos, comissões e repasses de exemploSimuladoIntegração com o marketplaceContabilidade e contadorRazão em memória e pacote ZIP com CSVs, DRE, balancete, DAS e NFC-eReal no protótipoIntegração com sistemas contábeis do mercado (roadmap); ECD e ECF fora de escopoDados de exemploHistórico sintético de 60 dias, em totais diáriosFictícioDados reais de um pilotoCenárioSalvar no navegador e em arquivo JSONReal no protótipoBanco de dados e infraestrutura (fora do escopo desta fase)",
+      "errors": []
+    },
+    {
+      "route": "taxas",
+      "label": "Taxas de adquirência",
+      "group": "Cadastros",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Taxas de adquirência",
+      "headings": [
+        "Efeito no histórico de 60 dias"
+      ],
+      "buttons": [],
+      "inputs": 2,
+      "tables": 0,
+      "text": "Taxas de adquirênciaPercentuais de demonstração, sem relação com contrato real. Valem para as vendas do sistema, o histórico de 60 dias, a DRE, o Painel Executivo, o fluxo de caixa e a conciliação. Entram no cenário salvo.PIX (%)Cartão (%)Efeito no histórico de 60 diasVendas em PIXR$ 85.053,88Vendas em cartãoR$ 100.721,70Taxas no períodoR$ 3.368,58 (1,5% do faturamento)Dinheiro e fiado não pagam taxa de adquirente. A tarifa real na liquidação (extrato do adquirente) ainda não é lançada no razão.",
+      "errors": []
+    },
+    {
+      "route": "demo",
+      "label": "Modo Demonstração",
+      "group": "Demonstração",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Modo demonstração",
+      "headings": [
+        "Cenário",
+        "Provocar situações",
+        "Roteiro sugerido · 13 passos · cerca de 9 minutos"
+      ],
+      "buttons": [
+        {
+          "text": "Reiniciar cenário",
+          "disabled": false,
+          "action": "demoReset()"
+        },
+        {
+          "text": "Salvar no navegador",
+          "disabled": false,
+          "action": "demoSave()"
+        },
+        {
+          "text": "Carregar salvo",
+          "disabled": false,
+          "action": "demoRestore()"
+        },
+        {
+          "text": "Baixar cenário",
+          "disabled": false,
+          "action": "demoDown()"
+        },
+        {
+          "text": "Acionar",
+          "disabled": false,
+          "action": "demoRede()"
+        },
+        {
+          "text": "Acionar",
+          "disabled": false,
+          "action": "demoRej()"
+        },
+        {
+          "text": "Acionar",
+          "disabled": false,
+          "action": "demoSub()"
+        },
+        {
+          "text": "Acionar",
+          "disabled": false,
+          "action": "demoSaude()"
+        },
+        {
+          "text": "Acionar",
+          "disabled": false,
+          "action": "demoConc()"
+        },
+        {
+          "text": "Acionar",
+          "disabled": false,
+          "action": "demoEst()"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(0)"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(1)"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(2)"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(3)"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(4)"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(5)"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(6)"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(7)"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(8)"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(9)"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(10)"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(11)"
+        },
+        {
+          "text": "Abrir",
+          "disabled": false,
+          "action": "DemoGuide.open(12)"
+        }
+      ],
+      "inputs": 1,
+      "tables": 0,
+      "text": "Modo demonstraçãoCenárioEstado fictício, só em memória. Salve um cenário para recuperar a demonstração após qualquer erro.Reiniciar cenário Salvar no navegador Carregar salvo Baixar cenário Importar arquivo Provocar situaçõesQueda de rede (online)Alterna online/offline: PIX e cartão pausam, NFC-e vai para contingênciaAcionarRejeição de NFC-eRemove a parametrização fiscal de um produto; a próxima venda dele é rejeitadaAcionarRBT12 perto do sublimiteLeva o RBT12 para cerca de R$ 2,95 mi (82% do sublimite de R$ 3,6 mi); o Radar e o Simulador do DAS alertamAcionarCadastro fiscal sem ST na cervejaTira o ICMS-ST da cerveja no cadastro; a Saúde fiscal mostra quanto de DAS se perdeAcionarDivergência de conciliaçãoCria uma venda fictícia e seu extrato com R$ 1,00 de diferença para tratarAcionarEstoque críticoLeva um insumo para abaixo do mínimoAcionar Roteiro sugerido · 13 passos · cerca de 9 minutosTempos estimados. Execute com o perfil Gerente e salve o cenário antes de começar. Recomece pelo Modo Demonstração para repetir a apresentação.1. Trocar o turno sem fechar comandas · 45 sUse F8, conte a gaveta e confirme. O próximo operador assume com as comandas ainda abertas.Abrir2. Fechar uma conta com pagamento misto · 45 sReceba dinheiro e PIX/cartão, confira troco e serviço opcional. Um cupom e uma NFC-e N1 são gerados.Abrir3. Conferir NFC-e, XML e DANFE · 30 sVerifique chave, total e rótulos de simulação. Assinatura e SEFAZ ainda são roadmap.Abrir4. Conferir o caixa do turno · 30 sCompare valores e justifique qualquer diferença antes de concluir.Abrir5. Tratar a divergência de conciliação · 45 sAbra um divergente, justifique a resolução e confira a tarifa cobrada na liquidação.Abrir6. Importar o XML de uma compra · 45 sUse o XML de exemplo. Confira estoque, custo médio e conta a pagar antes e depois da confirmação.Abrir7. Explicar o DAS com segregação · 45 sMostre origem do RBT12 e do mês, ICMS-ST e monofásico. Valores são estimativas gerenciais.Abrir8. Corrigir uma pendência fiscal · 45 sProvoque cerveja sem ST no Modo Demonstração e confira a economia potencial ao corrigir.Abrir9. Simular cadastro e faturamento · 45 sCompare hoje e cenário, faixa e sublimite. A simulação não altera o cadastro.Abrir10. Conferir e baixar o pacote do contador · 45 sAbra o ZIP, veja as duas bases de DRE, o diário, o balancete e o apoio ao DAS.Abrir11. Mostrar o fechamento do dia · 30 sLeia as pendências cruzadas. O fechamento fica bloqueado enquanto houver inconsistência.Abrir12. Mostrar a história de 60 dias · 30 sExplique os totais sintéticos: não representam notas individuais nem lançamentos históricos reais.Abrir13. Encerrar com o estado atual e o roadmap · 30 sSepare o que funciona localmente de integrações, homologação e validação profissional futuras.Abrir",
+      "errors": []
+    },
+    {
+      "route": "saude",
+      "label": "Saúde fiscal do cadastro",
+      "group": "Retaguarda",
+      "roles": [
+        "Gerente",
+        "Contador"
+      ],
+      "title": "Saúde fiscal do cadastro",
+      "headings": [
+        "Produtos",
+        "Serviços (fora da nota)",
+        "Como a nota é calculada",
+        "Evidências de compra a revisar"
+      ],
+      "buttons": [
+        {
+          "text": "Corrigir",
+          "disabled": false,
+          "action": "fxEdit(4)"
+        },
+        {
+          "text": "Corrigir",
+          "disabled": false,
+          "action": "fxEdit(5)"
+        },
+        {
+          "text": "Corrigir",
+          "disabled": false,
+          "action": "fxEdit(2)"
+        },
+        {
+          "text": "Corrigir",
+          "disabled": false,
+          "action": "fxEdit(3)"
+        },
+        {
+          "text": "Corrigir",
+          "disabled": false,
+          "action": "fxEdit(1)"
+        }
+      ],
+      "inputs": 0,
+      "tables": 2,
+      "text": "Saúde fiscal do cadastroCada produto recebe nota de 0 a 100 pela completude e coerência de NCM, CFOP, CSOSN e CEST. O impacto em reais usa a mesma conta da tela de Tributos (faixa, alíquota efetiva e participação do produto na receita). É um potencial gerencial: depende de o código fiscal estar correto e de validação do contador. Nota do cadastro (ponderada pela receita)98/100Produtos sem pendência4 de 5Economia potencial no DAS (alta confiança)R$ 0,00/mês · R$ 0,00/anoRedução do DAS que depende de correçãoR$ 0,00/mês A validar com o contador (fora da economia acima): +R$ 543,31/mês, onde a ficha técnica e o cadastro do produto divergem. Um dos dois está errado, e o ICMS-ST em bebida preparada no local pode nem se aplicar. ProdutosProduto% da receitaNotaPendênciasNFC-eImpacto no DASCaipirinha Tradicional22,0%90/100A ficha técnica indica CFOP 5.405, CSOSN 500, diferente do produtoEmite+R$ 543,31/mêsa validar com o contadorCorrigirChopp Pilsen 300ml23,8%100/100Sem pendênciaEmite—CorrigirCerveja IPA 500ml23,7%100/100Sem pendênciaEmite—CorrigirTorresmo Pururuca15,6%100/100Sem pendênciaEmite—CorrigirPorção Carne na Lata14,9%100/100Sem pendênciaEmite—Corrigir Serviços (fora da nota)Couvert ArtísticoNCM não se aplicaServiço não tem NCM nem CFOP de mercadoria; o enquadramento (ISS e NFS-e) depende do contador. Como a nota é calculadaCritérioPontosNCM com 8 dígitos25CFOP informado15CSOSN informado15CEST quando o CSOSN é 50015CFOP coerente com o CSOSN10Coerência com a categoria10Igual à ficha técnica10Critérios que dependem de outros só pontuam quando NCM, CFOP e CSOSN estão preenchidos. Regras por categoria de referência: Cervejas e Chopp (NCM do grupo 2203 e ICMS-ST, CSOSN 500); Sem álcool (NCM do grupo 2201 ou 2202). Quem define a economia é a lista de NCMs monofásicos da tela de Tributos. Ao salvar uma ficha técnica, o fiscal da ficha regrava o do produto. Compras com ST retido geram evidência revisável; associação automática exige nome normalizado único e não altera CFOP/CSOSN de saída nem o DAS. Regras de referência: confirmar com o contador.Evidências de compra a revisarNão há evidências pendentes. O histórico das decisões permanece na tela de Fiscal.",
+      "errors": []
+    },
+    {
+      "route": "simdas",
+      "label": "Simulador do DAS",
+      "group": "Retaguarda",
+      "roles": [
+        "Gerente",
+        "Contador"
+      ],
+      "title": "Simulador do DAS",
+      "headings": [
+        "E se eu corrigir o cadastro?",
+        "E se o faturamento mudar?",
+        "Faixas do Anexo I"
+      ],
+      "buttons": [],
+      "inputs": 3,
+      "tables": 3,
+      "text": "Simulador do DASSimulação gerencial com a tabela do Anexo I e a mesma conta da tela de Tributos. É potencial, não apuração: depende de o cadastro fiscal estar correto e de validação do contador. O faturamento do mês é o da tela de Tributos, que ainda está parcial. E se eu corrigir o cadastro?CenárioDAS com segregação (mês)Diferença no mêsDiferença no anoCadastro como estáR$ 5.662,14——Corrigindo o que é de alta confiançaR$ 5.662,14+R$ 0,00+R$ 0,00Corrigindo tudo, inclusive o a validarR$ 5.118,82+R$ 543,31+R$ 6.519,77Valores positivos são DAS a menos. A origem de cada correção está em Saúde fiscal do cadastro. O \"a validar\" pode ser contrário: se a ficha técnica estiver errada, o DAS sobe. E se o faturamento mudar?Variação do faturamento (%)Meses à frenteCadastro no cenárioComo estáCorrigido (alta confiança)Corrigido (tudo) Média mensal do RBT12 atual: R$ 103.526,50. No cenário: R$ 103.526,50/mês, a partir de hoje. O RBT12 projetado cresce (ou cai) a cada mês pela diferença entre os dois valores, sem sazonalidade (simplificação). HojeCenárioDiferença RBT12R$ 1.242.318,00R$ 1.242.318,00+R$ 0,00Faixa4ª4ªAlíquota efetiva8,9%8,9%+0,0 p.p.Faturamento do mêsR$ 83.001,00R$ 83.001,00+R$ 0,00DAS sem segregaçãoR$ 7.377,85R$ 7.377,85+R$ 0,00DAS com segregaçãoR$ 5.662,14R$ 5.662,14+R$ 0,00Uso do sublimite de R$ 3,6 mi34,5%34,5%Uso do teto de R$ 4,8 mi25,9%25,9% 0%5%10%15%20%1 mi2 mi3 mi4 misublimite 3,6 mi● hoje · ○ cenário projetado. Acima de R$ 3,6 mi a alíquota efetiva do DAS cai porque o ICMS sai da guia; ele passa a ser recolhido à parte. Faixas do Anexo IFaixaAté (RBT12)Alíquota nominalEfetiva no limiteFalta a partir de hojeMeses no cenário1ªR$ 180.000,004,0%4,0%já passou—2ªR$ 360.000,007,3%5,7%já passou—3ªR$ 720.000,009,5%7,6%já passou—4ª hojeR$ 1.800.000,0010,7%9,4%R$ 557.682,00não cruza5ªR$ 3.600.000,0014,3%11,9%R$ 2.357.682,00não cruza6ªR$ 4.800.000,0019,0%11,1%R$ 3.557.682,00não cruzaAcima do sublimite de R$ 3,6 mi o ICMS é recolhido fora do DAS, e esse valor não entra aqui. Alíquotas e partilha conforme LC 123/2006 (redação da LC 155/2016); validar com o contador.",
+      "errors": []
+    },
+    {
+      "route": "empresa",
+      "label": "Empresa e Filial",
+      "group": "Cadastros",
+      "roles": [
+        "Gerente"
+      ],
+      "title": "Empresa e Filial",
+      "headings": [
+        "CARNE NA LATA LTDA"
+      ],
+      "buttons": [
+        {
+          "text": "Editar empresa",
+          "disabled": false,
+          "action": "EMP.edit()"
+        }
+      ],
+      "inputs": 0,
+      "tables": 1,
+      "text": "Empresa e FilialCARNE NA LATA LTDACampoCadastro atualCNPJ45.723.174/0001-10UFDFInscrição estadual0712345600101Município (IBGE)5300108Filial01 · estabelecimento único nesta demonstraçãoEditar empresaDados fictícios. O cadastro alimenta cupom, cabeçalhos e arquivos de apoio ao contador. CNPJ validado localmente; não há consulta à Receita Federal, à SEFAZ ou ao IBGE.",
+      "errors": []
+    }
+  ]
+}

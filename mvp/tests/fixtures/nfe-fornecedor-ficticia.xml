@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Arquivo fictício para o laboratório local. Identidade, chave e protocolo de ensaio. -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe53261100000000000000550010000000011000000010" versao="4.00">
+      <ide><mod>55</mod><dhEmi>2026-11-08T12:00:00-03:00</dhEmi><tpNF>1</tpNF><tpAmb>2</tpAmb></ide>
+      <emit><CNPJ>00000000000000</CNPJ><xNome>Fornecedor fictício</xNome></emit>
+      <det nItem="1">
+        <prod>
+          <cProd>AGUA-ENSAIO</cProd>
+          <cEAN>7891234567895</cEAN>
+          <xProd>Água mineral fictícia em garrafa plástica descartável</xProd>
+          <NCM>22011000</NCM>
+          <CEST>0300504</CEST>
+          <uCom>UN</uCom>
+        </prod>
+      </det>
+      <total><ICMSTot><vNF>6.00</vNF></ICMSTot></total>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <tpAmb>2</tpAmb>
+      <chNFe>53261100000000000000550010000000011000000010</chNFe>
+      <nProt>000000000000001</nProt>
+      <cStat>100</cStat>
+    </infProt>
+  </protNFe>
+</nfeProc>

@@ -1,0 +1,119 @@
+import { randomUUID } from "node:crypto";
+import type { FastifyInstance, FastifyRequest } from "fastify";
+import { z } from "zod";
+import { businessDate, ensure } from "../../shared/domain.js";
+import type { AuthService } from "../services/authService.js";
+import type { Database } from "../repositories/Database.js";
+import {
+  fiscalProductHistory,
+  fiscalProductList,
+} from "../services/fiscalProductProfiles.js";
+import {
+  fiscalPurchaseDetail,
+  fiscalPurchaseList,
+} from "../services/fiscalPurchases.js";
+import {
+  ncmSnapshotAt,
+  parseNcmSnapshot,
+  storeNcmSnapshot,
+} from "../services/ncmCatalog.js";
+
+export function registerFiscalOperation(
+  app: FastifyInstance,
+  db: Database,
+  auth: AuthService,
+) {
+  const schema = { security: [{ session: [] }] };
+  async function fiscalActor(req: FastifyRequest) {
+    const actor = await auth.actor(req.cookies.fecho);
+    ensure(
+      ["Gerente", "Contador"].includes(actor.role),
+      "Sem acesso à área fiscal.",
+      403,
+    );
+    return actor;
+  }
+  app.get("/v1/fiscal/products", { schema }, async (req) => {
+    await fiscalActor(req);
+    return db.transaction(fiscalProductList);
+  });
+  app.get("/v1/fiscal/products/:productId/history", { schema }, async (req) => {
+    await fiscalActor(req);
+    const { productId } = z.object({ productId: z.uuid() }).parse(req.params);
+    return fiscalProductHistory(db.pool, productId);
+  });
+  app.get("/v1/fiscal/ncm", { schema }, async (req) => {
+    await fiscalActor(req);
+    const { q } = z
+      .object({ q: z.string().trim().min(2).max(100) })
+      .parse(req.query);
+    const normalize = (value: string) =>
+      value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    const terms = normalize(q).split(/\s+/);
+    return db.transaction(async (c) => {
+      const catalog = await ncmSnapshotAt(c, businessDate(new Date()));
+      const entries = catalog?.entries ?? [];
+      if (/^[\d.]+$/.test(q))
+        return entries
+          .filter(({ code }) => code.startsWith(q.replaceAll(".", "")))
+          .slice(0, 20);
+      return entries
+        .filter(({ description }) =>
+          terms.every((term) => normalize(description).includes(term)),
+        )
+        .slice(0, 20);
+    });
+  });
+  app.post(
+    "/v1/fiscal/ncm/import",
+    { schema, bodyLimit: 16_000_000 },
+    async (req) => {
+      const actor = await fiscalActor(req);
+      const { raw } = z
+        .strictObject({ raw: z.string().min(1).max(12_000_000) })
+        .parse(req.body);
+      const snapshot = parseNcmSnapshot(raw);
+      ensure(
+        snapshot.referenceDate <= businessDate(new Date()),
+        "A data de referência do Classif está no futuro.",
+      );
+      return db.transaction(async (c) => {
+        ensure(
+          (
+            await c.query(
+              "SELECT 1 FROM users WHERE id=$1 AND active AND role=$2",
+              [actor.id, actor.role],
+            )
+          ).rowCount,
+          "Acesso fiscal alterado. Entre novamente.",
+          401,
+        );
+        const inserted = await storeNcmSnapshot(c, snapshot);
+        if (inserted.rowCount) {
+          await c.query(
+            "INSERT INTO audit(actor_id,command_id,action,detail) VALUES($1,$2,'fiscal.ncmImport',$3)",
+            [
+              actor.id,
+              randomUUID(),
+              JSON.stringify({
+                sha256: snapshot.sha256,
+                date: snapshot.referenceDate,
+                count: snapshot.entries.length,
+              }),
+            ],
+          );
+        }
+        return { date: snapshot.referenceDate, count: snapshot.entries.length };
+      });
+    },
+  );
+  app.get("/v1/fiscal/purchases", { schema }, async (req) => {
+    await fiscalActor(req);
+    return fiscalPurchaseList(db.pool);
+  });
+  app.get("/v1/fiscal/purchases/:purchaseId", { schema }, async (req) => {
+    await fiscalActor(req);
+    const { purchaseId } = z.object({ purchaseId: z.uuid() }).parse(req.params);
+    return db.transaction((c) => fiscalPurchaseDetail(c, purchaseId));
+  });
+}

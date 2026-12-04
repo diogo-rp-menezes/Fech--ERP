@@ -1,0 +1,139 @@
+{
+  "scope": "Etapa 3 de docs/plano-de-ataque-ux-2026-10-23.md",
+  "reviewed_at": "2026-10-23T19:10:15.317087+00:00",
+  "requirements": [
+    {
+      "id": "3.1",
+      "requirement": "Contexto único de turno, operador, período e origem",
+      "status": "proved",
+      "evidence": [
+        "teste resumo inicial",
+        "teste registros importados sem turno",
+        "caixa-final-desktop-dark.jpg"
+      ]
+    },
+    {
+      "id": "3.2",
+      "requirement": "Venda, serviço, recebimento, gaveta, eletrônico e herança separados",
+      "status": "proved",
+      "evidence": [
+        "teste venda mista",
+        "teste fiado recebido por PIX",
+        "teste eletrônico a conferir",
+        "teste eletrônico de fiado",
+        "caixa-trace-06-herdadas.jpg"
+      ]
+    },
+    {
+      "id": "3.3",
+      "requirement": "Sangria/suprimento, contagem cega, fundo e diferença justificada",
+      "status": "proved",
+      "evidence": [
+        "teste movimento",
+        "teste diferença exige motivo",
+        "teste rollback",
+        "caixa-trace-01-contagem.jpg",
+        "caixa-trace-02-revisao.jpg",
+        "caixa-trace-07-validacao.jpg"
+      ]
+    },
+    {
+      "id": "3.4",
+      "requirement": "Fila e evidências; efeito de correção explícito",
+      "status": "proved",
+      "evidence": [
+        "teste correção requer prévia",
+        "teste apuração tem decisão própria",
+        "teste cancelar prévia",
+        "conferencia-trace-01-previa.jpg",
+        "conferencia-trace-06-acao-apuracao.jpg"
+      ]
+    },
+    {
+      "id": "3.5",
+      "requirement": "Troca preserva comandas/produção e difere de encerramento do dia",
+      "status": "proved",
+      "evidence": [
+        "teste passagem preserva comandas e produção",
+        "teste encerrar dia",
+        "caixa-trace-03-passagem.jpg",
+        "caixa-trace-05-novo-turno.jpg"
+      ]
+    },
+    {
+      "id": "aceite_misto",
+      "requirement": "Misto com troco aparece uma vez; gaveta concilia",
+      "status": "proved",
+      "evidence": [
+        "teste venda mista",
+        "R$35,20 = R$15,20 dinheiro + R$20 PIX; gaveta/calculado R$165,20"
+      ]
+    },
+    {
+      "id": "aceite_turno",
+      "requirement": "Passagem mantém comandas e exige ciência na abertura",
+      "status": "proved",
+      "evidence": [
+        "teste passagem preserva comandas e produção",
+        "teste abertura exige ciência",
+        "caixa-trace-06-herdadas.jpg"
+      ]
+    },
+    {
+      "id": "aceite_ajustes",
+      "requirement": "Permissão, motivo e histórico preservados; estorno seguro",
+      "status": "proved",
+      "evidence": [
+        "teste conferência recusa perfil",
+        "teste correção requer prévia",
+        "teste estorno repetido",
+        "teste estorno dependente",
+        "conferencia-trace-03-historico.jpg"
+      ]
+    },
+    {
+      "id": "aceite_relatorio",
+      "requirement": "Resumo e relatório no mesmo turno batem em centavos",
+      "status": "proved",
+      "evidence": [
+        "teste resumo e relatório",
+        "teste relatório separa quebra original"
+      ]
+    },
+    {
+      "id": "gate_visual",
+      "requirement": "Juiz independente em renders largos/estreitos e trace reavaliado",
+      "status": "proved",
+      "evidence": [
+        "caixa-revisao-visual.md",
+        "zero blocker/major; minors declarados"
+      ]
+    },
+    {
+      "id": "gate_teclado_layout",
+      "requirement": "Teclado real, temas e tamanhos medidos",
+      "status": "proved",
+      "evidence": [
+        "caixa-medidas-renderizadas.json",
+        "caixa-contraste.json",
+        "F8 mantém123,45; Escape fecha; Enter ativa filtro; foco3px"
+      ]
+    }
+  ],
+  "limits": [
+    "protótipo em memória",
+    "evidências declaradas pelo Gerente",
+    "correções somente na referência da Conferência",
+    "sem equipamento físico",
+    "minors do parecer visual preservados"
+  ],
+  "historical_artifact": "fecho14.zip preservado",
+  "test_result": {
+    "specific": 30,
+    "full_total": 290,
+    "full_passed": 290,
+    "full_failed": 0,
+    "log_sha256": "52cba0b2465fc86c81afb368319d926da5a2dd25af8ce1bd96ce11ab974bc102"
+  },
+  "html_sha256": "45380a3ba37904d22540193cf8f902f0fc70e258259d97366aef2033d6a7c246"
+}

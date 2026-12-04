@@ -1,0 +1,7 @@
+{
+  "reason": "Inventário inicial conferido antes da abertura",
+  "items": [
+    {"externalId":"produto-001","name":"Água mineral","priceCents":600,"costCents":200,"unit":"UN","stockControl":true,"quantityMilli":24000},
+    {"externalId":"produto-002","name":"Porção preparada","priceCents":3000,"costCents":1000,"unit":"UN","stockControl":false,"quantityMilli":0}
+  ]
+}

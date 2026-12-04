@@ -1,0 +1,39 @@
+# Revisão independente do roteiro e das jornadas integradas
+
+25/10/2026. Recorte das etapas9/10 do plano `docs/plano-de-ataque-ux-2026-10-23.md`. Revisão da matriz de aceite, auditoria de perfis, três histórias DOM/controladores e atualização de `src/demo-guide.js`. Sem editar implementação ou testes, sem GUI, sem reiniciar suíte ampla, sem commit/push. Não é a revisão independente final do objetivo integral.
+
+**Nenhum achado importante reproduzido no recorte.** A execução independente inicial de `tests/jornadas-integradas.test.cjs`, `tests/demo-guide-journeys.test.cjs` e `tests/roteiro.test.cjs` passou **8/8**, zero falhas, sem erros JSDOM, em10,5s. A reexecução final após ampliar as asserções das três histórias também passou **8/8**, zero falhas, em12,5s. Node absoluto do runtime, `cmd.exe`, `login:false`, `--test-concurrency=1`. Esses tempos são da automação, não de apresentação.
+
+## Matriz e auditoria de perfis
+
+A matriz conserva as dez etapas, distingue implementação funcional, evidência visual histórica/parcial e pendências atuais. Explicita que rotas não cobrem todos os formulários/inputs e que verde no DOM não certifica contraste, geometria, toque, equipamento, cronômetro ou homologação. Não há motivo para ler a matriz como aceite integral.
+
+O script `scripts/auditar-perfis-ux.cjs` confere aceitação/recusa de `go`, rota efetiva, existência dos destinos no menu DOM, conteúdo não vazio, erros e texto inválido. O resultado JSON existente e o log são coerentes:21 instâncias, sete perfis, três estados,44 tentativas cada,924 linhas, zero divergências. Cada instância é isolada; as43rotas compartilham o mesmo estado da respectiva instância e são percorridas em sequência. Offline e sem movimento são fixtures diagnósticas internas, expressamente declaradas. A política esperada vem de `ROLE`; a auditoria prova coerência com essa política, não faz uma avaliação externa de quais permissões deveriam existir. “Menu visível” no script significa presença do elemento no DOM e não visibilidade geométrica renderizada.
+
+**Temporalidade conferida novamente:** a primeira leitura encontrou o hash anterior ao guia. O autor reexecutou a auditoria e o JSON das09:25:31UTC agora corresponde ao HTML atual (`2a07f36e1488e77bb7a41057313071b0a2cc98757862e88a2265fb96dff6dddc`), mantendo21instâncias/924tentativas/zero divergências. O revisor conferiu contagens e igualdade de hash; não executou outra varredura completa. O probe `package-current-scope.json`, do mesmo hash, registra15arquivos na competência atual e11na anterior, imutabilidade e zero erros. É evidência de escopo do pacote, sem provar download visual ou CRC integral.
+
+**Ajuste documental menor corrigido:** na primeira leitura, a linha10.1 e a seção “Próxima ação” da matriz ainda descreviam atualização do roteiro e execução por ações públicas como trabalho a iniciar. O autor atualizou as linhas10.1/10.3 e a próxima ação com a evidência nova, mantendo abertos o ensaio real, a revisão visual e os demais critérios. A releitura confirmou a correção; era defasagem conservadora da documentação, não excesso de aceite.
+
+## O que as histórias verificam
+
+As três histórias começam com `demoReset` e seleção pública do Gerente. Não encontrei edição de `S` para fabricar um cenário dentro delas: consultas via `a.run` leem a base; as mudanças passam por controladores públicos e campos DOM.
+
+| História | Evidência efetivamente operada | Limite |
+|---|---|---|
+| Atendimento | App adiciona/envia pedido; KDS avança e confirma entrega; PDV paga em dinheiro+PIX com troco somente na espécie; repetição de pagamento é recusada; uma venda/nota e baixa do produto; detalhe XML/DANFE local consultado sem mutação; tarifa/liquidação do eventoPIX gerado sem segunda entrada na gaveta; passagem/reabertura preservam comandas/pedidos; Conferência consulta fechamento original sem reescrevê-lo; resumo do novo turno reinicia | Não demonstra teclado/toque real, gorjeta opcional ou todas as praças. A conciliação liquida o evento real criado no cenário; não cobre todos os motivos de divergência. O teste faz passagem depois do recebimento, enquanto o roteiro sugerido oferece a passagem como passo inicial. São dois percursos válidos, não reprodução literal de todos os passos do guia. |
+| Gestão | Dono abre origens; valores coincidem com base detalhada do relatório; retorno conserva data; Radar abre alerta/fonte e retorna; fechamento com pendências é recusado; Histórico informa sintético e Alvo informa protótipo/produção/integrações; fontes financeiras verificadas continuam iguais | Histórico/Alvo têm asserções de rótulo e pureza de consulta. Isso não substitui explicar os números e a fronteira oralmente a um investidor. |
+| Fiscal/contador | Compra exemplo é conferida/aplicada; decisão da evidência exige motivo/declaração; cenário, relatório, Saúde/Hoje e cálculo fiscal coincidem; Tributos informa origem e cenário sem mutação; arquivo de decisões é inspecionado; retorno à prévia; download gera Blob com assinatura ZIP/nome esperado e conteúdo da decisão; segunda descarga imediata é recusada; fontes verificadas permanecem iguais; volta a Saúde | A âncora e a URL são interceptadas no harness. É criação de bytes de ZIP, sem download observado no navegador. A asserção verifica assinatura/nome e presença de conteúdo, não valida integralmente todos os membros/CRC nem o pacote final de apresentação. |
+
+Os testes de roteiro mantêm a distinção correta: três agrupamentos cobrem13índices únicos e somam510s estimados; os destinos abrem em três passagens; chamadas sem Gerente/índice válido não alteram o estado; os textos pedem conferência, motivo e prévia. Abrir13destinos continua sendo evidência de navegação. As histórias novas são operações integradas relevantes, mas não cobrem todas as ações dos13passos, todos os estados alternativos ou a descoberta real da próxima tarefa.
+
+A ampliação final foi somente de asserções/testes; não mudou o HTML. O autor informou ampla inicial583/583 antes dessa ampliação e iniciou outra ampla estabilizada. O revisor não executou/reiniciou nenhuma delas nem atribui resultado amplo novo às asserções finais antes de sua conclusão. A evidência própria desta revisão permanece o dirigido final8/8 e a inspeção dos arquivos/logs citados.
+
+## Guia e fronteira da aprovação
+
+O guia atual informa explicitamente que510s são orçamento estimado, sem ensaio medido. Os textos mantêm as integrações simuladas, serviço sem NFS-e, cenário sem aplicar cadastro, decisão sem homologação e pacote sem emitir documento/fechar período. `DemoGuide.open` verifica perfil e índice antes de navegar e exige sucesso da rota antes de abrir passagem ou pacote. Reprodução adicional em cenário reiniciado confirmou que o primeiro passo abre a conferência de passagem e o segundo alcança o PDV; nenhum erro JSDOM.
+
+O guia funciona como lista de tarefas/destinos. Ele não cria automaticamente todo o atendimento nem certifica o apresentador; sobretudo App/KDS precisam ser percorridos pelo operador ao acompanhar a entrega. Isso fica para o ensaio real de7–10min, incluindo retorno ao roteiro e recuperação. Sem reprodução de bloqueio importante, não há proposta de ampliar implementação neste recorte.
+
+Permanecem abertos: trace renderizado largo/estreito do build final, teclado/toque/equipamento/temas/zoom, cronômetro real, estados completos dos formulários, capturas atuais, download observado no navegador, revisão final do conjunto e só depois ZIP final de apresentação. A última interrupção por política de URL foi respeitada; não houve tentativa de contorno. A regra da skill `design-ux` de juiz separado sobre UI renderizada continua sem evidência visual nesta revisão; não se atribuiu nota visual ao DOM.
+
+Resultado: **aprovação funcional deste recorte de roteiro/jornadas, com os limites acima declarados**. Não encerra as etapas9/10 nem o objetivo integral do plano.

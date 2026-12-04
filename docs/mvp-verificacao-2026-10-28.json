@@ -1,0 +1,94 @@
+{
+  "date": "2026-10-28",
+  "demoSha256": "264fa9e4604d482bc60b671b5a08097fb2084e694532ceee9fa80833570d1d05",
+  "legacy": {
+    "tests": 787,
+    "pass": 787,
+    "fail": 0
+  },
+  "operational": {
+    "tests": 21,
+    "pass": 21,
+    "fail": 0
+  },
+  "checks": {
+    "at": "2026-10-28T06:56:38.998Z",
+    "passed": true,
+    "results": [
+      {
+        "check": "build",
+        "status": 0,
+        "elapsedMs": 10372
+      },
+      {
+        "check": "test",
+        "status": 0,
+        "elapsedMs": 20882
+      },
+      {
+        "check": "test:browser",
+        "status": 0,
+        "elapsedMs": 10982
+      },
+      {
+        "check": "test:recovery",
+        "status": 0,
+        "elapsedMs": 3514
+      }
+    ]
+  },
+  "browser": {
+    "at": "2026-10-28T06:56:35.063Z",
+    "passed": true,
+    "contexts": 2,
+    "wanRequests": 0,
+    "responseLostRetry": true,
+    "kdsElapsedMs": 456,
+    "staleFormsRejected": [
+      "shift.close",
+      "product.update",
+      "stock.adjust"
+    ],
+    "counts": {
+      "sales": 1,
+      "tickets": 1,
+      "stock": "8.000"
+    },
+    "mobileOverflow": false,
+    "errors": []
+  },
+  "recovery": {
+    "passed": true,
+    "elapsedMs": 819,
+    "restoredOrders": 1,
+    "revision": 1,
+    "scope": "Backup lógico e banco novo no mesmo host; não comprova RPO/RTO físico nem PITR."
+  },
+  "deployment": {
+    "at": "2026-10-28T06:57:50.201Z",
+    "passed": true,
+    "tlsVerified": true,
+    "imageId": "sha256:fdf699d22c825ab041a1e9a2f94738ba3be8dc0b056870ad55a82bfa7995ee6d",
+    "postgresImageId": "sha256:372621a978f4513b082d946d6320e2b11a3b359648b81fba8a2ba0df33958f62",
+    "unprivilegedUser": "1000",
+    "runtimeDatabaseRoleRestricted": true,
+    "restarted": true,
+    "sameCommandAfterRestart": true,
+    "orders": 1,
+    "scope": "Container no mesmo host e certificado temporário confiado somente pelo cliente de teste; não instala confiança nos dispositivos."
+  },
+  "dependencyAudit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0
+  },
+  "monitor": {
+    "passed": false,
+    "reason": "Disco do ambiente de desenvolvimento abaixo do limite de 10% livre",
+    "freePercentObserved": 6.299,
+    "freeBytesObserved": 62931316736
+  },
+  "fieldAcceptance": "Pendente: loja/equipe, hardware e certificados confiáveis, disco separado, recuperação física/PITR e dez dias acompanhados."
+}

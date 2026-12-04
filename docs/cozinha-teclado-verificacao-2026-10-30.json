@@ -1,0 +1,118 @@
+{
+  "at": "2026-10-30T07:23:46.482Z",
+  "passed": true,
+  "scope": "Navegação e movimentação por teclado no KDS; sem alteração do servidor/esquema.",
+  "build": true,
+  "backendAndNavigationTests": 50,
+  "evidence": {
+    "browser": {
+      "at": "2026-10-30T07:18:51.491Z",
+      "passed": true,
+      "contexts": 2,
+      "wanRequests": 0,
+      "responseLostRetry": true,
+      "kdsElapsedMs": 669,
+      "staleFormsRejected": [
+        "shift.close",
+        "product.update",
+        "stock.adjust"
+      ],
+      "counts": {
+        "sales": 1,
+        "tickets": 1,
+        "stock": "8.000"
+      },
+      "mobileOverflow": false,
+      "errors": []
+    },
+    "feedback-browser": {
+      "at": "2026-10-30T07:19:07.013Z",
+      "passed": true,
+      "twoOrdersInSameTable": true,
+      "retainedFundPrefilled": true,
+      "draftBlocksPayment": true,
+      "modalChange": true,
+      "mixedPaymentCents": 4420,
+      "creditRemainingCents": 1000,
+      "partialCreditReceipt": true,
+      "paymentLostResponseRetry": true,
+      "customerEditSearch": true,
+      "seedViaUI": true,
+      "stations": [
+        "balcao",
+        "cozinha"
+      ],
+      "finalCashCountedCents": 18420,
+      "retainedCents": 15000
+    },
+    "desktop-workspace": {
+      "at": "2026-10-30T07:19:16.762Z",
+      "passed": true,
+      "checks": [
+        "moldura fixa",
+        "abas acessíveis",
+        "busca/seleção/campos preservados",
+        "modal e confirmação de descarte",
+        "foco restaurado",
+        "pagamento transacional",
+        "1440/900/390px"
+      ],
+      "productId": "417c030b-1e0b-4577-978a-d48d59f3d2d9"
+    },
+    "order-entry": {
+      "at": "2026-10-30T07:19:26.411Z",
+      "passed": true,
+      "code": "0001",
+      "checks": [
+        "F2/F3 e isolamento entre abas/comandas",
+        "modal com busca fixa e observação",
+        "rascunho antes de segundo Enter",
+        "auto-repeat bloqueado",
+        "um envio sob repetição",
+        "código inválido não arma envio",
+        "resposta perdida recuperada sem duplicação",
+        "baixa única e KDS",
+        "1440/390px"
+      ]
+    },
+    "kds-keyboard": {
+      "at": "2026-10-30T07:21:26.976Z",
+      "passed": true,
+      "checks": [
+        "Tab/setas/Home/End",
+        "seleção por identidade",
+        "rolagem vertical e horizontal",
+        "Enter único e auto-repeat bloqueado após mudança",
+        "confirmação pendente",
+        "permissões por operador",
+        "novos pedidos não mudam seleção",
+        "movimento/entrega em outro terminal",
+        "última etapa preservada sem roubar foco",
+        "conflito de versão sem pular etapa",
+        "resposta perdida/replay",
+        "colunas vazias",
+        "1440/390px"
+      ]
+    }
+  },
+  "electron": {
+    "at": "2026-10-30T07:22:23.074Z",
+    "passed": true,
+    "isolation": {
+      "require": "undefined",
+      "node": "undefined",
+      "bridge": "undefined"
+    },
+    "sessionSurvivesRestart": true,
+    "draftSurvivesRestart": true,
+    "orderPersisted": true,
+    "kds": true,
+    "kdsKeyboard": true,
+    "externalRequestsBlocked": true,
+    "unexpectedWindowsBlocked": true
+  },
+  "uxReview": "cozinha-teclado-revisao-2026-10-30.md",
+  "uxOpenFindings": 0,
+  "userDatabaseUsedForTests": false,
+  "userApplicationRestarted": false
+}

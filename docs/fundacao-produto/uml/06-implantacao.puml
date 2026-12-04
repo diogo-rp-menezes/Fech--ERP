@@ -1,0 +1,33 @@
+@startuml 06-implantacao
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+left to right direction
+node "LAN da loja" {
+ node "PDV Windows / Electron" as POS
+ node "Cozinha / navegador" as KDS
+ node "Gestão / navegador" as G
+ node "Servidor dedicado e nobreak" as Host {
+   artifact "Aplicação HTTPS" as App
+   database "PostgreSQL privado" as DB
+ }
+ node "Disco de cópia separado" as Backup
+}
+cloud "WAN" {
+ node "PSP e SEFAZ" as Ext
+ node "Cópia externa cifrada" as Remote
+}
+node "Banco de treinamento isolado" as Training
+POS --> App : HTTPS/WSS
+KDS --> App : HTTPS/WSS
+G --> App : HTTPS/WSS
+App --> DB : acesso interno
+DB --> Backup : backup e WAL
+Backup ..> Remote : destino a configurar
+App ..> Ext : integração futura
+note bottom of Training
+  Dados fictícios, identidade própria
+  e controles de ambiente
+end note
+@enduml

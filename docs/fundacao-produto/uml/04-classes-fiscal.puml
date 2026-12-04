@@ -1,0 +1,74 @@
+@startuml 04-classes-fiscal
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+class Estabelecimento {
+  cnpj: string
+  uf: UF
+  regimeVigente: Regime
+}
+class Fornecedor {
+  cnpj: string
+}
+class Compra {
+  chave: string
+  hashXml: string
+  statusDaFonte: string
+}
+class LinhaCompra {
+  numero: int
+  quantidadeComercial: Decimal
+}
+class RevisaoItem {
+  versao: int
+  motivo: string
+}
+class Mercadoria
+class PerfilFiscal {
+  ncm: string
+  cest: string?
+  fator: Decimal
+  vigencia: Intervalo
+}
+class Recebimento {
+  instante: Instant
+  evidencia: string
+}
+class TituloPagar {
+  vencimento: LocalDate
+  valorCentavos: int64
+}
+class RegraFiscal {
+  contexto: OperacaoFiscal
+  versao: int
+  vigencia: Intervalo
+}
+class Venda
+class DocumentoFiscal {
+  chave: string
+  ambiente: Ambiente
+  protocolo: string?
+}
+class EventoFiscal
+class Competencia
+class Lancamento
+Estabelecimento "1" -- "*" Compra
+Fornecedor "1" -- "*" Compra
+Compra "1" *-- "1..*" LinhaCompra
+LinhaCompra "1" -- "0..*" RevisaoItem
+RevisaoItem "*" --> "0..1" Mercadoria
+Mercadoria "1" -- "0..*" PerfilFiscal
+Compra "1" -- "0..*" Recebimento
+Recebimento "1" -- "0..*" TituloPagar
+Estabelecimento "1" -- "0..*" RegraFiscal
+Venda "1" -- "0..*" DocumentoFiscal
+DocumentoFiscal "*" --> "0..1" RegraFiscal
+DocumentoFiscal "1" *-- "0..*" EventoFiscal
+Competencia "1" -- "0..*" Lancamento
+Lancamento "*" --> "0..1" DocumentoFiscal : origem
+note bottom of Recebimento
+  Recebimento físico e título são alvo.
+  O MVP confere XML e itens.
+end note
+@enduml

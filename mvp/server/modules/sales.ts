@@ -1,0 +1,293 @@
+import { randomUUID } from "node:crypto";
+import { OperationRepository } from "../repositories/OperationRepository.js";
+import {
+  ensure,
+  totals,
+  paymentTotals,
+  type Actor,
+} from "../../shared/domain.js";
+import type { Command } from "../../shared/commands.js";
+export async function handleSales(
+  repo: OperationRepository,
+  actor: Actor,
+  command: Extract<
+    Command,
+    {
+      type:
+        | "customer.create"
+        | "customer.update"
+        | "sale.pay"
+        | "sale.reverse"
+        | "credit.receive";
+    }
+  >,
+): Promise<{ id: string; [key: string]: unknown }> {
+  const c = repo.client;
+  const id = randomUUID();
+  switch (command.type) {
+    case "customer.create":
+      ensure(
+        actor.role === "Gerente" || command.creditLimitCents === 0,
+        "Somente gerente pode conceder limite de fiado.",
+        403,
+      );
+      await c.query(
+        "INSERT INTO customers(id,name,credit_limit_cents,phone,email,notes) VALUES($1,$2,$3,$4,$5,$6)",
+        [
+          id,
+          command.name,
+          command.creditLimitCents,
+          command.phone ?? "",
+          command.email ?? "",
+          command.notes ?? "",
+        ],
+      );
+      return { id };
+    case "customer.update": {
+      const customer = await repo.one("customers", command.customerId);
+      repo.version(customer, command.expectedVersion);
+      ensure(
+        actor.role === "Gerente" ||
+          (customer.credit_limit_cents === command.creditLimitCents &&
+            customer.active === command.active),
+        "Somente gerente altera limite ou situação do cliente.",
+        403,
+      );
+      ensure(
+        command.creditLimitCents >= customer.debt_cents,
+        "Limite não pode ficar abaixo da dívida atual.",
+      );
+      if (!command.active) {
+        ensure(
+          customer.debt_cents === 0,
+          "Cliente com dívida não pode ser inativado.",
+        );
+        ensure(
+          !(
+            await c.query(
+              "SELECT 1 FROM orders WHERE customer_id=$1 AND status='aberta'",
+              [customer.id],
+            )
+          ).rowCount,
+          "Cliente vinculado a comanda aberta não pode ser inativado.",
+        );
+      }
+      await c.query(
+        "UPDATE customers SET name=$2,credit_limit_cents=$3,active=$4,phone=$5,email=$6,notes=$7,version=version+1 WHERE id=$1",
+        [
+          customer.id,
+          command.name,
+          command.creditLimitCents,
+          command.active,
+          command.phone ?? "",
+          command.email ?? "",
+          command.notes ?? "",
+        ],
+      );
+      return { id: customer.id };
+    }
+
+    case "sale.pay": {
+      const order = await repo.one("orders", command.orderId);
+      repo.version(order, command.expectedVersion);
+      ensure(
+        order.status === "aberta" && order.items.length,
+        "Comanda vazia ou encerrada.",
+      );
+      const shift = await repo.shift(command);
+      const customerId = command.customerId ?? order.customer_id;
+      if (customerId)
+        ensure(
+          (await repo.one("customers", customerId)).active,
+          "Cliente inativo.",
+        );
+      const amounts = totals(
+        order.items,
+        command.discountCents,
+        command.service,
+      );
+      const payment = paymentTotals(amounts.totalCents, command.payments);
+      const credit =
+        command.payments.find((p) => p.method === "fiado")?.amountCents ?? 0;
+      if (credit) {
+        ensure(customerId, "Identifique o cliente para fiado.");
+        const customer = await repo.one("customers", customerId);
+        ensure(
+          customer.debt_cents + credit <= customer.credit_limit_cents,
+          "Limite de fiado excedido.",
+        );
+        await c.query(
+          "UPDATE customers SET debt_cents=debt_cents+$2,version=version+1 WHERE id=$1",
+          [customer.id, credit],
+        );
+      }
+      await c.query(
+        `INSERT INTO sales(id,order_id,shift_id,customer_id,business_date,snapshot,payments,total_cents,cash_cents,change_cents,credit_cents,credit_remaining_cents)
+          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11)`,
+        [
+          id,
+          order.id,
+          shift.id,
+          customerId,
+          shift.business_date,
+          JSON.stringify({
+            items: order.items,
+            tableNumber: order.table_number,
+            orderNumber: order.order_number,
+            guestName: order.guest_name,
+            customerId,
+            ...amounts,
+          }),
+          JSON.stringify(command.payments),
+          amounts.totalCents,
+          payment.cashCents,
+          payment.changeCents,
+          credit,
+        ],
+      );
+      if (payment.cashCents)
+        await repo.cash(
+          shift.id,
+          payment.cashCents,
+          "venda",
+          "Recebimento líquido de troco",
+          id,
+        );
+      await c.query(
+        "UPDATE orders SET status='paga',discount_cents=$2,service=$3,customer_id=$4,version=version+1 WHERE id=$1",
+        [order.id, command.discountCents, command.service, customerId],
+      );
+      await repo.touchShift(shift.id);
+      return { id, ...amounts, ...payment };
+    }
+
+    case "sale.reverse": {
+      const sale = await repo.one("sales", command.saleId);
+      ensure(!sale.reversed_at, "Venda já estornada.", 409);
+      const shift = await repo.shift(command);
+      ensure(
+        shift.id === sale.shift_id,
+        "Estorno financeiro exige o turno original aberto.",
+      );
+      ensure(
+        sale.credit_remaining_cents === sale.credit_cents,
+        "Fiado já recebido exige revisão financeira antes do estorno.",
+      );
+      ensure(
+        !(
+          await c.query(
+            "SELECT 1 FROM fiscal_documents WHERE sale_id=$1 AND status<>'cancelado_no_emissor'",
+            [sale.id],
+          )
+        ).rowCount,
+        "Documento vinculado: resolva o cancelamento no emissor e a revisão antes do estorno.",
+      );
+      ensure(
+        (await repo.expectedCash(shift.id)) >= sale.cash_cents,
+        "Gaveta insuficiente para restituição.",
+      );
+      const external = sale.payments.some((p: { method: string }) =>
+        ["pix", "cartao"].includes(p.method),
+      );
+      ensure(
+        !external || (command.externalRefundReference?.trim().length ?? 0) >= 5,
+        "Registre a referência da restituição confirmada no banco/maquininha.",
+      );
+      if (command.returnStock) {
+        await repo.checkPhysicalReturn(sale.order_id);
+        await repo.restoreStock(sale.order_id, command.reason);
+      }
+      if (sale.credit_cents)
+        await c.query(
+          "UPDATE customers SET debt_cents=debt_cents-$2,version=version+1 WHERE id=$1",
+          [sale.customer_id, sale.credit_cents],
+        );
+      await c.query(
+        "UPDATE sales SET reversed_at=now(),reversal_reason=$2,credit_remaining_cents=0,external_refund_reference=$3 WHERE id=$1",
+        [sale.id, command.reason, command.externalRefundReference ?? null],
+      );
+      if (sale.cash_cents)
+        await repo.cash(
+          shift.id,
+          -sale.cash_cents,
+          "estorno",
+          command.reason,
+          sale.id,
+        );
+      await c.query(
+        "UPDATE tickets SET status='cancelado',version=version+1,updated_at=now() WHERE order_id=$1 AND status NOT IN ('entregue','cancelado')",
+        [sale.order_id],
+      );
+      await repo.touchShift(shift.id);
+      return {
+        id: sale.id,
+        externalRefundRequired: false,
+      };
+    }
+
+    case "credit.receive": {
+      const customer = await repo.one("customers", command.customerId);
+      repo.version(customer, command.expectedVersion);
+      ensure(
+        command.amountCents <= customer.debt_cents,
+        "Recebimento excede a dívida.",
+      );
+      const shift = await repo.shift(command);
+      paymentTotals(command.amountCents, [
+        {
+          method: command.method,
+          amountCents: command.amountCents,
+          reference: command.reference,
+        },
+      ]);
+      let remaining = command.amountCents;
+      await c.query(
+        "INSERT INTO credit_receipts(id,customer_id,shift_id,amount_cents,method,reference) VALUES($1,$2,$3,$4,$5,$6)",
+        [
+          id,
+          customer.id,
+          shift.id,
+          command.amountCents,
+          command.method,
+          command.reference,
+        ],
+      );
+      const sales = (
+        await c.query(
+          "SELECT * FROM sales WHERE customer_id=$1 AND credit_remaining_cents>0 AND reversed_at IS NULL ORDER BY created_at,id FOR UPDATE",
+          [customer.id],
+        )
+      ).rows;
+      for (const sale of sales) {
+        const part = Math.min(remaining, sale.credit_remaining_cents);
+        if (!part) break;
+        await c.query(
+          "UPDATE sales SET credit_remaining_cents=credit_remaining_cents-$2 WHERE id=$1",
+          [sale.id, part],
+        );
+        remaining -= part;
+        await c.query(
+          "INSERT INTO credit_allocations(receipt_id,sale_id,amount_cents) VALUES($1,$2,$3)",
+          [id, sale.id, part],
+        );
+      }
+      ensure(
+        remaining === 0,
+        "Dívida sem origem em vendas: revisão necessária.",
+      );
+      await c.query(
+        "UPDATE customers SET debt_cents=debt_cents-$2,version=version+1 WHERE id=$1",
+        [customer.id, command.amountCents],
+      );
+      if (command.method === "dinheiro")
+        await repo.cash(
+          shift.id,
+          command.amountCents,
+          "recebimento_fiado",
+          "Recebimento de fiado",
+        );
+      await repo.touchShift(shift.id);
+      return { id };
+    }
+  }
+}

@@ -1,0 +1,12 @@
+[Unit]
+Description=Backup logico Fecho
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/fecho/mvp
+Environment=FECHO_PG_CONTAINER=fecho-loja-postgres-1
+Environment=FECHO_PG_USER=fecho
+ExecStart=/usr/bin/node scripts/backup.mjs fecho /media/fecho-backup/logical
+UMask=0077

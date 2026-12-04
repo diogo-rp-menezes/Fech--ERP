@@ -1,0 +1,66 @@
+name: fecho-loja
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fecho
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina a senha administrativa}
+      POSTGRES_DB: fecho
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_timeout=60s
+      - -c
+      - archive_command=sh /opt/fecho/archive-wal.sh %p %f
+    volumes:
+      - store-data:/var/lib/postgresql/data
+      - ${FECHO_ARCHIVE_PATH:?Defina disco de backup externo}:/archive
+      - ./archive-wal.sh:/opt/fecho/archive-wal.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fecho -d fecho"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  app:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Defina URL do usuário de execução}
+      APP_ORIGIN: ${APP_ORIGIN:?Defina origem HTTPS da loja}
+      TLS_CERT_FILE: /tls/cert.pem
+      TLS_KEY_FILE: /tls/key.pem
+    ports:
+      - "${FECHO_BIND_IP:-0.0.0.0}:443:4310"
+    volumes:
+      - ./tls:/tls:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "const https=require('https'),fs=require('fs');https.get('https://localhost:4310/health',{ca:fs.readFileSync('/tls/cert.pem'),checkServerIdentity:()=>undefined},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+volumes:
+  store-data:

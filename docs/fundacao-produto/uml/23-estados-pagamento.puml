@@ -1,0 +1,36 @@
+@startuml 23-estados-pagamento
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+state "Intenção registrada" as Criada
+state "Cobrança pendente" as Pendente
+state "Resultado desconhecido" as Incerta
+state "Confirmada no provedor" as Confirmada
+state "Alocada à venda" as Alocada
+state "Expirada ou recusada" as Expirada
+state "Revisão de divergência" as Revisao
+state "Devolução em andamento" as Devolucao
+state "Devolvida" as Devolvida
+[*] --> Criada
+Criada --> Pendente : cobrança aceita
+Criada --> Incerta : resposta perdida
+Pendente --> Incerta : confirmação perdida
+Pendente --> Confirmada : evidência autenticada
+Pendente --> Expirada : situação confirmada
+Incerta --> Pendente : consulta indica pendência
+Incerta --> Confirmada : consulta confirma
+Incerta --> Expirada : consulta encerra
+Pendente --> Revisao : conta, valor ou contexto diverge
+Incerta --> Revisao : evidência inconsistente
+Revisao --> Confirmada : evidência resolve
+Confirmada --> Alocada : commit local e vínculo único
+Confirmada --> Devolucao : compensar sem venda
+Alocada --> Devolucao : ajuste autorizado
+Devolucao --> Devolvida : provedor confirma
+Devolucao --> Devolucao : consultar devolução incerta
+note bottom of Alocada
+  Liquidação bancária tem registro próprio.
+  Estado ilustrativo do contrato de destino.
+end note
+@enduml

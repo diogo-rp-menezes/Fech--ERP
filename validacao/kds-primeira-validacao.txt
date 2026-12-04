@@ -1,0 +1,364 @@
+TAP version 13
+# Subtest: cliente: primeiro acesso mostra catálogo e contexto sem câmera fictícia ou controles de cozinha
+ok 1 - cliente: primeiro acesso mostra catálogo e contexto sem câmera fictícia ou controles de cozinha
+  ---
+  duration_ms: 1215.0174
+  type: 'test'
+  ...
+# Subtest: cliente: busca sem acento e categorias isoladas do PDV; estado vazio permite recuperação
+ok 2 - cliente: busca sem acento e categorias isoladas do PDV; estado vazio permite recuperação
+  ---
+  duration_ms: 381.5629
+  type: 'test'
+  ...
+# Subtest: cliente: sacola editável preserva observação, separa personalizações e só reserva no envio
+ok 3 - cliente: sacola editável preserva observação, separa personalizações e só reserva no envio
+  ---
+  duration_ms: 455.1126
+  type: 'test'
+  ...
+# Subtest: cliente: valida quantidades, estoque agregado e produtos inativos/serviços sem descartar rascunho
+ok 4 - cliente: valida quantidades, estoque agregado e produtos inativos/serviços sem descartar rascunho
+  ---
+  duration_ms: 790.8523
+  type: 'test'
+  ...
+# Subtest: cliente: confirmação de mesa e envio criam comanda própria e lotes únicos sem acessar vizinhas
+ok 5 - cliente: confirmação de mesa e envio criam comanda própria e lotes únicos sem acessar vizinhas
+  ---
+  duration_ms: 774.649
+  type: 'test'
+  ...
+# Subtest: cliente: falha de estoque no envio é atômica e mantém notas e sacola
+ok 6 - cliente: falha de estoque no envio é atômica e mantém notas e sacola
+  ---
+  duration_ms: 658.999
+  type: 'test'
+  ...
+# Subtest: cliente: novo lote do mesmo produto não herda status do primeiro, e entrega exige evento KDS
+ok 7 - cliente: novo lote do mesmo produto não herda status do primeiro, e entrega exige evento KDS
+  ---
+  duration_ms: 850.9333
+  type: 'test'
+  ...
+# Subtest: cliente: offline bloqueia envio, atendimento e PIX e conserva estado financeiro
+ok 8 - cliente: offline bloqueia envio, atendimento e PIX e conserva estado financeiro
+  ---
+  duration_ms: 648.2844
+  type: 'test'
+  ...
+# Subtest: cliente: chamados e pedido de conta têm confirmação persistente sem duplicar eventos
+ok 9 - cliente: chamados e pedido de conta têm confirmação persistente sem duplicar eventos
+  ---
+  duration_ms: 660.813
+  type: 'test'
+  ...
+# Subtest: cliente: pagamento PIX fecha valores com serviço e desconto, registra fiscal/razão uma vez
+ok 10 - cliente: pagamento PIX fecha valores com serviço e desconto, registra fiscal/razão uma vez
+  ---
+  duration_ms: 611.5498
+  type: 'test'
+  ...
+# Subtest: cliente: mudança na conta invalida confirmação e sacola pendente bloqueia cobrança
+ok 11 - cliente: mudança na conta invalida confirmação e sacola pendente bloqueia cobrança
+  ---
+  duration_ms: 416.7472
+  type: 'test'
+  ...
+# Subtest: cliente: falha contábil no pagamento desfaz venda, banco e NFC-e
+ok 12 - cliente: falha contábil no pagamento desfaz venda, banco e NFC-e
+  ---
+  duration_ms: 389.0331
+  type: 'test'
+  ...
+# Subtest: cliente: não troca mesa com rascunho ou comanda ativa e não expõe comanda transferida
+ok 13 - cliente: não troca mesa com rascunho ou comanda ativa e não expõe comanda transferida
+  ---
+  duration_ms: 411.4066
+  type: 'test'
+  ...
+# Subtest: cliente: nomes e notas hostis ficam texto; botões e navegação têm nomes e seleção acessíveis
+ok 14 - cliente: nomes e notas hostis ficam texto; botões e navegação têm nomes e seleção acessíveis
+  ---
+  duration_ms: 433.9909
+  type: 'test'
+  ...
+# Subtest: cliente: edição de observação e quantidades mantém foco no controle da sacola
+ok 15 - cliente: edição de observação e quantidades mantém foco no controle da sacola
+  ---
+  duration_ms: 435.0105
+  type: 'test'
+  ...
+# Subtest: cliente: divisão de referência mantém resultado e foco visíveis
+ok 16 - cliente: divisão de referência mantém resultado e foco visíveis
+  ---
+  duration_ms: 406.0052
+  type: 'test'
+  ...
+# Subtest: cliente: consumo de ficha usa a mesma rotina do PDV uma vez e é desfeito se falhar
+ok 17 - cliente: consumo de ficha usa a mesma rotina do PDV uma vez e é desfeito se falhar
+  ---
+  duration_ms: 410.2227
+  type: 'test'
+  ...
+# Subtest: cliente: cancelar o modal PIX revoga a confirmação e reset não reaproveita cobrança
+ok 18 - cliente: cancelar o modal PIX revoga a confirmação e reset não reaproveita cobrança
+  ---
+  duration_ms: 453.4118
+  type: 'test'
+  ...
+# Subtest: cliente: fechamento pelo caixa oferece comprovante e novo atendimento sem perder rascunho
+ok 19 - cliente: fechamento pelo caixa oferece comprovante e novo atendimento sem perder rascunho
+  ---
+  duration_ms: 525.8975
+  type: 'test'
+  ...
+# Subtest: cliente: comprovante atual prevalece sobre recibo de uma visita anterior
+ok 20 - cliente: comprovante atual prevalece sobre recibo de uma visita anterior
+  ---
+  duration_ms: 524.6673
+  type: 'test'
+  ...
+# Subtest: cliente: falha no detalhe do item aparece no diálogo sem apagar a observação
+ok 21 - cliente: falha no detalhe do item aparece no diálogo sem apagar a observação
+  ---
+  duration_ms: 293.7945
+  type: 'test'
+  ...
+# Subtest: cliente: extração da baixa compartilhada preserva o envio original do PDV
+ok 22 - cliente: extração da baixa compartilhada preserva o envio original do PDV
+  ---
+  duration_ms: 328.2386
+  type: 'test'
+  ...
+# Subtest: KDS: identifica mesa, comanda, lote, quantidade, praça e observação
+ok 23 - KDS: identifica mesa, comanda, lote, quantidade, praça e observação
+  ---
+  duration_ms: 1211.5711
+  type: 'test'
+  ...
+# Subtest: KDS: transição para pronto registra pronto, sem afirmar entrega
+ok 24 - KDS: transição para pronto registra pronto, sem afirmar entrega
+  ---
+  duration_ms: 335.2628
+  type: 'test'
+  ...
+# Subtest: KDS: mesma ação repetida não avança duas etapas e não duplica amostra
+ok 25 - KDS: mesma ação repetida não avança duas etapas e não duplica amostra
+  ---
+  duration_ms: 283.1787
+  type: 'test'
+  ...
+# Subtest: KDS: entrega exige confirmação, preserva histórico e pode ser corrigida com motivo
+ok 26 - KDS: entrega exige confirmação, preserva histórico e pode ser corrigida com motivo
+  ---
+  duration_ms: 534.1958
+  type: 'test'
+  ...
+# Subtest: KDS: confirmar entrega após transferência não retira o ticket alterado
+ok 27 - KDS: confirmar entrega após transferência não retira o ticket alterado
+  ---
+  duration_ms: 498.5519
+  type: 'test'
+  ...
+# Subtest: KDS: filtros por praça e busca não misturam comandas e recuperam vazio
+ok 28 - KDS: filtros por praça e busca não misturam comandas e recuperam vazio
+  ---
+  duration_ms: 609.5842
+  type: 'test'
+  ...
+# Subtest: KDS: SLA por praça é configurado pelo gerente e aplicado à urgência
+ok 29 - KDS: SLA por praça é configurado pelo gerente e aplicado à urgência
+  ---
+  duration_ms: 554.7011
+  type: 'test'
+  ...
+# Subtest: KDS: TV não expõe descrição, observação, comanda ou valores e distingue lotes parciais
+ok 30 - KDS: TV não expõe descrição, observação, comanda ou valores e distingue lotes parciais
+  ---
+  duration_ms: 647.2754
+  type: 'test'
+  ...
+# Subtest: KDS: cliente recebe etapas por lote e só recebe entregue após confirmação
+ok 31 - KDS: cliente recebe etapas por lote e só recebe entregue após confirmação
+  ---
+  duration_ms: 788.6805
+  type: 'test'
+  ...
+# Subtest: KDS: PDV envia lotes explícitos sem alterar estoque na evolução de produção
+ok 32 - KDS: PDV envia lotes explícitos sem alterar estoque na evolução de produção
+  ---
+  duration_ms: 818.2638
+  type: 'test'
+  ...
+# Subtest: KDS: sem amostra e sem vendas não produz NaN, Infinity ou exceção
+ok 33 - KDS: sem amostra e sem vendas não produz NaN, Infinity ou exceção
+  ---
+  duration_ms: 406.7031
+  type: 'test'
+  ...
+# Subtest: KDS: resultado negativo não é exibido como ganho
+ok 34 - KDS: resultado negativo não é exibido como ganho
+  ---
+  duration_ms: 380.9153
+  type: 'test'
+  ...
+# Subtest: PDV: mesa livre → abertura → busca → lançamento → envio → caixa e fiscal
+ok 35 - PDV: mesa livre → abertura → busca → lançamento → envio → caixa e fiscal
+  ---
+  duration_ms: 1494.7699
+  type: 'test'
+  ...
+# Subtest: PDV: menos remove só pendentes e normaliza desconto
+ok 36 - PDV: menos remove só pendentes e normaliza desconto
+  ---
+  duration_ms: 394.0391
+  type: 'test'
+  ...
+# Subtest: PDV: envios usam somente o delta, conservam notas e consomem ficha uma vez
+ok 37 - PDV: envios usam somente o delta, conservam notas e consomem ficha uma vez
+  ---
+  duration_ms: 895.8114
+  type: 'test'
+  ...
+# Subtest: PDV: falha na baixa restaura estoque de insumos, tickets e pendências
+ok 38 - PDV: falha na baixa restaura estoque de insumos, tickets e pendências
+  ---
+  duration_ms: 636.9179
+  type: 'test'
+  ...
+# Subtest: PDV: serviço é registrado sem KDS, reserva ou consumo de ingrediente
+ok 39 - PDV: serviço é registrado sem KDS, reserva ou consumo de ingrediente
+  ---
+  duration_ms: 839.4839
+  type: 'test'
+  ...
+# Subtest: PDV: estoque controlado bloqueia quantidade indisponível sem mutação
+ok 40 - PDV: estoque controlado bloqueia quantidade indisponível sem mutação
+  ---
+  duration_ms: 678.3276
+  type: 'test'
+  ...
+# Subtest: PDV: sem comanda catálogo fica desabilitado e nova comanda vazia é reutilizada
+ok 41 - PDV: sem comanda catálogo fica desabilitado e nova comanda vazia é reutilizada
+  ---
+  duration_ms: 601.3507
+  type: 'test'
+  ...
+# Subtest: PDV: mesa lembra a comanda escolhida e chamado requer reconhecimento explícito
+ok 42 - PDV: mesa lembra a comanda escolhida e chamado requer reconhecimento explícito
+  ---
+  duration_ms: 724.1376
+  type: 'test'
+  ...
+# Subtest: PDV: transferência muda somente a comanda e os seus tickets
+ok 43 - PDV: transferência muda somente a comanda e os seus tickets
+  ---
+  duration_ms: 575.8282
+  type: 'test'
+  ...
+# Subtest: PDV: cancelamento de enviado exige gerente, motivo e não restitui consumo
+ok 44 - PDV: cancelamento de enviado exige gerente, motivo e não restitui consumo
+  ---
+  duration_ms: 486.0205
+  type: 'test'
+  ...
+# Subtest: PDV: cancelamento só de pendentes devolve reserva e não produz venda
+ok 45 - PDV: cancelamento só de pendentes devolve reserva e não produz venda
+  ---
+  duration_ms: 389.4155
+  type: 'test'
+  ...
+# Subtest: PDV: pagamento bloqueia pendentes, perfil e caixa fechado no handler
+ok 46 - PDV: pagamento bloqueia pendentes, perfil e caixa fechado no handler
+  ---
+  duration_ms: 431.4373
+  type: 'test'
+  ...
+# Subtest: PDV: pagamento misto dá troco somente no dinheiro e fecha uma vez
+ok 47 - PDV: pagamento misto dá troco somente no dinheiro e fecha uma vez
+  ---
+  duration_ms: 593.8837
+  type: 'test'
+  ...
+# Subtest: PDV: excesso eletrônico e fiado sem cliente/limite são recusados
+ok 48 - PDV: excesso eletrônico e fiado sem cliente/limite são recusados
+  ---
+  duration_ms: 498.4493
+  type: 'test'
+  ...
+# Subtest: PDV: fiado permitido gera título, razão e venda sem duplicação
+ok 49 - PDV: fiado permitido gera título, razão e venda sem duplicação
+  ---
+  duration_ms: 494.3943
+  type: 'test'
+  ...
+# Subtest: PDV: offline mantém dinheiro e bloqueia eletrônico mesmo por chamada direta
+ok 50 - PDV: offline mantém dinheiro e bloqueia eletrônico mesmo por chamada direta
+  ---
+  duration_ms: 465.74
+  type: 'test'
+  ...
+# Subtest: PDV: cobrança fica vinculada a ID, preço, quantidade, serviço e turno
+ok 51 - PDV: cobrança fica vinculada a ID, preço, quantidade, serviço e turno
+  ---
+  duration_ms: 692.5823
+  type: 'test'
+  ...
+# Subtest: PDV: fechar modal e reiniciar cenário revogam autorização de recebimento
+ok 52 - PDV: fechar modal e reiniciar cenário revogam autorização de recebimento
+  ---
+  duration_ms: 613.5047
+  type: 'test'
+  ...
+# Subtest: PDV: falha contábil desfaz efeitos e restaura diálogo sem comprovante de sucesso
+ok 53 - PDV: falha contábil desfaz efeitos e restaura diálogo sem comprovante de sucesso
+  ---
+  duration_ms: 504.1249
+  type: 'test'
+  ...
+# Subtest: PDV: consulta sem acento/código/EAN e estado vazio seguro
+ok 54 - PDV: consulta sem acento/código/EAN e estado vazio seguro
+  ---
+  duration_ms: 373.0267
+  type: 'test'
+  ...
+# Subtest: PDV: Enter em busca exata lança, resultado ambíguo não lança
+ok 55 - PDV: Enter em busca exata lança, resultado ambíguo não lança
+  ---
+  duration_ms: 353.596
+  type: 'test'
+  ...
+# Subtest: PDV: teclado funciona após busca e foco sobrevive ao lançamento/quantidade
+ok 56 - PDV: teclado funciona após busca e foco sobrevive ao lançamento/quantidade
+  ---
+  duration_ms: 321.4343
+  type: 'test'
+  ...
+# Subtest: PDV: F2/F4/F8 ficam suspensos no diálogo e em campos de edição
+ok 57 - PDV: F2/F4/F8 ficam suspensos no diálogo e em campos de edição
+  ---
+  duration_ms: 364.5967
+  type: 'test'
+  ...
+# Subtest: PDV: cupom e observação tratam conteúdo hostil como texto
+ok 58 - PDV: cupom e observação tratam conteúdo hostil como texto
+  ---
+  duration_ms: 518.5544
+  type: 'test'
+  ...
+# Subtest: PDV: App do Cliente não paga pendências do PDV e mostra cancelamento real
+ok 59 - PDV: App do Cliente não paga pendências do PDV e mostra cancelamento real
+  ---
+  duration_ms: 623.637
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15829.1469

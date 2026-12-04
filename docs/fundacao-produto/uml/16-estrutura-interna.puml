@@ -1,0 +1,21 @@
+@startuml 16-estrutura-interna
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+left to right direction
+rectangle "Servidor da loja" as S {
+  portin "HTTPS / WSS" as Http
+  component "sessao : Autorizador" as A
+  component "operacao : Comandos" as C
+  component "transacao : Repositório" as T
+  component "eventos : Notificador" as E
+  portout "Persistência" as Pg
+}
+Http --> A
+A --> C
+C --> T
+T --> Pg
+T --> E : após commit
+E --> Http : invalidação
+@enduml

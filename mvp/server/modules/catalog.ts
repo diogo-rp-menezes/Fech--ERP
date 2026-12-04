@@ -1,0 +1,414 @@
+import { randomUUID } from "node:crypto";
+import { OperationRepository } from "../repositories/OperationRepository.js";
+import { ensure, type Actor } from "../../shared/domain.js";
+import type { Command } from "../../shared/commands.js";
+function configuration(
+  fields: {
+    kind?: string;
+    route?: string;
+    minimumMilli?: number;
+    stockControl: boolean;
+    unit: string;
+  },
+  previous?: { kind: string; route: string; minimum_quantity: string },
+) {
+  const kind = fields.kind ?? previous?.kind ?? "revenda",
+    route =
+      fields.route ??
+      previous?.route ??
+      (["servico", "insumo"].includes(kind) ? "nenhum" : "cozinha");
+  const minimum =
+    fields.minimumMilli ??
+    Math.round(Number(previous?.minimum_quantity ?? 0) * 1000);
+  ensure(
+    fields.unit !== "UN" || minimum % 1000 === 0,
+    "Mínimo em UN exige quantidade inteira.",
+  );
+  ensure(
+    kind !== "insumo" || (fields.stockControl && route === "nenhum"),
+    "Insumo exige controle de estoque e não vai à produção.",
+  );
+  ensure(
+    kind !== "servico" ||
+      (!fields.stockControl && fields.unit === "UN" && route === "nenhum"),
+    "Serviço não controla estoque nem gera preparo.",
+  );
+  ensure(
+    kind !== "preparado" ||
+      (!fields.stockControl && fields.unit === "UN" && route !== "nenhum"),
+    "Preparado exige ficha por UN e destino de produção.",
+  );
+  return { kind, route, minimum };
+}
+export async function handleCatalog(
+  repo: OperationRepository,
+  actor: Actor,
+  command: Extract<
+    Command,
+    {
+      type:
+        | "catalog.import"
+        | "catalog.seedDemo"
+        | "product.create"
+        | "product.update"
+        | "recipe.set"
+        | "stock.adjust";
+    }
+  >,
+): Promise<{ id: string; [key: string]: unknown }> {
+  const c = repo.client;
+  const id = randomUUID();
+  switch (command.type) {
+    case "catalog.seedDemo": {
+      const prefix = "fecho-demo-v1:";
+      const references = ["agua", "ingrediente", "porcao", "fracionado"].map(
+        (x) => prefix + x,
+      );
+      const existing = (
+        await c.query(
+          "SELECT id,external_id FROM products WHERE external_id=ANY($1)",
+          [references],
+        )
+      ).rows;
+      if (existing.length) {
+        ensure(
+          existing.length === references.length,
+          "Carga de ensaio incompleta. Revise os produtos existentes; nenhum saldo foi alterado.",
+          409,
+        );
+        return { id: actor.id, imported: 0, reused: true };
+      }
+      await handleCatalog(repo, actor, {
+        type: "catalog.import",
+        reason: "Carga explícita de ensaio v1",
+        items: [
+          {
+            externalId: prefix + "agua",
+            name: "ENSAIO · Água mineral",
+            priceCents: 600,
+            costCents: 200,
+            unit: "UN",
+            stockControl: true,
+            quantityMilli: 24000,
+          },
+          {
+            externalId: prefix + "ingrediente",
+            name: "ENSAIO · Ingrediente da porção",
+            priceCents: 0,
+            costCents: 2000,
+            unit: "KG",
+            stockControl: true,
+            quantityMilli: 5000,
+          },
+          {
+            externalId: prefix + "porcao",
+            name: "ENSAIO · Porção preparada",
+            priceCents: 3000,
+            costCents: 500,
+            unit: "UN",
+            stockControl: false,
+            quantityMilli: 0,
+          },
+          {
+            externalId: prefix + "fracionado",
+            name: "ENSAIO · Produto por peso",
+            priceCents: 4000,
+            costCents: 2000,
+            unit: "KG",
+            stockControl: true,
+            quantityMilli: 10000,
+          },
+        ],
+      });
+      const rows = (
+        await c.query(
+          "SELECT id,external_id FROM products WHERE external_id=ANY($1)",
+          [references],
+        )
+      ).rows;
+      await handleCatalog(repo, actor, {
+        type: "recipe.set",
+        productId: rows.find((p) => p.external_id === prefix + "porcao").id,
+        expectedVersion: 1,
+        components: [
+          {
+            productId: rows.find(
+              (p) => p.external_id === prefix + "ingrediente",
+            ).id,
+            quantityMilli: 250,
+          },
+        ],
+      });
+      await c.query(
+        "UPDATE products SET kind='insumo',route='nenhum' WHERE external_id=$1",
+        [prefix + "ingrediente"],
+      );
+      await c.query("UPDATE products SET route='balcao' WHERE external_id=$1", [
+        prefix + "agua",
+      ]);
+      return { id: actor.id, imported: 4 };
+    }
+    case "catalog.import": {
+      ensure(
+        new Set(command.items.map((p) => p.externalId)).size ===
+          command.items.length,
+        "Referência externa repetida no arquivo.",
+      );
+      for (const item of command.items) {
+        const config = configuration(item);
+        ensure(
+          item.unit !== "UN" || item.quantityMilli % 1000 === 0,
+          "Produto UN exige quantidade inteira.",
+        );
+        ensure(
+          item.stockControl || item.quantityMilli === 0,
+          "Produto sem controle não recebe saldo.",
+        );
+        ensure(
+          !(
+            await c.query("SELECT 1 FROM products WHERE external_id=$1", [
+              item.externalId,
+            ])
+          ).rowCount,
+          "Referência já importada: " + item.externalId,
+          409,
+        );
+        const productId = randomUUID();
+        await c.query(
+          "INSERT INTO products(id,external_id,name,price_cents,cost_cents,unit,stock_control,kind,route,minimum_quantity) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::numeric/1000)",
+          [
+            productId,
+            item.externalId,
+            item.name,
+            item.priceCents,
+            item.costCents,
+            item.unit,
+            item.stockControl,
+            config.kind,
+            config.route,
+            config.minimum,
+          ],
+        );
+        if (item.quantityMilli)
+          await repo.stock(
+            productId,
+            item.quantityMilli,
+            "saldo_inicial",
+            command.reason,
+          );
+      }
+      return { id: actor.id, imported: command.items.length };
+    }
+
+    case "product.create": {
+      const config = configuration(command);
+      await c.query(
+        "INSERT INTO products(id,name,price_cents,cost_cents,unit,stock_control,kind,route,minimum_quantity) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::numeric/1000)",
+        [
+          id,
+          command.name,
+          command.priceCents,
+          command.costCents,
+          command.unit,
+          command.stockControl,
+          config.kind,
+          config.route,
+          config.minimum,
+        ],
+      );
+      return { id };
+    }
+
+    case "product.update": {
+      const p = await repo.one("products", command.productId);
+      repo.version(p, command.expectedVersion);
+      if (
+        p.unit !== command.unit ||
+        p.stock_control !== command.stockControl ||
+        p.active !== command.active
+      )
+        ensure(
+          !(
+            await c.query(
+              "SELECT 1 FROM inventory_counts WHERE product_id=$1 AND status IN ('counting','recorded')",
+              [p.id],
+            )
+          ).rowCount,
+          "Existe contagem aberta. Conclua ou cancele antes de alterar unidade, controle ou situação.",
+          409,
+        );
+      const config = configuration(command, p);
+      const ownRecipe = (
+        await c.query(
+          "SELECT 1 FROM recipe_components WHERE product_id=$1 LIMIT 1",
+          [p.id],
+        )
+      ).rowCount;
+      const usedAsIngredient = (
+        await c.query(
+          "SELECT 1 FROM recipe_components WHERE component_id=$1 LIMIT 1",
+          [p.id],
+        )
+      ).rowCount;
+      ensure(
+        !ownRecipe ||
+          (config.kind === "preparado" &&
+            !command.stockControl &&
+            command.unit === "UN"),
+        "Produto com ficha deve permanecer preparado, por unidade e sem baixa direta.",
+      );
+      ensure(
+        !usedAsIngredient ||
+          (command.active &&
+            command.stockControl &&
+            ["revenda", "insumo"].includes(config.kind) &&
+            command.unit === p.unit),
+        "Ingrediente de ficha deve permanecer ativo, com estoque e mesma unidade. Revise as fichas antes de alterar.",
+      );
+      if (config.kind !== p.kind)
+        ensure(
+          !(
+            await c.query(
+              "SELECT 1 FROM orders WHERE items @> $1::jsonb LIMIT 1",
+              [JSON.stringify([{ productId: p.id }])],
+            )
+          ).rowCount &&
+            !(
+              await c.query(
+                "SELECT 1 FROM stock_movements WHERE product_id=$1 LIMIT 1",
+                [p.id],
+              )
+            ).rowCount,
+          "Preserve o tipo de produto com histórico; cadastre outro item para nova operação.",
+        );
+      ensure(
+        p.unit === command.unit || Number(p.quantity) === 0,
+        "Zere e confira o estoque antes de trocar a unidade.",
+      );
+      ensure(
+        p.stock_control === command.stockControl || Number(p.quantity) === 0,
+        "Confira o saldo antes de mudar o controle de estoque.",
+      );
+      await c.query(
+        "UPDATE products SET name=$2,price_cents=$3,cost_cents=$4,unit=$5,stock_control=$6,active=$7,kind=$8,route=$9,minimum_quantity=$10::numeric/1000,version=version+1 WHERE id=$1",
+        [
+          p.id,
+          command.name,
+          command.priceCents,
+          command.costCents,
+          command.unit,
+          command.stockControl,
+          command.active,
+          config.kind,
+          config.route,
+          config.minimum,
+        ],
+      );
+      return { id: p.id };
+    }
+
+    case "recipe.set": {
+      const p = await repo.one("products", command.productId);
+      repo.version(p, command.expectedVersion);
+      ensure(
+        p.unit === "UN" &&
+          !p.stock_control &&
+          !["servico", "insumo"].includes(p.kind),
+        "Ficha simples exige produto por unidade, sem baixa direta do próprio saldo.",
+      );
+      ensure(
+        new Set(command.components.map((x) => x.productId)).size ===
+          command.components.length,
+        "Ingrediente repetido.",
+      );
+      ensure(
+        !(
+          await c.query(
+            "SELECT 1 FROM recipe_components WHERE component_id=$1",
+            [p.id],
+          )
+        ).rowCount,
+        "Ingrediente de outra ficha não pode ter ficha própria.",
+      );
+      for (const part of command.components) {
+        const ingredient = await repo.one("products", part.productId);
+        ensure(
+          ingredient.id !== p.id &&
+            ingredient.active &&
+            ingredient.stock_control,
+          "Ingrediente inválido.",
+        );
+        ensure(
+          !(
+            await c.query(
+              "SELECT 1 FROM recipe_components WHERE product_id=$1",
+              [ingredient.id],
+            )
+          ).rowCount,
+          "Ficha aninhada não entra no MVP.",
+        );
+        ensure(
+          ingredient.unit !== "UN" || part.quantityMilli % 1000 === 0,
+          "Ingrediente UN exige quantidade inteira.",
+        );
+      }
+      await c.query("DELETE FROM recipe_components WHERE product_id=$1", [
+        p.id,
+      ]);
+      for (const part of command.components)
+        await c.query(
+          "INSERT INTO recipe_components VALUES($1,$2,$3::numeric/1000)",
+          [p.id, part.productId, part.quantityMilli],
+        );
+      await c.query(
+        "UPDATE products SET kind='preparado',route=CASE WHEN route='nenhum' THEN 'cozinha' ELSE route END,version=version+1 WHERE id=$1",
+        [p.id],
+      );
+      return { id: p.id };
+    }
+
+    case "stock.adjust": {
+      const p = await repo.one("products", command.productId);
+      repo.version(p, command.expectedVersion);
+      if (command.kind === "contagem")
+        ensure(
+          !(
+            await c.query(
+              "SELECT 1 FROM inventory_counts WHERE product_id=$1 AND status IN ('counting','recorded')",
+              [p.id],
+            )
+          ).rowCount,
+          "Existe contagem de inventário em andamento. Conclua ou cancele essa contagem.",
+          409,
+        );
+      ensure(p.stock_control, "Produto sem controle direto de estoque.");
+      ensure(
+        p.unit !== "UN" || command.quantityMilli % 1000 === 0,
+        "Produto UN exige quantidade inteira.",
+      );
+      const current = Math.round(Number(p.quantity) * 1000);
+      const delta =
+        command.kind === "contagem"
+          ? command.quantityMilli - current
+          : command.quantityMilli * (command.kind === "perda" ? -1 : 1);
+      if (
+        command.kind === "entrada" &&
+        command.unitCostCents !== undefined &&
+        delta > 0
+      ) {
+        const weighted = Number(
+          (BigInt(current) * BigInt(p.cost_cents) +
+            BigInt(delta) * BigInt(command.unitCostCents) +
+            BigInt(Math.floor((current + delta) / 2))) /
+            BigInt(current + delta),
+        );
+        await c.query("UPDATE products SET cost_cents=$2 WHERE id=$1", [
+          p.id,
+          weighted,
+        ]);
+      }
+      await repo.stock(p.id, delta, command.kind, command.reason);
+      return { id: p.id };
+    }
+  }
+}

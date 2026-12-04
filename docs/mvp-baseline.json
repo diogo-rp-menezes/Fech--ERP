@@ -1,0 +1,1977 @@
+{
+  "capturedAt": "2026-10-30T15:53:25.756Z",
+  "head": "d1f4dfbe693e8c0e6798f6ba168627e2664bef6d",
+  "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
+  "files": [
+    {
+      "file": ".gitattributes",
+      "bytes": 27,
+      "sha256": "d36e4d76ea1875b734deead7145b55d0a168fdf86c76995987a6972864d30514"
+    },
+    {
+      "file": ".github/workflows/verify.yml",
+      "bytes": 2946,
+      "sha256": "9018ee465385d663bb73690a627f41a6c9792fb65eec48eaee29244eb7218861"
+    },
+    {
+      "file": ".gitignore",
+      "bytes": 253,
+      "sha256": "538761318e5030889642b9d5cba989ac66eedcfbc142cb5b7af1b37699526022"
+    },
+    {
+      "file": "Fecho_ERP_documentacao_tecnica_atualizada.md",
+      "bytes": 89064,
+      "sha256": "7e7060c4a75851e728c02f2e983259b4f1b4868879c18cad2a798a8ee4ff4261"
+    },
+    {
+      "file": "Fecho_ERP_roteiro_de_refinamento_do_prototipo_para_investidores.md",
+      "bytes": 24974,
+      "sha256": "0c2ba9fd5ab3a1022a86633bd84ee287cd748afcf309a970ef528690fbcac435"
+    },
+    {
+      "file": "Fecho_ERP_v10_16.html",
+      "bytes": 281806,
+      "sha256": "1a714ce144dbc159bfa658bc1e55290d1f97d0512c815d377edc96d400d182f7"
+    },
+    {
+      "file": "Fecho_ERP_v10_17.html",
+      "bytes": 939360,
+      "sha256": "264fa9e4604d482bc60b671b5a08097fb2084e694532ceee9fa80833570d1d05"
+    },
+    {
+      "file": "Fecho_ERP_v10_3_alteracoes.md",
+      "bytes": 23637,
+      "sha256": "67360b4c46a79f6694ea963d022192900cfb762617443dd7873dece01cf3de18"
+    },
+    {
+      "file": "Iniciar Fecho.cmd",
+      "bytes": 356,
+      "sha256": "89746820c3f29a0fe55ea739e74b6c3444de8ab32d7d4ec9673e3cb63d90db8e"
+    },
+    {
+      "file": "Parar servidor Fecho.cmd",
+      "bytes": 294,
+      "sha256": "0b311e1a893b625b74552927dbc9d410de4b5d1d08bcbc90281fc61028712255"
+    },
+    {
+      "file": "README.md",
+      "bytes": 2754,
+      "sha256": "441fd145b4863896244279eead5174c001367f79a815824fb6f85a33fa280b73"
+    },
+    {
+      "file": "contador-b6.js",
+      "bytes": 12493,
+      "sha256": "8c3fde936af41409c54672818654605128f19e072438176cbba86a8c0b60237c"
+    },
+    {
+      "file": "desktop/README.md",
+      "bytes": 1717,
+      "sha256": "1c59290fc491aab267339380975f0ee3a76af787138c5dd262d7413844bd95b8"
+    },
+    {
+      "file": "desktop/forge.config.cjs",
+      "bytes": 1026,
+      "sha256": "3b33a451049617d4decd0c1a9bd85113411da8fa33df251ae0352b79bcb31de4"
+    },
+    {
+      "file": "desktop/package.json",
+      "bytes": 1157,
+      "sha256": "2760fd67487ae0c56851a31d74fdc5801c6550b6e113fa3e720217fe4bac2617"
+    },
+    {
+      "file": "desktop/pnpm-lock.yaml",
+      "bytes": 56764,
+      "sha256": "34b9290afb481d3b5637d1e340bdf561f56b1cdba9dbcfcc80ad40303586c49f"
+    },
+    {
+      "file": "desktop/pnpm-workspace.yaml",
+      "bytes": 94,
+      "sha256": "14ebeab49fc7fe2d55d81afe52ab9df30344b0491a0c60429f2474c60a8a53be"
+    },
+    {
+      "file": "desktop/scripts/make.mjs",
+      "bytes": 1228,
+      "sha256": "f99afacec9d672f8fcf2729c278a0ba726b0d0acd38b665d70d19c5355345644"
+    },
+    {
+      "file": "desktop/src/main.ts",
+      "bytes": 9519,
+      "sha256": "fc03b4fe19cdfc8d7e196a87eac497f546a978b92e4bd03d7ee335339675f67a"
+    },
+    {
+      "file": "desktop/src/policy.ts",
+      "bytes": 1593,
+      "sha256": "53ebcc9657cad45ec9568b35a27ef3b70e1ee9a07cc6fc12800be42b9c88426b"
+    },
+    {
+      "file": "desktop/src/preload.cts",
+      "bytes": 434,
+      "sha256": "0c61ece96bdebe42cc0a00bb777e0c4d70a5d0743ce49bdacd7719c521158086"
+    },
+    {
+      "file": "desktop/src/setup.ts",
+      "bytes": 1211,
+      "sha256": "ae6db8572278c034d23c5a513d97483deb25bdb9bd126be921785f002cf69813"
+    },
+    {
+      "file": "desktop/src/types.ts",
+      "bytes": 399,
+      "sha256": "799100897ff4fbfb2330b6cbd10ac2b057f2022dcefc782cde3501dc1cda2e38"
+    },
+    {
+      "file": "desktop/tests/electron-smoke.ts",
+      "bytes": 10032,
+      "sha256": "3e7bf601951e6f4eddbc327dcf5a570971a1b59ef80af3f90d753b722464df2a"
+    },
+    {
+      "file": "desktop/tests/policy.test.ts",
+      "bytes": 1547,
+      "sha256": "dad881955f23f5d6d1ff7576edd51c4a20997a7f0b51dd78ed95d403454daf7f"
+    },
+    {
+      "file": "desktop/tsconfig.json",
+      "bytes": 339,
+      "sha256": "85297f0fcef7da3d9b9ffbb56bec5196fbc7f6dd6d19b327bf85f6efe387f647"
+    },
+    {
+      "file": "desktop/ui/setup.css",
+      "bytes": 1580,
+      "sha256": "f81f859705c58e58f31f50f5e2eafb36ba3c37c03088cb324bb7f82ed34c8d8d"
+    },
+    {
+      "file": "desktop/ui/setup.html",
+      "bytes": 1395,
+      "sha256": "53a36e5ae2db38843a10521d1cf85e07a6fe27527314a1592ea82336fa4ee927"
+    },
+    {
+      "file": "docs/adr/021-operacao-local.md",
+      "bytes": 3271,
+      "sha256": "72c69def0c1e5276140f99f9707e420ff8827124abff55cc83821e65af1bee10"
+    },
+    {
+      "file": "docs/adr/022-cliente-electron.md",
+      "bytes": 2016,
+      "sha256": "d37b4b56d6eb5488d745b9a1f416093c6cadcc15adc10f143d2f3bc94dd3d91d"
+    },
+    {
+      "file": "docs/app-cliente-ux-2026-10-23.md",
+      "bytes": 7257,
+      "sha256": "ca2e5d1c2e4a63723b136ca40aac915fc6be5b54732864073090f535c42bbe1d"
+    },
+    {
+      "file": "docs/bases-capacidades-execucao-2026-10-26.md",
+      "bytes": 8396,
+      "sha256": "d42e41f4a93d8b56ded14eaf3936e5e1e69ef6f00378b78bdeaec623fe6168bb"
+    },
+    {
+      "file": "docs/bases-capacidades-revisao-2026-10-26.md",
+      "bytes": 10090,
+      "sha256": "b93d8a77de159ad665bbe2ff30a56f97c7b1f30007e1aed021780be575cdab24"
+    },
+    {
+      "file": "docs/busca-comandas-2026-10-30.md",
+      "bytes": 3628,
+      "sha256": "d86ca0b5fdd422f5cc89a821f5d1765f380f081e3d832d1a13c17a582164f6a8"
+    },
+    {
+      "file": "docs/busca-comandas-revisao-2026-10-30.md",
+      "bytes": 3667,
+      "sha256": "143125496ad1ea630bd10a841eb59fb4e2a10cb7989ec6776649823970d619f4"
+    },
+    {
+      "file": "docs/busca-comandas-verificacao-2026-10-30.json",
+      "bytes": 2748,
+      "sha256": "e42e7335074e91fdc9035629866fb8e83a780f20544cf2355deb3f063764496c"
+    },
+    {
+      "file": "docs/cadastro-cliente-layout-2026-10-30.md",
+      "bytes": 2304,
+      "sha256": "ae739d6adb0593a058dd4bc81c225ad181e359fe766af6b8ddba783bfb2892f5"
+    },
+    {
+      "file": "docs/cadastro-cliente-layout-revisao-2026-10-30.md",
+      "bytes": 3704,
+      "sha256": "7f78178982bc908c1fd4f214b5a6bbecad14c9b60065617652a1b167232215b3"
+    },
+    {
+      "file": "docs/cadastro-cliente-layout-verificacao-2026-10-30.json",
+      "bytes": 5857,
+      "sha256": "4480c42a2ad59a99e1e9beef95d1972b85abfb2aa8a412158f74052f3034fa81"
+    },
+    {
+      "file": "docs/cadastro-cliente-mascaras-2026-10-30.md",
+      "bytes": 3613,
+      "sha256": "cf4a81c859ff18314e7f42d7068de20783a49201713f7c170917d8f97166fa70"
+    },
+    {
+      "file": "docs/cadastro-cliente-mascaras-revisao-2026-10-30.md",
+      "bytes": 6609,
+      "sha256": "43c2b011c33a85c7028d431c1ec6d67f16b26dd37b5c1a34328d2d3caafa76ad"
+    },
+    {
+      "file": "docs/cadastro-cliente-mascaras-verificacao-2026-10-30.json",
+      "bytes": 7913,
+      "sha256": "0230c4d4e2601527d438a6d786fe54cc0335aa593e233cd316cdfc6e21ee6f86"
+    },
+    {
+      "file": "docs/cadastros-criacao-execucao-2026-10-26.md",
+      "bytes": 8493,
+      "sha256": "941eacd4c94c01fece08f794c2a4567ccca4750f2e31da6b3d699a1c1a14d49c"
+    },
+    {
+      "file": "docs/cadastros-criacao-revisao-2026-10-26.md",
+      "bytes": 12278,
+      "sha256": "bdc47ad87868bff911e79cc4bce6620f67f16e284257555fda0acf76da378a95"
+    },
+    {
+      "file": "docs/cadastros-execucao-2026-10-24.md",
+      "bytes": 6669,
+      "sha256": "81c7e4bbbdeb562f703419cdd627e1f09511491c561cafaa6b743cd21cf04db9"
+    },
+    {
+      "file": "docs/cadastros-revisao-visual-2026-10-24.md",
+      "bytes": 20580,
+      "sha256": "b6b71cfaf4e3aba44c714d69eb8cdeb0d7ba0958437c1c684e9cc5bc6df96b98"
+    },
+    {
+      "file": "docs/caixa-formularios-execucao-2026-10-26.md",
+      "bytes": 12278,
+      "sha256": "3a942f76ef053b6b42c1da157811ee61a719bcd530f89d1f299e85983f43b258"
+    },
+    {
+      "file": "docs/caixa-formularios-revisao-2026-10-26.md",
+      "bytes": 12362,
+      "sha256": "313552d177a12d835b2312bbe88fe5fe03dfef966c27df608e2fb37f507993e4"
+    },
+    {
+      "file": "docs/caixa-ux-2026-10-23.md",
+      "bytes": 6113,
+      "sha256": "d48b752635492ed07b735554e42bc3b1989e79ef7099b20c92b3d9b9c63355bb"
+    },
+    {
+      "file": "docs/campos-compartilhados-execucao-2026-10-25.md",
+      "bytes": 5245,
+      "sha256": "4f68abd7f9345940cfc5e4af34dc403ac8e36f1e61cb1a5eacb2d07b0aa1b5f0"
+    },
+    {
+      "file": "docs/campos-compartilhados-revisao-2026-10-25.md",
+      "bytes": 5775,
+      "sha256": "23696663fdd30537c24cebdd1749cc8168cb0998be0d4b2f60247fc9831490d7"
+    },
+    {
+      "file": "docs/capacidades-narrativa-execucao-2026-10-26.md",
+      "bytes": 7094,
+      "sha256": "6184eda3ae4ce9c2d1cbef4a468b5b4ea00428d8de1022ed67237ec27093c530"
+    },
+    {
+      "file": "docs/capacidades-narrativa-revisao-2026-10-26.md",
+      "bytes": 8655,
+      "sha256": "d1b4b48c337e44c76fc5a160db5efaee950c8ab252ba430b2f949dd3cf96ae6b"
+    },
+    {
+      "file": "docs/cardapio-precisao-execucao-2026-10-25.md",
+      "bytes": 12184,
+      "sha256": "48fab64bb18346cedf713e397ab16fbbed70dd864bd997fe259045fb52993f14"
+    },
+    {
+      "file": "docs/clientes-recebimentos-ux-2026-10-29.md",
+      "bytes": 2834,
+      "sha256": "7d1db94f66e4fdb8f443e8f20cb5ef9017ecf5593058ba2b970d2b60e4159a8d"
+    },
+    {
+      "file": "docs/complementos-descoberta-execucao-2026-10-26.md",
+      "bytes": 11523,
+      "sha256": "64e7f2ed146fbf5e99b379b8267f97eff1823dc9a5c093936cd52974252a34a8"
+    },
+    {
+      "file": "docs/complementos-descoberta-revisao-2026-10-26.md",
+      "bytes": 16366,
+      "sha256": "3a26cf10df631725109554b4f61d3968e975d24705d8808941c1afc97e5f0610"
+    },
+    {
+      "file": "docs/complementos-revisao-renderizada-2026-10-24.md",
+      "bytes": 15595,
+      "sha256": "fe4b96b0149f74a3bcab4269c0a2af40e11c28e0ed478b49b4afc94f3125e1f5"
+    },
+    {
+      "file": "docs/complementos-revisao-visual-2026-10-24.md",
+      "bytes": 13047,
+      "sha256": "29463586dc5577c799117a51b4fc0e48c616595c1c35b6430b89829bbedf6b13"
+    },
+    {
+      "file": "docs/conciliacao-formularios-execucao-2026-10-26.md",
+      "bytes": 6290,
+      "sha256": "2713cdafab782147c1883ead98beba70f49f87439809d474bdd98b49fe121083"
+    },
+    {
+      "file": "docs/cozinha-teclado-2026-10-30.md",
+      "bytes": 3280,
+      "sha256": "4f76bd9a3b4370d965b77d51df279785113a328a43b03d992e2ab0f4dca82276"
+    },
+    {
+      "file": "docs/cozinha-teclado-revisao-2026-10-30.md",
+      "bytes": 3787,
+      "sha256": "6cb918c51eafafd8b96a5b2b5702330737c9a159b1e0ec585a48da86d3aa6e1f"
+    },
+    {
+      "file": "docs/cozinha-teclado-verificacao-2026-10-30.json",
+      "bytes": 3336,
+      "sha256": "42719af43814271355d0529a26102cc7e3378b6bc33ddcbf47b6100c3e6061ac"
+    },
+    {
+      "file": "docs/delivery-cancelamento-execucao-2026-10-24.md",
+      "bytes": 3205,
+      "sha256": "40d506714743b238db79d39d5307c0d4746aaf5af0e9756799824a0bc33edaeb"
+    },
+    {
+      "file": "docs/delivery-cancelamento-revisao-2026-10-24.md",
+      "bytes": 8336,
+      "sha256": "974288a67a6eb1869345158a2ad738f0462cc4ec34d3a85306a9604caba46bfc"
+    },
+    {
+      "file": "docs/delivery-execucao-2026-10-24.md",
+      "bytes": 4523,
+      "sha256": "2c28090468df3a0605cdd6d944c97078bef627ecdcec51ad90ab9430c13f4ac0"
+    },
+    {
+      "file": "docs/desktop-abas-janelas-2026-10-30.md",
+      "bytes": 6297,
+      "sha256": "7554229744aa92a1c0d9a92d408a9d1017025933de51c36555a9ade83fe80486"
+    },
+    {
+      "file": "docs/desktop-abas-revisao-2026-10-30.md",
+      "bytes": 23481,
+      "sha256": "77e0c213b3708d98e5600588f8f221385fbb2271de91ab71bbff09a53c37986b"
+    },
+    {
+      "file": "docs/desktop-abas-verificacao-2026-10-30.json",
+      "bytes": 2319,
+      "sha256": "978ad503bce2a8b3cd06f782ba3672df5d8e15b9c6b30e2be7ca914b123520ba"
+    },
+    {
+      "file": "docs/dono-origens-execucao-2026-10-25.md",
+      "bytes": 6362,
+      "sha256": "aaa8cdf6247b46824219028221498061e2a07924883ab8fdde38363423f66592"
+    },
+    {
+      "file": "docs/dono-origens-revisao-2026-10-25.md",
+      "bytes": 7755,
+      "sha256": "bd9f47502ae8c5912bb0c3956f06fc0d406b38d6c005deedd0f25f2227de4733"
+    },
+    {
+      "file": "docs/empresa-formulario-execucao-2026-10-25.md",
+      "bytes": 4692,
+      "sha256": "8c970c1a194ebf1bbc2fae58725035dc019e1d94a8965b61f6aeb74d13dd4800"
+    },
+    {
+      "file": "docs/empresa-formulario-revisao-2026-10-25.md",
+      "bytes": 6781,
+      "sha256": "44397fa34d02e764fc2dbbfbd0b7a5c7aee860384a6007970507caffb64e48be"
+    },
+    {
+      "file": "docs/ensaio-jornadas-execucao-2026-10-25.md",
+      "bytes": 6484,
+      "sha256": "d934699e983024e2658dc9cb7aa6e6a6638af1c0c578cd52fb01e0de9280d8b5"
+    },
+    {
+      "file": "docs/ensaio-jornadas-revisao-2026-10-25.md",
+      "bytes": 8157,
+      "sha256": "1204409fe8a5706d1ddee79ce75550e5c62481103c05ca450845a5d06dc0bcc7"
+    },
+    {
+      "file": "docs/equipe-palco-execucao-2026-10-24.md",
+      "bytes": 2665,
+      "sha256": "8b34ec2aefae7d1ea4bfe18993855e638bfeba40631c0745f055c8c34d8f5d17"
+    },
+    {
+      "file": "docs/equipe-palco-revisao-2026-10-24.md",
+      "bytes": 9164,
+      "sha256": "677b2592b454ff9d94436ff2e1714bcc89347d2e9111a28ce7aed3eee28690f9"
+    },
+    {
+      "file": "docs/estado-atual-e-alvo.md",
+      "bytes": 15522,
+      "sha256": "d35cf0b489d420c4cc3c0d71362ad33bb9aee4ae24ac1dd90d62c8962eb824ab"
+    },
+    {
+      "file": "docs/estoque-editores-execucao-2026-10-25.md",
+      "bytes": 5541,
+      "sha256": "00919665d4f55fdfbb2493bbe5615721cd6bd452c31602354087553d5b543a0d"
+    },
+    {
+      "file": "docs/estoque-editores-revisao-2026-10-25.md",
+      "bytes": 6631,
+      "sha256": "6169529afdd4e4727d1f1ddea6f3cd6ca50d13c8f53910c67e928584fb9e8301"
+    },
+    {
+      "file": "docs/estoque-execucao-2026-10-23.md",
+      "bytes": 6704,
+      "sha256": "bb89b9f00d8abdceb18dbece0793c564b181d2cec5a97e827f8f607195677177"
+    },
+    {
+      "file": "docs/estoque-jornada-execucao-2026-10-25.md",
+      "bytes": 7651,
+      "sha256": "f622a7da90aadaf1a9e0dd68c82d443ccfa8c05cae90b4bac9376833556dfcd1"
+    },
+    {
+      "file": "docs/estoque-jornada-revisao-2026-10-25.md",
+      "bytes": 10371,
+      "sha256": "336c1bcbcf3fe62308818785ae1c95f36e20a5a2aee4a50d1436efea57eae71f"
+    },
+    {
+      "file": "docs/estoque-revisao-visual-2026-10-23.md",
+      "bytes": 10671,
+      "sha256": "865a692cac91cec9569b1fdba62b62e4c125f5d65efc7d626baf9ab337cde807"
+    },
+    {
+      "file": "docs/fase-conferencia-financeira-spec.md",
+      "bytes": 2306,
+      "sha256": "409c5c867c15f5ad9e89402813ae235df2d372a22d6a3177eb704a3546797318"
+    },
+    {
+      "file": "docs/fiado-formulario-execucao-2026-10-25.md",
+      "bytes": 6182,
+      "sha256": "1a63fc4ece1ad86f5d74b8a7d81bc085f6453501a7cb9d8756d8e0a910fa6902"
+    },
+    {
+      "file": "docs/fiado-formulario-revisao-2026-10-25.md",
+      "bytes": 6607,
+      "sha256": "4f6a0694d34ece450866d1ef25d2163705a387a6169934eb354025e3bcec8b1b"
+    },
+    {
+      "file": "docs/ficha-campos-execucao-2026-10-25.md",
+      "bytes": 4053,
+      "sha256": "b48287eef1affe242801d4e0b4150d90cdd145661529966f111ecf586db1e888"
+    },
+    {
+      "file": "docs/ficha-campos-revisao-2026-10-25.md",
+      "bytes": 5565,
+      "sha256": "40ba7431b1e2690e4cc9ec7efabe500dbb65bbfd63d88b3bb6c3b4c410293cb5"
+    },
+    {
+      "file": "docs/fidelidade-execucao-2026-10-24.md",
+      "bytes": 3572,
+      "sha256": "2bee6d791fb2c28ba16d6624576fa076d495a26e580053cd2f20d19bf6a7e337"
+    },
+    {
+      "file": "docs/fidelidade-revisao-2026-10-24.md",
+      "bytes": 10715,
+      "sha256": "f3f8892adf3eae41e1a29a48f27c7aff598d3359a98c8bbf4c048b5fd8103221"
+    },
+    {
+      "file": "docs/filtros-fixos-revisao-2026-10-30.md",
+      "bytes": 2808,
+      "sha256": "357e7e980edac9baf6fb1f4bac37d5adb50b477100d9f97ad804e5a37870f5df"
+    },
+    {
+      "file": "docs/financeiro-campos-execucao-2026-10-25.md",
+      "bytes": 4999,
+      "sha256": "795c0dc24d0bd182a19b35c8ba046c4639f3f8e91e89ee27c4d680a5e7cacf95"
+    },
+    {
+      "file": "docs/financeiro-campos-revisao-2026-10-25.md",
+      "bytes": 5686,
+      "sha256": "634dbd76f1dec7153bcddf812de9ec7e3619ff19c8b2ada1bf39ab4d2bda9c86"
+    },
+    {
+      "file": "docs/financeiro-carga-execucao-2026-10-25.md",
+      "bytes": 3939,
+      "sha256": "f2ebc7d7e2ad288eb6d48e2a75a113f1b925e651db2e5d205aa4204fcead7f70"
+    },
+    {
+      "file": "docs/financeiro-carga-revisao-2026-10-25.md",
+      "bytes": 6628,
+      "sha256": "0dd95bcb9a9f621b5142be26979b92c98981689cb7172d3a31de932217925b4a"
+    },
+    {
+      "file": "docs/financeiro-execucao-2026-10-23.md",
+      "bytes": 5516,
+      "sha256": "58355b814f25036ffba5a8b21650324cf38589ad6fb4a9b99204d2baa30b70f3"
+    },
+    {
+      "file": "docs/fiscal-execucao-2026-10-23.md",
+      "bytes": 5605,
+      "sha256": "0e96e637c00801b09720e36f1c80e30bf82084e684a37a202b571d5df0b5830c"
+    },
+    {
+      "file": "docs/fiscal-jornada-execucao-2026-10-25.md",
+      "bytes": 4362,
+      "sha256": "fc5358c6a1314cbcd03dc1947570884ae37acbc18f300da2d9fb59a171e0b7e4"
+    },
+    {
+      "file": "docs/fiscal-jornada-revisao-2026-10-25.md",
+      "bytes": 8170,
+      "sha256": "04355a22e38f98b127345895dbb7c70f85357e24207dda07d4cf95bef10cfffb"
+    },
+    {
+      "file": "docs/formularios-cardapio-revisao-2026-10-25.md",
+      "bytes": 15848,
+      "sha256": "85e3b85811fc11f7a7e042a3649615eb65de646e8d5834470428ebe7a77f0e7e"
+    },
+    {
+      "file": "docs/formularios-recuperacao-execucao-2026-10-25.md",
+      "bytes": 5790,
+      "sha256": "73c91273ec0f767d40e0fe1233f1ce17c2235376897dc23eb1e0d2d097750b1d"
+    },
+    {
+      "file": "docs/iniciar-fecho-windows.md",
+      "bytes": 6522,
+      "sha256": "a0def47157a4675410c30d525b7b928589d32eb8b6c539a2aaf4d63bb5a8c177"
+    },
+    {
+      "file": "docs/kds-ux-2026-10-23.md",
+      "bytes": 11364,
+      "sha256": "06a85c8c528914ff8e409fbe4213ef4c01947d10eee07b856002afb38f15a28d"
+    },
+    {
+      "file": "docs/lancamento-produtos-2026-10-30.md",
+      "bytes": 3489,
+      "sha256": "41c7b80fa9b317c358a8a924d69cc9efeecf6fa5cc74ea1195507d40b13a9a64"
+    },
+    {
+      "file": "docs/lancamento-produtos-revisao-2026-10-30.md",
+      "bytes": 5913,
+      "sha256": "01c9e93e530c0fdfbf95a6f51d7f8e25de073cca8cfc04ab23d0e6e72ef7b5a5"
+    },
+    {
+      "file": "docs/lancamento-produtos-verificacao-2026-10-30.json",
+      "bytes": 3207,
+      "sha256": "c589da03794ab401ebb0e4e5fc1f8689847f6b1b989bd93c589adcefb12f9749"
+    },
+    {
+      "file": "docs/matriz-aceite-revisao-2026-10-25.md",
+      "bytes": 11193,
+      "sha256": "4751ad18787d895d220e6e9f215bbad93e7e2caa0f6ffc5c973f31a6bf113928"
+    },
+    {
+      "file": "docs/matriz-aceite-ux-2026-10-25.md",
+      "bytes": 24321,
+      "sha256": "4f9a58f7d41ef45d3d03bd63091759b8318e6847144545687ab298e82930a4e2"
+    },
+    {
+      "file": "docs/matriz-estados-formularios-2026-10-25.md",
+      "bytes": 14443,
+      "sha256": "5729be49634df8129d3d5c69b9ad546332cd7bb11ff5395612d679491e0427b0"
+    },
+    {
+      "file": "docs/mvp-backlog.md",
+      "bytes": 4924,
+      "sha256": "fad5647235503068e6064925176a1f64d36cadee72dac7158be4ef3c59e363d1"
+    },
+    {
+      "file": "docs/mvp-conferencia-financeira-2026-10-29.md",
+      "bytes": 8102,
+      "sha256": "4559b3eb51be9e18077053c125505e7bb09b45c22a07a6f8e1eb3cf18df3d036"
+    },
+    {
+      "file": "docs/mvp-conferencia-financeira-verificacao-2026-10-29.json",
+      "bytes": 4235,
+      "sha256": "73f526970ae5c7621a52a2888446e7947f8825ec7d392675aa9f6e35857afc23"
+    },
+    {
+      "file": "docs/mvp-continuidade-electron-2026-10-28.md",
+      "bytes": 3114,
+      "sha256": "1b70b66a64655e0bb427fd53301ad2a283155847ccbc5033c11ccdb2fed41608"
+    },
+    {
+      "file": "docs/mvp-correcao-ensaio-2026-10-29.md",
+      "bytes": 9221,
+      "sha256": "35587eabc4a774c86dba7cea695b3cab940dc9812f2969cb11f4ca3d988cb3fd"
+    },
+    {
+      "file": "docs/mvp-correcao-ensaio-progresso.md",
+      "bytes": 2925,
+      "sha256": "a06f7d371671a2fe0c803cb86454b033cb0270e89b3d7fcf742976d0e3d431a8"
+    },
+    {
+      "file": "docs/mvp-correcao-ensaio-verificacao-2026-10-29.json",
+      "bytes": 3905,
+      "sha256": "8b419def6617165575ead918167a121d840577a8bfe63d6bf14281141589729f"
+    },
+    {
+      "file": "docs/mvp-evidencias-2026-10-28.md",
+      "bytes": 4422,
+      "sha256": "d78626e4bbdfb9a8e1107a4e6bb25f49619a567eacdb81023808348a8f0c1a1f"
+    },
+    {
+      "file": "docs/mvp-implantacao.md",
+      "bytes": 10403,
+      "sha256": "6f7a935b72e179bc4557015741a44219dc751bf04b05d4d54ad578883681b0a3"
+    },
+    {
+      "file": "docs/mvp-recuperacao-pitr.md",
+      "bytes": 7514,
+      "sha256": "95a37597fddc62541f8296ec499dab680165320d091490e204eb80b7f2c6bb5c"
+    },
+    {
+      "file": "docs/mvp-requisitos-e-evidencias.md",
+      "bytes": 7755,
+      "sha256": "83fd4d17f05a6d1e03b32fd0fc43d508a8ee4299182147b7e5b831cc76ab06d0"
+    },
+    {
+      "file": "docs/mvp-verificacao-2026-10-28.json",
+      "bytes": 2481,
+      "sha256": "96b3503d6c3b2eb92ca39904caa432a6042cd80b3009ce7a4fb08ecd967f545e"
+    },
+    {
+      "file": "docs/navegacao-execucao-2026-10-24.md",
+      "bytes": 3528,
+      "sha256": "ba1003f785b8ff7fca4a7474fd0e77100c5f4515492bdd8afa2581593090c3ac"
+    },
+    {
+      "file": "docs/nome-comanda-2026-10-30.md",
+      "bytes": 3499,
+      "sha256": "2b38bc0d12b05db48b231d25a32b2ea4ef1a18cb0a9e582892c8d179161968e1"
+    },
+    {
+      "file": "docs/nome-comanda-revisao-2026-10-30.md",
+      "bytes": 3906,
+      "sha256": "948ccc85922f2c62d57f71e4d322b2644cbec0756c7927bfb6a977979497a03a"
+    },
+    {
+      "file": "docs/nome-comanda-verificacao-2026-10-30.json",
+      "bytes": 3398,
+      "sha256": "583bad05f67949547acbf1b89e415ddabc430d4da2fa5930fd3ba1cd7f232b55"
+    },
+    {
+      "file": "docs/pacote-investidor-hipoteses.md",
+      "bytes": 9647,
+      "sha256": "5ab02c94021b1c1cccae5d314967cd02d6ffad6f8fa3214b8af7a289420069b6"
+    },
+    {
+      "file": "docs/pdv-ux-2026-10-23.md",
+      "bytes": 9173,
+      "sha256": "04181d9c026edab246873e1d52d26b7d94e0a9ceb2302d244e2038a859626c20"
+    },
+    {
+      "file": "docs/plano-de-ataque-ux-2026-10-23.md",
+      "bytes": 46183,
+      "sha256": "3e732993fcf2b841ed1423271da5c8491c5ef59418f75414d756fb02401d9d18"
+    },
+    {
+      "file": "docs/plano-ux-revisao-final-funcional-2026-10-26.md",
+      "bytes": 34416,
+      "sha256": "7b39248201c69dd04c7f762a3de17b584bf9a002c64b1ac6af85327830a25edf"
+    },
+    {
+      "file": "docs/rateio-execucao-2026-10-25.md",
+      "bytes": 3848,
+      "sha256": "70eb8f1cdb137084538702e232dc489786668c715dfcf5dfc304e42c992bb100"
+    },
+    {
+      "file": "docs/rateio-revisao-2026-10-25.md",
+      "bytes": 7909,
+      "sha256": "9c1bec914ed635b5a8eb6427c21360539e9c83dfb478330170ef5e6e60ead7bf"
+    },
+    {
+      "file": "docs/referencias/Fecho_ERP_documentacao_tecnica_para_desenvolvimento_original.md",
+      "bytes": 77166,
+      "sha256": "3980f0350487858eb1e9bad17422af9a0b4979b7f7ad6fe76ad00acf7da70f3b"
+    },
+    {
+      "file": "docs/revisao-primeiro-ensaio-2026-10-29.md",
+      "bytes": 8366,
+      "sha256": "0646d9e7f9a761df60d2f312a10d446bf7b32af4472cd738967589a3a2dd8de4"
+    },
+    {
+      "file": "docs/servico-fechamento-execucao-2026-10-25.md",
+      "bytes": 3992,
+      "sha256": "2d967a51aa1b133a43190d6d8f26bbdfa349372876623edf042efc50d51dd2fb"
+    },
+    {
+      "file": "docs/servico-fechamento-revisao-2026-10-25.md",
+      "bytes": 6767,
+      "sha256": "b1ef5d13e4002c0e3236a03930715343c5d3555a65dec38d0844d4e267b12532"
+    },
+    {
+      "file": "docs/superpowers/plans/2026-10-21-prototipo-investidores.md",
+      "bytes": 12379,
+      "sha256": "bef8513139eb14545ee4c9b0934c1463fd1a5931e427528a68b8b7ef444c1cec"
+    },
+    {
+      "file": "docs/superpowers/plans/2026-10-29-conferencia-financeira.md",
+      "bytes": 10432,
+      "sha256": "2505d74d3c6c964a5db23230e78176703578f354ca8c6fe0e380e57901b83d6a"
+    },
+    {
+      "file": "docs/superpowers/plans/caixa-execucao-2026-10-23.md",
+      "bytes": 3442,
+      "sha256": "bfd0245ebfd729281f2f1dd31ac6df9e48df7bb493df1ddd96144b749080bc53"
+    },
+    {
+      "file": "docs/superpowers/plans/kds-execucao-2026-10-23.md",
+      "bytes": 3309,
+      "sha256": "93b740836ef11f3998ffa3df4069ef28bb6e869f5b00f2b3c2485b15a47cce8c"
+    },
+    {
+      "file": "docs/vocabulario-operacional-2026-10-24.md",
+      "bytes": 5525,
+      "sha256": "1a44c261c80ddc100d945fa0b971cd61099154c80bc93574c99e85fbeb067b3a"
+    },
+    {
+      "file": "mvp/.dockerignore",
+      "bytes": 104,
+      "sha256": "4ab6f791224491d66d2eb32a3f155df62b3da251d8467d2ef4fb37ca7fa588b0"
+    },
+    {
+      "file": "mvp/.env.example",
+      "bytes": 477,
+      "sha256": "0c3a31fc40ec4b87536b40ba3cc2f1190c30db8d61dd6350c5819b6f552c465d"
+    },
+    {
+      "file": "mvp/README.md",
+      "bytes": 8371,
+      "sha256": "5901f321e65f7a78f38a0c56a3e920917e7ca6c9813df41693747fb26dffe19a"
+    },
+    {
+      "file": "mvp/infra/Dockerfile",
+      "bytes": 605,
+      "sha256": "e905875d620d4862930032b4e98754f38458df301e25ef07953a41e2b75486b7"
+    },
+    {
+      "file": "mvp/infra/archive-wal.sh",
+      "bytes": 810,
+      "sha256": "4d7c01361b3beee82a4758ad046a9177fde533a8df433fedb675508ee008f3a7"
+    },
+    {
+      "file": "mvp/infra/backup.service",
+      "bytes": 313,
+      "sha256": "726141a13621c9d08f3cc18ad536e45ab04b5f8ebdee9445f92859eb82215c00"
+    },
+    {
+      "file": "mvp/infra/backup.timer",
+      "bytes": 174,
+      "sha256": "79fa0538705981696b7d1c9cd3853af294f70c2b9b627b44442df8d29d3efb36"
+    },
+    {
+      "file": "mvp/infra/base-backup-container.sh",
+      "bytes": 911,
+      "sha256": "823da2d6c1797b5947689090b49f9cda238c71cf34d45fd0676604bf09b8f72d"
+    },
+    {
+      "file": "mvp/infra/base-backup.service",
+      "bytes": 199,
+      "sha256": "4bb04f5b608933699bf9c47ddbd64f33d2301bf4b797a1b99792f9c054598d74"
+    },
+    {
+      "file": "mvp/infra/base-backup.sh",
+      "bytes": 591,
+      "sha256": "5b43c3d5cadac845efeae90e3185ce1ab34cf00c47792ec1ab55f7ad6689de7b"
+    },
+    {
+      "file": "mvp/infra/base-backup.timer",
+      "bytes": 160,
+      "sha256": "0201b37dff9e246381370c7164ee07ded0e02b8b8edf8636f7515a08aec9f375"
+    },
+    {
+      "file": "mvp/infra/catalog.example.json",
+      "bytes": 375,
+      "sha256": "834c89c8fcb8c28cd41dc323bb90e190237b41fb126a85371cfcf0a3806df547"
+    },
+    {
+      "file": "mvp/infra/compose.dev.yml",
+      "bytes": 464,
+      "sha256": "ab103922bae17a73d7f795c80f7e011453919871f43ea772c2a4ecdf43c029c0"
+    },
+    {
+      "file": "mvp/infra/compose.production.yml",
+      "bytes": 1802,
+      "sha256": "9aec23598e2073573c0799e4640f27654d82ff3b0a9ea37f1cf96be0e4121ead"
+    },
+    {
+      "file": "mvp/infra/compose.recovery.yml",
+      "bytes": 307,
+      "sha256": "82b0d2410c22cfd0fbeaef0b7f6bc4cccb4e3af98d1f9e2744f759d3f11900d5"
+    },
+    {
+      "file": "mvp/infra/monitor.service",
+      "bytes": 238,
+      "sha256": "29edc60b9886abb60c3a96756527f0c62d5e4f3d42477676f91ac6e0ad8f020d"
+    },
+    {
+      "file": "mvp/infra/monitor.timer",
+      "bytes": 155,
+      "sha256": "71ba130e2eaa6bc7f1a62412a439dc95e3f8835c453cbfe78358c741512c687f"
+    },
+    {
+      "file": "mvp/infra/recovery-prepare.sh",
+      "bytes": 2138,
+      "sha256": "b1c42ebb3f47f011619df9d6ad52a01064e6f94d9e1843e4fbfbca5ae2fd23e3"
+    },
+    {
+      "file": "mvp/package.json",
+      "bytes": 2412,
+      "sha256": "978516e86ac92282d6d8d20bf1e4c52c0a1c406b8a95a8501b610a0ecbddd3f7"
+    },
+    {
+      "file": "mvp/pnpm-lock.yaml",
+      "bytes": 68898,
+      "sha256": "7c86e731495c210c683a1a6f07be27dd5946e4e8b69b080fdc9f9afc1b7c1b2b"
+    },
+    {
+      "file": "mvp/pnpm-workspace.yaml",
+      "bytes": 99,
+      "sha256": "8f4b6126c3190ce6b6bf170dd1d9a92f1eb87ee302bfb3625e885aeb4dac8e74"
+    },
+    {
+      "file": "mvp/scripts/admin.ts",
+      "bytes": 1359,
+      "sha256": "c64cdd37f7e0c3de8f615a98b435bf27bc22cb35ad44f36c63cd5b1439713e9c"
+    },
+    {
+      "file": "mvp/scripts/backup.mjs",
+      "bytes": 4240,
+      "sha256": "4b1fa1b826f753f778939dd3f09479f570328f8a90c3c1e02df20e2fa22081eb"
+    },
+    {
+      "file": "mvp/scripts/baseline.mjs",
+      "bytes": 3334,
+      "sha256": "a58a33fd6fc66b99202aead4b6afb4757051e27e15ec83b9f7fec8f6baabb4ea"
+    },
+    {
+      "file": "mvp/scripts/browser-smoke.ts",
+      "bytes": 11219,
+      "sha256": "1f61c085f8801d2b78f5f8be996b2cdccbef2fca1202af9b9397b4f147d09af7"
+    },
+    {
+      "file": "mvp/scripts/customer-ui-smoke.ts",
+      "bytes": 16738,
+      "sha256": "875f66361131b29b45a4c63c95590b571ba837bf31a011f7cacc9ac9115417bc"
+    },
+    {
+      "file": "mvp/scripts/deployment-smoke.ts",
+      "bytes": 6646,
+      "sha256": "0338f28934515189ef4d9fdfed061c9f6468909949d6bc2b0a6f3dccfc667b76"
+    },
+    {
+      "file": "mvp/scripts/desktop-workspace-smoke.ts",
+      "bytes": 10363,
+      "sha256": "acdfadf351d0b6a1339697866a995e17ddf442ab6e9494dd4b8343bb11f814b9"
+    },
+    {
+      "file": "mvp/scripts/feedback-browser.ts",
+      "bytes": 15681,
+      "sha256": "1091acc458e75210236e937cac32f542f62ceeb9e0457d779ae07f8a63542e65"
+    },
+    {
+      "file": "mvp/scripts/financial-phase-browser.ts",
+      "bytes": 8884,
+      "sha256": "eb3f1b9cac3f3ecd9c4e66cf1ce93ec337335ac068dbdf2e8ab54b7de9c4940a"
+    },
+    {
+      "file": "mvp/scripts/financial-ui-isolated.ts",
+      "bytes": 13997,
+      "sha256": "c0f125811a648e0ea94b2c92cde7f7cf372069edd7d4c11e81df8e88cb12b50b"
+    },
+    {
+      "file": "mvp/scripts/import-catalog.ts",
+      "bytes": 2368,
+      "sha256": "62787e4ec2a43f549880891af599b9f2aab8fe7c3c61b01dfb45216b4f271aea"
+    },
+    {
+      "file": "mvp/scripts/kds-keyboard-smoke.ts",
+      "bytes": 13398,
+      "sha256": "1da7a8beb6f2898c51ae3d2366132b3be27028dbd3d47110a147b1478821208a"
+    },
+    {
+      "file": "mvp/scripts/launcher-smoke.ts",
+      "bytes": 2733,
+      "sha256": "276788cf257fe3078c85a681fd2f0dcd29464a6e80938f74c5a02bab4c54dab7"
+    },
+    {
+      "file": "mvp/scripts/monitor.mjs",
+      "bytes": 2676,
+      "sha256": "75233bba25b2c01811c984e6ad558bb7a7dabe1bbe7d3329b741fbbe2a827b26"
+    },
+    {
+      "file": "mvp/scripts/order-entry-smoke.ts",
+      "bytes": 10627,
+      "sha256": "974bf30b6bd52557aba8a12615f54e29e7c21f93d6c5f78545215f2530d3a57a"
+    },
+    {
+      "file": "mvp/scripts/order-guest-name-smoke.ts",
+      "bytes": 11110,
+      "sha256": "ab2b45bd2da807c49ccab2f235ff6b4f6b902ef440597b721841a82d86473933"
+    },
+    {
+      "file": "mvp/scripts/order-search-smoke.ts",
+      "bytes": 11561,
+      "sha256": "54a20b12630ad97f73341f0a271c9427dbc5058261ea51e6b23dd19cc666fa58"
+    },
+    {
+      "file": "mvp/scripts/package-build.mjs",
+      "bytes": 239,
+      "sha256": "a8073a9608127323daa5e0b7ed83755eb2d6ba4ee2698015d7fb8cb4e5541e04"
+    },
+    {
+      "file": "mvp/scripts/pitr-drill.ts",
+      "bytes": 17300,
+      "sha256": "6e33ed7dd82849b6e04be860b5f27269b366f5f20308cfa943e0ff6017905881"
+    },
+    {
+      "file": "mvp/scripts/pitr.ts",
+      "bytes": 8469,
+      "sha256": "940537176c4e14f652bb88a48553cb0eb38df21dc01c2969d054fd666544cf63"
+    },
+    {
+      "file": "mvp/scripts/product-picker.ts",
+      "bytes": 829,
+      "sha256": "06114176577f9659d1972fc2b5c9937aba7ef49581981b3230f38b522b4f4ce7"
+    },
+    {
+      "file": "mvp/scripts/recovery-drill.ts",
+      "bytes": 4086,
+      "sha256": "d81c8b59655f22c50c64b9b4a0e764faf3ff9897cf889560403e6898d1b176ec"
+    },
+    {
+      "file": "mvp/scripts/verify.mjs",
+      "bytes": 1695,
+      "sha256": "9059daa21cc9ccb23132d0b0dec5ce62ae634b2db991816d13c34a43dc1c30fa"
+    },
+    {
+      "file": "mvp/server/app.ts",
+      "bytes": 9623,
+      "sha256": "137efed6dd846e4d113728f7e2000f32123393130ddad9d31b919bf8d9e00e9c"
+    },
+    {
+      "file": "mvp/server/config.ts",
+      "bytes": 829,
+      "sha256": "f691bfedb68625aa3c5cb0fed889cd9b60a5c792bc70c21ce930968314e5a425"
+    },
+    {
+      "file": "mvp/server/controllers/AuthController.ts",
+      "bytes": 2488,
+      "sha256": "b082caf75a16ba17291743fa34c16811c756719230e3f680993464d361a0d2f0"
+    },
+    {
+      "file": "mvp/server/controllers/BaseController.ts",
+      "bytes": 195,
+      "sha256": "84788477b520d2b7c09fd562860aa0f556b248ab1519ce84236e40c79ff2413c"
+    },
+    {
+      "file": "mvp/server/controllers/OperationController.ts",
+      "bytes": 2281,
+      "sha256": "171a6471c1401eabfaa773fb1609804576efa491109d5cc5192c1bcc866dbdd1"
+    },
+    {
+      "file": "mvp/server/main.ts",
+      "bytes": 547,
+      "sha256": "f4f99d46c929a1d90edca4550fa9a81080a37cc40339636f66c298499b1cffa3"
+    },
+    {
+      "file": "mvp/server/migrations/001-foundation.sql",
+      "bytes": 7978,
+      "sha256": "c734c3ac49a5d0771a142c3188ea52e607148975138c6df50887c89eae1f9194"
+    },
+    {
+      "file": "mvp/server/migrations/002-multiple-orders.sql",
+      "bytes": 195,
+      "sha256": "6210e62044c3f3e2f8a653983dad0180fd2dee7a670ae33a679383a5792dcd26"
+    },
+    {
+      "file": "mvp/server/migrations/003-shift-handover.sql",
+      "bytes": 658,
+      "sha256": "90f731f4862ef4ab9267692f2afe13e21ddff7e9793a8d0c89096692d150bbba"
+    },
+    {
+      "file": "mvp/server/migrations/004-customers.sql",
+      "bytes": 202,
+      "sha256": "7cc7582b613ed42e622caf9a72c46eb2d7057be76bfca2561b276de40998eaf7"
+    },
+    {
+      "file": "mvp/server/migrations/005-product-operation.sql",
+      "bytes": 833,
+      "sha256": "ec2068237ce488c42ded83e8029625aef4dcaaa67ac286347d664a60e5a437d6"
+    },
+    {
+      "file": "mvp/server/migrations/006-product-codes.sql",
+      "bytes": 180,
+      "sha256": "717c0094b04c6dcc13d17a791b2ea7e881373f598ccacfd9f23b159e75fb481e"
+    },
+    {
+      "file": "mvp/server/migrations/007-order-guest-name.sql",
+      "bytes": 106,
+      "sha256": "e0f70a8542242f7133071bdbed66a2a7232d21438aa284b4c28287cdf4fa914a"
+    },
+    {
+      "file": "mvp/server/modules/access.ts",
+      "bytes": 2040,
+      "sha256": "cd436bb44a76cf783dce6b06860a020ae079e8a5a4459b2fdc9f099317f19caf"
+    },
+    {
+      "file": "mvp/server/modules/cash.ts",
+      "bytes": 3755,
+      "sha256": "b9107a9a273058baf4d560ee9966daf79756c9a486f6e4c45d925a4b27665851"
+    },
+    {
+      "file": "mvp/server/modules/catalog.ts",
+      "bytes": 12424,
+      "sha256": "751f5a28e755835e6411e50e74722cbe08b2acd1cbca12a9b91d142a5930202e"
+    },
+    {
+      "file": "mvp/server/modules/fiscal.ts",
+      "bytes": 2909,
+      "sha256": "9a2f41fed9cd0e01fca1d7721ddeee922bdf57f47238599fd53f92649fa60f1c"
+    },
+    {
+      "file": "mvp/server/modules/orders.ts",
+      "bytes": 6362,
+      "sha256": "c7324989cabb63b5ef2fa288d23e694369c767ed9acaa7f523a1b8170e3efc6a"
+    },
+    {
+      "file": "mvp/server/modules/sales.ts",
+      "bytes": 9617,
+      "sha256": "7292c05e7392eac28e19e6911110dfe98384fa1fef5242b5f2861c9bfbd5b5da"
+    },
+    {
+      "file": "mvp/server/repositories/Database.ts",
+      "bytes": 3653,
+      "sha256": "5cdc4f0bc9cae572f460a0aa87c2d706a721f76eb0908ec3a82f02865fd12bc8"
+    },
+    {
+      "file": "mvp/server/repositories/OperationRepository.ts",
+      "bytes": 3944,
+      "sha256": "8aa5c4332e0c17f7c4d561b8de6d7de423733520aa6522bc407a5ee9052470e0"
+    },
+    {
+      "file": "mvp/server/repositories/runtimeRole.ts",
+      "bytes": 1834,
+      "sha256": "59bd4bcb96716f75559b2e80786ca910759e853bd48c9763360f39c747dcafcb"
+    },
+    {
+      "file": "mvp/server/services/authService.ts",
+      "bytes": 6422,
+      "sha256": "cdfe0cfb2d7e627c650da979e425d8c49cfa64f92504d8f61c2e921428b69226"
+    },
+    {
+      "file": "mvp/server/services/fiscalService.ts",
+      "bytes": 2040,
+      "sha256": "34b8ae236795a8a320d77315f150413eab4ada060fbcc255d63d9d05a44b54c5"
+    },
+    {
+      "file": "mvp/server/services/operationService.ts",
+      "bytes": 4591,
+      "sha256": "710bf84cb367d01c7c83986dba33838678dcb656acc40f1f9a0e3cbb6022e9be"
+    },
+    {
+      "file": "mvp/server/services/queryService.ts",
+      "bytes": 7703,
+      "sha256": "3defe146187fbce192533d04623e898a31c4537750c49907825fd3db8c902dde"
+    },
+    {
+      "file": "mvp/shared/commands.ts",
+      "bytes": 6253,
+      "sha256": "7484ff97e9cc646e0c6d2d55a17e0027aaf77f6065f6172f1664e026535e1c53"
+    },
+    {
+      "file": "mvp/shared/customer-input.ts",
+      "bytes": 2790,
+      "sha256": "b2c8e3de6c3e0ccab68321efe64e853b54f0d809c4b2ff752620bb5d47bc65c8"
+    },
+    {
+      "file": "mvp/shared/domain.ts",
+      "bytes": 2791,
+      "sha256": "0e52395543f3704e8806cad7c3543ce700ba2ef07310cc0722a5e79d49c4bcba"
+    },
+    {
+      "file": "mvp/shared/kds-navigation.ts",
+      "bytes": 2082,
+      "sha256": "6fa9debbfef52f40b1b3fc63ab7eb054d427704fe7f2c89609c254734a423752"
+    },
+    {
+      "file": "mvp/shared/order-entry.ts",
+      "bytes": 1572,
+      "sha256": "ff0e7ba531ed21aaa647e7566082ae50f542958e677b163116af6230138646cd"
+    },
+    {
+      "file": "mvp/shared/order-search.ts",
+      "bytes": 1612,
+      "sha256": "1ea534dd6f8e414cfff53bf7b5e4e0f57b6d4e2b473b00e5640c947541dd8d14"
+    },
+    {
+      "file": "mvp/shared/reconciliation.ts",
+      "bytes": 1529,
+      "sha256": "ce62437886126361f75182179c5b3c8e2b2b42c8b5daba3d1ae34d713587e405"
+    },
+    {
+      "file": "mvp/shared/views.ts",
+      "bytes": 3159,
+      "sha256": "9147515a2f0a444c94c297aff9b23a4e3ddf06b8bcd0d81cf1076dc5df5e75ba"
+    },
+    {
+      "file": "mvp/tests/customer-input.test.ts",
+      "bytes": 2943,
+      "sha256": "132ca825ad961c17da41beb002cd186f32d07a4aa567d57e5775f4fdfc1d83c0"
+    },
+    {
+      "file": "mvp/tests/domain.test.ts",
+      "bytes": 1896,
+      "sha256": "f9f45eb3ce1c272a0c0d85f9fd03514444571004c2821d4a732be3e51534ae48"
+    },
+    {
+      "file": "mvp/tests/financial-phase.test.ts",
+      "bytes": 13184,
+      "sha256": "5ddd5e7d39e4761547926ee39965e56e4931b25b22e758243327e005aef67a74"
+    },
+    {
+      "file": "mvp/tests/first-shift-feedback.test.ts",
+      "bytes": 14315,
+      "sha256": "55c8c825462a1208e2d3bc01af6a5cfa1436f5388e18e7dc46d2441a01d39233"
+    },
+    {
+      "file": "mvp/tests/helpers.ts",
+      "bytes": 3417,
+      "sha256": "4c115c050214cfaa3a47b1ab57ba27de45ba02ba26f3ddce7949f8b6b68ab2e6"
+    },
+    {
+      "file": "mvp/tests/integration.test.ts",
+      "bytes": 30511,
+      "sha256": "bd2dd8c83b34d65e77c1e97e118a332dc5588ebfd8d5e392791d0f1498cde186"
+    },
+    {
+      "file": "mvp/tests/kds-navigation.test.ts",
+      "bytes": 2743,
+      "sha256": "9881ce7cd68992ee632bf1a6430d9ddc54cd3dbaddcbde4ac6f80e4185fda698"
+    },
+    {
+      "file": "mvp/tests/order-entry.test.ts",
+      "bytes": 2210,
+      "sha256": "cf3cec75605ca6c8de12f6b2ba5f63f09d21a1edf3a8820000d2f6da8754cbb8"
+    },
+    {
+      "file": "mvp/tests/order-guest-name.test.ts",
+      "bytes": 5950,
+      "sha256": "9edbba6eeec1e3bd4a7a5db40a9ae7197ce927b26a7e4a6ec3774580cd2dec49"
+    },
+    {
+      "file": "mvp/tests/order-search.test.ts",
+      "bytes": 4541,
+      "sha256": "76fc365948ac4b5b93ebf4178120b618a5ac460ea5a36414868b03fd4b065b2b"
+    },
+    {
+      "file": "mvp/tests/product-codes.test.ts",
+      "bytes": 4316,
+      "sha256": "b7ec04686ef394874aaed7afe38224b480f7301816b1ad214cf9a32a736c1053"
+    },
+    {
+      "file": "mvp/tests/reconciliation.test.ts",
+      "bytes": 2886,
+      "sha256": "cb00c2a9305a1a0ecb9b2f0d0ca61b0a66e80fd1425d4d49f896cdfb9abaf02e"
+    },
+    {
+      "file": "mvp/tests/recovery-input.test.ts",
+      "bytes": 1273,
+      "sha256": "fe5afdfd521301a19b93bcac37988b05652eff93116adc7c130db08d3bdc0f94"
+    },
+    {
+      "file": "mvp/tests/upgrade-feedback.test.ts",
+      "bytes": 2867,
+      "sha256": "42b751f949a8585a5d45139dd46d4da11ca42158f2ee10cab4d1ef28ac40fc93"
+    },
+    {
+      "file": "mvp/tsconfig.json",
+      "bytes": 441,
+      "sha256": "28211815f372f0915e08d8830a31243660098d76ad7153939e91cc14ec1db748"
+    },
+    {
+      "file": "mvp/tsconfig.server.json",
+      "bytes": 297,
+      "sha256": "c4c81658ec0fdf188107e0ddce99caa44be8d240d1fb36ac15034fe3e39f1605"
+    },
+    {
+      "file": "mvp/vite.config.ts",
+      "bytes": 201,
+      "sha256": "8f4fab4819cd7244aac522f29ecb9a4dddf86e87b028ea6aa30bf2d84fef7d12"
+    },
+    {
+      "file": "mvp/web/CashReview.tsx",
+      "bytes": 2115,
+      "sha256": "a5b9e2d3522da1047be00eaf6d4fd93c7a631c43229a39c329bdc62b1464c1df"
+    },
+    {
+      "file": "mvp/web/CatalogManagement.tsx",
+      "bytes": 16204,
+      "sha256": "af83352eb8dcd094eb84a47ad11f3915c64ceb8eb9d4563281c9d46ae251590e"
+    },
+    {
+      "file": "mvp/web/CustomerInputs.tsx",
+      "bytes": 6196,
+      "sha256": "160e272e656790568c602cc3efca28800b02cddf58cd8d92d28c24a057f5af9e"
+    },
+    {
+      "file": "mvp/web/CustomerManagement.tsx",
+      "bytes": 19841,
+      "sha256": "963a3471dce9d0a76ebf0faa4672e59742aa759403a355a3162dfd2f80b2c236"
+    },
+    {
+      "file": "mvp/web/DailyReconciliation.tsx",
+      "bytes": 5041,
+      "sha256": "4402d3be5c98ad84682169520186ee41f0af7161de7f56d7893305aa7cffa87a"
+    },
+    {
+      "file": "mvp/web/FinancialForms.tsx",
+      "bytes": 6835,
+      "sha256": "e99712ec38039a91f6ceec604f7bcb38a9be2ba753ca38923f952dfcf79d76bd"
+    },
+    {
+      "file": "mvp/web/KitchenBoard.tsx",
+      "bytes": 13019,
+      "sha256": "7023c02021d0ea9c96d4967399df07f5625a918b8f0a9456db426542358aa44b"
+    },
+    {
+      "file": "mvp/web/OrderBrowser.tsx",
+      "bytes": 12259,
+      "sha256": "3ef081f585aba2fd1b5783d5c24b4a7ee12e972fcb6dc73ab554eb39a437d03c"
+    },
+    {
+      "file": "mvp/web/OrderIdentity.tsx",
+      "bytes": 3605,
+      "sha256": "99ff45f9a42eca5e414d924b22cdf090c19784d89e77f435fe7a230a4b135302"
+    },
+    {
+      "file": "mvp/web/OrderProductEntry.tsx",
+      "bytes": 8929,
+      "sha256": "da5e3c36bc90a02e64370990d6dc8a0e5d23ec3815e858a172a93cb3b26ef37a"
+    },
+    {
+      "file": "mvp/web/PaymentDialog.tsx",
+      "bytes": 9934,
+      "sha256": "ea14c34d0b78912932464a4facd2de46a2afe7db941c73c94efe6045f237d857"
+    },
+    {
+      "file": "mvp/web/Workspace.tsx",
+      "bytes": 9198,
+      "sha256": "707896e624aa0d049b3ff8f48a6aa4a60824a7732903db752e577512d304fd26"
+    },
+    {
+      "file": "mvp/web/api.ts",
+      "bytes": 1453,
+      "sha256": "c80de912ccaee23b60db308907f3725032f9ffd5176adef521a6a33ea9dbb586"
+    },
+    {
+      "file": "mvp/web/components.tsx",
+      "bytes": 1072,
+      "sha256": "9d413dc46eb90a621fd24381580d8dc3e01206fb95b08fb4c482b7cb4f2720a9"
+    },
+    {
+      "file": "mvp/web/desktop.css",
+      "bytes": 21158,
+      "sha256": "21900241fe945716c01b9859b7fcc5526b851a9d526d01273ae3b2798c71050d"
+    },
+    {
+      "file": "mvp/web/index.html",
+      "bytes": 309,
+      "sha256": "d4dcab8f1aeddc58dd25797d2f6dc712a3a4122ee6cb65a62ed11291f26cf977"
+    },
+    {
+      "file": "mvp/web/labels.ts",
+      "bytes": 1605,
+      "sha256": "c733b961546d639c23916cb0b9fc8d32d222057a2eb763d7f1f1109e84fcb390"
+    },
+    {
+      "file": "mvp/web/main.tsx",
+      "bytes": 44117,
+      "sha256": "73a4a305f4a5d1ba8883caef31dd930afe1df82ab62784c3702cfb097f242154"
+    },
+    {
+      "file": "mvp/web/style.css",
+      "bytes": 13334,
+      "sha256": "100530cf837408364ed1e6d3944a34b0c198563ff157a5b4416be7a7f8c25f55"
+    },
+    {
+      "file": "mvp/web/tokens.css",
+      "bytes": 87,
+      "sha256": "bf88418ccff1709cffb526fc4ce2153e447cd8e181a9d178c956d0eacef005f1"
+    },
+    {
+      "file": "package.json",
+      "bytes": 305,
+      "sha256": "06f2d1707830d41ab6d4049b9b1e611427aae600c262ee55715948a4f4998411"
+    },
+    {
+      "file": "pnpm-lock.yaml",
+      "bytes": 11298,
+      "sha256": "5bb703fba5840f2106a6a99372291ed678fa6263832c2fee6ad0d46550af44eb"
+    },
+    {
+      "file": "revisao-rigorosa-prototipo-v10.17.md",
+      "bytes": 9719,
+      "sha256": "67a810830cf3b75ec77705fbb9e198449b9d5444ad0771ef04cf04bf9b97e78d"
+    },
+    {
+      "file": "scripts/Invoke-FechoPnpm.ps1",
+      "bytes": 167,
+      "sha256": "3322dd68c6cec4e55f23e24f7ecc598f7f239ee601079f6bb42d279086b0ee30"
+    },
+    {
+      "file": "scripts/Start-Fecho.ps1",
+      "bytes": 2879,
+      "sha256": "7dd87d6a9e6c4bc52588db7d0a409aad55227a0b1404c568a16e3a47908b06e4"
+    },
+    {
+      "file": "scripts/auditar-campos-inline-ux.cjs",
+      "bytes": 2473,
+      "sha256": "9898487e54ff494be81e8020ecd5d6ea5bf587d03f0368d727fd06ae34440133"
+    },
+    {
+      "file": "scripts/auditar-estados-formularios-ux.cjs",
+      "bytes": 12041,
+      "sha256": "0dd47e79a018e84f0acf82e90b4f83a8ad2f780564db77323613803a41885e07"
+    },
+    {
+      "file": "scripts/auditar-formularios-ux.cjs",
+      "bytes": 3339,
+      "sha256": "27e26d194d454e826816b54ab4814af6e8ee1b8e52bde8ca841188a7b9316c9b"
+    },
+    {
+      "file": "scripts/auditar-perfis-ux.cjs",
+      "bytes": 3883,
+      "sha256": "f78c68e95c03a8c9b08ef5f4620fc63da467b3b585b385f5a98ba9bfdba0369d"
+    },
+    {
+      "file": "scripts/build.py",
+      "bytes": 18532,
+      "sha256": "1c775ffaa33ebe5d16486e7ae560ef14f0a29678c7c6db2c41b62bfaa1712905"
+    },
+    {
+      "file": "scripts/diagnostico-ux.cjs",
+      "bytes": 2631,
+      "sha256": "5d516519fd8cb12617eeefb462cdff9b56fdcd678cc17be4bdd37ddccaed1ed9"
+    },
+    {
+      "file": "scripts/fecho-launcher.mjs",
+      "bytes": 19257,
+      "sha256": "c07f42a3c292b4dc4017515f99b8c19195edc1c4ceda2e8833e11ad69ec45466"
+    },
+    {
+      "file": "scripts/fecho-launcher.test.mjs",
+      "bytes": 6649,
+      "sha256": "ad4079d4eefbff04ed5f7b569790e6cab8bf9b292320ef0666942028c2cc3c7b"
+    },
+    {
+      "file": "scripts/gerar_pitch.py",
+      "bytes": 10239,
+      "sha256": "9804f5cb878272ded4e9b5c36df858017457f414165981f5da23c2b5dfc287fc"
+    },
+    {
+      "file": "scripts/inventario-ux.cjs",
+      "bytes": 1983,
+      "sha256": "5521298d0cc9f6e445a4203aa6b34fea9f332299a181006367687ffbf03b810e"
+    },
+    {
+      "file": "scripts/pacote_investidor.py",
+      "bytes": 4016,
+      "sha256": "4309d18a1d16a31cfd2a0c804a0ec25375bd95deda4154efc731ae476424d29f"
+    },
+    {
+      "file": "scripts/pitch_contact_sheet.py",
+      "bytes": 884,
+      "sha256": "ce743391f7badd59724039e2ad8a153cbae28a8dec7735e1b72b7ed20e624726"
+    },
+    {
+      "file": "scripts/validar_pitch.py",
+      "bytes": 1144,
+      "sha256": "1f0bff90140bbef0761fce3e401374f6a7ddffcfc721d95e6c0d8486e26f2c64"
+    },
+    {
+      "file": "src/accountant-package.js",
+      "bytes": 8245,
+      "sha256": "157e8b9a1f9cc0accf90268a055506bcd5cd32926d24953c41078215472d000b"
+    },
+    {
+      "file": "src/cash-forecast.js",
+      "bytes": 5097,
+      "sha256": "9d5b4b23151bb4e19dcf6520b8f617c8fe2c90b0fea714cc8fa76f38b51ff841"
+    },
+    {
+      "file": "src/cash-operations.css",
+      "bytes": 8835,
+      "sha256": "d618bed553dd2a057643704a4a874d1fc274a69972f40192f9888109676f14e9"
+    },
+    {
+      "file": "src/cash-operations.js",
+      "bytes": 43467,
+      "sha256": "0e9f4efcc2aec04abb20c65a70daa532b53f902dd8af69eb90f7b45e3fe83762"
+    },
+    {
+      "file": "src/catalog-operations.css",
+      "bytes": 1031,
+      "sha256": "5a2c32fde697da1f28912b93b2219c88e4f6acc43995294d2f6ba2ad58b63224"
+    },
+    {
+      "file": "src/catalog-operations.js",
+      "bytes": 22091,
+      "sha256": "74d57050f47391ad9c7f71f95b70354cf100ef4838bb2ee3c2a59f419dc773b0"
+    },
+    {
+      "file": "src/cmv.js",
+      "bytes": 3825,
+      "sha256": "f0ef6490a6851366a5a07e6ef270bd68886241a73f2e69fa78c61ddc8eaf446c"
+    },
+    {
+      "file": "src/delivery-cancellation.js",
+      "bytes": 11262,
+      "sha256": "e1debe26350016800988d84d9568ae962b3dfe5579e280f0271daeb5ccc3b883"
+    },
+    {
+      "file": "src/delivery-operations.css",
+      "bytes": 685,
+      "sha256": "697545d12cbe7ebeddc7fa578122fd8183de1b1aeba80623e3c83a5e37abf446"
+    },
+    {
+      "file": "src/delivery-operations.js",
+      "bytes": 24298,
+      "sha256": "c80e13fc3e385fdff1362b56d1fb09add4e15aa2b6cde447ff588a384672cbef"
+    },
+    {
+      "file": "src/demo-guide.js",
+      "bytes": 4824,
+      "sha256": "354b621b457e101969f07f9172356e71228c5f70e7fc4c9fa0d096a9a2892e20"
+    },
+    {
+      "file": "src/empresa.js",
+      "bytes": 6242,
+      "sha256": "89cc390ac0e0d5a2c7a1dfdd2bac014758e7d25a64b08ef98e46b4d12a259594"
+    },
+    {
+      "file": "src/fiado.js",
+      "bytes": 14697,
+      "sha256": "14a3a18f42b87b8d3dba8fbcee4b0b327d9c75ecd146c3741801ddf3eaaa5555"
+    },
+    {
+      "file": "src/finance-fields.js",
+      "bytes": 4006,
+      "sha256": "abd74348d3fe03fdf2e2a0c7819f98a7d89e0ca7b95ea213cbab7ccd823ae49f"
+    },
+    {
+      "file": "src/finance-migration.js",
+      "bytes": 11595,
+      "sha256": "79e36e8dc88893d788f0f42e57d64de786cc6284724e13716b15fe132b173b9f"
+    },
+    {
+      "file": "src/finance-ui.js",
+      "bytes": 6335,
+      "sha256": "c9a9fe197ae4a4768fd6e1937bb0c2f00530399bba53a1d8e859ba8ef9139d34"
+    },
+    {
+      "file": "src/fiscal-context.js",
+      "bytes": 8347,
+      "sha256": "038543480213f39478a053a941a803ce4b5600ae624e51ecb8b19b954c40803c"
+    },
+    {
+      "file": "src/fiscal-journey.css",
+      "bytes": 853,
+      "sha256": "690ac0ac4cb0baab807a5833a779c9029f6faa0848b19096bf28114109797629"
+    },
+    {
+      "file": "src/fiscal-journey.js",
+      "bytes": 12324,
+      "sha256": "a61327774c62a9fa86db13767450e7acf3ae98a3f057921e10879c9c00fb16cd"
+    },
+    {
+      "file": "src/form-feedback.js",
+      "bytes": 1963,
+      "sha256": "520e706d6cbd2412735b6a337eb27a8c890714743a02258b0cec841102c7dee0"
+    },
+    {
+      "file": "src/guest-app.css",
+      "bytes": 20825,
+      "sha256": "cb5878cb698951bf93f021aaed12276aa013c3f69589aa67a084fed36bf7d23b"
+    },
+    {
+      "file": "src/guest-app.js",
+      "bytes": 34651,
+      "sha256": "74cb36a84418afa7e152601712135b4ffacd0d1f0528b6c89b774c63a90b289f"
+    },
+    {
+      "file": "src/kds.css",
+      "bytes": 11236,
+      "sha256": "d1b4b1ce773a69c0b0fdd058024f00b4c8306ae4da392bd3d201614a62216b7f"
+    },
+    {
+      "file": "src/kds.js",
+      "bytes": 27461,
+      "sha256": "5bc4fc5dea614d603d72f32e58ec2f2f67161cf8d0fdd878e3b780174047bba6"
+    },
+    {
+      "file": "src/loyalty-operations.css",
+      "bytes": 302,
+      "sha256": "425e5281b21605859a3289184d41bca2b2e84850f23316ce27bbd253244c31a6"
+    },
+    {
+      "file": "src/loyalty-operations.js",
+      "bytes": 16050,
+      "sha256": "ac21d548b01041db5a36f434fa4f7d9bf364c05596eb3368269fef753e25d222"
+    },
+    {
+      "file": "src/menu-simulator.js",
+      "bytes": 17394,
+      "sha256": "36cbc589697052eec0c83c61e2aae70280346dc8d997527f85007110ffcd00f6"
+    },
+    {
+      "file": "src/money.js",
+      "bytes": 3344,
+      "sha256": "84a0d96cd4503cd88656fa6a3e067e5ab7e3865ebf6ea018b50567f180f7370b"
+    },
+    {
+      "file": "src/navigation.css",
+      "bytes": 1630,
+      "sha256": "a5b39cc7cef9c580809f57ef1fe1db2ffdd437104e13f2f42e503e086715a5b1"
+    },
+    {
+      "file": "src/navigation.js",
+      "bytes": 8461,
+      "sha256": "e1ea07f20c93da361b069ed76894e2bde10b5d0080103e9a5d24e3abea1c4ef2"
+    },
+    {
+      "file": "src/nf-empresa.js",
+      "bytes": 970,
+      "sha256": "5c351c5122e22ba1a29bb954679e99c7c6eee98481e87dd970ef23467ed3144f"
+    },
+    {
+      "file": "src/nf-local.js",
+      "bytes": 6818,
+      "sha256": "3710fca4ae16300f4f22cfd7d56e9582aa40f4ff4e38cdba8f85509bdbe04db7"
+    },
+    {
+      "file": "src/nfe-fiscal.js",
+      "bytes": 7975,
+      "sha256": "4c37c4633aaf2f0a77411e298245d6c530e3375ff12a6787fb6b3ab9220a1684"
+    },
+    {
+      "file": "src/owner-dashboard.css",
+      "bytes": 2609,
+      "sha256": "2e8d9219b1b8f797e262f041c0923bd753bef66186cb5c5c7dc78325ec90e97e"
+    },
+    {
+      "file": "src/owner-dashboard.js",
+      "bytes": 17808,
+      "sha256": "13933db3930560d930e7916b65d0dffbccd5b08cc81c6dd05986771fb12f1166"
+    },
+    {
+      "file": "src/owner-evidence.js",
+      "bytes": 12826,
+      "sha256": "6d3684b40b3fa498da0cc817b05abeb549f173e99e4dd55075b3ad396963639e"
+    },
+    {
+      "file": "src/pos.css",
+      "bytes": 9668,
+      "sha256": "b6f72f7170ff235be1368b27b4fef42305587d5ff236d2527ce7467885bcc801"
+    },
+    {
+      "file": "src/pos.js",
+      "bytes": 29787,
+      "sha256": "befad3bdf3520427fd1c802ba60ce78b65d9b94d1b684bf105688285c212a3b6"
+    },
+    {
+      "file": "src/price-schedules.js",
+      "bytes": 12843,
+      "sha256": "55444087ee2e5c7886a503f211292db2a3989ab8e541d4d1080c5c9f64639a6c"
+    },
+    {
+      "file": "src/recipe-fields.js",
+      "bytes": 2044,
+      "sha256": "e9303a8b2e07e3b8eb489dc3ab59020e351f413c1c9d40423099b725fa0e0273"
+    },
+    {
+      "file": "src/reconciliation.js",
+      "bytes": 22345,
+      "sha256": "a67ea184dad7772a6c516fcec7d95ee9b5c833bca188ccab942b0c1316061c7c"
+    },
+    {
+      "file": "src/reports.js",
+      "bytes": 30022,
+      "sha256": "aee21c6a21f46cea3f2d00430ca1cb77da6b0b79d6c8b5e44e725a103583038a"
+    },
+    {
+      "file": "src/reservations.js",
+      "bytes": 18173,
+      "sha256": "0de3f5a479105fa240b9d5183851a0a5b3a980ff0ce90842316257556a50baf5"
+    },
+    {
+      "file": "src/responsive.js",
+      "bytes": 1457,
+      "sha256": "c6c77a1585b4aad3d94f936849c6f6c292ded1d87cd24c863346513d41fa42b3"
+    },
+    {
+      "file": "src/runtime-guards.js",
+      "bytes": 7182,
+      "sha256": "ffae7a0ba542656c31ec1706ea6f5de01a03f6ac5584f67c925d26a937e83ac1"
+    },
+    {
+      "file": "src/sales.js",
+      "bytes": 9882,
+      "sha256": "e595093673fc79499465fca819c74aca543b4a60237ae35c312a7e80628db4e9"
+    },
+    {
+      "file": "src/service-closure.css",
+      "bytes": 517,
+      "sha256": "c91ef9fd528b0fb837b93b31333e45ec1a6e225717714423aa56007f71b3b888"
+    },
+    {
+      "file": "src/service-closure.js",
+      "bytes": 12969,
+      "sha256": "04e62002455f064da7df5d88a5e68373c7f98390dae63a6b7a9e96308b88a830"
+    },
+    {
+      "file": "src/stock-editor-state.js",
+      "bytes": 6635,
+      "sha256": "972d135d9d8197222b16b6be76508a1ccaca0d1ca93a15a8990f346e8b36f9ca"
+    },
+    {
+      "file": "src/stock-journey.js",
+      "bytes": 16177,
+      "sha256": "bf68ff2284368763c3e227775fd5fd532469d3655baee710d96db1063f3b227d"
+    },
+    {
+      "file": "src/stock-operations.css",
+      "bytes": 2372,
+      "sha256": "4173ee7ed0fd8078fda2e5cfcaeb49c313822f7e8fe2aad0fcdb97152ab8e8fd"
+    },
+    {
+      "file": "src/stock-operations.js",
+      "bytes": 32526,
+      "sha256": "8709a81fb5692c5d684238207a6f16ded18613d071b00e98084b17fe09aa651e"
+    },
+    {
+      "file": "src/team-stage-operations.css",
+      "bytes": 535,
+      "sha256": "be5d6c4b5ec420afdfd79969a5d9034915f62826a4623eb292f5110a56afee27"
+    },
+    {
+      "file": "src/team-stage-operations.js",
+      "bytes": 20947,
+      "sha256": "cea25b1f654f3bad78ec246eebfd09fe500912672b124e835fc196072ec5560f"
+    },
+    {
+      "file": "src/tip-operations.css",
+      "bytes": 674,
+      "sha256": "f32f82f839f38a269d7b115b0baf467f8c89b21628eb4bbf4cafd5bbd13fdbba"
+    },
+    {
+      "file": "src/tip-operations.js",
+      "bytes": 26302,
+      "sha256": "dd4a28bac4735d5675906f46f1b5e1adcece4bd1102321a085ef130b6952fd9d"
+    },
+    {
+      "file": "tests/accountant-package.test.cjs",
+      "bytes": 3750,
+      "sha256": "b195f644a545bccc7d654a0738c11131e343f0e0c0e3e3787477e1082afa1182"
+    },
+    {
+      "file": "tests/b6-package.test.cjs",
+      "bytes": 4645,
+      "sha256": "1b5e29bd388a8e492a9d571944433597301c7286071699baba9615207039d49e"
+    },
+    {
+      "file": "tests/cash-forecast.test.cjs",
+      "bytes": 1704,
+      "sha256": "826b5c705578c0b00b0ee4460d959ac3146185431e7574139e63981900eb6066"
+    },
+    {
+      "file": "tests/cash-form-state.test.cjs",
+      "bytes": 8503,
+      "sha256": "0f7a90af2181ea4ee75aa5d43d2652dea1443ef41c4070999e00136c60089ba0"
+    },
+    {
+      "file": "tests/cash-operations.test.cjs",
+      "bytes": 14736,
+      "sha256": "2938f9d88e6960c019d1b21132493ce85a6f7577727a68908169c2290c9c771b"
+    },
+    {
+      "file": "tests/catalog-create-state.test.cjs",
+      "bytes": 6417,
+      "sha256": "b0a0bb951929e0dfeed694052e81d96948bdb99d851ae16f6039e8ab46e7d497"
+    },
+    {
+      "file": "tests/catalog-operations.test.cjs",
+      "bytes": 7072,
+      "sha256": "7add61b7b8a5c0b7c24405b86cce48c8b92a7d4c2e0fae7a1948f41d7d934e6a"
+    },
+    {
+      "file": "tests/cmv.test.cjs",
+      "bytes": 1651,
+      "sha256": "2173fc1085c3cd054a566fc74892c8358ee07a845cb553008f15296cc0fbe051"
+    },
+    {
+      "file": "tests/company-form-state.test.cjs",
+      "bytes": 4040,
+      "sha256": "e54ec9135ca8ed00ada39e5fd533df880405eea070bed7b7a15568b7aee994f3"
+    },
+    {
+      "file": "tests/concil.test.cjs",
+      "bytes": 7238,
+      "sha256": "abc8912f740d4ac72cf1296ca52a15766caa074149eb1fc4eb7023717911ae30"
+    },
+    {
+      "file": "tests/delivery-cancellation.test.cjs",
+      "bytes": 8906,
+      "sha256": "38a48af364c30eb651a24af2c9ba123e088a26eb6cd4d48b6ba67c24d36ac3a9"
+    },
+    {
+      "file": "tests/delivery-integrity.test.cjs",
+      "bytes": 10208,
+      "sha256": "fcc47cfba2792a4a4061815f956000be5fe8b3728c3731df3c7f4c71c9e834f1"
+    },
+    {
+      "file": "tests/delivery-operations.test.cjs",
+      "bytes": 3442,
+      "sha256": "dbdad919016fc2599f14fcec16d57d152e14f01d39a3a8b27e90623c4d36509d"
+    },
+    {
+      "file": "tests/demo-guide-journeys.test.cjs",
+      "bytes": 1617,
+      "sha256": "d8039fd3791c7d7674183a7055c8c96350e89cfb7fd15ed2e0145d6421123fe0"
+    },
+    {
+      "file": "tests/empresa.cjs",
+      "bytes": 2244,
+      "sha256": "3463ec76eed33611147d7e859b221097fd4ba3bdb404175ecc4b66c78b5ed5a5"
+    },
+    {
+      "file": "tests/empresa.test.cjs",
+      "bytes": 1083,
+      "sha256": "2643fbaa27f37f47e622bcc26f0d616634b9294aa7854628b5fae3066c5fe391"
+    },
+    {
+      "file": "tests/fiado-form-state.test.cjs",
+      "bytes": 3599,
+      "sha256": "c444e66044738cf5e351c72849c68bb12b534f7f0b82be5fe7947719e75922bd"
+    },
+    {
+      "file": "tests/fiado-operations.test.cjs",
+      "bytes": 5562,
+      "sha256": "c5011c3f34af318024665ace7f20a7db5a5a7ad11c0831cbc22d4ad2091c35e3"
+    },
+    {
+      "file": "tests/fiado.test.cjs",
+      "bytes": 2232,
+      "sha256": "7803c57eda929c2e5190bde52b891753c3fc2bddd27b55d79c2f0ecc62caa6e5"
+    },
+    {
+      "file": "tests/finance-fields.test.cjs",
+      "bytes": 5980,
+      "sha256": "b508085be33be722c64bfe9b02dd629449ea4c9733aea8562a61aac74081177d"
+    },
+    {
+      "file": "tests/finance-migration.test.cjs",
+      "bytes": 7511,
+      "sha256": "0a0c9492620c9b2ac536528b9408ec863b24caa2f98653e51660add668f520cf"
+    },
+    {
+      "file": "tests/finance-operations.test.cjs",
+      "bytes": 4893,
+      "sha256": "7521dc742f7c95082fedb32b19a8a57a3f95fefc28a30e4f6a0102ae0fdea60d"
+    },
+    {
+      "file": "tests/financeiro.test.cjs",
+      "bytes": 6503,
+      "sha256": "2d20aca7ab9cf1f811e79ca848e7cdcbad29defb56f37e4a065d88704d48c43e"
+    },
+    {
+      "file": "tests/fiscal-capability-labels.test.cjs",
+      "bytes": 1783,
+      "sha256": "a9845f208a408db65b4d9ccc8b0f745a3239ab86106569b5f288d1564a6691d3"
+    },
+    {
+      "file": "tests/fiscal-context.test.cjs",
+      "bytes": 5066,
+      "sha256": "339083d5a58762ba0966f37916a63bc3c502ed9b7288679e519fff4b26ce5eae"
+    },
+    {
+      "file": "tests/fiscal-journey.test.cjs",
+      "bytes": 11002,
+      "sha256": "5bd9b669b34f90046f5fd7f17e117aaddefed115a9977d75ab5377989a7bf953"
+    },
+    {
+      "file": "tests/form-error-recovery.test.cjs",
+      "bytes": 6044,
+      "sha256": "5ffd1c8c36306946ae386c4bd1d1b1a0de35a55362d4057eab471d494a641b53"
+    },
+    {
+      "file": "tests/guest-app.test.cjs",
+      "bytes": 13681,
+      "sha256": "d4305cebf0a93ac9f74d5861a1d0289dfe9f54d1be42d99f140eacdc2923a725"
+    },
+    {
+      "file": "tests/guest-music-navigation.test.cjs",
+      "bytes": 5941,
+      "sha256": "a540ed092ebf4a55ecc5ca210218b2303dce12979818e4e78e41b3cfb900316e"
+    },
+    {
+      "file": "tests/harness-clock.test.cjs",
+      "bytes": 662,
+      "sha256": "3248fcdf19240ea024d8be93460324e653a54d2d3af576ebfd06bc6668c7978f"
+    },
+    {
+      "file": "tests/harness.cjs",
+      "bytes": 1196,
+      "sha256": "edf0e191725e3f3c8d656d9abba720fba7c208de617cb1f5ea35cee6aa1bc494"
+    },
+    {
+      "file": "tests/jornadas-integradas.test.cjs",
+      "bytes": 7866,
+      "sha256": "a6f2cf60e9367f853e1a7be3ec98defb01ea2c8e3ed474a2fcd788eab1e47f6f"
+    },
+    {
+      "file": "tests/kds.test.cjs",
+      "bytes": 15933,
+      "sha256": "0d0cd321175ff93cce95ea5d7f0b1a1ab4ed14cad74591f6f7b2cf16f1b2ef7e"
+    },
+    {
+      "file": "tests/loyalty-operations.test.cjs",
+      "bytes": 9754,
+      "sha256": "12bfe451effae499632bbfa1f9021dae6706cb76c4f65c73c79c57fef4224da1"
+    },
+    {
+      "file": "tests/management-basis-labels.test.cjs",
+      "bytes": 4020,
+      "sha256": "9a35a8813eb74ce707d4607e25a175b145b94092a72a7db2c1f703fe198d5ad1"
+    },
+    {
+      "file": "tests/menu-action-continuity.test.cjs",
+      "bytes": 6064,
+      "sha256": "d41ac57771f84d3b4d627ef467155ca389df7bfd6d6756755f358dd80ff10523"
+    },
+    {
+      "file": "tests/menu-input-continuity.test.cjs",
+      "bytes": 4140,
+      "sha256": "210343d1b63941c7f3f4155cf251885903116de88b604abb7cb41fd6a028c7d2"
+    },
+    {
+      "file": "tests/menu-presentation.test.cjs",
+      "bytes": 2654,
+      "sha256": "92713880be79fd23c0c4c8e64f6452434f7b561cc9dcf85603c91a001d343335"
+    },
+    {
+      "file": "tests/menu-review-validity.test.cjs",
+      "bytes": 2179,
+      "sha256": "2e0cfda6b83a6706edbd9caaf6b53ce8a67ff1ac661103ac7d8e34e15b0b75ac"
+    },
+    {
+      "file": "tests/menu.test.cjs",
+      "bytes": 4075,
+      "sha256": "e76af262072ad3602ca587eea8a52567eaebc2ab4e576090b9de1c57e90fd11a"
+    },
+    {
+      "file": "tests/money.test.cjs",
+      "bytes": 2351,
+      "sha256": "6fbeb45db26833133ccab79e8c11cc12d5430f2396d89844c04cb2c48fd4aca7"
+    },
+    {
+      "file": "tests/navigation.test.cjs",
+      "bytes": 6346,
+      "sha256": "81865704bd877c86e411127917f741fb11b868155d708e706ec5907fb986e249"
+    },
+    {
+      "file": "tests/nf-local.test.cjs",
+      "bytes": 5609,
+      "sha256": "8fbc3a714e9aa7da69acf2639622b1f62c5c6e6cf26cd51ed70815a8719203c7"
+    },
+    {
+      "file": "tests/nfe-fiscal.test.cjs",
+      "bytes": 6814,
+      "sha256": "8354f0cea42c39289ae4e6f6be79430f8de676b533d00ef4edff0c0e7ec147d8"
+    },
+    {
+      "file": "tests/owner-dashboard.test.cjs",
+      "bytes": 6311,
+      "sha256": "047f9e4adb6955e2535c84f1544fb9efe1f2b45ff74d68c1b0889119d66c7952"
+    },
+    {
+      "file": "tests/owner-evidence.test.cjs",
+      "bytes": 9138,
+      "sha256": "9c5440409c288aadb555cfb10b18cb3798564562fbc15935cba8e5748c2bc743"
+    },
+    {
+      "file": "tests/pos.test.cjs",
+      "bytes": 11244,
+      "sha256": "cca746b4108e91aa9bb518e36eb750a1569a501b34073074f80ba3a572d8ac0f"
+    },
+    {
+      "file": "tests/price-operations.test.cjs",
+      "bytes": 7824,
+      "sha256": "9ea1a38b0c03599e40520444bbacbc2f0aa2503a5bf6ec679eb16d6227f02020"
+    },
+    {
+      "file": "tests/recipe-fields.test.cjs",
+      "bytes": 3193,
+      "sha256": "9b71136469171b42151e0672fd90707f04cef6a4258d050d05f909aace39c357"
+    },
+    {
+      "file": "tests/reconciliation-form-state.test.cjs",
+      "bytes": 6994,
+      "sha256": "fdadc8039afae19aba270b393c4928af7f62ab00d19585e149f8c2a7aec7074a"
+    },
+    {
+      "file": "tests/reports.test.cjs",
+      "bytes": 1771,
+      "sha256": "a3cb1dc3275cc96d21f4bb5429841f29ef938a5b8ac3c3c1a967a31ef3ab1d6d"
+    },
+    {
+      "file": "tests/reservations.test.cjs",
+      "bytes": 9473,
+      "sha256": "4690f64dc656d8b2ed5eadda9917d7a10882a9b9e3da6569b473439563dd00a0"
+    },
+    {
+      "file": "tests/responsive.test.cjs",
+      "bytes": 1218,
+      "sha256": "608f57bd262438c76539c90dd4cd5f56d3c8180e84a1387c3681557b4c68b49e"
+    },
+    {
+      "file": "tests/review-findings.test.cjs",
+      "bytes": 6185,
+      "sha256": "5964ee03d5421b6f15971a6e757dd6e1f93edfd582b5a3295e355ce26e409706"
+    },
+    {
+      "file": "tests/roteiro.test.cjs",
+      "bytes": 1349,
+      "sha256": "0cce20e952ba6a302be16b3ac62e980a6047bca2f5ca6542d15f1adf4351a7d5"
+    },
+    {
+      "file": "tests/screens-smoke.test.cjs",
+      "bytes": 586,
+      "sha256": "4c4811de1826d77e3c5a9e017aea95674b4e37284b6cf455653a51258159c34d"
+    },
+    {
+      "file": "tests/service-closure.test.cjs",
+      "bytes": 9927,
+      "sha256": "0259818047443b7eedad0bf76633b1ee22254e54a0fbe5f885f6ed5d0f2dae48"
+    },
+    {
+      "file": "tests/shared-field-labels.test.cjs",
+      "bytes": 3045,
+      "sha256": "cc24113a4fbcb35af76c2f78454a48b18d041b330d9917d566493cf092cb2b90"
+    },
+    {
+      "file": "tests/stock-editor-state.test.cjs",
+      "bytes": 5042,
+      "sha256": "dca9e25776dde520778b604a8a1543de3ff52decf27030e812da0e170ba87dbd"
+    },
+    {
+      "file": "tests/stock-journey.test.cjs",
+      "bytes": 10371,
+      "sha256": "5a9debfd54bd71d3e58ccd534128b6fc947fdd90f4cea321f97b1bfbd7ca2213"
+    },
+    {
+      "file": "tests/stock-operations.test.cjs",
+      "bytes": 15332,
+      "sha256": "e1a03d670d6a19ef8a16283fbda33ea8c2aca44f392eb20be658008b719762f6"
+    },
+    {
+      "file": "tests/team-stage-operations.test.cjs",
+      "bytes": 11956,
+      "sha256": "69d8cbe548109456af83d55e1535196cc8fb3ff1d3215aa0e30bae4641cea059"
+    },
+    {
+      "file": "tests/tip-operations.test.cjs",
+      "bytes": 13497,
+      "sha256": "6adee03d2b13f43196ffaafe9e42a84fd8b9a0a87fc95ee5ea9df24b59fa2a8b"
+    }
+  ],
+  "snapshot": {
+    "ref": "refs/fecho/baselines/mvp-20261030T155326725Z",
+    "commit": "57866144e775df508c8dad4dfe301bf5e73947a0",
+    "tree": "ec09c873247790e43f85c7c97df6aa0198428425"
+  }
+}

@@ -1,0 +1,3 @@
+ALTER TABLE customers ADD COLUMN active boolean NOT NULL DEFAULT true,
+ ADD COLUMN phone text NOT NULL DEFAULT '', ADD COLUMN email text NOT NULL DEFAULT '',
+ ADD COLUMN notes text NOT NULL DEFAULT '';

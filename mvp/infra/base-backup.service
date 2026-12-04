@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup base PostgreSQL Fecho
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/fecho/mvp
+ExecStart=/bin/sh infra/base-backup.sh
+UMask=0077

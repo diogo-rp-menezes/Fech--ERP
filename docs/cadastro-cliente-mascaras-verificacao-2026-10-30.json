@@ -1,0 +1,298 @@
+{
+  "at": "2026-10-30T15:52:34.2915072Z",
+  "passed": true,
+  "scope": "Máscaras de telefone e limite em criação/edição de clientes; exibição e busca de telefone.",
+  "checks": [
+    "mvp:build",
+    "mvp:test 65/65",
+    "mvp:test:customers-ui (duas execuções finais)",
+    "mvp:test:feedback",
+    "mvp:test:desktop-ui",
+    "desktop:test:electron (versão final)"
+  ],
+  "unitTests": {
+    "failed": 0,
+    "newCustomerInputTests": 6,
+    "passed": 65
+  },
+  "creationRoundtrip": {
+    "savedLimitCents": 10000,
+    "phone": "6132221234",
+    "limitTyped": "100"
+  },
+  "customers": {
+    "at": "2026-10-30T15:51:21.336Z",
+    "passed": true,
+    "explicitCustomerSelection": true,
+    "editingSeparateFromReceiving": true,
+    "receiptAlwaysDiscoverable": true,
+    "partialReceiptCents": 400,
+    "remainingDebtCents": 400,
+    "concurrentReceiptCents": 200,
+    "staleReceiptBlocked": true,
+    "closedShiftBlocked": true,
+    "mobileOverflow": false,
+    "proportionalFieldLayouts": [
+      {
+        "mode": "create",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "limit": {
+          "x": 377,
+          "y": 373.296875,
+          "width": 140,
+          "height": 45.25
+        },
+        "phone": {
+          "x": 531,
+          "y": 373.296875,
+          "width": 190,
+          "height": 45.25
+        },
+        "email": {
+          "x": 735,
+          "y": 373.296875,
+          "width": 312,
+          "height": 44
+        }
+      },
+      {
+        "mode": "create",
+        "viewport": {
+          "width": 600,
+          "height": 760
+        },
+        "limit": {
+          "x": 21,
+          "y": 261.234375,
+          "width": 211.1875,
+          "height": 45.25
+        },
+        "phone": {
+          "x": 246.1875,
+          "y": 261.234375,
+          "width": 316.8125,
+          "height": 45.25
+        },
+        "email": {
+          "x": 21,
+          "y": 346.625,
+          "width": 542,
+          "height": 44
+        }
+      },
+      {
+        "mode": "create",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "limit": {
+          "x": 21,
+          "y": 250.46875,
+          "width": 332,
+          "height": 45.25
+        },
+        "phone": {
+          "x": 21,
+          "y": 335.859375,
+          "width": 332,
+          "height": 45.25
+        },
+        "email": {
+          "x": 21,
+          "y": 421.25,
+          "width": 332,
+          "height": 44
+        }
+      },
+      {
+        "mode": "edit",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "limit": {
+          "x": 377,
+          "y": 381.421875,
+          "width": 140,
+          "height": 45.25
+        },
+        "phone": {
+          "x": 531,
+          "y": 381.421875,
+          "width": 190,
+          "height": 45.25
+        },
+        "email": {
+          "x": 735,
+          "y": 381.421875,
+          "width": 312,
+          "height": 44
+        }
+      },
+      {
+        "mode": "edit",
+        "viewport": {
+          "width": 600,
+          "height": 760
+        },
+        "limit": {
+          "x": 21,
+          "y": 269.359375,
+          "width": 211.1875,
+          "height": 45.25
+        },
+        "phone": {
+          "x": 246.1875,
+          "y": 269.359375,
+          "width": 316.8125,
+          "height": 45.25
+        },
+        "email": {
+          "x": 21,
+          "y": 354.75,
+          "width": 542,
+          "height": 44
+        }
+      },
+      {
+        "mode": "edit",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "limit": {
+          "x": 21,
+          "y": 270.21875,
+          "width": 332,
+          "height": 45.25
+        },
+        "phone": {
+          "x": 21,
+          "y": 355.609375,
+          "width": 332,
+          "height": 45.25
+        },
+        "email": {
+          "x": 21,
+          "y": 441,
+          "width": 332,
+          "height": 44
+        }
+      }
+    ],
+    "tabOrderPreserved": true,
+    "multilineNotesPersisted": true,
+    "phoneMasks": {
+      "landline": true,
+      "mobile": true,
+      "actualClipboardPaste": true,
+      "excessDigitsPreserved": true,
+      "midStringEdit": true,
+      "punctuationDeletionDirtyGuard": true,
+      "canonicalSaved": "11988887777",
+      "formattedSearch": true
+    },
+    "limitMask": {
+      "integerMeansReais": true,
+      "groupedPaste": true,
+      "midStringEdit": true,
+      "invalidPrecisionBlocked": true,
+      "savedCents": 123456
+    }
+  },
+  "feedback": {
+    "at": "2026-10-30T15:49:04.409Z",
+    "passed": true,
+    "twoOrdersInSameTable": true,
+    "retainedFundPrefilled": true,
+    "draftBlocksPayment": true,
+    "modalChange": true,
+    "mixedPaymentCents": 4420,
+    "creditRemainingCents": 1000,
+    "partialCreditReceipt": true,
+    "paymentLostResponseRetry": true,
+    "customerEditSearch": true,
+    "seedViaUI": true,
+    "stations": [
+      "balcao",
+      "cozinha"
+    ],
+    "finalCashCountedCents": 18420,
+    "retainedCents": 15000
+  },
+  "desktop": {
+    "at": "2026-10-30T15:49:01.881Z",
+    "passed": true,
+    "checks": [
+      "moldura fixa",
+      "abas acessíveis",
+      "busca/seleção/campos preservados",
+      "modal e confirmação de descarte",
+      "foco restaurado",
+      "pagamento transacional",
+      "1440/900/390px"
+    ],
+    "productId": "53b3779b-b5d5-44dd-893d-ac00501ee717"
+  },
+  "electron": {
+    "at": "2026-10-30T15:51:45.822Z",
+    "passed": true,
+    "isolation": {
+      "require": "undefined",
+      "node": "undefined",
+      "bridge": "undefined"
+    },
+    "sessionSurvivesRestart": true,
+    "draftSurvivesRestart": true,
+    "guestNameSurvivesRestart": true,
+    "noCustomerCreated": true,
+    "orderPersisted": true,
+    "orderSearch": true,
+    "kds": true,
+    "kdsKeyboard": true,
+    "customerFormZoom200": true,
+    "externalRequestsBlocked": true,
+    "unexpectedWindowsBlocked": true
+  },
+  "zoom": {
+    "passed": true,
+    "zoom": 2,
+    "originalViewport": {
+      "width": 1426,
+      "height": 754
+    },
+    "width": 713,
+    "height": 377,
+    "dialog": {
+      "left": 8,
+      "right": 705.2000122070312,
+      "top": 8,
+      "bottom": 368.8000183105469
+    },
+    "actions": {
+      "left": 20.80000114440918,
+      "right": 692.4000377655029,
+      "top": 299.20001220703125,
+      "bottom": 356.0000114440918
+    }
+  },
+  "sourceSha256": {
+    "mvp/tests/customer-input.test.ts": "132ca825ad961c17da41beb002cd186f32d07a4aa567d57e5775f4fdfc1d83c0",
+    "mvp/web/desktop.css": "21900241fe945716c01b9859b7fcc5526b851a9d526d01273ae3b2798c71050d",
+    "desktop/tests/electron-smoke.ts": "3e7bf601951e6f4eddbc327dcf5a570971a1b59ef80af3f90d753b722464df2a",
+    "mvp/scripts/customer-ui-smoke.ts": "875f66361131b29b45a4c63c95590b571ba837bf31a011f7cacc9ac9115417bc",
+    "mvp/scripts/feedback-browser.ts": "1091acc458e75210236e937cac32f542f62ceeb9e0457d779ae07f8a63542e65",
+    "mvp/shared/customer-input.ts": "b2c8e3de6c3e0ccab68321efe64e853b54f0d809c4b2ff752620bb5d47bc65c8",
+    "mvp/web/CustomerInputs.tsx": "160e272e656790568c602cc3efca28800b02cddf58cd8d92d28c24a057f5af9e",
+    "mvp/web/CustomerManagement.tsx": "963a3471dce9d0a76ebf0faa4672e59742aa759403a355a3162dfd2f80b2c236"
+  },
+  "limits": [
+    "Bancos temporários; instância do usuário preservada.",
+    "Sem ensaio físico, leitor de tela ou teclado virtual de celular nesta entrega.",
+    "Feedback/desktop exercitados antes da correção final restrita à ordem de restauração do cursor; jornada de clientes e Electron repetidos após a correção."
+  ]
+}
