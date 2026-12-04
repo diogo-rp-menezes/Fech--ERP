@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-04T20:56:27.449Z",
-  "head": "b7c3bc1ef931adbf42d444ebefa686e6b7dcc431",
+  "capturedAt": "2026-12-04T21:03:38.434Z",
+  "head": "95a5c22fcc2e5e9735019dec57a99f5300f5cb00",
   "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
   "files": [
     {
@@ -1785,8 +1785,8 @@
     },
     {
       "file": "mvp/web/CatalogManagement.tsx",
-      "bytes": 23604,
-      "sha256": "65b20605488476406dfa71facc7f7b0ebe50019a4594bbdd840e13150d6c59d8"
+      "bytes": 23741,
+      "sha256": "92f457c2a67eb137cff6b62c954fa86ef6bbc6395b9c5f8240c51f24651ce693"
     },
     {
       "file": "mvp/web/ClosedShiftReconciliation.tsx",
@@ -1825,8 +1825,8 @@
     },
     {
       "file": "mvp/web/FiscalProductForm.tsx",
-      "bytes": 9696,
-      "sha256": "cee4322b6fce5e2411607b6aa974e10c47bbdfd33845b3a70bb327a090882fb1"
+      "bytes": 9706,
+      "sha256": "1438393492d9cd0a616d0c16175b195de04deadbbeb26975be22c165fd9387da"
     },
     {
       "file": "mvp/web/FiscalPurchaseWorkspace.tsx",
@@ -1900,8 +1900,8 @@
     },
     {
       "file": "mvp/web/main.tsx",
-      "bytes": 48216,
-      "sha256": "d1ebe4a8a4426817f79bafb0c8b3754586a350da532ec915288290f81b3c2c2f"
+      "bytes": 47846,
+      "sha256": "9285d1e1264062cb3c80cac8cfa89d114eca7446f04a30c6b480af9ab95b59a9"
     },
     {
       "file": "mvp/web/style.css",
@@ -2610,8 +2610,8 @@
     }
   ],
   "snapshot": {
-    "ref": "refs/fecho/baselines/mvp-20261204T205628796Z",
-    "commit": "672354c113252c0b5a64fcb0197d812f46510fbb",
-    "tree": "8352524628c2183edea79acb783062e73240dc35"
+    "ref": "refs/fecho/baselines/mvp-20261204T210339639Z",
+    "commit": "6c10516fd5d18770f2763af8b21cf55ad8666b93",
+    "tree": "f76892e5e683e30ed26b394f91deca0a1fe7113e"
   }
 }
