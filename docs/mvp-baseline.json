@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-04T20:31:25.380Z",
-  "head": "ce631c1441e112c02fa91a22dff4d6f7be4325eb",
+  "capturedAt": "2026-12-04T20:47:59.857Z",
+  "head": "37c8d24a2ceaea1acc496be7eb87ae8721beb095",
   "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
   "files": [
     {
@@ -1235,8 +1235,8 @@
     },
     {
       "file": "mvp/scripts/financial-phase-browser.ts",
-      "bytes": 8884,
-      "sha256": "eb3f1b9cac3f3ecd9c4e66cf1ce93ec337335ac068dbdf2e8ab54b7de9c4940a"
+      "bytes": 8877,
+      "sha256": "4d218232dd88ffa80c5447bd8f93e4345e4d03ff4e0141a00c160ae2460467f4"
     },
     {
       "file": "mvp/scripts/financial-ui-isolated.ts",
@@ -1330,8 +1330,8 @@
     },
     {
       "file": "mvp/scripts/training-browser.ts",
-      "bytes": 15137,
-      "sha256": "a90f8b93663d6b3e69448aaa85ce1737569af588841915cb9964541f68571577"
+      "bytes": 15201,
+      "sha256": "0c87f0170151a6717b15da45f375743014e727f91ed735d8ae67cdc9892df532"
     },
     {
       "file": "mvp/scripts/training.ts",
@@ -1785,8 +1785,8 @@
     },
     {
       "file": "mvp/web/ClosedShiftReconciliation.tsx",
-      "bytes": 2639,
-      "sha256": "594a418de3a51717cf2086f56688ec81bc7a4a429486f928b967c0b882f3e115"
+      "bytes": 4124,
+      "sha256": "e212f9d5e01fd9029bd97fa09059e60acbf777325ddebe8b818da453e1e32de7"
     },
     {
       "file": "mvp/web/CustomerInputs.tsx",
@@ -1895,8 +1895,8 @@
     },
     {
       "file": "mvp/web/main.tsx",
-      "bytes": 47627,
-      "sha256": "9412a8ed77afe2b3f2e59087ebbe93067a510781924794f96cf248c52d169a4c"
+      "bytes": 48216,
+      "sha256": "d1ebe4a8a4426817f79bafb0c8b3754586a350da532ec915288290f81b3c2c2f"
     },
     {
       "file": "mvp/web/style.css",
@@ -2605,8 +2605,8 @@
     }
   ],
   "snapshot": {
-    "ref": "refs/fecho/baselines/mvp-20261204T203126507Z",
-    "commit": "78feacb0b644757d63dab915638415ed3146fbdc",
-    "tree": "ab55c8ac3e93a868bd9d64630677f343f30ea724"
+    "ref": "refs/fecho/baselines/mvp-20261204T204801084Z",
+    "commit": "02d1d530c99bf77823dae54cda488aa72d2bf70c",
+    "tree": "bc9da906cd86e7e064053ceb1657a697814dfa48"
   }
 }
