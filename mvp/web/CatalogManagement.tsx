@@ -12,6 +12,7 @@ type Props = {
   locked: boolean;
   submit: Submit;
   form: FormHandler;
+  canEditFiscal?: boolean;
   openFiscal?: (productId: string) => void;
 };
 
@@ -52,6 +53,7 @@ export function CatalogManagement({
   locked,
   submit,
   form,
+  canEditFiscal = false,
   openFiscal,
 }: Props) {
   const [query, setQuery] = useState("");
@@ -340,7 +342,10 @@ export function CatalogManagement({
                     submit={submit}
                     form={form}
                     operation={operation}
-                    canEditFiscal={Boolean(openFiscal) && p.kind !== "servico"}
+                    canEditFiscal={
+                      (canEditFiscal || Boolean(openFiscal)) &&
+                      p.kind !== "servico"
+                    }
                     onOpenFiscalTab={openFiscal ? () => openFiscal(p.id) : undefined}
                   />
                 </TaskLauncher>

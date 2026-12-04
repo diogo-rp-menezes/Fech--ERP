@@ -41,7 +41,7 @@ function App() {
   const [inspectShift, setInspectShift] = useState<
     State["shifts"][number] | null
   >(null);
-  const [fiscalSelection, setFiscalSelection] = useState({
+  const [fiscalSelection] = useState({
     product: "",
     visit: 0,
   });
@@ -288,9 +288,7 @@ function App() {
     ...(cashier ? ["caixa"] : []),
     ...(finance ? ["gestão", "fiado"] : []),
     ...(manager ? ["cadastros", "equipe"] : []),
-    ...(!training && (manager || state.actor.role === "Contador")
-      ? ["fiscal"]
-      : []),
+    // TODO(remocao-futura): aba "fiscal" oculta temporariamente; edição fiscal integrada ao cadastro do produto.
     ...(training && manager ? ["laboratório"] : []),
   ];
   return (
@@ -862,17 +860,7 @@ function App() {
                   locked={locked}
                   submit={submit}
                   form={form}
-                  openFiscal={
-                    training
-                      ? undefined
-                      : (product) => {
-                          setFiscalSelection((previous) => ({
-                            product,
-                            visit: previous.visit + 1,
-                          }));
-                          selectPage("fiscal");
-                        }
-                  }
+                  canEditFiscal={!training}
                 />
               </ModuleView>
             )}

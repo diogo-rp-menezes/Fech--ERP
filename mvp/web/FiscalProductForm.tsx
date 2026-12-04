@@ -34,7 +34,7 @@ export function FiscalProductForm({
     current?.cestStatus ?? "pending",
   );
   const [ncm, setNcm] = useState(current?.ncm ?? "");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(product.name);
   const [candidates, setCandidates] = useState<FiscalCode[]>();
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState("");
