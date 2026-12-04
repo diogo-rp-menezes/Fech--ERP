@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { reconcileDay } from "../../shared/reconciliation.js";
 import { Database } from "../repositories/Database.js";
 import { ensure, type Actor } from "../../shared/domain.js";
@@ -115,11 +116,15 @@ export class QueryService {
           [date],
         )
       ).rows;
+      const site = (
+        await c.query("SELECT name,issuer_cnpj FROM site WHERE id=1")
+      ).rows[0];
       const active = sales.filter((s) => !s.reversed_at);
       const sum = (key: string) =>
         active.reduce((s, row) => s + Number(row.snapshot[key] ?? 0), 0);
       return {
         date,
+        site,
         sales,
         receipts,
         closedShifts,
@@ -246,4 +251,76 @@ export function salesCSV(report: Awaited<ReturnType<QueryService["report"]>>) {
       .map((row) => row.map(cell).join(";"))
       .join("\r\n")
   );
+}
+export function shiftsCSV(report: Awaited<ReturnType<QueryService["report"]>>) {
+  return csv([
+    [
+      "turno",
+      "data_operacional",
+      "operador",
+      "aberto_em",
+      "fechado_em",
+      "fundo_inicial_centavos",
+      "esperado_centavos",
+      "contado_centavos",
+      "diferenca_centavos",
+      "retido_centavos",
+      "recolhido_centavos",
+      "vendas_dinheiro_centavos",
+      "recebimentos_fiado_centavos",
+      "estornos_dinheiro_centavos",
+      "suprimentos_centavos",
+      "sangrias_centavos",
+      "motivo_diferenca",
+    ],
+    ...report.closedShifts.map((s) => [
+      s.id,
+      report.date,
+      s.operator_name,
+      s.opened_at,
+      s.closed_at,
+      s.opening_cents,
+      s.expected_cents,
+      s.counted_cents,
+      s.difference_cents,
+      s.retained_cents,
+      s.remitted_cents,
+      s.sales_cash_cents,
+      s.credit_receipts_cash_cents,
+      s.reversal_cash_cents,
+      s.supply_cents,
+      s.withdrawal_cents,
+      s.reason,
+    ]),
+  ]);
+}
+const sha256Text = (content: string) =>
+  createHash("sha256").update(content).digest("hex");
+
+export function dailyPackage(
+  report: Awaited<ReturnType<QueryService["report"]>>,
+) {
+  const files = {
+    [`fecho-vendas-${report.date}.csv`]: salesCSV(report),
+    [`fecho-recebimentos-${report.date}.csv`]: receiptsCSV(report),
+    [`fecho-turnos-${report.date}.csv`]: shiftsCSV(report),
+  };
+  const entries = Object.entries(files).map(([filename, content]) => ({
+    filename,
+    bytes: Buffer.byteLength(content, "utf8"),
+    sha256: sha256Text(content),
+    content,
+  }));
+  const packageSha256 = sha256Text(
+    entries.map((entry) => `${entry.filename}:${entry.sha256}`).join("\n"),
+  );
+  return {
+    schemaVersion: "1.0",
+    date: report.date,
+    generatedAt: new Date().toISOString(),
+    site: report.site,
+    summary: report.summary,
+    files: entries,
+    packageSha256,
+  };
 }

@@ -85,12 +85,29 @@ export function DailyReconciliation({ report }: { report: Report }) {
         </p>
       </Panel>
       <Panel title="Fiado recebido nesta data">
-        <a
-          className="button secondary"
-          href={`/v1/reports/daily?date=${report.date}&format=receipts-csv`}
-        >
-          Exportar recebimentos CSV
-        </a>
+        <div className="row-actions">
+          <a
+            className="button secondary"
+            href={`/v1/reports/daily?date=${report.date}&format=receipts-csv`}
+            download={`fecho-recebimentos-${report.date}.csv`}
+          >
+            Recebimentos (CSV)
+          </a>
+          <a
+            className="button secondary"
+            href={`/v1/reports/daily?date=${report.date}&format=shifts-csv`}
+            download={`fecho-turnos-${report.date}.csv`}
+          >
+            Turnos fechados (CSV)
+          </a>
+          <a
+            className="button secondary"
+            href={`/v1/reports/daily?date=${report.date}&format=package`}
+            download={`fecho-pacote-diario-${report.date}.json`}
+          >
+            Pacote diário verificável (JSON + SHA-256)
+          </a>
+        </div>
         {report.receipts.map((r) => (
           <article className="sale" key={r.id}>
             <div className="row">

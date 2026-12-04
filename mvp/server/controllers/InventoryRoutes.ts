@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { ensure } from "../../shared/domain.js";
@@ -42,6 +43,7 @@ export function registerInventory(
         format: z.enum(["json", "csv"]).default("json"),
       })
       .parse(req.query);
+    const isCsv = query.format === "csv";
     const rows = (
       await db.pool.query(
         `WITH ledger AS (
@@ -51,11 +53,12 @@ export function registerInventory(
            FROM stock_movements m LEFT JOIN users u ON u.id=m.actor_id
           WHERE m.product_id=$1
        ) SELECT * FROM ledger WHERE ($2::bigint IS NULL OR ledger_number<$2)
-         ORDER BY ledger_number DESC LIMIT 100`,
-        [query.productId, query.before ?? null],
+         ORDER BY ledger_number DESC
+         LIMIT CASE WHEN $3::boolean THEN NULL ELSE 100 END`,
+        [query.productId, isCsv ? null : (query.before ?? null), isCsv],
       )
     ).rows;
-    if (query.format === "csv") {
+    if (isCsv) {
       const cell = (value: unknown) =>
         '"' +
         String(value instanceof Date ? value.toISOString() : (value ?? ""))
@@ -73,19 +76,21 @@ export function registerInventory(
         "actor_name",
         "reason",
       ] as const;
-      reply
-        .header("Content-Type", "text/csv; charset=utf-8")
-        .header(
-          "Content-Disposition",
-          `attachment; filename="fecho-estoque-${query.productId}.csv"`,
-        );
-      return (
+      const csv =
         "\ufeff" +
         [
           columns.map(cell).join(";"),
           ...rows.map((row) => columns.map((key) => cell(row[key])).join(";")),
-        ].join("\r\n")
-      );
+        ].join("\r\n");
+      const sha256 = createHash("sha256").update(csv).digest("hex");
+      reply
+        .header("Content-Type", "text/csv; charset=utf-8")
+        .header("X-Fecho-SHA256", sha256)
+        .header(
+          "Content-Disposition",
+          `attachment; filename="fecho-estoque-${query.productId}.csv"`,
+        );
+      return csv;
     }
     return {
       movements: rows,

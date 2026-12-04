@@ -249,7 +249,10 @@ export async function createApp(config: Config, db: Database, logger = true) {
           required: ["date"],
           properties: {
             date: { type: "string", format: "date" },
-            format: { type: "string", enum: ["csv", "json", "receipts-csv"] },
+            format: {
+              type: "string",
+              enum: ["csv", "json", "receipts-csv", "shifts-csv", "package"],
+            },
           },
         },
       },

@@ -28,6 +28,7 @@
     "verify:local": "node scripts/verify.mjs",
     "test:deployment": "tsx scripts/deployment-smoke.ts",
     "test:pitr": "tsx scripts/pitr-drill.ts",
+    "test:pilot": "tsx scripts/pilot-readiness.ts",
     "recovery:pitr": "tsx scripts/pitr.ts",
     "test:financial": "tsx scripts/financial-phase-browser.ts",
     "test:financial-ui": "tsx scripts/financial-ui-isolated.ts",

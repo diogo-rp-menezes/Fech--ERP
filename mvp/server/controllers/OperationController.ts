@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { BaseController } from "./BaseController.js";
 import { AuthService } from "../services/authService.js";
@@ -6,6 +7,8 @@ import {
   QueryService,
   salesCSV,
   receiptsCSV,
+  shiftsCSV,
+  dailyPackage,
 } from "../services/queryService.js";
 import { envelopeSchema } from "../../shared/commands.js";
 import { z } from "zod";
@@ -39,23 +42,52 @@ export class OperationController extends BaseController {
     const query = z
       .object({
         date: z.iso.date(),
-        format: z.enum(["json", "csv", "receipts-csv"]).default("json"),
+        format: z
+          .enum(["json", "csv", "receipts-csv", "shifts-csv", "package"])
+          .default("json"),
       })
       .parse(request.query);
     const report = await this.queries.report(
       await this.actor(request),
       query.date,
     );
-    if (query.format === "csv" || query.format === "receipts-csv") {
+    if (query.format === "package") {
+      const pkg = dailyPackage(report);
       reply
-        .header("Content-Type", "text/csv; charset=utf-8")
+        .header("Content-Type", "application/json; charset=utf-8")
+        .header("X-Fecho-SHA256", pkg.packageSha256)
         .header(
           "Content-Disposition",
-          `attachment; filename="fecho-${query.format === "csv" ? "vendas" : "recebimentos"}-${query.date}.csv"`,
+          `attachment; filename="fecho-pacote-diario-${query.date}.json"`,
         );
-      return reply.send(
-        query.format === "csv" ? salesCSV(report) : receiptsCSV(report),
-      );
+      return reply.send(pkg);
+    }
+    if (
+      query.format === "csv" ||
+      query.format === "receipts-csv" ||
+      query.format === "shifts-csv"
+    ) {
+      const content =
+        query.format === "csv"
+          ? salesCSV(report)
+          : query.format === "receipts-csv"
+            ? receiptsCSV(report)
+            : shiftsCSV(report);
+      const name =
+        query.format === "csv"
+          ? "vendas"
+          : query.format === "receipts-csv"
+            ? "recebimentos"
+            : "turnos";
+      const sha256 = createHash("sha256").update(content).digest("hex");
+      reply
+        .header("Content-Type", "text/csv; charset=utf-8")
+        .header("X-Fecho-SHA256", sha256)
+        .header(
+          "Content-Disposition",
+          `attachment; filename="fecho-${name}-${query.date}.csv"`,
+        );
+      return reply.send(content);
     }
     return this.success(reply, report);
   }
