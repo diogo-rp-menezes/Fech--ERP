@@ -23,7 +23,7 @@ import {
   ClosedShiftReconciliation,
   ClosedShiftModal,
 } from "./ClosedShiftReconciliation.js";
-import { SaleNfceActions } from "./SaleNfceActions.js";
+import { SaleNfceActions, DanfeNfceModal } from "./SaleNfceActions.js";
 import {
   CashMovementForm,
   ReversalForm,
@@ -42,6 +42,11 @@ function App() {
   const [inspectShift, setInspectShift] = useState<
     State["shifts"][number] | null
   >(null);
+  const [autoDanfe, setAutoDanfe] = useState<{
+    saleId: string;
+    series: number;
+    number: number;
+  } | null>(null);
   const [fiscalSelection] = useState({
     product: "",
     visit: 0,
@@ -217,6 +222,33 @@ function App() {
           : "Operação confirmada pelo servidor.",
       );
       await refresh();
+      if (request.command.type === "sale.pay" && !training) {
+        void (async () => {
+          try {
+            const issuer = await api<{ config: unknown | null }>("fiscal/issuer");
+            if (!issuer.config) return;
+            const emitted = await api<{
+              status: string;
+              series: number;
+              number: number;
+              xmotivo?: string | null;
+            }>("fiscal/nfce/emit", { saleId: result.id });
+            if (emitted.status === "authorized") {
+              setAutoDanfe({
+                saleId: result.id,
+                series: emitted.series,
+                number: emitted.number,
+              });
+            } else if (emitted.xmotivo) {
+              setError(`Venda confirmada · NFC-e: ${emitted.xmotivo}`);
+            }
+          } catch (e) {
+            if (e instanceof ApiError && e.status === 422) {
+              setError(`Venda confirmada · NFC-e pendente: ${e.message}`);
+            }
+          }
+        })();
+      }
       return true;
     } catch (e) {
       if (e instanceof ApiError && e.status < 500) {
@@ -701,7 +733,9 @@ function App() {
                               <span>
                                 {s.reversed_at
                                   ? "Estornada"
-                                  : fiscalLabel(s.fiscal_status)}
+                                  : s.nfce_status === "authorized"
+                                    ? "NFC-e autorizada"
+                                    : fiscalLabel(s.fiscal_status)}
                               </span>
                             </div>
                             <p>
@@ -1019,6 +1053,13 @@ function App() {
           Fechô · piloto assistido · emissão fiscal e aprovação de pagamentos
           nos sistemas externos
         </footer>
+        {autoDanfe && (
+          <DanfeNfceModal
+            saleId={autoDanfe.saleId}
+            title={`DANFE NFC-e ${autoDanfe.series}/${autoDanfe.number}`}
+            onClose={() => setAutoDanfe(null)}
+          />
+        )}
       </div>
     </TaskStatus.Provider>
   );

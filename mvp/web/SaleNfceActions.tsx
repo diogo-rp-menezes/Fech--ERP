@@ -1,7 +1,251 @@
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { Sale } from "../shared/views.js";
-import { api } from "./api.js";
+import { api, brl } from "./api.js";
 import { TaskWindow } from "./Workspace.js";
+
+type DanfeData = {
+  saleId: string;
+  tradeName: string;
+  legalName: string;
+  cnpj: string;
+  ie: string;
+  address: string;
+  cityUf: string;
+  cep: string;
+  environment: "homologacao" | "producao";
+  series: number;
+  number: number;
+  accessKey: string;
+  formattedKey: string;
+  status: string;
+  cstat: string | null;
+  protocol: string | null;
+  xmotivo: string | null;
+  emittedAt: string;
+  qrUrl: string;
+  qrSvg: string;
+  items: {
+    index: number;
+    name: string;
+    qty: string;
+    unitCents: number;
+    totalCents: number;
+  }[];
+  discountCents: number;
+  serviceCents: number;
+  totalCents: number;
+  changeCents: number;
+  payments: { label: string; amountCents: number }[];
+  customerEmail: string;
+};
+
+export function DanfeNfceModal({
+  saleId,
+  title,
+  onClose,
+}: {
+  saleId: string;
+  title: string;
+  onClose: () => void;
+}) {
+  const [data, setData] = useState<DanfeData | null>(null);
+  const [error, setError] = useState("");
+  const [email, setEmail] = useState("");
+  const [emailStatus, setEmailStatus] = useState("");
+  const [sendingEmail, setSendingEmail] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setError("");
+    api<DanfeData>(`fiscal/nfce/${saleId}/danfe-data`)
+      .then((res) => {
+        if (!active) return;
+        setData(res);
+        setEmail(res.customerEmail ?? "");
+      })
+      .catch((err) => {
+        if (active)
+          setError(
+            err instanceof Error ? err.message : "Erro ao carregar DANFE.",
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, [saleId]);
+
+  async function sendEmail(e: FormEvent) {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSendingEmail(true);
+    setEmailStatus("");
+    try {
+      const res = await api<{
+        sent: boolean;
+        mailtoUrl?: string;
+        body?: string;
+        message: string;
+      }>(`fiscal/nfce/${saleId}/email`, { email: email.trim() });
+      setEmailStatus(res.message);
+      if (!res.sent && res.mailtoUrl) {
+        window.location.href = res.mailtoUrl;
+      }
+    } catch (err) {
+      setEmailStatus(
+        err instanceof Error ? err.message : "Falha ao preparar e-mail.",
+      );
+    } finally {
+      setSendingEmail(false);
+    }
+  }
+
+  return (
+    <TaskWindow open title={title} onClose={onClose}>
+      {error && <p role="alert">{error}</p>}
+      {!data && !error && <p className="muted">Carregando DANFE NFC-e…</p>}
+      {data && (
+        <div className="danfe-modal-wrap">
+          <div className="danfe-actions no-print">
+            <button type="button" onClick={() => window.print()}>
+              Imprimir DANFE 80mm
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                void navigator.clipboard?.writeText(data.qrUrl);
+                setEmailStatus("Link de consulta da NFC-e copiado.");
+              }}
+            >
+              Copiar link QR
+            </button>
+          </div>
+
+          <form className="danfe-email-form no-print" onSubmit={sendEmail}>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="E-mail do cliente para envio do DANFE"
+              required
+            />
+            <button
+              type="submit"
+              className="secondary"
+              disabled={sendingEmail || !email.trim()}
+            >
+              {sendingEmail ? "Preparando…" : "Enviar por e-mail"}
+            </button>
+          </form>
+          {emailStatus && (
+            <p role="status" className="muted no-print">
+              {emailStatus}
+            </p>
+          )}
+
+          <div className="danfe-receipt">
+            <div className="danfe-c danfe-b">{data.tradeName}</div>
+            <div className="danfe-c">{data.legalName}</div>
+            <div className="danfe-c">
+              CNPJ: {data.cnpj} · IE: {data.ie}
+            </div>
+            <div className="danfe-c">{data.address}</div>
+            <div className="danfe-c">
+              {data.cityUf} · CEP {data.cep}
+            </div>
+            <div className="danfe-hr" />
+            <div className="danfe-c danfe-b">
+              DANFE NFC-e — Documento Auxiliar da Nota Fiscal de Consumidor
+              Eletrônica
+            </div>
+            {data.environment === "homologacao" && (
+              <div className="danfe-homolog">
+                EMITIDA EM AMBIENTE DE HOMOLOGAÇÃO — SEM VALOR FISCAL
+              </div>
+            )}
+            <div className="danfe-hr" />
+            <table className="danfe-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Descrição</th>
+                  <th className="danfe-r">Qtd</th>
+                  <th className="danfe-r">Un</th>
+                  <th className="danfe-r">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((item) => (
+                  <tr key={item.index}>
+                    <td>{String(item.index).padStart(2, "0")}</td>
+                    <td>{item.name}</td>
+                    <td className="danfe-r">{item.qty}</td>
+                    <td className="danfe-r">{brl(item.unitCents)}</td>
+                    <td className="danfe-r">{brl(item.totalCents)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="danfe-hr" />
+            <div className="danfe-kv">
+              <span>Qtd. total de itens</span>
+              <span>{data.items.length}</span>
+            </div>
+            {data.discountCents > 0 && (
+              <div className="danfe-kv">
+                <span>Desconto</span>
+                <span>- {brl(data.discountCents)}</span>
+              </div>
+            )}
+            {data.serviceCents > 0 && (
+              <div className="danfe-kv">
+                <span>Serviço</span>
+                <span>{brl(data.serviceCents)}</span>
+              </div>
+            )}
+            <div className="danfe-kv danfe-b">
+              <span>VALOR A PAGAR</span>
+              <span>{brl(data.totalCents)}</span>
+            </div>
+            <div className="danfe-hr" />
+            <div className="danfe-b">FORMA DE PAGAMENTO</div>
+            {data.payments.map((p, idx) => (
+              <div className="danfe-kv" key={idx}>
+                <span>{p.label}</span>
+                <span>{brl(p.amountCents)}</span>
+              </div>
+            ))}
+            {data.changeCents > 0 && (
+              <div className="danfe-kv">
+                <span>Troco</span>
+                <span>{brl(data.changeCents)}</span>
+              </div>
+            )}
+            <div className="danfe-hr" />
+            <div className="danfe-c">Consulte pela Chave de Acesso em</div>
+            <div className="danfe-c danfe-b">
+              www.fazenda.df.gov.br/nfce/consulta
+            </div>
+            <div className="danfe-c danfe-key">{data.formattedKey}</div>
+            <div
+              className="danfe-qr"
+              dangerouslySetInnerHTML={{ __html: data.qrSvg }}
+            />
+            <div className="danfe-hr" />
+            <div className="danfe-c danfe-b">
+              NFC-e nº {data.number} · Série {data.series}
+            </div>
+            <div className="danfe-c">Emissão: {data.emittedAt}</div>
+            {data.protocol && (
+              <div className="danfe-c danfe-b">Protocolo: {data.protocol}</div>
+            )}
+            {data.xmotivo && <div className="danfe-c">{data.xmotivo}</div>}
+          </div>
+        </div>
+      )}
+    </TaskWindow>
+  );
+}
 
 export function SaleNfceActions({
   sale,
@@ -85,23 +329,11 @@ export function SaleNfceActions({
         </p>
       )}
       {showDanfe && (
-        <TaskWindow
-          open
+        <DanfeNfceModal
+          saleId={sale.id}
           title={`DANFE NFC-e ${sale.nfce_series}/${sale.nfce_number}`}
           onClose={() => setShowDanfe(false)}
-        >
-          <iframe
-            title={`DANFE NFC-e ${sale.nfce_number}`}
-            src={`/v1/fiscal/nfce/${sale.id}/danfe`}
-            style={{
-              width: "100%",
-              height: "70vh",
-              border: "1px solid var(--line)",
-              borderRadius: "8px",
-              background: "#fff",
-            }}
-          />
-        </TaskWindow>
+        />
       )}
     </div>
   );

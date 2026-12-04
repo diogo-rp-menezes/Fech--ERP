@@ -22,7 +22,10 @@ import {
   getIssuerConfig,
   saveIssuerConfig,
 } from "../fiscal/nfceService.js";
-import { renderDanfeNfceHtml } from "../fiscal/danfeNfce.js";
+import {
+  getDanfeNfceData,
+  renderDanfeNfceHtml,
+} from "../fiscal/danfeNfce.js";
 
 export function registerFiscalOperation(
   app: FastifyInstance,
@@ -162,6 +165,50 @@ export function registerFiscalOperation(
         )
       ).rows[0] ?? null
     );
+  });
+  app.get("/v1/fiscal/nfce/:saleId/danfe-data", { schema }, async (req) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    ensure(
+      ["Gerente", "Caixa", "Contador"].includes(actor.role),
+      "Sem permissão para visualizar DANFE NFC-e.",
+      403,
+    );
+    const { saleId } = z.object({ saleId: z.uuid() }).parse(req.params);
+    return getDanfeNfceData(db.pool, saleId);
+  });
+  app.post("/v1/fiscal/nfce/:saleId/email", { schema }, async (req) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    ensure(
+      ["Gerente", "Caixa"].includes(actor.role),
+      "Sem permissão para enviar DANFE por e-mail.",
+      403,
+    );
+    const { saleId } = z.object({ saleId: z.uuid() }).parse(req.params);
+    const { email } = z
+      .strictObject({ email: z.string().trim().email().max(200) })
+      .parse(req.body);
+    const data = await getDanfeNfceData(db.pool, saleId);
+    const subject = `NFC-e ${data.series}/${data.number} - ${data.tradeName}`;
+    const body = [
+      `${data.tradeName} (CNPJ ${data.cnpj})`,
+      `DANFE NFC-e nº ${data.number} · Série ${data.series}`,
+      `Valor total: R$ ${(data.totalCents / 100).toFixed(2).replace(".", ",")}`,
+      data.protocol ? `Protocolo SEFAZ: ${data.protocol}` : "",
+      `Chave de acesso: ${data.formattedKey}`,
+      `Consultar NFC-e: ${data.qrUrl}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    const mailtoUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return {
+      sent: false,
+      email,
+      mailtoUrl,
+      subject,
+      body,
+      message:
+        "Dados preparados para envio. Configure SMTP ou use o cliente de e-mail/copiar resumo.",
+    };
   });
   app.get("/v1/fiscal/nfce/:saleId/danfe", { schema }, async (req, reply) => {
     const actor = await auth.actor(req.cookies.fecho);

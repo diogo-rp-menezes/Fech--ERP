@@ -21,6 +21,78 @@ const paymentLabel: Record<Payment["method"], string> = {
   fiado: "Crédito loja (Fiado)",
 };
 
+export async function getDanfeNfceData(pool: Pool, saleId: string) {
+  const emission = (
+    await pool.query(
+      `SELECT e.*, s.total_cents, s.change_cents, s.snapshot, s.payments,
+              c.email AS customer_email,
+              i.legal_name, i.trade_name, i.ie, i.street, i.street_number,
+              i.neighborhood, i.city_name, i.uf, i.cep,
+              st.issuer_cnpj AS cnpj
+         FROM fiscal_nfce_emissions e
+         JOIN sales s ON s.id = e.sale_id
+         LEFT JOIN customers c ON c.id = s.customer_id
+         JOIN fiscal_issuer_config i ON i.site_id = 1
+         JOIN site st ON st.id = 1
+        WHERE e.sale_id = $1`,
+      [saleId],
+    )
+  ).rows[0];
+  ensure(emission, "NFC-e não encontrada para esta venda.", 404);
+
+  const qrSvg = await QRCode.toString(emission.qr_url, {
+    type: "svg",
+    margin: 1,
+    width: 180,
+  });
+
+  const items: OrderItem[] = emission.snapshot.items ?? [];
+  const payments: Payment[] = emission.payments ?? [];
+
+  return {
+    saleId,
+    tradeName: String(emission.trade_name),
+    legalName: String(emission.legal_name),
+    cnpj: String(emission.cnpj),
+    ie: String(emission.ie),
+    address: `${emission.street}, ${emission.street_number} - ${emission.neighborhood}`,
+    cityUf: `${emission.city_name}/${emission.uf}`,
+    cep: String(emission.cep),
+    environment: emission.environment as "homologacao" | "producao",
+    series: Number(emission.series),
+    number: Number(emission.number),
+    accessKey: String(emission.access_key),
+    formattedKey: fmtKey(String(emission.access_key)),
+    status: String(emission.status),
+    cstat: emission.cstat ? String(emission.cstat) : null,
+    protocol: emission.protocol ? String(emission.protocol) : null,
+    xmotivo: emission.xmotivo ? String(emission.xmotivo) : null,
+    emittedAt: new Date(emission.created_at).toLocaleString("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+    }),
+    qrUrl: String(emission.qr_url),
+    qrSvg,
+    items: items.map((item, idx) => ({
+      index: idx + 1,
+      name: item.name,
+      qty: (item.quantityMilli / 1000).toLocaleString("pt-BR", {
+        maximumFractionDigits: 3,
+      }),
+      unitCents: item.unitCents,
+      totalCents: lineTotal(item.unitCents, item.quantityMilli),
+    })),
+    discountCents: Number(emission.snapshot.discountCents ?? 0),
+    serviceCents: Number(emission.snapshot.serviceCents ?? 0),
+    totalCents: Number(emission.total_cents),
+    changeCents: Number(emission.change_cents ?? 0),
+    payments: payments.map((p) => ({
+      label: paymentLabel[p.method] ?? p.method,
+      amountCents: p.amountCents,
+    })),
+    customerEmail: emission.customer_email ? String(emission.customer_email) : "",
+  };
+}
+
 export async function renderDanfeNfceHtml(
   pool: Pool,
   saleId: string,
