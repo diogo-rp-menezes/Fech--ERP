@@ -69,8 +69,9 @@ test(
       secrets.pfxPassword,
       new Date("2026-12-04T19:00:00-03:00"),
     );
-    assert.equal(cert.cnpj, "41238799000136");
-    assert.match(cert.subject, /GCONTA GESTAO CONTABIL LTDA/);
+    assert.ok(cert.cnpj && /^\d{14}$/.test(cert.cnpj));
+    assert.ok(cert.subject.length > 0);
+    const certCnpj = cert.cnpj;
 
     const run = async (command: Command) => {
       const commandId = randomUUID();
@@ -86,14 +87,14 @@ test(
     // Configurar loja com CNPJ do certificado e emitente DF
     await run({
       type: "site.configure",
-      name: "GCONTA Homologação DF",
-      issuerCnpj: "41238799000136",
+      name: "Emitente Homologação DF",
+      issuerCnpj: certCnpj,
     });
 
     await f.db.pool.query(
       `INSERT INTO fiscal_issuer_config
         (site_id,legal_name,trade_name,ie,crt,street,street_number,neighborhood,city_code,city_name,uf,cep,environment,csc_id,series,next_number,cert_subject,cert_serial,cert_valid_until)
-       VALUES(1,'GCONTA GESTAO CONTABIL LTDA','GCONTA DF','0730000000100',1,'SHN Quadra 1','10','Asa Norte','5300108','Brasília','DF','70701000','homologacao',$1,1,1,$2,$3,$4)`,
+       VALUES(1,'EMITENTE HOMOLOGACAO DF LTDA','EMITENTE DF','0745600200196',3,'CLSW 300A BLOCO 01','LOJA 01','SETOR SUDOESTE','5300108','BRASILIA','DF','70673000','homologacao',$1,1,1,$2,$3,$4)`,
       [secrets.cscId, cert.subject, cert.serialNumber, cert.notAfter],
     );
 

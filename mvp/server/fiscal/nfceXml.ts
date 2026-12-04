@@ -237,6 +237,10 @@ export function buildNfceXml(input: NfceBuildInput): {
       : input.issuer.legalName;
 
   let totalProdCents = 0;
+  let totalBcIcmsCents = 0;
+  let totalIbsUfCents = 0;
+  let totalCbsCents = 0;
+  const isSimples = input.issuer.crt === 1 || input.issuer.crt === 2;
   const detXml = input.items
     .map((entry, idx) => {
       const nItem = idx + 1;
@@ -245,6 +249,26 @@ export function buildNfceXml(input: NfceBuildInput): {
         entry.item.quantityMilli,
       );
       totalProdCents += vProdCents;
+      let ibsCbsItemXml = "";
+      if (!isSimples) {
+        totalBcIcmsCents += vProdCents;
+        const vIbsUf = Math.round(vProdCents * 0.001); // 0.10% IBS UF (2026)
+        const vCbs = Math.round(vProdCents * 0.009); // 0.90% CBS (2026)
+        totalIbsUfCents += vIbsUf;
+        totalCbsCents += vCbs;
+        ibsCbsItemXml =
+          `<IBSCBS>` +
+          `<CST>000</CST>` +
+          `<cClassTrib>000001</cClassTrib>` +
+          `<gIBSCBS>` +
+          `<vBC>${moneyStr(vProdCents)}</vBC>` +
+          `<gIBSUF><pIBSUF>0.1000</pIBSUF><vIBSUF>${moneyStr(vIbsUf)}</vIBSUF></gIBSUF>` +
+          `<gIBSMun><pIBSMun>0.0000</pIBSMun><vIBSMun>0.00</vIBSMun></gIBSMun>` +
+          `<vIBS>${moneyStr(vIbsUf)}</vIBS>` +
+          `<gCBS><pCBS>0.9000</pCBS><vCBS>${moneyStr(vCbs)}</vCBS></gCBS>` +
+          `</gIBSCBS>` +
+          `</IBSCBS>`;
+      }
       const xProd =
         input.environment === "homologacao" && nItem === 1
           ? "NOTA FISCAL EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL"
@@ -253,10 +277,9 @@ export function buildNfceXml(input: NfceBuildInput): {
       const cfop = entry.tax.cfop ?? "5102";
       const csosn = entry.tax.csosn ?? "102";
       const cestTag = entry.tax.cest ? `<CEST>${entry.tax.cest}</CEST>` : "";
-      const icmsXml =
-        input.issuer.crt === 1 || input.issuer.crt === 2
-          ? `<ICMS><ICMSSN102><orig>${entry.tax.origin}</orig><CSOSN>${csosn}</CSOSN></ICMSSN102></ICMS>`
-          : `<ICMS><ICMS00><orig>${entry.tax.origin}</orig><CST>00</CST><modBC>3</modBC><vBC>${moneyStr(vProdCents)}</vBC><pICMS>0.00</pICMS><vICMS>0.00</vICMS></ICMS00></ICMS>`;
+      const icmsXml = isSimples
+        ? `<ICMS><ICMSSN102><orig>${entry.tax.origin}</orig><CSOSN>${csosn}</CSOSN></ICMSSN102></ICMS>`
+        : `<ICMS><ICMS00><orig>${entry.tax.origin}</orig><CST>00</CST><modBC>3</modBC><vBC>${moneyStr(vProdCents)}</vBC><pICMS>0.00</pICMS><vICMS>0.00</vICMS></ICMS00></ICMS>`;
 
       return (
         `<det nItem="${nItem}">` +
@@ -281,11 +304,32 @@ export function buildNfceXml(input: NfceBuildInput): {
         icmsXml +
         `<PIS><PISOutr><CST>49</CST><vBC>0.00</vBC><pPIS>0.00</pPIS><vPIS>0.00</vPIS></PISOutr></PIS>` +
         `<COFINS><COFINSOutr><CST>49</CST><vBC>0.00</vBC><pCOFINS>0.00</pCOFINS><vCOFINS>0.00</vCOFINS></COFINSOutr></COFINS>` +
+        ibsCbsItemXml +
         `</imposto>` +
         `</det>`
       );
     })
     .join("");
+
+  const ibsCbsTotXml = isSimples
+    ? ""
+    : `<IBSCBSTot>` +
+      `<vBCIBSCBS>${moneyStr(totalBcIcmsCents)}</vBCIBSCBS>` +
+      `<gIBS>` +
+      `<gIBSUF><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vIBSUF>${moneyStr(totalIbsUfCents)}</vIBSUF></gIBSUF>` +
+      `<gIBSMun><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vIBSMun>0.00</vIBSMun></gIBSMun>` +
+      `<vIBS>${moneyStr(totalIbsUfCents)}</vIBS>` +
+      `<vCredPres>0.00</vCredPres>` +
+      `<vCredPresCondSus>0.00</vCredPresCondSus>` +
+      `</gIBS>` +
+      `<gCBS>` +
+      `<vDif>0.00</vDif>` +
+      `<vDevTrib>0.00</vDevTrib>` +
+      `<vCBS>${moneyStr(totalCbsCents)}</vCBS>` +
+      `<vCredPres>0.00</vCredPres>` +
+      `<vCredPresCondSus>0.00</vCredPresCondSus>` +
+      `</gCBS>` +
+      `</IBSCBSTot>`;
 
   const totalNfCents = totalProdCents - input.discountCents + input.serviceCents;
   const detPagXml = input.payments
@@ -341,14 +385,14 @@ export function buildNfceXml(input: NfceBuildInput): {
     `</emit>` +
     detXml +
     `<total><ICMSTot>` +
-    `<vBC>0.00</vBC><vICMS>0.00</vICMS><vICMSDeson>0.00</vICMSDeson>` +
+    `<vBC>${moneyStr(totalBcIcmsCents)}</vBC><vICMS>0.00</vICMS><vICMSDeson>0.00</vICMSDeson>` +
     `<vFCP>0.00</vFCP><vBCST>0.00</vBCST><vST>0.00</vST><vFCPST>0.00</vFCPST><vFCPSTRet>0.00</vFCPSTRet>` +
     `<vProd>${moneyStr(totalProdCents)}</vProd><vFrete>0.00</vFrete><vSeg>0.00</vSeg>` +
     `<vDesc>${moneyStr(input.discountCents)}</vDesc><vII>0.00</vII><vIPI>0.00</vIPI><vIPIDevol>0.00</vIPIDevol>` +
     `<vPIS>0.00</vPIS><vCOFINS>0.00</vCOFINS>` +
     `<vOutro>${moneyStr(input.serviceCents)}</vOutro>` +
     `<vNF>${moneyStr(totalNfCents)}</vNF>` +
-    `</ICMSTot></total>` +
+    `</ICMSTot>${ibsCbsTotXml}</total>` +
     `<transp><modFrete>9</modFrete></transp>` +
     `<pag>${detPagXml}${trocoXml}</pag>` +
     `</infNFe>`;
