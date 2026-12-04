@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-04T20:03:54.540Z",
-  "head": "6a6b998f10d193a586c01813035581a14afe0a27",
+  "capturedAt": "2026-12-04T20:09:44.151Z",
+  "head": "ceaec2164ddcc8a4912fbd4cc3343ab10e60118e",
   "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
   "files": [
     {
@@ -1780,8 +1780,8 @@
     },
     {
       "file": "mvp/web/CatalogManagement.tsx",
-      "bytes": 20306,
-      "sha256": "661218fd9749259559fec16e7a62887cebf0c54c90372400e0ec86c7a7bd2c42"
+      "bytes": 20315,
+      "sha256": "aa17f98f22f98a538645d0843226e890bfb7f88ad05403179416b13f5de576f0"
     },
     {
       "file": "mvp/web/ClosedShiftReconciliation.tsx",
@@ -1875,8 +1875,8 @@
     },
     {
       "file": "mvp/web/components.tsx",
-      "bytes": 1072,
-      "sha256": "9d413dc46eb90a621fd24381580d8dc3e01206fb95b08fb4c482b7cb4f2720a9"
+      "bytes": 1463,
+      "sha256": "a0f8bc88d795c95b4576fc3a5cb8f713e8ea276276ce4a20d0daf205e3f8a069"
     },
     {
       "file": "mvp/web/desktop.css",
@@ -1895,13 +1895,13 @@
     },
     {
       "file": "mvp/web/main.tsx",
-      "bytes": 47480,
-      "sha256": "8753836448d10be5a2fc04aae67f5079381ed669dc3e3cf9e20c60ff9480097f"
+      "bytes": 47627,
+      "sha256": "9412a8ed77afe2b3f2e59087ebbe93067a510781924794f96cf248c52d169a4c"
     },
     {
       "file": "mvp/web/style.css",
-      "bytes": 16513,
-      "sha256": "9362ece414d2749b4c1040b31e5e5991a4444f9ea38f61730df453f639e354bb"
+      "bytes": 16648,
+      "sha256": "8650f80a61adee727a5203c4475b90195717106d79f4483ab90a77bdb3b58b3a"
     },
     {
       "file": "mvp/web/tokens.css",
@@ -2605,8 +2605,8 @@
     }
   ],
   "snapshot": {
-    "ref": "refs/fecho/baselines/mvp-20261204T200355816Z",
-    "commit": "b4d62c014a3c77e24b0324fd495c784d4ac78e7b",
-    "tree": "fcb95f333b8a5648b290917a649c898e5547236f"
+    "ref": "refs/fecho/baselines/mvp-20261204T200945322Z",
+    "commit": "79ff07d94016e8dfad8a0bd3614b26d8237cdc93",
+    "tree": "a70aaa9d8e63ebd49440aac939b913a738f4fb3b"
   }
 }
