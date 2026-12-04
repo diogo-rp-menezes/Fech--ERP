@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-04T19:10:42.181Z",
-  "head": "3c90442c93236a0c70cf6fb14ca2dfd5a0f245b1",
+  "capturedAt": "2026-12-04T19:19:13.350Z",
+  "head": "b5e548fb8cc6040f488be08fc2109e30cc837dc6",
   "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
   "files": [
     {
@@ -1305,8 +1305,8 @@
     },
     {
       "file": "mvp/scripts/pitr-drill.ts",
-      "bytes": 17550,
-      "sha256": "c17450966366a9b80a4b4ccce16d180a2128522b0425f9194fb4e2d82d3b6cc1"
+      "bytes": 17580,
+      "sha256": "f404a7767c5729be998ed858c85384a2e28fe2c63a3ba03f709430868594a7b1"
     },
     {
       "file": "mvp/scripts/pitr.ts",
@@ -1454,6 +1454,11 @@
       "sha256": "d53792b1c4c9128d53eb58f212614af547dd139898ee3ded915a4c2f3963357f"
     },
     {
+      "file": "mvp/server/migrations/014-purchase-receipts.sql",
+      "bytes": 1548,
+      "sha256": "d36030ae2fd1418b6bc01ae7e8c8408fffb4a3eb46b9d77ed6051ded887044e1"
+    },
+    {
       "file": "mvp/server/modules/access.ts",
       "bytes": 1576,
       "sha256": "6873791354c28965228d4267ec67defedd2005f1d53050f8c4ef9f353a9eb7db"
@@ -1490,13 +1495,13 @@
     },
     {
       "file": "mvp/server/repositories/OperationRepository.ts",
-      "bytes": 4102,
-      "sha256": "62505ac5c1959494c722651984bbc787f89d107345ab6bcd534ca4371cc4974a"
+      "bytes": 4160,
+      "sha256": "a6ad3803b7d91c7c7f2b22f37cf2825cd72fbe280da9f765b259a48587a51da8"
     },
     {
       "file": "mvp/server/repositories/runtimeRole.ts",
-      "bytes": 3071,
-      "sha256": "b3c1d69ffd76297a8f60e494994473dc4dee77d3172e0c6f11afee7f5a2a29e8"
+      "bytes": 3299,
+      "sha256": "c39eb685c6bb237d2c12c498ab9d5bf963009c511dae9901f9e88db9bacbdd1a"
     },
     {
       "file": "mvp/server/services/authService.ts",
@@ -1515,8 +1520,8 @@
     },
     {
       "file": "mvp/server/services/fiscalPurchases.ts",
-      "bytes": 10568,
-      "sha256": "c4fbf4d18b1199f48ec5bd322252e074ae1ca79d109dad6649338df8979faa5b"
+      "bytes": 17257,
+      "sha256": "311434038b09725bb4ceedc3dbb1590f870f0d38239075ca2e18ad7318630db9"
     },
     {
       "file": "mvp/server/services/fiscalService.ts",
@@ -1535,8 +1540,8 @@
     },
     {
       "file": "mvp/server/services/operationService.ts",
-      "bytes": 7105,
-      "sha256": "89caa70e437f0b62dcdeb3879e449fc9b8a4848812999c08443abc4db3ddfc1b"
+      "bytes": 7189,
+      "sha256": "773deb057d3eb22eb78c9efdc6e6f40fac06d7f0e92ae11d698aa66673ae1260"
     },
     {
       "file": "mvp/server/services/queryService.ts",
@@ -1555,8 +1560,8 @@
     },
     {
       "file": "mvp/shared/commands.ts",
-      "bytes": 8305,
-      "sha256": "5e76366409fa3bac0174db2b1441843a7c40b4a2ed53108ec18e5112cb572745"
+      "bytes": 8736,
+      "sha256": "a38824fab9e1745ff0aa8c9718e90163329eaad915fad4e4646ede9d32d1374c"
     },
     {
       "file": "mvp/shared/customer-input.ts",
@@ -1570,8 +1575,8 @@
     },
     {
       "file": "mvp/shared/fiscalCatalog.ts",
-      "bytes": 2159,
-      "sha256": "0d510c393c141abdefcc770a04f80fa3c44533821690a72b6756ebf2fd207384"
+      "bytes": 2489,
+      "sha256": "75560f72a2635a254f757ac006fd2dfc5fe46436a18d9fb8a5830a60a7febcdc"
     },
     {
       "file": "mvp/shared/fiscalClassification.ts",
@@ -1650,8 +1655,8 @@
     },
     {
       "file": "mvp/tests/fiscal-operation.test.ts",
-      "bytes": 7531,
-      "sha256": "2a497735f16f1a596308c71bfcb98460b95bdf0ea8290608f28743c8e70e67b1"
+      "bytes": 12259,
+      "sha256": "0627e2ce6dcd5fc1d9ba68d5e2a85fa08703c963012b9c67093b3526d889cc91"
     },
     {
       "file": "mvp/tests/fixtures/nfe-fornecedor-ficticia.xml",
@@ -1800,8 +1805,8 @@
     },
     {
       "file": "mvp/web/FiscalPurchaseWorkspace.tsx",
-      "bytes": 8160,
-      "sha256": "c1510496b1ed08a12f06e5501dc1d793f3e72af43921e0edb1ba9d639395e4ec"
+      "bytes": 13412,
+      "sha256": "d9ef1f8526c4a31b33e83305c7a9ba2eb915eef48da136e5ac5a307c9608d0ca"
     },
     {
       "file": "mvp/web/InventoryWorkspace.tsx",
@@ -1865,8 +1870,8 @@
     },
     {
       "file": "mvp/web/labels.ts",
-      "bytes": 1889,
-      "sha256": "1b4e6b938af0bdc25736aff74bb64ea7fd777f6ab4df40e8df15ccc75d7445ad"
+      "bytes": 1950,
+      "sha256": "c1e665d2ef5085edd13a92fc0488f6ef490cbacff52ac0671ca022a08d973284"
     },
     {
       "file": "mvp/web/main.tsx",
@@ -2580,8 +2585,8 @@
     }
   ],
   "snapshot": {
-    "ref": "refs/fecho/baselines/mvp-20261204T191043397Z",
-    "commit": "4949fd2ccb4c84be6e363203e6dd556b821a3ed2",
-    "tree": "182be34aa8270640b8300d35becc4c043d0b007a"
+    "ref": "refs/fecho/baselines/mvp-20261204T191919557Z",
+    "commit": "0998e89709f75e2e3c0eeaf1b601f1185513aefd",
+    "tree": "ac3fcbca80847ba91a335fc950a5d30fb133c65c"
   }
 }
