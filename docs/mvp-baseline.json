@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-04T20:09:44.151Z",
-  "head": "ceaec2164ddcc8a4912fbd4cc3343ab10e60118e",
+  "capturedAt": "2026-12-04T20:31:25.380Z",
+  "head": "ce631c1441e112c02fa91a22dff4d6f7be4325eb",
   "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
   "files": [
     {
@@ -1780,8 +1780,8 @@
     },
     {
       "file": "mvp/web/CatalogManagement.tsx",
-      "bytes": 20315,
-      "sha256": "aa17f98f22f98a538645d0843226e890bfb7f88ad05403179416b13f5de576f0"
+      "bytes": 20514,
+      "sha256": "b6287914cdf0e0bc283a92ce79bf1c8cd992f215a628b08861e441b5c70e29d1"
     },
     {
       "file": "mvp/web/ClosedShiftReconciliation.tsx",
@@ -1865,8 +1865,8 @@
     },
     {
       "file": "mvp/web/Workspace.tsx",
-      "bytes": 9501,
-      "sha256": "ddaeee8f513fda4dae3c3cd38bd7a27f5eb34c49b1fcb41c5c363c09df5052e1"
+      "bytes": 9593,
+      "sha256": "cd963ce819ab3aa314f56f8853bc75a63c3d015f1c6fd636dcf4b7ca6a26794c"
     },
     {
       "file": "mvp/web/api.ts",
@@ -1900,8 +1900,8 @@
     },
     {
       "file": "mvp/web/style.css",
-      "bytes": 16648,
-      "sha256": "8650f80a61adee727a5203c4475b90195717106d79f4483ab90a77bdb3b58b3a"
+      "bytes": 16880,
+      "sha256": "a1042e1820b1411454dfe9ee2f2e08c86bec2e2e4a7e8e5b264acb0d0ff6c918"
     },
     {
       "file": "mvp/web/tokens.css",
@@ -2605,8 +2605,8 @@
     }
   ],
   "snapshot": {
-    "ref": "refs/fecho/baselines/mvp-20261204T200945322Z",
-    "commit": "79ff07d94016e8dfad8a0bd3614b26d8237cdc93",
-    "tree": "a70aaa9d8e63ebd49440aac939b913a738f4fb3b"
+    "ref": "refs/fecho/baselines/mvp-20261204T203126507Z",
+    "commit": "78feacb0b644757d63dab915638415ed3146fbdc",
+    "tree": "ab55c8ac3e93a868bd9d64630677f343f30ea724"
   }
 }
