@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-04T20:47:59.857Z",
-  "head": "37c8d24a2ceaea1acc496be7eb87ae8721beb095",
+  "capturedAt": "2026-12-04T20:56:27.449Z",
+  "head": "b7c3bc1ef931adbf42d444ebefa686e6b7dcc431",
   "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
   "files": [
     {
@@ -182,6 +182,11 @@
       "file": "desktop/ui/setup.html",
       "bytes": 1395,
       "sha256": "53a36e5ae2db38843a10521d1cf85e07a6fe27527314a1592ea82336fa4ee927"
+    },
+    {
+      "file": "docs/Tabela_NCM_Vigente_20261204.json",
+      "bytes": 3149568,
+      "sha256": "95c56aeaca8de669122240ad276e8aa2d5eac78f93214b627bc328703aa10deb"
     },
     {
       "file": "docs/adr/021-operacao-local.md",
@@ -1780,8 +1785,8 @@
     },
     {
       "file": "mvp/web/CatalogManagement.tsx",
-      "bytes": 20514,
-      "sha256": "b6287914cdf0e0bc283a92ce79bf1c8cd992f215a628b08861e441b5c70e29d1"
+      "bytes": 23604,
+      "sha256": "65b20605488476406dfa71facc7f7b0ebe50019a4594bbdd840e13150d6c59d8"
     },
     {
       "file": "mvp/web/ClosedShiftReconciliation.tsx",
@@ -1820,8 +1825,8 @@
     },
     {
       "file": "mvp/web/FiscalProductForm.tsx",
-      "bytes": 9407,
-      "sha256": "63a46b0d1180644a2596f7df08e23ef0e6a6850115479203e89fd9784f09e8c8"
+      "bytes": 9696,
+      "sha256": "cee4322b6fce5e2411607b6aa974e10c47bbdfd33845b3a70bb327a090882fb1"
     },
     {
       "file": "mvp/web/FiscalPurchaseWorkspace.tsx",
@@ -1900,8 +1905,8 @@
     },
     {
       "file": "mvp/web/style.css",
-      "bytes": 16880,
-      "sha256": "a1042e1820b1411454dfe9ee2f2e08c86bec2e2e4a7e8e5b264acb0d0ff6c918"
+      "bytes": 17476,
+      "sha256": "05be2041f1ff403910b326bfc03669aab3bdacc10b8e6b89fcb10c2c96c85f91"
     },
     {
       "file": "mvp/web/tokens.css",
@@ -2605,8 +2610,8 @@
     }
   ],
   "snapshot": {
-    "ref": "refs/fecho/baselines/mvp-20261204T204801084Z",
-    "commit": "02d1d530c99bf77823dae54cda488aa72d2bf70c",
-    "tree": "bc9da906cd86e7e064053ceb1657a697814dfa48"
+    "ref": "refs/fecho/baselines/mvp-20261204T205628796Z",
+    "commit": "672354c113252c0b5a64fcb0197d812f46510fbb",
+    "tree": "8352524628c2183edea79acb783062e73240dc35"
   }
 }
