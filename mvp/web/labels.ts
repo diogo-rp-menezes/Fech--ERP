@@ -28,6 +28,7 @@ const actions: Record<string, string> = {
   "fiscal.ncmImport": "Carga da tabela NCM",
   "fiscal.purchaseImport": "Importação de NF-e de compra",
   "fiscal.purchaseReview": "Conferência de item de compra",
+  "fiscal.purchaseReceive": "Recebimento físico de compra",
   "user.active": "Situação do usuário",
   "user.create": "Criação de usuário",
   "terminal.register": "Cadastro de terminal",

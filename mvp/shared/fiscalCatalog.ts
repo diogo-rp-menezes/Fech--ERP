@@ -59,6 +59,16 @@ export type FiscalPurchase = {
   count: number;
   pending: number;
 };
+export type FiscalPurchaseReceipt = {
+  id: string;
+  commercialQuantity: string;
+  conversionFactor: string;
+  stockQuantityMilli: number;
+  unitCostCents: number | null;
+  reason: string;
+  actor: string;
+  receivedAt: string;
+};
 export type FiscalPurchaseLine = {
   number: number;
   supplierCode: string;
@@ -77,6 +87,9 @@ export type FiscalPurchaseLine = {
     actor: string;
     differences: string[];
   } | null;
+  receivedCommercial: string;
+  remainingCommercial: string;
+  receipts: FiscalPurchaseReceipt[];
 };
 
 export function validGtin(value: string) {

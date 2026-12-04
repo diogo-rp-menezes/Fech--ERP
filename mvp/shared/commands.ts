@@ -295,6 +295,17 @@ export const commandSchema = z.discriminatedUnion("type", [
     reason,
   }),
   z.object({
+    type: z.literal("fiscal.purchaseReceive"),
+    purchaseId: id,
+    line: z.number().int().min(1).max(990),
+    expectedReviewRevision: version,
+    expectedReceivedCommercial: z.string().regex(/^\d{1,11}(?:\.\d{1,4})?$/),
+    commercialQuantity: z.string().regex(/^\d{1,11}(?:\.\d{1,4})?$/),
+    conversionFactor: z.string().regex(/^\d{1,8}(?:\.\d{1,6})?$/),
+    unitCostCents: cents.optional(),
+    reason,
+  }),
+  z.object({
     type: z.literal("fiscal.cancelExternal"),
     documentId: id,
     reason,

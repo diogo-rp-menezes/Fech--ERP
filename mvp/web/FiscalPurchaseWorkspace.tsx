@@ -13,6 +13,7 @@ type Detail = Pick<FiscalPurchase, "id" | "key" | "supplier" | "issuedDate"> & {
     id: string;
     name: string;
     unit: string;
+    stockControl: boolean;
     profileId: string | null;
   }[];
 };
@@ -150,48 +151,96 @@ export function FiscalPurchaseWorkspace({
         >
           <p className="muted">Chave {current.key}</p>
           {!shown.length && <p>Nenhum item neste filtro.</p>}
-          {shown.map((line) => (
-            <article className="list-row" key={line.number}>
-              <strong>
-                {line.number} · {line.description}
-              </strong>
-              <p>
-                {line.quantity} {line.unit} · NCM {line.ncm} · CEST{" "}
-                {line.cest ?? "ausente"} · GTIN {line.gtin ?? "ausente"}
-              </p>
-              {line.review ? (
-                <>
-                  <p>
-                    Conferido por {line.review.actor} ·{" "}
-                    {line.review.productName ?? "Sem vínculo"} ·{" "}
-                    {line.review.reason}
-                  </p>
-                  {line.review.differences.map((reason) => (
-                    <p key={reason}>{reason}</p>
-                  ))}
-                </>
-              ) : (
+          {shown.map((line) => {
+            const linkedProduct = line.review?.productId
+              ? current.products.find(({ id }) => id === line.review?.productId)
+              : undefined;
+            const canReceive =
+              Boolean(linkedProduct?.stockControl) &&
+              Number(line.remainingCommercial) > 0;
+            return (
+              <article className="list-row" key={line.number}>
+                <strong>
+                  {line.number} · {line.description}
+                </strong>
                 <p>
-                  {line.suggestedProductId
-                    ? "Correspondência encontrada no cadastro vigente."
-                    : "Requer conferência manual."}
+                  {line.quantity} {line.unit} · NCM {line.ncm} · CEST{" "}
+                  {line.cest ?? "ausente"} · GTIN {line.gtin ?? "ausente"}
                 </p>
-              )}
-              <TaskLauncher
-                title={`Conferir item ${line.number}`}
-                label={line.review ? "Revisar novamente" : "Conferir item"}
-                disabled={locked}
-              >
-                <PurchaseLineForm
-                  purchase={current}
-                  line={line}
-                  locked={locked}
-                  form={form}
-                  submit={submit}
-                />
-              </TaskLauncher>
-            </article>
-          ))}
+                {line.review ? (
+                  <>
+                    <p>
+                      Conferido por {line.review.actor} ·{" "}
+                      {line.review.productName ?? "Sem vínculo"} ·{" "}
+                      {line.review.reason}
+                    </p>
+                    {line.review.differences.map((reason) => (
+                      <p key={reason}>{reason}</p>
+                    ))}
+                  </>
+                ) : (
+                  <p>
+                    {line.suggestedProductId
+                      ? "Correspondência encontrada no cadastro vigente."
+                      : "Requer conferência manual."}
+                  </p>
+                )}
+                {line.review?.productId && (
+                  <p>
+                    Recebido: {line.receivedCommercial} de {line.quantity}{" "}
+                    {line.unit} (restante: {line.remainingCommercial}{" "}
+                    {line.unit})
+                  </p>
+                )}
+                {line.receipts.map((receipt) => (
+                  <p key={receipt.id} className="muted">
+                    Lote recebido por {receipt.actor}:{" "}
+                    {receipt.commercialQuantity} {line.unit} ×{" "}
+                    {receipt.conversionFactor} ={" "}
+                    {(receipt.stockQuantityMilli / 1000).toLocaleString(
+                      "pt-BR",
+                    )}{" "}
+                    {linkedProduct?.unit ?? ""}
+                    {receipt.unitCostCents !== null
+                      ? ` · Custo R$ ${(receipt.unitCostCents / 100).toFixed(2).replace(".", ",")}`
+                      : ""}
+                    {" · "}
+                    {receipt.reason}
+                  </p>
+                ))}
+                <TaskLauncher
+                  title={`Conferir item ${line.number}`}
+                  label={line.review ? "Revisar novamente" : "Conferir item"}
+                  disabled={locked}
+                >
+                  <PurchaseLineForm
+                    purchase={current}
+                    line={line}
+                    locked={locked}
+                    form={form}
+                    submit={submit}
+                  />
+                </TaskLauncher>
+                {canReceive && linkedProduct && line.review && (
+                  <TaskLauncher
+                    title={`Receber item ${line.number} no estoque`}
+                    label="Receber no estoque"
+                    disabled={locked}
+                  >
+                    <PurchaseReceiveForm
+                      purchaseId={current.id}
+                      line={line}
+                      reviewRevision={line.review.revision}
+                      product={linkedProduct}
+                      locked={locked}
+                      form={form}
+                      submit={submit}
+                    />
+                  </TaskLauncher>
+                )}
+              </article>
+            );
+          })}
         </Panel>
       )}
     </>
@@ -259,6 +308,105 @@ function PurchaseLineForm({
       </label>
       {field("Justificativa da conferência", "reason")}
       <button disabled={locked}>Salvar conferência</button>
+    </WorkspaceForm>
+  );
+}
+
+function parseOptionalCents(raw: string): number | undefined {
+  const clean = raw.trim().replace(",", ".");
+  if (!clean) return undefined;
+  if (!/^\d{1,7}(?:\.\d{1,2})?$/.test(clean))
+    throw Error("Informe o custo unitário em reais (ex: 12,50).");
+  const [whole, frac = ""] = clean.split(".");
+  return Number(whole) * 100 + Number(frac.padEnd(2, "0"));
+}
+
+function PurchaseReceiveForm({
+  purchaseId,
+  line,
+  reviewRevision,
+  product,
+  locked,
+  form,
+  submit,
+}: {
+  purchaseId: string;
+  line: FiscalPurchaseLine;
+  reviewRevision: number;
+  product: Detail["products"][number];
+  locked: boolean;
+  form: FormHandler;
+  submit: Submit;
+}) {
+  const [commercialQty, setCommercialQty] = useState(line.remainingCommercial);
+  const [factor, setFactor] = useState(
+    line.unit.toUpperCase() === product.unit ? "1" : "",
+  );
+  const preview =
+    /^\d+(?:\.\d{1,4})?$/.test(commercialQty) &&
+    /^\d+(?:\.\d{1,6})?$/.test(factor)
+      ? (Number(commercialQty) * Number(factor)).toLocaleString("pt-BR", {
+          maximumFractionDigits: 3,
+        })
+      : "—";
+
+  return (
+    <WorkspaceForm
+      onSubmit={form(async (data) => {
+        const qty = String(data.get("commercialQuantity")).trim().replace(",", ".");
+        const conv = String(data.get("conversionFactor")).trim().replace(",", ".");
+        const costCents = parseOptionalCents(String(data.get("unitCost") ?? ""));
+        await submit({
+          type: "fiscal.purchaseReceive",
+          purchaseId,
+          line: line.number,
+          expectedReviewRevision: reviewRevision,
+          expectedReceivedCommercial: line.receivedCommercial,
+          commercialQuantity: qty,
+          conversionFactor: conv,
+          ...(costCents !== undefined ? { unitCostCents: costCents } : {}),
+          reason: String(data.get("reason")),
+        });
+      })}
+    >
+      <p>
+        Item: {line.description} · Saldo restante na nota:{" "}
+        {line.remainingCommercial} {line.unit} → Estoque em {product.name} (
+        {product.unit})
+      </p>
+      <label>
+        Quantidade comercial recebida ({line.unit})
+        <input
+          name="commercialQuantity"
+          type="text"
+          value={commercialQty}
+          onChange={(e) => setCommercialQty(e.target.value)}
+          required
+        />
+      </label>
+      <label>
+        Fator de conversão ({product.unit} por {line.unit})
+        <input
+          name="conversionFactor"
+          type="text"
+          value={factor}
+          onChange={(e) => setFactor(e.target.value)}
+          placeholder={line.unit.toUpperCase() === product.unit ? "1" : "Ex: 12"}
+          required
+        />
+      </label>
+      <p className="muted">
+        Entrada prevista no estoque: {preview} {product.unit}
+      </p>
+      {field(
+        `Custo unitário por ${product.unit} (R$, opcional)`,
+        "unitCost",
+        "text",
+        "",
+        false,
+      )}
+      {field("Observação do recebimento", "reason")}
+      <button disabled={locked}>Confirmar recebimento</button>
     </WorkspaceForm>
   );
 }

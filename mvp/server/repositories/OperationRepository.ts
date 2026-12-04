@@ -84,10 +84,11 @@ export class OperationRepository {
       "UPDATE products SET quantity=quantity+$2::numeric/1000,version=version+1 WHERE id=$1",
       [productId, deltaMilli],
     );
+    const movementId = randomUUID();
     await this.client.query(
       "INSERT INTO stock_movements(id,product_id,order_id,quantity,kind,reason,cost_cents,unit,command_id,actor_id) VALUES($1,$2,$3,$4::numeric/1000,$5,$6,$7,$8,NULLIF(current_setting('fecho.command_id',true),'')::uuid,NULLIF(current_setting('fecho.actor_id',true),'')::uuid)",
       [
-        randomUUID(),
+        movementId,
         productId,
         orderId,
         deltaMilli,
@@ -97,6 +98,7 @@ export class OperationRepository {
         p.unit,
       ],
     );
+    return movementId;
   }
   async restoreStock(orderId: string, reason: string) {
     const rows = (

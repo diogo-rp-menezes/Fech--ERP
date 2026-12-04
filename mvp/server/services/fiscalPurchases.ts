@@ -9,6 +9,7 @@ import {
   type FiscalPurchaseLine,
 } from "../../shared/fiscalCatalog.js";
 import type { Command } from "../../shared/commands.js";
+import type { OperationRepository } from "../repositories/OperationRepository.js";
 import { readProcessedNfe } from "./fiscalService.js";
 import { sameProduct } from "./fiscalProductProfiles.js";
 import { ncmSnapshotAt } from "./ncmCatalog.js";
@@ -30,11 +31,28 @@ const lineSchema = z.object({
   quantity: z.string().regex(/^\d{1,11}(?:\.\d{1,4})?$/),
 });
 type Evidence = z.infer<typeof lineSchema>;
+function scaleDecimal(value: string, decimals: number): bigint {
+  const [whole, frac = ""] = value.split(".");
+  ensure(
+    frac.length <= decimals,
+    `Informe no máximo ${decimals} casas decimais.`,
+  );
+  return BigInt(whole + frac.padEnd(decimals, "0"));
+}
+
+function formatScaled(value: bigint, decimals: number): string {
+  const factor = 10n ** BigInt(decimals);
+  const whole = value / factor;
+  const frac = (value % factor).toString().padStart(decimals, "0").replace(/0+$/, "");
+  return frac ? `${whole}.${frac}` : `${whole}`;
+}
+
 type Candidate = {
   id: string;
   name: string;
   unit: string;
   kind: string;
+  stockControl: boolean;
   profileId: string | null;
   identity: { name: string; kind: string; unit: string } | null;
   data: FiscalProductData | null;
@@ -46,7 +64,7 @@ async function candidates(
   id: string | null = null,
 ) {
   const { rows } = await c.query<Candidate>(
-    `SELECT p.id,p.name,p.unit,p.kind,f.id AS "profileId", f.product_identity AS identity,f.data
+    `SELECT p.id,p.name,p.unit,p.kind,p.stock_control AS "stockControl",f.id AS "profileId", f.product_identity AS identity,f.data
      FROM products p LEFT JOIN LATERAL (
        SELECT id,product_identity,data FROM fiscal_product_profiles
        WHERE product_id=p.id AND status='approved' AND effective_from<=$1
@@ -114,8 +132,25 @@ export async function fiscalPurchaseDetail(c: PoolClient, id: string) {
   const { rows } = await c.query<{
     evidence: Evidence;
     review: FiscalPurchaseLine["review"];
+    receipts: FiscalPurchaseLine["receipts"];
   }>(
-    `SELECT l.evidence, to_jsonb(r) AS review
+    `SELECT l.evidence, to_jsonb(r) AS review,
+       COALESCE((
+         SELECT jsonb_agg(
+           jsonb_build_object(
+             'id', pr.id,
+             'commercialQuantity', pr.commercial_quantity::text,
+             'conversionFactor', pr.conversion_factor::text,
+             'stockQuantityMilli', pr.stock_quantity_milli::int,
+             'unitCostCents', pr.unit_cost_cents::int,
+             'reason', pr.reason,
+             'actor', u.name,
+             'receivedAt', pr.received_at
+           ) ORDER BY pr.received_at, pr.id
+         )
+         FROM fiscal_purchase_receipts pr JOIN users u ON u.id=pr.actor_id
+         WHERE pr.purchase_id=l.purchase_id AND pr.line_number=l.line_number
+       ), '[]'::jsonb) AS receipts
      FROM fiscal_purchase_lines l LEFT JOIN LATERAL (
        SELECT r.revision, r.product_id AS "productId", r.product_name AS "productName",
               r.reason,r.differences,u.name AS actor
@@ -125,23 +160,36 @@ export async function fiscalPurchaseDetail(c: PoolClient, id: string) {
      WHERE l.purchase_id=$1 ORDER BY l.line_number`,
     [id],
   );
-  const lines: FiscalPurchaseLine[] = rows.map(({ evidence, review }) => {
-    const matches = (byGtin.get(evidence.gtin ?? "") ?? []).filter(
-      (product) => !differences(evidence, product, codes).length,
-    );
-    return {
-      ...evidence,
-      review,
-      suggestedProductId: matches.length === 1 ? matches[0].id : null,
-    };
-  });
+  const lines: FiscalPurchaseLine[] = rows.map(
+    ({ evidence, review, receipts }) => {
+      const matches = (byGtin.get(evidence.gtin ?? "") ?? []).filter(
+        (product) => !differences(evidence, product, codes).length,
+      );
+      const invoiceScaled = scaleDecimal(evidence.quantity, 4);
+      const receivedScaled = receipts.reduce(
+        (sum, item) => sum + scaleDecimal(item.commercialQuantity, 4),
+        0n,
+      );
+      const remainingScaled =
+        invoiceScaled > receivedScaled ? invoiceScaled - receivedScaled : 0n;
+      return {
+        ...evidence,
+        review,
+        receivedCommercial: formatScaled(receivedScaled, 4),
+        remainingCommercial: formatScaled(remainingScaled, 4),
+        receipts,
+        suggestedProductId: matches.length === 1 ? matches[0].id : null,
+      };
+    },
+  );
   return {
     ...purchase,
     lines,
-    products: products.map(({ id, name, unit, profileId }) => ({
+    products: products.map(({ id, name, unit, stockControl, profileId }) => ({
       id,
       name,
       unit,
+      stockControl,
       profileId,
     })),
   };
@@ -149,13 +197,19 @@ export async function fiscalPurchaseDetail(c: PoolClient, id: string) {
 
 type PurchaseCommand = Extract<
   Command,
-  { type: "fiscal.purchaseImport" | "fiscal.purchaseReview" }
+  {
+    type:
+      | "fiscal.purchaseImport"
+      | "fiscal.purchaseReview"
+      | "fiscal.purchaseReceive";
+  }
 >;
 
 export async function handleFiscalPurchase(
   c: PoolClient,
   actor: Actor,
   command: PurchaseCommand,
+  repo?: OperationRepository,
 ) {
   if (command.type === "fiscal.purchaseImport") {
     const { key, issuerCnpj, protocol, info, productionDocument } =
@@ -253,54 +307,183 @@ export async function handleFiscalPurchase(
     return { id, key, lineCount: lines.length };
   }
 
-  const row = (
+  if (command.type === "fiscal.purchaseReview") {
+    const row = (
+      await c.query(
+        `SELECT p.issued_date,l.evidence,
+         COALESCE((SELECT max(r.revision) FROM fiscal_purchase_line_reviews r
+           WHERE r.purchase_id=l.purchase_id AND r.line_number=l.line_number),0) AS revision
+       FROM fiscal_purchase_lines l JOIN fiscal_purchases p ON p.id=l.purchase_id
+       WHERE l.purchase_id=$1 AND l.line_number=$2`,
+        [command.purchaseId, command.line],
+      )
+    ).rows[0];
+    ensure(row, "Item da nota não encontrado.", 404);
+    ensure(
+      row.revision === command.expectedReviewRevision,
+      "A conferência do item mudou. Atualize a nota.",
+      409,
+    );
+    const [product] = command.productId
+      ? await candidates(c, row.issued_date, command.productId)
+      : [];
+    ensure(!command.productId || product, "Selecione uma mercadoria ativa.");
+    ensure(
+      (product?.profileId ?? null) === command.expectedProfileId,
+      "O cadastro fiscal mudou. Atualize a nota.",
+      409,
+    );
+    const catalog = product && (await ncmSnapshotAt(c, row.issued_date));
+    const issues = product
+      ? differences(
+          row.evidence,
+          product,
+          new Set(catalog?.entries.map(({ code }) => code)),
+        )
+      : ["Item conferido sem vínculo com o catálogo."];
     await c.query(
-      `SELECT p.issued_date,l.evidence,
-       COALESCE((SELECT max(r.revision) FROM fiscal_purchase_line_reviews r
-         WHERE r.purchase_id=l.purchase_id AND r.line_number=l.line_number),0) AS revision
-     FROM fiscal_purchase_lines l JOIN fiscal_purchases p ON p.id=l.purchase_id
-     WHERE l.purchase_id=$1 AND l.line_number=$2`,
+      `INSERT INTO fiscal_purchase_line_reviews
+        (purchase_id,line_number,revision,product_id,product_name,profile_id,differences,reason,actor_id)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+      [
+        command.purchaseId,
+        command.line,
+        row.revision + 1,
+        product?.id ?? null,
+        product?.name ?? null,
+        product?.profileId ?? null,
+        JSON.stringify(issues),
+        command.reason,
+        actor.id,
+      ],
+    );
+    return { id: command.purchaseId, differences: issues };
+  }
+
+  ensure(repo, "Repositório operacional obrigatório para recebimento.");
+  const lineRow = (
+    await c.query<{
+      evidence: Evidence;
+      access_key: string;
+      review_revision: number | null;
+      product_id: string | null;
+    }>(
+      `SELECT l.evidence, p.access_key,
+        r.revision AS review_revision, r.product_id
+       FROM fiscal_purchase_lines l
+       JOIN fiscal_purchases p ON p.id=l.purchase_id
+       LEFT JOIN LATERAL (
+         SELECT revision, product_id FROM fiscal_purchase_line_reviews
+         WHERE purchase_id=l.purchase_id AND line_number=l.line_number
+         ORDER BY revision DESC LIMIT 1
+       ) r ON true
+       WHERE l.purchase_id=$1 AND l.line_number=$2
+       FOR UPDATE OF l`,
       [command.purchaseId, command.line],
     )
   ).rows[0];
-  ensure(row, "Item da nota não encontrado.", 404);
+  ensure(lineRow, "Item da nota não encontrado.", 404);
   ensure(
-    row.revision === command.expectedReviewRevision,
+    lineRow.review_revision === command.expectedReviewRevision,
     "A conferência do item mudou. Atualize a nota.",
     409,
   );
-  const [product] = command.productId
-    ? await candidates(c, row.issued_date, command.productId)
-    : [];
-  ensure(!command.productId || product, "Selecione uma mercadoria ativa.");
   ensure(
-    (product?.profileId ?? null) === command.expectedProfileId,
-    "O cadastro fiscal mudou. Atualize a nota.",
+    lineRow.product_id,
+    "Vincule um produto na conferência do item antes de receber no estoque.",
+  );
+  const product = await repo.one("products", lineRow.product_id);
+  ensure(product.active, "Produto inativo não pode receber entrada.");
+  ensure(product.stock_control, "Produto sem controle direto de estoque.");
+
+  const alreadyRow = (
+    await c.query<{ total: string | null }>(
+      `SELECT COALESCE(SUM(commercial_quantity), 0)::text AS total
+       FROM fiscal_purchase_receipts
+       WHERE purchase_id=$1 AND line_number=$2`,
+      [command.purchaseId, command.line],
+    )
+  ).rows[0];
+  const alreadyScaled = scaleDecimal(alreadyRow.total ?? "0", 4);
+  const expectedAlreadyScaled = scaleDecimal(
+    command.expectedReceivedCommercial,
+    4,
+  );
+  ensure(
+    alreadyScaled === expectedAlreadyScaled,
+    "O recebimento deste item foi atualizado. Recarregue a nota.",
     409,
   );
-  const catalog = product && (await ncmSnapshotAt(c, row.issued_date));
-  const issues = product
-    ? differences(
-        row.evidence,
-        product,
-        new Set(catalog?.entries.map(({ code }) => code)),
-      )
-    : ["Item conferido sem vínculo com o catálogo."];
+
+  const invoiceScaled = scaleDecimal(lineRow.evidence.quantity, 4);
+  const qtyScaled = scaleDecimal(command.commercialQuantity, 4);
+  ensure(qtyScaled > 0n, "Informe uma quantidade recebida maior que zero.");
+  ensure(
+    alreadyScaled + qtyScaled <= invoiceScaled,
+    "Quantidade recebida excede o saldo disponível na nota fiscal.",
+  );
+
+  const factorScaled = scaleDecimal(command.conversionFactor, 6);
+  ensure(factorScaled > 0n, "Informe um fator de conversão maior que zero.");
+  const productScaled = qtyScaled * factorScaled;
+  ensure(
+    productScaled % 10_000_000n === 0n,
+    "A quantidade convertida para o estoque excede a precisão de milésimos.",
+  );
+  const stockQuantityMilli = Number(productScaled / 10_000_000n);
+  ensure(
+    Number.isSafeInteger(stockQuantityMilli) && stockQuantityMilli > 0,
+    "Quantidade de estoque fora do limite seguro.",
+  );
+  ensure(
+    product.unit !== "UN" || stockQuantityMilli % 1000 === 0,
+    "Produto UN exige quantidade inteira na entrada de estoque.",
+  );
+
+  const currentMilli = Math.round(Number(product.quantity) * 1000);
+  if (command.unitCostCents !== undefined) {
+    const weighted = Number(
+      (BigInt(currentMilli) * BigInt(product.cost_cents) +
+        BigInt(stockQuantityMilli) * BigInt(command.unitCostCents) +
+        BigInt(Math.floor((currentMilli + stockQuantityMilli) / 2))) /
+        BigInt(currentMilli + stockQuantityMilli),
+    );
+    await c.query("UPDATE products SET cost_cents=$2 WHERE id=$1", [
+      product.id,
+      weighted,
+    ]);
+  }
+  const stockReason = `NF-e ${lineRow.access_key.slice(-9)} item ${command.line}: ${command.reason}`;
+  const movementId = await repo.stock(
+    product.id,
+    stockQuantityMilli,
+    "entrada",
+    stockReason,
+  );
+  const receiptId = randomUUID();
   await c.query(
-    `INSERT INTO fiscal_purchase_line_reviews
-      (purchase_id,line_number,revision,product_id,product_name,profile_id,differences,reason,actor_id)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+    `INSERT INTO fiscal_purchase_receipts
+      (id,purchase_id,line_number,review_revision,product_id,commercial_quantity,conversion_factor,stock_quantity_milli,unit_cost_cents,stock_movement_id,reason,actor_id,command_id)
+     VALUES($1,$2,$3,$4,$5,$6::numeric,$7::numeric,$8,$9,$10,$11,$12,NULLIF(current_setting('fecho.command_id',true),'')::uuid)`,
     [
+      receiptId,
       command.purchaseId,
       command.line,
-      row.revision + 1,
-      product?.id ?? null,
-      product?.name ?? null,
-      product?.profileId ?? null,
-      JSON.stringify(issues),
+      lineRow.review_revision,
+      product.id,
+      command.commercialQuantity,
+      command.conversionFactor,
+      stockQuantityMilli,
+      command.unitCostCents ?? null,
+      movementId,
       command.reason,
       actor.id,
     ],
   );
-  return { id: command.purchaseId, differences: issues };
+  return {
+    id: command.purchaseId,
+    receiptId,
+    stockMovementId: movementId,
+    stockQuantityMilli,
+  };
 }

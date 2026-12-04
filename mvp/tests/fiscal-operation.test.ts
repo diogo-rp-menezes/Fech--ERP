@@ -264,3 +264,153 @@ test("nota de compra guarda todos os itens e registra revisões sem alterar esto
     ).rows.every(({ detail }) => !detail.xml),
   );
 });
+
+test("recebimento físico parcial com conversão, custo médio, controle de duplicidade e imutabilidade", async () => {
+  const purchases = (await get("purchases")).json();
+  const purchaseId = purchases[0].id;
+  const detail = (await get(`purchases/${purchaseId}`)).json();
+  const profileId = detail.products[0].profileId;
+  // Linha 2 estava revisada sem vínculo (revisão 2); não pode receber sem produto
+  assert.equal(
+    (
+      await command({
+        type: "fiscal.purchaseReceive",
+        purchaseId,
+        line: 2,
+        expectedReviewRevision: 2,
+        expectedReceivedCommercial: "0",
+        commercialQuantity: "1",
+        conversionFactor: "12",
+        reason: "Tentativa sem vínculo",
+      })
+    ).statusCode,
+    422,
+  );
+  // Vincula novamente a linha 2 ao produto (revisão 3)
+  assert.equal(
+    (
+      await command({
+        type: "fiscal.purchaseReview",
+        purchaseId,
+        line: 2,
+        productId,
+        expectedProfileId: profileId,
+        expectedReviewRevision: 2,
+        reason: "Caixa 12 UN vinculada para recebimento",
+      })
+    ).statusCode,
+    200,
+  );
+  // Contador não tem permissão para movimentar estoque no recebimento
+  assert.equal(
+    (
+      await command(
+        {
+          type: "fiscal.purchaseReceive",
+          purchaseId,
+          line: 2,
+          expectedReviewRevision: 3,
+          expectedReceivedCommercial: "0",
+          commercialQuantity: "1",
+          conversionFactor: "12",
+          reason: "Contador não recebe estoque",
+        },
+        accountant,
+      )
+    ).statusCode,
+    403,
+  );
+  // 1º recebimento parcial: 1 CX × 12 = 12 UN com custo R$ 2,00/UN (produto estava com 0 UN e custo 100c)
+  const first = await command({
+    type: "fiscal.purchaseReceive",
+    purchaseId,
+    line: 2,
+    expectedReviewRevision: 3,
+    expectedReceivedCommercial: "0",
+    commercialQuantity: "1",
+    conversionFactor: "12",
+    unitCostCents: 200,
+    reason: "Recebimento parcial 1a caixa",
+  });
+  assert.equal(first.statusCode, 200, first.body);
+  assert.equal(first.json().stockQuantityMilli, 12000);
+  // Repetição com expectedReceivedCommercial desatualizado falha com 409
+  assert.equal(
+    (
+      await command({
+        type: "fiscal.purchaseReceive",
+        purchaseId,
+        line: 2,
+        expectedReviewRevision: 3,
+        expectedReceivedCommercial: "0",
+        commercialQuantity: "1",
+        conversionFactor: "12",
+        reason: "Concorrência desatualizada",
+      })
+    ).statusCode,
+    409,
+  );
+  const afterFirst = (await get(`purchases/${purchaseId}`)).json();
+  const line2AfterFirst = afterFirst.lines[1];
+  assert.equal(line2AfterFirst.receivedCommercial, "1");
+  const remainingAfterFirst = Number(line2AfterFirst.remainingCommercial);
+  assert.ok(remainingAfterFirst > 0);
+  // Tentar receber além do saldo restante da nota falha com 422
+  assert.equal(
+    (
+      await command({
+        type: "fiscal.purchaseReceive",
+        purchaseId,
+        line: 2,
+        expectedReviewRevision: 3,
+        expectedReceivedCommercial: "1",
+        commercialQuantity: String(remainingAfterFirst + 1),
+        conversionFactor: "12",
+        reason: "Excesso acima da nota",
+      })
+    ).statusCode,
+    422,
+  );
+  // 2º recebimento: quita o saldo restante com custo R$ 4,00/UN
+  const second = await command({
+    type: "fiscal.purchaseReceive",
+    purchaseId,
+    line: 2,
+    expectedReviewRevision: 3,
+    expectedReceivedCommercial: "1",
+    commercialQuantity: line2AfterFirst.remainingCommercial,
+    conversionFactor: "12",
+    unitCostCents: 400,
+    reason: "Recebimento final da caixa restante",
+  });
+  assert.equal(second.statusCode, 200, second.body);
+  const afterSecond = (await get(`purchases/${purchaseId}`)).json();
+  assert.equal(afterSecond.lines[1].remainingCommercial, "0");
+  assert.equal(afterSecond.lines[1].receipts.length, 2);
+
+  const productRow = (
+    await f.db.pool.query(
+      "SELECT quantity::text AS quantity, cost_cents FROM products WHERE id=$1",
+      [productId],
+    )
+  ).rows[0];
+  const expectedTotalQty = 12 + remainingAfterFirst * 12;
+  assert.equal(Number(productRow.quantity), expectedTotalQty);
+  const expectedCost = Math.round(
+    (12 * 200 + remainingAfterFirst * 12 * 400) / expectedTotalQty,
+  );
+  assert.equal(productRow.cost_cents, expectedCost);
+
+  // Imutabilidade de fiscal_purchase_receipts
+  await assert.rejects(() =>
+    f.db.pool.query("DELETE FROM fiscal_purchase_receipts WHERE id=$1", [
+      first.json().receiptId,
+    ]),
+  );
+  await assert.rejects(() =>
+    f.db.pool.query(
+      "UPDATE fiscal_purchase_receipts SET reason='alterado' WHERE id=$1",
+      [first.json().receiptId],
+    ),
+  );
+});
