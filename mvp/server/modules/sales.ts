@@ -18,6 +18,7 @@ export async function handleSales(
         | "customer.update"
         | "sale.pay"
         | "sale.reverse"
+        | "sale.compensate"
         | "credit.receive";
     }
   >,
@@ -161,18 +162,30 @@ export async function handleSales(
       return { id, ...amounts, ...payment };
     }
 
-    case "sale.reverse": {
+    case "sale.reverse":
+    case "sale.compensate": {
       const sale = await repo.one("sales", command.saleId);
       ensure(!sale.reversed_at, "Venda já estornada.", 409);
       const shift = await repo.shift(command);
-      ensure(
-        shift.id === sale.shift_id,
-        "Estorno financeiro exige o turno original aberto.",
-      );
-      ensure(
-        sale.credit_remaining_cents === sale.credit_cents,
-        "Fiado já recebido exige revisão financeira antes do estorno.",
-      );
+      const isSameShift = shift.id === sale.shift_id;
+      const creditReceivedCents =
+        sale.credit_cents - sale.credit_remaining_cents;
+
+      if (command.type === "sale.reverse") {
+        ensure(
+          isSameShift,
+          "Estorno financeiro exige o turno original aberto.",
+        );
+        ensure(
+          creditReceivedCents === 0,
+          "Fiado já recebido exige revisão financeira antes do estorno.",
+        );
+      } else {
+        ensure(
+          !isSameShift || creditReceivedCents > 0,
+          "Use o estorno normal enquanto o turno original estiver aberto e sem fiado recebido.",
+        );
+      }
       ensure(
         !(
           await c.query(
@@ -182,38 +195,84 @@ export async function handleSales(
         ).rowCount,
         "Documento vinculado: resolva o cancelamento no emissor e a revisão antes do estorno.",
       );
+      if (command.type === "sale.compensate" && creditReceivedCents > 0) {
+        ensure(
+          command.creditRefundMethod,
+          "Informe a forma de restituição do fiado já recebido.",
+        );
+      }
+      const cashRefundForCredit =
+        command.type === "sale.compensate" &&
+        creditReceivedCents > 0 &&
+        command.creditRefundMethod === "dinheiro"
+          ? creditReceivedCents
+          : 0;
+      const totalCashOutCents = sale.cash_cents + cashRefundForCredit;
       ensure(
-        (await repo.expectedCash(shift.id)) >= sale.cash_cents,
+        (await repo.expectedCash(shift.id)) >= totalCashOutCents,
         "Gaveta insuficiente para restituição.",
       );
       const external = sale.payments.some((p: { method: string }) =>
         ["pix", "cartao"].includes(p.method),
       );
+      const needsExternalCreditRefund =
+        command.type === "sale.compensate" &&
+        creditReceivedCents > 0 &&
+        command.creditRefundMethod === "externo";
       ensure(
-        !external || (command.externalRefundReference?.trim().length ?? 0) >= 5,
+        (!external && !needsExternalCreditRefund) ||
+          (command.externalRefundReference?.trim().length ?? 0) >= 5,
         "Registre a referência da restituição confirmada no banco/maquininha.",
       );
       if (command.returnStock) {
         await repo.checkPhysicalReturn(sale.order_id);
         await repo.restoreStock(sale.order_id, command.reason);
       }
-      if (sale.credit_cents)
+      if (sale.credit_remaining_cents > 0)
         await c.query(
           "UPDATE customers SET debt_cents=debt_cents-$2,version=version+1 WHERE id=$1",
-          [sale.customer_id, sale.credit_cents],
+          [sale.customer_id, sale.credit_remaining_cents],
         );
       await c.query(
         "UPDATE sales SET reversed_at=now(),reversal_reason=$2,credit_remaining_cents=0,external_refund_reference=$3 WHERE id=$1",
         [sale.id, command.reason, command.externalRefundReference ?? null],
       );
-      if (sale.cash_cents)
+      if (totalCashOutCents > 0)
         await repo.cash(
           shift.id,
-          -sale.cash_cents,
+          -totalCashOutCents,
           "estorno",
           command.reason,
           sale.id,
         );
+      if (command.type === "sale.compensate") {
+        const adjustmentId = randomUUID();
+        const kind =
+          creditReceivedCents > 0
+            ? "estorno_com_fiado_recebido"
+            : "estorno_pos_fechamento";
+        await c.query(
+          `INSERT INTO sale_adjustments
+            (id,sale_id,original_shift_id,adjustment_shift_id,business_date,kind,cash_refund_cents,credit_cancelled_cents,credit_refunded_cents,credit_refund_method,external_refund_reference,return_stock,reason,actor_id,command_id)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,NULLIF(current_setting('fecho.command_id',true),'')::uuid)`,
+          [
+            adjustmentId,
+            sale.id,
+            sale.shift_id,
+            shift.id,
+            shift.business_date,
+            kind,
+            totalCashOutCents,
+            sale.credit_remaining_cents,
+            creditReceivedCents,
+            creditReceivedCents > 0 ? (command.creditRefundMethod ?? null) : null,
+            command.externalRefundReference ?? null,
+            command.returnStock,
+            command.reason,
+            actor.id,
+          ],
+        );
+      }
       await c.query(
         "UPDATE tickets SET status='cancelado',version=version+1,updated_at=now() WHERE order_id=$1 AND status NOT IN ('entregue','cancelado')",
         [sale.order_id],
@@ -222,6 +281,9 @@ export async function handleSales(
       return {
         id: sale.id,
         externalRefundRequired: false,
+        totalCashOutCents,
+        creditCancelledCents: sale.credit_remaining_cents,
+        creditRefundedCents: creditReceivedCents,
       };
     }
 

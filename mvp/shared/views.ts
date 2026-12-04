@@ -104,11 +104,30 @@ export type Sale = {
   document_id: string | null;
   fiscal_status: string | null;
 };
+export type SaleAdjustment = {
+  id: string;
+  sale_id: string;
+  original_shift_id: string;
+  adjustment_shift_id: string;
+  business_date: string;
+  kind: "estorno_pos_fechamento" | "estorno_com_fiado_recebido";
+  cash_refund_cents: number;
+  credit_cancelled_cents: number;
+  credit_refunded_cents: number;
+  credit_refund_method: "dinheiro" | "externo" | null;
+  external_refund_reference: string | null;
+  return_stock: boolean;
+  reason: string;
+  actor_name: string;
+  sale_total_cents: number;
+  created_at: string;
+};
 export type Report = {
   date: string;
   sales: Sale[];
   receipts: CreditReceipt[];
   closedShifts: ClosedShiftReport[];
+  adjustments: SaleAdjustment[];
   summary: DayReconciliation & {
     salesCount: number;
     totalCents: number;

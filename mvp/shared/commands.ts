@@ -241,6 +241,15 @@ export const commandSchema = z.discriminatedUnion("type", [
     externalRefundReference: note.optional(),
   }),
   z.object({
+    type: z.literal("sale.compensate"),
+    ...reviewedShift,
+    saleId: id,
+    reason,
+    returnStock: z.boolean(),
+    creditRefundMethod: z.enum(["dinheiro", "externo"]).optional(),
+    externalRefundReference: note.optional(),
+  }),
+  z.object({
     type: z.literal("fiscal.import"),
     saleId: id,
     xml: z.string().min(1).max(1_000_000),

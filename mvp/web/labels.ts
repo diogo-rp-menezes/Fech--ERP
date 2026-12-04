@@ -8,6 +8,7 @@ const actions: Record<string, string> = {
   "cash.move": "Movimento de caixa",
   "sale.pay": "Recebimento da comanda",
   "sale.reverse": "Estorno de venda",
+  "sale.compensate": "Estorno compensatório pós-fechamento",
   "credit.receive": "Recebimento de fiado",
   "customer.create": "Cadastro de cliente",
   "customer.update": "Alteração de cliente",

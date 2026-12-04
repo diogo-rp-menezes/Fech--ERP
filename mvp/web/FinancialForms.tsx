@@ -80,12 +80,32 @@ export function ReversalForm({
   form,
 }: Props & { sale: Sale }) {
   const cash = useCashReview(shift),
-    sameShift = shift?.id === sale.shift_id;
+    sameShift = shift?.id === sale.shift_id,
+    creditReceivedCents = sale.credit_cents - sale.credit_remaining_cents,
+    isException = !sameShift || creditReceivedCents > 0;
   return (
     <WorkspaceForm
       onSubmit={form(async (d) => {
-        if (cash.stale || !sameShift)
-          throw Error("O estorno exige o turno original aberto e conferido.");
+        if (cash.stale || !shift)
+          throw Error("Confira o caixa atual aberto antes de confirmar.");
+        if (isException) {
+          await submit({
+            type: "sale.compensate",
+            ...reviewedShiftFields(cash.review),
+            saleId: sale.id,
+            reason: String(d.get("reason")),
+            returnStock: d.get("returnStock") === "on",
+            ...(creditReceivedCents > 0
+              ? {
+                  creditRefundMethod: String(d.get("creditRefundMethod")) as
+                    | "dinheiro"
+                    | "externo",
+                }
+              : {}),
+            externalRefundReference: String(d.get("refund") ?? ""),
+          });
+          return;
+        }
         await submit({
           type: "sale.reverse",
           ...reviewedShiftFields(cash.review),
@@ -104,14 +124,27 @@ export function ReversalForm({
       />
       {!sameShift && (
         <p className="notice">
-          Estorno disponível somente no turno original da venda ainda aberto.
+          Turno original fechado: será registrado um evento compensatório no
+          turno atual aberto, preservando o fechamento anterior (somente
+          Gerente).
         </p>
       )}
-      {sale.credit_remaining_cents < sale.credit_cents && (
-        <p className="notice">
-          Esta venda tem fiado já recebido. O estorno exige tratamento da
-          restituição e está indisponível nesta fase.
-        </p>
+      {creditReceivedCents > 0 && (
+        <>
+          <p className="notice">
+            Esta venda já teve fiado recebido. Escolha como a parcela recebida
+            será restituída ao cliente.
+          </p>
+          <label>
+            Restituição do fiado já recebido
+            <select name="creditRefundMethod" defaultValue="dinheiro">
+              <option value="dinheiro">Dinheiro (sai da gaveta atual)</option>
+              <option value="externo">
+                Externo (PIX/transferência com referência)
+              </option>
+            </select>
+          </label>
+        </>
       )}
       {field("Motivo do estorno e restituição externa", "reason")}
       {field(
@@ -125,16 +158,8 @@ export function ReversalForm({
         <input name="returnStock" type="checkbox" /> Revenda retornou
         fisicamente ao estoque
       </label>
-      <button
-        className="danger"
-        disabled={
-          locked ||
-          cash.stale ||
-          !sameShift ||
-          sale.credit_remaining_cents < sale.credit_cents
-        }
-      >
-        Confirmar estorno
+      <button className="danger" disabled={locked || cash.stale || !shift}>
+        {isException ? "Confirmar estorno compensatório" : "Confirmar estorno"}
       </button>
     </WorkspaceForm>
   );

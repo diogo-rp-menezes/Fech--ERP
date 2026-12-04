@@ -125,6 +125,7 @@ const report: Report = {
   date: "2026-10-29",
   sales: [sale],
   closedShifts: [],
+  adjustments: [],
   receipts: [
     {
       id: randomUUID(),

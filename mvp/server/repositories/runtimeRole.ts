@@ -72,6 +72,11 @@ export async function provisionRuntimeRole(
     )
       await c.query("GRANT INSERT ON fiscal_purchase_receipts TO " + role);
     if (
+      (await c.query("SELECT to_regclass('public.sale_adjustments') AS name"))
+        .rows[0].name
+    )
+      await c.query("GRANT INSERT ON sale_adjustments TO " + role);
+    if (
       (await c.query("SELECT to_regclass('public.inventory_counts') AS name"))
         .rows[0].name
     )

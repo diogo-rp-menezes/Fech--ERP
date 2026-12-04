@@ -119,6 +119,17 @@ export class QueryService {
       const site = (
         await c.query("SELECT name,issuer_cnpj FROM site WHERE id=1")
       ).rows[0];
+      const adjustments = (
+        await c.query(
+          `SELECT a.*, u.name AS actor_name, s.total_cents AS sale_total_cents
+           FROM sale_adjustments a
+           JOIN users u ON u.id=a.actor_id
+           JOIN sales s ON s.id=a.sale_id
+           WHERE a.business_date=$1
+           ORDER BY a.created_at, a.id`,
+          [date],
+        )
+      ).rows;
       const active = sales.filter((s) => !s.reversed_at);
       const sum = (key: string) =>
         active.reduce((s, row) => s + Number(row.snapshot[key] ?? 0), 0);
@@ -128,6 +139,7 @@ export class QueryService {
         sales,
         receipts,
         closedShifts,
+        adjustments,
         summary: {
           ...reconcileDay(sales, receipts),
           salesCount: active.length,

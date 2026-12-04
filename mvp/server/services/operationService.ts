@@ -171,6 +171,7 @@ export class OperationService {
       case "customer.update":
       case "sale.pay":
       case "sale.reverse":
+      case "sale.compensate":
       case "credit.receive":
         return handleSales(repo, actor, command);
       case "fiscal.import":

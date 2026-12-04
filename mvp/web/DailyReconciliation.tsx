@@ -84,6 +84,34 @@ export function DailyReconciliation({ report }: { report: Report }) {
           conferidos no Caixa.
         </p>
       </Panel>
+      {report.adjustments.length > 0 && (
+        <Panel title="Ajustes e estornos pós-fechamento">
+          {report.adjustments.map((adj) => (
+            <article className="sale" key={adj.id}>
+              <strong>
+                {adj.kind === "estorno_com_fiado_recebido"
+                  ? "Estorno com fiado recebido"
+                  : "Estorno pós-fechamento"}{" "}
+                · Venda {brl(adj.sale_total_cents)}
+              </strong>
+              <p>
+                Registrado por {adj.actor_name} · Saída de gaveta{" "}
+                {brl(adj.cash_refund_cents)} · Fiado cancelado{" "}
+                {brl(adj.credit_cancelled_cents)} · Fiado restituído{" "}
+                {brl(adj.credit_refunded_cents)}
+                {adj.credit_refund_method
+                  ? ` (${adj.credit_refund_method})`
+                  : ""}
+              </p>
+              <p className="muted">
+                Turno original {adj.original_shift_id.slice(0, 8)} preservado ·
+                Compensado no turno {adj.adjustment_shift_id.slice(0, 8)} ·{" "}
+                {adj.reason}
+              </p>
+            </article>
+          ))}
+        </Panel>
+      )}
       <Panel title="Fiado recebido nesta data">
         <div className="row-actions">
           <a
