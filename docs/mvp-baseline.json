@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-04T21:14:08.078Z",
-  "head": "221fa7e3a323466f2e0b242280be003f03f4c985",
+  "capturedAt": "2026-12-04T22:18:25.313Z",
+  "head": "d50be49e1b3abb1fb8e31b50dc0d12605fe04b20",
   "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
   "files": [
     {
@@ -1185,13 +1185,13 @@
     },
     {
       "file": "mvp/package.json",
-      "bytes": 2867,
-      "sha256": "b70e3ad7cfe8c1766cc5c8782652aa3bd9a52f4854253d118c2f1067b5b9e375"
+      "bytes": 2931,
+      "sha256": "0b27cce1303d47719ce8c3d0b331cf92b0d5bde51a38dc17d63da413c3fa7cf5"
     },
     {
       "file": "mvp/pnpm-lock.yaml",
-      "bytes": 68958,
-      "sha256": "3a1fe02eac89d19cbf1fefec95421b2f663cabbdacbc12b2299d03850bd41b66"
+      "bytes": 69540,
+      "sha256": "cd74bc61f82fe9e6951280ca465ed8f8a686d7705b51ba1bc76753a1bd0152b0"
     },
     {
       "file": "mvp/pnpm-workspace.yaml",
@@ -1315,8 +1315,8 @@
     },
     {
       "file": "mvp/scripts/pitr-drill.ts",
-      "bytes": 17602,
-      "sha256": "cf1f9183ce985ae06d915b434bfd640e289ca07bc0c50594df1323980172c6d4"
+      "bytes": 17655,
+      "sha256": "90852fb0b2fe2d75f8787732a42d3810e56691294de8cb062e86dc504a92fe89"
     },
     {
       "file": "mvp/scripts/pitr.ts",
@@ -1370,8 +1370,8 @@
     },
     {
       "file": "mvp/server/controllers/FiscalOperationRoutes.ts",
-      "bytes": 4026,
-      "sha256": "23e536daf303f9ac522dcbeaa3e1899bc5fbaacb3525dab5e4e30308b28e9e97"
+      "bytes": 5507,
+      "sha256": "f633b163b6b4ff46d3d35a2b5645b03213432b490fbdde1e2b88ef40237199d7"
     },
     {
       "file": "mvp/server/controllers/InventoryRoutes.ts",
@@ -1382,6 +1382,26 @@
       "file": "mvp/server/controllers/OperationController.ts",
       "bytes": 3195,
       "sha256": "d2164c1b36cce050a0763fa8e4c354da6f629f6bfa38974c0f75ced96c644b71"
+    },
+    {
+      "file": "mvp/server/fiscal/certificateA1.ts",
+      "bytes": 3314,
+      "sha256": "2b98604fa53dbf801dba89e75402185ab695b8e5e76d6dc93ffcd99b3cb7d307"
+    },
+    {
+      "file": "mvp/server/fiscal/nfceService.ts",
+      "bytes": 10916,
+      "sha256": "f869c2d6aa51862ea39f6e4b2a8ea3a658acc005d8d3e7f154727c35f77910b6"
+    },
+    {
+      "file": "mvp/server/fiscal/nfceXml.ts",
+      "bytes": 12677,
+      "sha256": "4b5da66466043f9187246a281fc870b2f21177c9ac85d5ba6ddbfbcc9698286f"
+    },
+    {
+      "file": "mvp/server/fiscal/svrsClient.ts",
+      "bytes": 5104,
+      "sha256": "d997a8893457fe45292ad952fd78c70febbc06182260626d894b91ba23a8593a"
     },
     {
       "file": "mvp/server/integrations/contracts.ts",
@@ -1474,6 +1494,11 @@
       "sha256": "1f073c4b563fa382ff5b0b2673b8980603d89178f2b9dd1cf4edb3771b9bdef3"
     },
     {
+      "file": "mvp/server/migrations/016-nfce-df-issuer.sql",
+      "bytes": 2553,
+      "sha256": "4a9af6b694df67186beec0b2a1d54692fd680e5321414e2892a7d4a0731dcdf5"
+    },
+    {
       "file": "mvp/server/modules/access.ts",
       "bytes": 1576,
       "sha256": "6873791354c28965228d4267ec67defedd2005f1d53050f8c4ef9f353a9eb7db"
@@ -1515,8 +1540,8 @@
     },
     {
       "file": "mvp/server/repositories/runtimeRole.ts",
-      "bytes": 3483,
-      "sha256": "c3f0fc4e1b38e9f202b49235a368d28f560dd8633e9fb91ad4b779a96dfbe77c"
+      "bytes": 3759,
+      "sha256": "5a505b034e7f8deb49bf32df5a85fa451b63f8379a8d2ec9827b7652e8c7a59b"
     },
     {
       "file": "mvp/server/services/authService.ts",
@@ -1712,6 +1737,11 @@
       "file": "mvp/tests/kds-navigation.test.ts",
       "bytes": 2743,
       "sha256": "9881ce7cd68992ee632bf1a6430d9ddc54cd3dbaddcbde4ac6f80e4185fda698"
+    },
+    {
+      "file": "mvp/tests/nfce-df.test.ts",
+      "bytes": 7097,
+      "sha256": "cb2210ed487981e126bf8a1bb3a46ed266594522c8989ba0d0c38f00be775f0e"
     },
     {
       "file": "mvp/tests/order-entry.test.ts",
@@ -2610,8 +2640,8 @@
     }
   ],
   "snapshot": {
-    "ref": "refs/fecho/baselines/mvp-20261204T211409411Z",
-    "commit": "d1aba0d2f4c9046b5d136b9695a1554c9358fa27",
-    "tree": "1aec2ce34c133a85b53fe0441b190b010c31909a"
+    "ref": "refs/fecho/baselines/mvp-20261204T221828685Z",
+    "commit": "a1504c6cee7263cee5dd4a8781ea864d3db90cd7",
+    "tree": "8b96ab3ece52433d76f33143369e67a4f019cad1"
   }
 }
