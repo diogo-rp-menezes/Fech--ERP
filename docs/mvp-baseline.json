@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-04T21:03:38.434Z",
-  "head": "95a5c22fcc2e5e9735019dec57a99f5300f5cb00",
+  "capturedAt": "2026-12-04T21:08:03.109Z",
+  "head": "b8ab6176794beb745cf6e93fee5ccb81cda3e84b",
   "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
   "files": [
     {
@@ -1825,8 +1825,8 @@
     },
     {
       "file": "mvp/web/FiscalProductForm.tsx",
-      "bytes": 9706,
-      "sha256": "1438393492d9cd0a616d0c16175b195de04deadbbeb26975be22c165fd9387da"
+      "bytes": 11130,
+      "sha256": "359d02add0b8d1c94b8381868b74986f9701b91f1052a465ce88124b25438e83"
     },
     {
       "file": "mvp/web/FiscalPurchaseWorkspace.tsx",
@@ -1905,8 +1905,8 @@
     },
     {
       "file": "mvp/web/style.css",
-      "bytes": 17476,
-      "sha256": "05be2041f1ff403910b326bfc03669aab3bdacc10b8e6b89fcb10c2c96c85f91"
+      "bytes": 17975,
+      "sha256": "298dec6d9226dd368b9b11ec438deaf72e628ea7254969a05a399922a96f9204"
     },
     {
       "file": "mvp/web/tokens.css",
@@ -2610,8 +2610,8 @@
     }
   ],
   "snapshot": {
-    "ref": "refs/fecho/baselines/mvp-20261204T210339639Z",
-    "commit": "6c10516fd5d18770f2763af8b21cf55ad8666b93",
-    "tree": "f76892e5e683e30ed26b394f91deca0a1fe7113e"
+    "ref": "refs/fecho/baselines/mvp-20261204T210804261Z",
+    "commit": "914f3debf00b58d21d74250770eefc7a8d7336cc",
+    "tree": "afe790be5094aba5b7342b6a4eac39f39c246d90"
   }
 }
