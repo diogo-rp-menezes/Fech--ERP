@@ -37,11 +37,13 @@ export function FiscalProductForm({
   const [search, setSearch] = useState(product.name);
   const [candidates, setCandidates] = useState<FiscalCode[]>();
   const [ncmModalOpen, setNcmModalOpen] = useState(false);
+  const [expandedCode, setExpandedCode] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState("");
 
   async function find() {
     setNcmModalOpen(true);
+    setExpandedCode(null);
     setSearching(true);
     setError("");
     try {
@@ -114,7 +116,7 @@ export function FiscalProductForm({
           title="Consultar NCM no Classif"
           onClose={() => setNcmModalOpen(false)}
         >
-          <div className="row">
+          <div className="row ncm-search-row">
             <label>
               Termo ou código NCM
               <input
@@ -148,20 +150,48 @@ export function FiscalProductForm({
             <div className="ncm-modal-list">
               {candidates.map((item) => {
                 const clean = item.description.replace(/<[^>]+>/g, "").trim();
+                const isLong = clean.length > 95;
+                const isExpanded = expandedCode === item.code;
                 return (
-                  <button
-                    type="button"
-                    className="secondary ncm-option"
-                    key={item.code}
-                    onClick={() => {
-                      setNcm(item.code);
-                      setNcmModalOpen(false);
-                      setEdited?.(true);
-                    }}
-                  >
-                    <strong>{item.code}</strong>
-                    <span>{clean}</span>
-                  </button>
+                  <article className="ncm-card" key={item.code}>
+                    <div className="ncm-card-head">
+                      <strong className="product-code">{item.code}</strong>
+                      <div className="ncm-card-actions">
+                        {isLong && (
+                          <button
+                            type="button"
+                            className="secondary"
+                            aria-expanded={isExpanded}
+                            onClick={() =>
+                              setExpandedCode(isExpanded ? null : item.code)
+                            }
+                          >
+                            {isExpanded ? "Recolher" : "Ver completo"}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`${item.code} · ${clean}`}
+                          onClick={() => {
+                            setNcm(item.code);
+                            setNcmModalOpen(false);
+                            setEdited?.(true);
+                          }}
+                        >
+                          Selecionar
+                        </button>
+                      </div>
+                    </div>
+                    <p
+                      className={
+                        isExpanded || !isLong
+                          ? "ncm-desc"
+                          : "ncm-desc ncm-desc-clamped"
+                      }
+                    >
+                      {clean}
+                    </p>
+                  </article>
                 );
               })}
             </div>
