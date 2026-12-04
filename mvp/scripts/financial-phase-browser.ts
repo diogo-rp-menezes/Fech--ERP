@@ -211,7 +211,7 @@ try {
     fullPage: true,
   });
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Exportar recebimentos CSV" }).click();
+  await page.getByRole("link", { name: "Recebimentos (CSV)" }).click();
   const download = await downloadPromise;
   await download.saveAs(".validation/financial-phase-receipts.csv");
   await page.setViewportSize({ width: 390, height: 844 });

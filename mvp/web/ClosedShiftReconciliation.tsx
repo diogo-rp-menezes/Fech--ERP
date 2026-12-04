@@ -1,5 +1,7 @@
-import type { ClosedShiftReport } from "../shared/views.js";
-import { brl } from "./api.js";
+import { useEffect, useState } from "react";
+import type { ClosedShiftReport, Report, Shift } from "../shared/views.js";
+import { api, brl } from "./api.js";
+import { TaskWindow } from "./Workspace.js";
 
 const amount = (cents: number | null) =>
   cents === null ? "Não registrado" : brl(cents);
@@ -73,5 +75,58 @@ export function ClosedShiftReconciliation({
         </article>
       ))}
     </>
+  );
+}
+
+export function ClosedShiftModal({
+  shift,
+  onClose,
+}: {
+  shift: Shift | null;
+  onClose: () => void;
+}) {
+  const [detail, setDetail] = useState<ClosedShiftReport | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!shift) {
+      setDetail(null);
+      setError("");
+      return;
+    }
+    let active = true;
+    setLoading(true);
+    setError("");
+    api<Report>(`reports/daily?date=${shift.business_date}`)
+      .then((report) => {
+        if (!active) return;
+        const found =
+          report.closedShifts.find((c) => c.id === shift.id) ?? null;
+        if (!found) setError("Conferência deste fechamento não encontrada.");
+        setDetail(found);
+      })
+      .catch((err) => {
+        if (active) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [shift?.id, shift?.business_date]);
+
+  if (!shift) return null;
+  return (
+    <TaskWindow
+      open
+      title={`Conferência do caixa ${shift.id.slice(0, 8)}`}
+      onClose={onClose}
+    >
+      {loading && <p className="muted">Carregando composição da gaveta…</p>}
+      {error && <p role="alert">{error}</p>}
+      {detail && <ClosedShiftReconciliation shifts={[detail]} />}
+    </TaskWindow>
   );
 }

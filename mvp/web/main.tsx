@@ -19,7 +19,10 @@ import { Panel, field } from "./components.js";
 import { CustomerManagement } from "./CustomerManagement.js";
 import { PaymentDialog } from "./PaymentDialog.js";
 import { DailyReconciliation, SaleReceipts } from "./DailyReconciliation.js";
-import { ClosedShiftReconciliation } from "./ClosedShiftReconciliation.js";
+import {
+  ClosedShiftReconciliation,
+  ClosedShiftModal,
+} from "./ClosedShiftReconciliation.js";
 import {
   CashMovementForm,
   ReversalForm,
@@ -35,6 +38,9 @@ import { OrderIdentity } from "./OrderIdentity.js";
 import type { DraftItem } from "../shared/order-entry.js";
 function App() {
   const [training, setTraining] = useState(false);
+  const [inspectShift, setInspectShift] = useState<
+    State["shifts"][number] | null
+  >(null);
   const [fiscalSelection, setFiscalSelection] = useState({
     product: "",
     visit: 0,
@@ -612,8 +618,19 @@ function App() {
                               ? "Não registrado"
                               : brl(s.remitted_cents)}
                           </p>
+                          <button
+                            type="button"
+                            className="secondary small"
+                            onClick={() => setInspectShift(s)}
+                          >
+                            Ver conferência
+                          </button>
                         </article>
                       ))}
+                    <ClosedShiftModal
+                      shift={inspectShift}
+                      onClose={() => setInspectShift(null)}
+                    />
                   </Panel>
                 </div>
               </ModuleView>

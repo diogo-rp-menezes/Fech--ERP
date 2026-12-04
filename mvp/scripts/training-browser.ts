@@ -63,7 +63,9 @@ async function checkStock(page: Page, water: number, sandwich: number) {
       .locator("article.list-row")
       .filter({ hasText: `TREINO · ${name}` });
     await expect(product).toContainText(code);
-    await expect(product).toContainText(`${quantity}.000 UN`);
+    await expect(product.locator(".catalog-cell-stock")).toContainText(
+      new RegExp(`^${quantity}(?:\\.000)? UN`),
+    );
   }
 }
 
