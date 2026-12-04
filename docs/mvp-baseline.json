@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-04T22:18:25.313Z",
-  "head": "d50be49e1b3abb1fb8e31b50dc0d12605fe04b20",
+  "capturedAt": "2026-12-04T22:31:59.251Z",
+  "head": "7f80386448f06c68d2844a3aabeeb722eed7f04c",
   "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
   "files": [
     {
@@ -1395,13 +1395,13 @@
     },
     {
       "file": "mvp/server/fiscal/nfceXml.ts",
-      "bytes": 12677,
-      "sha256": "4b5da66466043f9187246a281fc870b2f21177c9ac85d5ba6ddbfbcc9698286f"
+      "bytes": 12661,
+      "sha256": "defcd3b73726ffcd5b0a82962cbf6de44d2e0f30bbbddbfdb56b3fff63d2c753"
     },
     {
       "file": "mvp/server/fiscal/svrsClient.ts",
-      "bytes": 5104,
-      "sha256": "d997a8893457fe45292ad952fd78c70febbc06182260626d894b91ba23a8593a"
+      "bytes": 5586,
+      "sha256": "bb3bf61573c94b5c798b31c905295f4b1562453786aa137bfb2e49e1590acf9f"
     },
     {
       "file": "mvp/server/integrations/contracts.ts",
@@ -2640,8 +2640,8 @@
     }
   ],
   "snapshot": {
-    "ref": "refs/fecho/baselines/mvp-20261204T221828685Z",
-    "commit": "a1504c6cee7263cee5dd4a8781ea864d3db90cd7",
-    "tree": "8b96ab3ece52433d76f33143369e67a4f019cad1"
+    "ref": "refs/fecho/baselines/mvp-20261204T223202161Z",
+    "commit": "5631930875934955f621d971981b159ec92ed840",
+    "tree": "3e652cbbb69f8764ce8e8f43e8c0adbd1073f2c7"
   }
 }
