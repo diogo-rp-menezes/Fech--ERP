@@ -7,7 +7,7 @@ import type {
 import type { FiscalCode } from "../shared/fiscalClassification.js";
 import { api } from "./api.js";
 import { field, type Submit, type FormHandler } from "./components.js";
-import { WorkspaceForm, useWindowEditState } from "./Workspace.js";
+import { WorkspaceForm, TaskWindow, useWindowEditState } from "./Workspace.js";
 
 export function FiscalProductForm({
   product,
@@ -36,10 +36,12 @@ export function FiscalProductForm({
   const [ncm, setNcm] = useState(current?.ncm ?? "");
   const [search, setSearch] = useState(product.name);
   const [candidates, setCandidates] = useState<FiscalCode[]>();
+  const [ncmModalOpen, setNcmModalOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState("");
 
   async function find() {
+    setNcmModalOpen(true);
     setSearching(true);
     setError("");
     try {
@@ -106,31 +108,67 @@ export function FiscalProductForm({
           Consultar NCM
         </button>
       </div>
-      {candidates && candidates.length > 0 && (
-        <div className="ncm-results">
-          {candidates.map((item) => {
-            const clean = item.description.replace(/<[^>]+>/g, "").trim();
-            return (
-              <button
-                type="button"
-                className="secondary small"
-                key={item.code}
-                onClick={() => {
-                  setNcm(item.code);
-                  setCandidates(undefined);
-                  setEdited?.(true);
+      {ncmModalOpen && (
+        <TaskWindow
+          open
+          title="Consultar NCM no Classif"
+          onClose={() => setNcmModalOpen(false)}
+        >
+          <div className="row">
+            <label>
+              Termo ou código NCM
+              <input
+                type="search"
+                value={search}
+                maxLength={100}
+                onChange={(event) => setSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && search.trim().length >= 2) {
+                    event.preventDefault();
+                    void find();
+                  }
                 }}
-              >
-                {item.code} · {clean}
-              </button>
-            );
-          })}
-        </div>
+                placeholder="Código ou descrição"
+              />
+            </label>
+            <button
+              type="button"
+              className="secondary"
+              disabled={searching || search.trim().length < 2}
+              onClick={() => void find()}
+            >
+              {searching ? "Buscando…" : "Buscar"}
+            </button>
+          </div>
+          {error && <p role="alert">{error}</p>}
+          {candidates && candidates.length === 0 && (
+            <p className="muted">Nenhum NCM encontrado na tabela carregada.</p>
+          )}
+          {candidates && candidates.length > 0 && (
+            <div className="ncm-modal-list">
+              {candidates.map((item) => {
+                const clean = item.description.replace(/<[^>]+>/g, "").trim();
+                return (
+                  <button
+                    type="button"
+                    className="secondary ncm-option"
+                    key={item.code}
+                    onClick={() => {
+                      setNcm(item.code);
+                      setNcmModalOpen(false);
+                      setEdited?.(true);
+                    }}
+                  >
+                    <strong>{item.code}</strong>
+                    <span>{clean}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </TaskWindow>
       )}
-      {candidates?.length === 0 && (
-        <p>Nenhum NCM encontrado na tabela carregada.</p>
-      )}
-      {error && <p role="alert">{error}</p>}
+      {error && !ncmModalOpen && <p role="alert">{error}</p>}
       <div className="row">
         <label>
           NCM

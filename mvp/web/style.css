@@ -1028,3 +1028,30 @@ button.customer-choice[aria-pressed="true"] {
   padding: 6px 14px;
   font-size: 0.88rem;
 }
+.ncm-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ncm-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 10px 14px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+  flex-shrink: 0;
+}
+.ncm-option strong {
+  font-family: ui-monospace, monospace;
+  font-size: 0.92rem;
+  color: var(--green);
+}
