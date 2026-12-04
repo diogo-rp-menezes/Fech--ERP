@@ -1,9 +1,11 @@
 import { WorkspaceForm, TaskLauncher } from "./Workspace.js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Product, State } from "../shared/views.js";
-import { decimal, brl } from "./api.js";
+import type { FiscalProductSummary } from "../shared/fiscalCatalog.js";
+import { api, decimal, brl } from "./api.js";
 import { Panel, field, type Submit, type FormHandler } from "./components.js";
 import { InventoryWorkspace } from "./InventoryWorkspace.js";
+import { FiscalProductForm } from "./FiscalProductForm.js";
 
 type Props = {
   state: State;
@@ -338,6 +340,8 @@ export function CatalogManagement({
                     submit={submit}
                     form={form}
                     operation={operation}
+                    canEditFiscal={Boolean(openFiscal) && p.kind !== "servico"}
+                    onOpenFiscalTab={openFiscal ? () => openFiscal(p.id) : undefined}
                   />
                 </TaskLauncher>
 
@@ -387,6 +391,8 @@ function EditProductModal({
   submit,
   form,
   operation,
+  canEditFiscal,
+  onOpenFiscalTab,
 }: {
   product: Product;
   locked: boolean;
@@ -397,64 +403,151 @@ function EditProductModal({
     route: Product["route"];
     minimumMilli: number;
   };
+  canEditFiscal: boolean;
+  onOpenFiscalTab?: () => void;
 }) {
   const [expectedVersion] = useState(product.version);
-  return (
-    <WorkspaceForm
-      onSubmit={form(async (d) => {
-        await submit({
-          type: "product.update",
-          productId: product.id,
-          expectedVersion,
-          name: String(d.get("name")),
-          priceCents: decimal(d.get("price")),
-          costCents: decimal(d.get("cost")),
-          unit: d.get("unit") as Product["unit"],
-          stockControl: d.get("stock") === "on",
-          ...operation(d),
-          active: d.get("active") === "on",
+  const [tab, setTab] = useState<"general" | "fiscal">("general");
+  const [fiscalData, setFiscalData] = useState<{
+    date: string;
+    item?: FiscalProductSummary;
+  }>();
+  const [fiscalError, setFiscalError] = useState("");
+
+  useEffect(() => {
+    if (tab !== "fiscal" || !canEditFiscal) return;
+    let active = true;
+    setFiscalError("");
+    api<{ date: string; products: FiscalProductSummary[] }>("fiscal/products")
+      .then((res) => {
+        if (!active) return;
+        setFiscalData({
+          date: res.date,
+          item: res.products.find((p) => p.id === product.id),
         });
-      })}
-    >
-      {field("Nome", "name", "text", product.name)}
-      <OperationFields product={product} />
-      <label>
-        Unidade do produto
-        <select name="unit" defaultValue={product.unit}>
-          <option>UN</option>
-          <option>KG</option>
-          <option>L</option>
-        </select>
-      </label>
-      <label className="check">
-        <input
-          type="checkbox"
-          name="stock"
-          defaultChecked={product.stock_control}
-        />{" "}
-        Controlar estoque do produto
-      </label>
-      {field(
-        "Preço em reais",
-        "price",
-        "text",
-        (product.price_cents / 100).toFixed(2),
+      })
+      .catch((err) => {
+        if (active) setFiscalError(err.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [tab, canEditFiscal, product.id]);
+
+  return (
+    <>
+      {canEditFiscal && (
+        <div className="modal-tabs" role="tablist" aria-label="Abas do produto">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "general"}
+            className={tab === "general" ? "" : "secondary"}
+            onClick={() => setTab("general")}
+          >
+            Dados gerais
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "fiscal"}
+            className={tab === "fiscal" ? "" : "secondary"}
+            onClick={() => setTab("fiscal")}
+          >
+            Dados fiscais
+          </button>
+        </div>
       )}
-      {field(
-        "Custo de referência em reais",
-        "cost",
-        "text",
-        ((product.cost_cents ?? 0) / 100).toFixed(2),
+      {tab === "fiscal" && canEditFiscal ? (
+        fiscalError ? (
+          <p role="alert">{fiscalError}</p>
+        ) : !fiscalData?.item ? (
+          <p className="muted">Carregando dados fiscais…</p>
+        ) : (
+          <div className="modal-fiscal-wrap">
+            <FiscalProductForm
+              product={fiscalData.item}
+              date={fiscalData.date}
+              locked={locked}
+              form={form}
+              submit={submit}
+            />
+            {onOpenFiscalTab && (
+              <p className="muted">
+                Para aprovar revisão ou carregar tabela NCM:{" "}
+                <button
+                  type="button"
+                  className="link"
+                  onClick={onOpenFiscalTab}
+                >
+                  Abrir painel fiscal completo
+                </button>
+              </p>
+            )}
+          </div>
+        )
+      ) : (
+        <WorkspaceForm
+          onSubmit={form(async (d) => {
+            await submit({
+              type: "product.update",
+              productId: product.id,
+              expectedVersion,
+              name: String(d.get("name")),
+              priceCents: decimal(d.get("price")),
+              costCents: decimal(d.get("cost")),
+              unit: d.get("unit") as Product["unit"],
+              stockControl: d.get("stock") === "on",
+              ...operation(d),
+              active: d.get("active") === "on",
+            });
+          })}
+        >
+          {field("Nome", "name", "text", product.name)}
+          <OperationFields product={product} />
+          <label>
+            Unidade do produto
+            <select name="unit" defaultValue={product.unit}>
+              <option>UN</option>
+              <option>KG</option>
+              <option>L</option>
+            </select>
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              name="stock"
+              defaultChecked={product.stock_control}
+            />{" "}
+            Controlar estoque do produto
+          </label>
+          {field(
+            "Preço em reais",
+            "price",
+            "text",
+            (product.price_cents / 100).toFixed(2),
+          )}
+          {field(
+            "Custo de referência em reais",
+            "cost",
+            "text",
+            ((product.cost_cents ?? 0) / 100).toFixed(2),
+          )}
+          <label className="check">
+            <input
+              name="active"
+              type="checkbox"
+              defaultChecked={product.active}
+            />{" "}
+            Produto ativo
+          </label>
+          <p className="muted">
+            Vendas e pedidos já enviados preservam seus preços e custos.
+          </p>
+          <button disabled={locked}>Salvar produto</button>
+        </WorkspaceForm>
       )}
-      <label className="check">
-        <input name="active" type="checkbox" defaultChecked={product.active} />{" "}
-        Produto ativo
-      </label>
-      <p className="muted">
-        Vendas e pedidos já enviados preservam seus preços e custos.
-      </p>
-      <button disabled={locked}>Salvar produto</button>
-    </WorkspaceForm>
+    </>
   );
 }
 

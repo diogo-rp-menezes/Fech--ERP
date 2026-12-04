@@ -106,20 +106,27 @@ export function FiscalProductForm({
           Consultar NCM
         </button>
       </div>
-      {candidates?.map((item) => (
-        <button
-          type="button"
-          className="secondary small"
-          key={item.code}
-          onClick={() => {
-            setNcm(item.code);
-            setCandidates(undefined);
-            setEdited?.(true);
-          }}
-        >
-          {item.code} · {item.description}
-        </button>
-      ))}
+      {candidates && candidates.length > 0 && (
+        <div className="ncm-results">
+          {candidates.map((item) => {
+            const clean = item.description.replace(/<[^>]+>/g, "").trim();
+            return (
+              <button
+                type="button"
+                className="secondary small"
+                key={item.code}
+                onClick={() => {
+                  setNcm(item.code);
+                  setCandidates(undefined);
+                  setEdited?.(true);
+                }}
+              >
+                {item.code} · {clean}
+              </button>
+            );
+          })}
+        </div>
+      )}
       {candidates?.length === 0 && (
         <p>Nenhum NCM encontrado na tabela carregada.</p>
       )}
