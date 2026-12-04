@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,7 +23,17 @@ export type LoadedCertificateA1 = {
   notAfter: Date;
 };
 
-const localRoot = fileURLToPath(new URL("../../.local/", import.meta.url));
+function resolveLocalRoot(): string {
+  const candidates = [
+    fileURLToPath(new URL("../../.local/", import.meta.url)),
+    fileURLToPath(new URL("../../../.local/", import.meta.url)),
+    resolve(process.cwd(), ".local"),
+  ];
+  return (
+    candidates.find((dir) => existsSync(resolve(dir, "nfce-secrets.json"))) ??
+    candidates[0]
+  );
+}
 
 export async function loadNfceSecrets(): Promise<NfceSecrets> {
   const envPath = process.env.FECHO_NFCE_PFX_PATH;
@@ -37,7 +48,13 @@ export async function loadNfceSecrets(): Promise<NfceSecrets> {
       cscToken: envCscToken,
     };
   }
-  const raw = await readFile(resolve(localRoot, "nfce-secrets.json"), "utf8");
+  const localRoot = resolveLocalRoot();
+  const secretsPath = resolve(localRoot, "nfce-secrets.json");
+  ensure(
+    existsSync(secretsPath),
+    "Credenciais NFC-e não encontradas (.local/nfce-secrets.json ou variáveis FECHO_NFCE_*).",
+  );
+  const raw = await readFile(secretsPath, "utf8");
   const parsed = JSON.parse(raw) as NfceSecrets;
   ensure(
     parsed.pfxPath && parsed.pfxPassword && parsed.cscId && parsed.cscToken,
