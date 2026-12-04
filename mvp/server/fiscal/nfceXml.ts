@@ -112,10 +112,10 @@ export function buildQrCodeUrl(params: {
     .update(payload + params.cscToken)
     .digest("hex")
     .toUpperCase();
-  const base = "https://dec.fazenda.df.gov.br/ConsultarNFCe.aspx";
+  const base = "http://www.fazenda.df.gov.br/nfce/qrcode";
   return {
     qrUrl: `${base}?p=${payload}|${hash}`,
-    urlChave: "https://dec.fazenda.df.gov.br/nfce/consulta",
+    urlChave: "www.fazenda.df.gov.br/nfce/consulta",
   };
 }
 

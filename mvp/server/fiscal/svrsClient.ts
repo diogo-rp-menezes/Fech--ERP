@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import https from "node:https";
+import tls from "node:tls";
 import { XMLParser } from "fast-xml-parser";
 import type { LoadedCertificateA1 } from "./certificateA1.js";
 
@@ -43,6 +45,23 @@ const parser = new XMLParser({
   parseTagValue: false,
 });
 
+const icpBrasilCa = readFileSync(
+  new URL("./ca/icp-brasil-svrs.pem", import.meta.url),
+  "utf8",
+);
+
+function trustedCaBundle(): string[] {
+  const getCa = (
+    tls as unknown as {
+      getCACertificates?: (type: "default" | "system") => string[];
+    }
+  ).getCACertificates;
+  return [
+    ...(getCa ? [...getCa("default"), ...getCa("system")] : []),
+    icpBrasilCa,
+  ];
+}
+
 function postSoap(
   url: string,
   soapBody: string,
@@ -56,6 +75,7 @@ function postSoap(
         method: "POST",
         key: cert.privateKeyPem,
         cert: cert.certificatePem,
+        ca: trustedCaBundle(),
         timeout: timeoutMs,
         headers: {
           "Content-Type": "application/soap+xml; charset=utf-8",
