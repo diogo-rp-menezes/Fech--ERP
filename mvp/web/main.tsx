@@ -438,6 +438,7 @@ function App() {
                       submit={submit}
                       run={run}
                       form={form}
+                      onClose={() => setSelected("")}
                     />
                   ) : (
                     <Panel title="Selecione uma mesa">
@@ -1017,6 +1018,7 @@ type OrderProps = {
   form: (
     fn: (d: FormData, f: HTMLFormElement) => Promise<unknown>,
   ) => (e: FormEvent<HTMLFormElement>) => void;
+  onClose?: () => void;
 };
 function OrderPanel({
   focusRequest,
@@ -1030,6 +1032,7 @@ function OrderPanel({
   submit,
   run,
   form,
+  onClose,
 }: OrderProps) {
   const [quote, setQuote] = useState<Order | null>(null);
   const sending = useRef(false);
@@ -1099,6 +1102,8 @@ function OrderPanel({
   return (
     <Panel
       title={`Mesa ${order.table_number} · Comanda #${order.order_number}`}
+      onClose={onClose}
+      closeLabel="Fechar comanda"
       toolbar={
         <OrderProductEntry
           order={order}

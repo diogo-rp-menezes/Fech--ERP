@@ -975,3 +975,12 @@ button.customer-choice[aria-pressed="true"] {
     padding-top: 4px;
   }
 }
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.panel-head h2 {
+  margin: 0;
+}

@@ -263,7 +263,7 @@ export function CatalogManagement({
           const low = isLowStock(p);
           return (
             <article
-              className={`catalog-row ${!p.active ? "catalog-row-inactive" : ""}`}
+              className={`list-row catalog-row ${!p.active ? "catalog-row-inactive" : ""}`}
               key={p.id}
             >
               <div className="catalog-cell-product">

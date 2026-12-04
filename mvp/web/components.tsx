@@ -26,16 +26,33 @@ export function Panel({
   title,
   filters,
   toolbar,
+  onClose,
+  closeLabel = "Fechar",
   children,
 }: {
   title: string;
   filters?: ReactNode;
   toolbar?: ReactNode;
+  onClose?: () => void;
+  closeLabel?: string;
   children: ReactNode;
 }) {
   return (
     <section className="panel">
-      <h2>{title}</h2>
+      <div className="panel-head">
+        <h2>{title}</h2>
+        {onClose && (
+          <button
+            type="button"
+            className="window-close"
+            aria-label={closeLabel}
+            title={closeLabel}
+            onClick={onClose}
+          >
+            ×
+          </button>
+        )}
+      </div>
       {filters && <div className="panel-filters">{filters}</div>}
       {toolbar && <div className="panel-toolbar">{toolbar}</div>}
       <div className="panel-body">{children}</div>
