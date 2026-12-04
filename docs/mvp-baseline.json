@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-04T22:50:45.842Z",
-  "head": "0d0dd80595c9569275671949f1fa8c3a8f66c435",
+  "capturedAt": "2026-12-04T22:58:11.594Z",
+  "head": "ca590b54c93bfaf5c42a6d633da83623c68eae77",
   "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
   "files": [
     {
@@ -1385,8 +1385,8 @@
     },
     {
       "file": "mvp/server/fiscal/certificateA1.ts",
-      "bytes": 3314,
-      "sha256": "2b98604fa53dbf801dba89e75402185ab695b8e5e76d6dc93ffcd99b3cb7d307"
+      "bytes": 3838,
+      "sha256": "14c62af78544785d711da242a5406530568cb74f582d7a9e8ae27fae5d73fa84"
     },
     {
       "file": "mvp/server/fiscal/danfeNfce.ts",
@@ -2655,8 +2655,8 @@
     }
   ],
   "snapshot": {
-    "ref": "refs/fecho/baselines/mvp-20261204T225048882Z",
-    "commit": "8e9b6f579c2ec9a3635f0406045370b90f91790c",
-    "tree": "778915f1fc82a8cfc6cf70a0a9dd2d25e88816a0"
+    "ref": "refs/fecho/baselines/mvp-20261204T225812934Z",
+    "commit": "3a45da0eac02c107309eaabb053bece17bd7d563",
+    "tree": "ffc8c53f68af97bf5b669345a26cd0efd505d07f"
   }
 }
