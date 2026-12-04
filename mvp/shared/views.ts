@@ -103,6 +103,13 @@ export type Sale = {
   access_key: string | null;
   document_id: string | null;
   fiscal_status: string | null;
+  nfce_status?: "pending" | "authorized" | "rejected" | "cancelled" | "contingency" | null;
+  nfce_series?: number | null;
+  nfce_number?: number | null;
+  nfce_protocol?: string | null;
+  nfce_access_key?: string | null;
+  nfce_xmotivo?: string | null;
+  nfce_environment?: "homologacao" | "producao" | null;
 };
 export type SaleAdjustment = {
   id: string;

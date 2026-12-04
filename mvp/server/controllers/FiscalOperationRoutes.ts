@@ -22,6 +22,7 @@ import {
   getIssuerConfig,
   saveIssuerConfig,
 } from "../fiscal/nfceService.js";
+import { renderDanfeNfceHtml } from "../fiscal/danfeNfce.js";
 
 export function registerFiscalOperation(
   app: FastifyInstance,
@@ -130,6 +131,11 @@ export function registerFiscalOperation(
     ensure(actor.role === "Gerente", "Somente Gerente configura emitente.", 403);
     return saveIssuerConfig(db.pool, actor, req.body);
   });
+  app.post("/v1/fiscal/issuer", { schema }, async (req) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    ensure(actor.role === "Gerente", "Somente Gerente configura emitente.", 403);
+    return saveIssuerConfig(db.pool, actor, req.body);
+  });
   app.post("/v1/fiscal/nfce/emit", { schema }, async (req) => {
     const actor = await auth.actor(req.cookies.fecho);
     ensure(
@@ -156,5 +162,16 @@ export function registerFiscalOperation(
         )
       ).rows[0] ?? null
     );
+  });
+  app.get("/v1/fiscal/nfce/:saleId/danfe", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    ensure(
+      ["Gerente", "Caixa", "Contador"].includes(actor.role),
+      "Sem permissão para visualizar DANFE NFC-e.",
+      403,
+    );
+    const { saleId } = z.object({ saleId: z.uuid() }).parse(req.params);
+    const html = await renderDanfeNfceHtml(db.pool, saleId);
+    return reply.header("Content-Type", "text/html; charset=utf-8").send(html);
   });
 }

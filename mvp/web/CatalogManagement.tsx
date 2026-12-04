@@ -6,6 +6,7 @@ import { api, decimal, brl } from "./api.js";
 import { Panel, field, type Submit, type FormHandler } from "./components.js";
 import { InventoryWorkspace } from "./InventoryWorkspace.js";
 import { FiscalProductForm } from "./FiscalProductForm.js";
+import { NfceIssuerForm } from "./NfceIssuerModal.js";
 
 type Props = {
   state: State;
@@ -142,6 +143,16 @@ export function CatalogManagement({
               <button disabled={locked}>Salvar identificação</button>
             </WorkspaceForm>
           </TaskLauncher>
+          {canEditFiscal && (
+            <TaskLauncher
+              title="Emitente NFC-e DF (SVRS)"
+              label="Emitente NFC-e"
+              className="secondary small"
+              disabled={locked}
+            >
+              <NfceIssuerForm locked={locked} form={form} />
+            </TaskLauncher>
+          )}
         </div>
 
         <div className="catalog-primary-actions">

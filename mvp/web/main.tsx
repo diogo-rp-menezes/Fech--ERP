@@ -23,6 +23,7 @@ import {
   ClosedShiftReconciliation,
   ClosedShiftModal,
 } from "./ClosedShiftReconciliation.js";
+import { SaleNfceActions } from "./SaleNfceActions.js";
 import {
   CashMovementForm,
   ReversalForm,
@@ -712,6 +713,19 @@ function App() {
                                 .join(" · ")}
                             </p>
                             <SaleReceipts sale={s} />
+                            {!training && (manager || cashier) && (
+                              <SaleNfceActions
+                                sale={s}
+                                locked={locked}
+                                onUpdated={() =>
+                                  void api<Report>(
+                                    `reports/daily?date=${report.date}`,
+                                  ).then((data) =>
+                                    setReport({ actorId: state.actor.id, data }),
+                                  )
+                                }
+                              />
+                            )}
                             {s.access_key && (
                               <p className="key">Chave: {s.access_key}</p>
                             )}

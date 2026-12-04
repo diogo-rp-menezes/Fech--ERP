@@ -86,7 +86,12 @@ export class QueryService {
       const sales = (
         await c.query(
           `SELECT s.id,s.order_id,s.shift_id,s.total_cents,s.cash_cents,s.change_cents,s.credit_cents,s.credit_remaining_cents,s.snapshot,s.payments,s.reversed_at,s.reversal_reason,s.created_at,
-        d.id AS document_id,d.access_key,d.status AS fiscal_status,d.reason AS fiscal_reason FROM sales s LEFT JOIN fiscal_documents d ON d.sale_id=s.id WHERE s.business_date=$1 ORDER BY s.created_at`,
+        d.id AS document_id,d.access_key,d.status AS fiscal_status,d.reason AS fiscal_reason,
+        n.status AS nfce_status,n.series AS nfce_series,n.number AS nfce_number,n.protocol AS nfce_protocol,n.access_key AS nfce_access_key,n.xmotivo AS nfce_xmotivo,n.environment AS nfce_environment
+        FROM sales s
+        LEFT JOIN fiscal_documents d ON d.sale_id=s.id
+        LEFT JOIN fiscal_nfce_emissions n ON n.sale_id=s.id
+        WHERE s.business_date=$1 ORDER BY s.created_at`,
           [date],
         )
       ).rows;
@@ -147,7 +152,9 @@ export class QueryService {
           goodsNetCents: sum("grossCents") - sum("discountCents"),
           serviceCents: sum("serviceCents"),
           fiscalPending: active.filter(
-            (s) => s.fiscal_status !== "conferido_manualmente",
+            (s) =>
+              s.fiscal_status !== "conferido_manualmente" &&
+              s.nfce_status !== "authorized",
           ).length,
         },
       };

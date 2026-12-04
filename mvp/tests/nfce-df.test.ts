@@ -209,5 +209,13 @@ test(
       )
     ).rows[0].next_number;
     assert.equal(nextNumber, 2);
+
+    const { renderDanfeNfceHtml } = await import(
+      "../server/fiscal/danfeNfce.js"
+    );
+    const danfeHtml = await renderDanfeNfceHtml(f.db.pool, sale.id);
+    assert.match(danfeHtml, /<svg /);
+    assert.match(danfeHtml, /353260000000001/);
+    assert.match(danfeHtml, /HOMOLOGAÇÃO/);
   },
 );
