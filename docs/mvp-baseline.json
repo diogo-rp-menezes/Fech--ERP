@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-04T19:19:13.350Z",
-  "head": "b5e548fb8cc6040f488be08fc2109e30cc837dc6",
+  "capturedAt": "2026-12-04T19:32:56.357Z",
+  "head": "0567896b822ed816b665bb25196817680ddedcd1",
   "note": "Baseline de fontes; inclui alterações preexistentes. Snapshot opcional em referência própria, preservando branch e índice atuais; mídias históricas ficam fora.",
   "files": [
     {
@@ -1180,8 +1180,8 @@
     },
     {
       "file": "mvp/package.json",
-      "bytes": 2815,
-      "sha256": "bcd91ad9cc11b95ce6e0fdb6d4175008ccb3bfe11764b38432b9582787f740dc"
+      "bytes": 2867,
+      "sha256": "b70e3ad7cfe8c1766cc5c8782652aa3bd9a52f4854253d118c2f1067b5b9e375"
     },
     {
       "file": "mvp/pnpm-lock.yaml",
@@ -1304,6 +1304,11 @@
       "sha256": "a8073a9608127323daa5e0b7ed83755eb2d6ba4ee2698015d7fb8cb4e5541e04"
     },
     {
+      "file": "mvp/scripts/pilot-readiness.ts",
+      "bytes": 5817,
+      "sha256": "7ef040cbb4babd8064143e44226683ec5789fa7508df4026620062feeae336df"
+    },
+    {
       "file": "mvp/scripts/pitr-drill.ts",
       "bytes": 17580,
       "sha256": "f404a7767c5729be998ed858c85384a2e28fe2c63a3ba03f709430868594a7b1"
@@ -1340,8 +1345,8 @@
     },
     {
       "file": "mvp/server/app.ts",
-      "bytes": 11744,
-      "sha256": "2a82975d47b34b623328788762eccd570f76771dac7b6bfd84207febdcd28292"
+      "bytes": 11810,
+      "sha256": "a9f0471e25f1e0001721115f43409b8a1cc16abb076e410ee38cb6f443cbc49e"
     },
     {
       "file": "mvp/server/config.ts",
@@ -1365,13 +1370,13 @@
     },
     {
       "file": "mvp/server/controllers/InventoryRoutes.ts",
-      "bytes": 3288,
-      "sha256": "badd8f96b38b8dcb753eb50ce716745ed1de1e7be3bc1219be91b1eeee7223be"
+      "bytes": 3553,
+      "sha256": "95a1b240fdb70e55e3f264bab61bcd64e255ddcc33ee2cb0003291e7ae0cbc71"
     },
     {
       "file": "mvp/server/controllers/OperationController.ts",
-      "bytes": 2281,
-      "sha256": "171a6471c1401eabfaa773fb1609804576efa491109d5cc5192c1bcc866dbdd1"
+      "bytes": 3195,
+      "sha256": "d2164c1b36cce050a0763fa8e4c354da6f629f6bfa38974c0f75ced96c644b71"
     },
     {
       "file": "mvp/server/integrations/contracts.ts",
@@ -1545,8 +1550,8 @@
     },
     {
       "file": "mvp/server/services/queryService.ts",
-      "bytes": 9155,
-      "sha256": "d6c50f135ca71322463667997fc7472fb8b9e74e5bc45e4c0daf903391fd6cee"
+      "bytes": 11227,
+      "sha256": "d413679b3cf030001b35d595232c2b37d4d75959369cdadef91c309c6db3d421"
     },
     {
       "file": "mvp/server/services/supplierFiscalReview.ts",
@@ -1632,6 +1637,11 @@
       "file": "mvp/tests/domain.test.ts",
       "bytes": 1896,
       "sha256": "f9f45eb3ce1c272a0c0d85f9fd03514444571004c2821d4a732be3e51534ae48"
+    },
+    {
+      "file": "mvp/tests/exports-and-pilot.test.ts",
+      "bytes": 4453,
+      "sha256": "3e06a4b9685978643bfb767a803e44d4306e3bfb7102e5d7745c4a86b322e575"
     },
     {
       "file": "mvp/tests/financial-phase.test.ts",
@@ -1780,8 +1790,8 @@
     },
     {
       "file": "mvp/web/DailyReconciliation.tsx",
-      "bytes": 5041,
-      "sha256": "4402d3be5c98ad84682169520186ee41f0af7161de7f56d7893305aa7cffa87a"
+      "bytes": 5688,
+      "sha256": "574a5d7cfd3c05bfce990a8fa95222250bfc848705d13a69fe85b60031ec6aaf"
     },
     {
       "file": "mvp/web/FinancialForms.tsx",
@@ -2585,8 +2595,8 @@
     }
   ],
   "snapshot": {
-    "ref": "refs/fecho/baselines/mvp-20261204T191919557Z",
-    "commit": "0998e89709f75e2e3c0eeaf1b601f1185513aefd",
-    "tree": "ac3fcbca80847ba91a335fc950a5d30fb133c65c"
+    "ref": "refs/fecho/baselines/mvp-20261204T193257596Z",
+    "commit": "6c1ef53a91d64c13287267e974a0e9fad564f01c",
+    "tree": "c2b7f4a60864723da55b117c266c3d8c28380aa8"
   }
 }
