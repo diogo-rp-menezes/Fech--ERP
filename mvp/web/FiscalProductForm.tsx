@@ -8,6 +8,7 @@ import type { FiscalCode } from "../shared/fiscalClassification.js";
 import { api } from "./api.js";
 import { field, type Submit, type FormHandler } from "./components.js";
 import { WorkspaceForm, TaskWindow, useWindowEditState } from "./Workspace.js";
+import { LookupControl } from "./LookupModal.js";
 
 export function FiscalProductForm({
   product,
@@ -202,12 +203,21 @@ export function FiscalProductForm({
       <div className="row">
         <label>
           NCM
-          <input
-            inputMode="numeric"
-            maxLength={10}
-            value={ncm}
-            onChange={(event) => setNcm(event.target.value)}
-          />
+          <LookupControl
+            title="NCM no Classif"
+            disabled={searching}
+            onOpen={() => {
+              if (search.trim().length >= 2) void find();
+              else setNcmModalOpen(true);
+            }}
+          >
+            <input
+              inputMode="numeric"
+              maxLength={10}
+              value={ncm}
+              onChange={(event) => setNcm(event.target.value)}
+            />
+          </LookupControl>
         </label>
         {field("GTIN comercial", "gtin", "text", current?.gtin, false)}
       </div>

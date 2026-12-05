@@ -955,6 +955,102 @@ button.customer-choice[aria-pressed="true"] {
   color: var(--muted);
   font-size: 14px;
 }
+
+.lookup-control {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+.lookup-control-field {
+  flex: 1;
+  min-width: 0;
+}
+.lookup-control-field > select,
+.lookup-control-field > input {
+  width: 100%;
+  margin: 0;
+}
+.lookup-trigger {
+  flex-shrink: 0;
+  min-width: 44px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+.lookup-trigger kbd {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+.lookup-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lookup-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lookup-search-bar input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.lookup-hint {
+  margin: 0;
+  font-size: 12px;
+}
+.lookup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.lookup-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+.lookup-item:hover,
+.lookup-item-active {
+  background: #e7eee9;
+  border-color: var(--green);
+}
+.lookup-item-selected {
+  box-shadow: inset 3px 0 0 var(--green);
+}
+.lookup-item-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.lookup-item-main strong {
+  overflow-wrap: anywhere;
+}
+.lookup-item-meta {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .table-hint {
   display: none;
 }

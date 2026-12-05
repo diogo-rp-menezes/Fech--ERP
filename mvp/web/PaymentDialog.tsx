@@ -8,6 +8,7 @@ import {
   useCashReview,
   reviewedShiftFields,
 } from "./CashReview.js";
+import { LookupControl, LookupModal } from "./LookupModal.js";
 const methods = ["dinheiro", "cartao", "pix", "fiado"] as const;
 const labels = {
   dinheiro: "Dinheiro recebido (R$)",
@@ -37,6 +38,8 @@ export function PaymentDialog({
   hasDraft: () => boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const customerSelectRef = useRef<HTMLSelectElement>(null);
+  const [customerLookupOpen, setCustomerLookupOpen] = useState(false);
   const [edited, setEdited] = useState(false),
     [discard, setDiscard] = useState(false);
   const requestClose = () => {
@@ -237,22 +240,60 @@ export function PaymentDialog({
             ))}
             <label>
               Cliente para fiado
-              <select
-                name="customer"
-                defaultValue={quote.customer_id ?? ""}
-                required={decimalSafe(values.fiado) > 0}
+              <LookupControl
+                title="Cliente para fiado"
+                disabled={locked}
+                onOpen={() => setCustomerLookupOpen(true)}
               >
-                <option value="">Sem fiado</option>
-                {state.customers
-                  .filter((c) => c.active)
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} · disponível{" "}
-                      {brl(c.credit_limit_cents - c.debt_cents)}
-                    </option>
-                  ))}
-              </select>
+                <select
+                  ref={customerSelectRef}
+                  name="customer"
+                  value={values.customer ?? quote.customer_id ?? ""}
+                  onChange={(e) => {
+                    setEdited(true);
+                    setValues((prev) => ({
+                      ...prev,
+                      customer: e.target.value,
+                    }));
+                  }}
+                  required={decimalSafe(values.fiado) > 0}
+                >
+                  <option value="">Sem fiado</option>
+                  {state.customers
+                    .filter((c) => c.active)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} · disponível{" "}
+                        {brl(c.credit_limit_cents - c.debt_cents)}
+                      </option>
+                    ))}
+                </select>
+              </LookupControl>
             </label>
+            <LookupModal
+              open={customerLookupOpen}
+              title="Consultar cliente para fiado (F2)"
+              placeholder="Buscar por nome ou telefone…"
+              selectedValue={values.customer ?? quote.customer_id ?? ""}
+              allowClear
+              clearLabel="Sem fiado"
+              items={state.customers
+                .filter((c) => c.active)
+                .map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                  meta: `Disponível ${brl(c.credit_limit_cents - c.debt_cents)}${c.phone ? ` · ${c.phone}` : ""}`,
+                  searchText: `${c.phone} ${c.email}`,
+                }))}
+              onSelect={(val) => {
+                setEdited(true);
+                setValues((prev) => ({ ...prev, customer: val }));
+              }}
+              onClose={() => {
+                setCustomerLookupOpen(false);
+                requestAnimationFrame(() => customerSelectRef.current?.focus());
+              }}
+            />
           </div>
           {(decimalSafe(values.cartao) > 0 || decimalSafe(values.pix) > 0) && (
             <label className="check">

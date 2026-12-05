@@ -62,6 +62,12 @@ export function OrderProductEntry({
       )
         return;
       if (event.key === "F2") {
+        if (
+          event.defaultPrevented ||
+          (event.target instanceof Element &&
+            event.target.closest("[data-f2-lookup]"))
+        )
+          return;
         event.preventDefault();
         setOpen(true);
       }

@@ -12,6 +12,7 @@ import {
 } from "./FiscalProductForm.js";
 import { FiscalPurchaseWorkspace } from "./FiscalPurchaseWorkspace.js";
 import { NfceIssuerForm } from "./NfceIssuerModal.js";
+import { LookupControl, LookupModal } from "./LookupModal.js";
 
 type Props = {
   state: State;
@@ -708,78 +709,109 @@ function RecipeEditor({
       .filter((r) => r.product_id === product.id)
       .map((r) => ({ productId: r.component_id, quantity: r.quantity })),
   );
+  const [lookupIndex, setLookupIndex] = useState<number | null>(null);
+  const stockProducts = state.products.filter((p) => p.stock_control && p.active);
   return (
-    <WorkspaceForm
-      onSubmit={form(async () => {
-        await submit({
-          type: "recipe.set",
-          productId: product.id,
-          expectedVersion,
-          components: parts.map((p) => ({
-            productId: p.productId,
-            quantityMilli: decimal(p.quantity, 3),
-          })),
-        });
-      })}
-    >
-      {parts.map((part, index) => (
-        <div className="recipe-row" key={index}>
-          <label>
-            Ingrediente {index + 1}
-            <select
-              value={part.productId}
-              onChange={(e) =>
-                setParts(
-                  parts.map((p, i) =>
-                    i === index ? { ...p, productId: e.target.value } : p,
-                  ),
-                )
-              }
-              required
-            >
-              <option value="">Selecione</option>
-              {state.products
-                .filter((p) => p.stock_control && p.active)
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.unit})
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label>
-            Quantidade por unidade
-            <input
-              value={part.quantity}
-              onChange={(e) =>
-                setParts(
-                  parts.map((p, i) =>
-                    i === index ? { ...p, quantity: e.target.value } : p,
-                  ),
-                )
-              }
-              required
-            />
-          </label>
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => setParts(parts.filter((_, i) => i !== index))}
-          >
-            Remover ingrediente {index + 1}
-          </button>
-        </div>
-      ))}
-      <button
-        type="button"
-        className="secondary"
-        disabled={locked || parts.length >= 30}
-        onClick={() => setParts([...parts, { productId: "", quantity: "1" }])}
+    <>
+      <WorkspaceForm
+        onSubmit={form(async () => {
+          await submit({
+            type: "recipe.set",
+            productId: product.id,
+            expectedVersion,
+            components: parts.map((p) => ({
+              productId: p.productId,
+              quantityMilli: decimal(p.quantity, 3),
+            })),
+          });
+        })}
       >
-        Adicionar ingrediente
-      </button>
-      <button disabled={locked}>Confirmar ficha completa</button>
-    </WorkspaceForm>
+        {parts.map((part, index) => (
+          <div className="recipe-row" key={index}>
+            <label>
+              Ingrediente {index + 1}
+              <LookupControl
+                title={`Ingrediente ${index + 1}`}
+                disabled={locked}
+                onOpen={() => setLookupIndex(index)}
+              >
+                <select
+                  value={part.productId}
+                  onChange={(e) =>
+                    setParts(
+                      parts.map((p, i) =>
+                        i === index ? { ...p, productId: e.target.value } : p,
+                      ),
+                    )
+                  }
+                  required
+                >
+                  <option value="">Selecione</option>
+                  {stockProducts.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.unit})
+                    </option>
+                  ))}
+                </select>
+              </LookupControl>
+            </label>
+            <label>
+              Quantidade por unidade
+              <input
+                value={part.quantity}
+                onChange={(e) =>
+                  setParts(
+                    parts.map((p, i) =>
+                      i === index ? { ...p, quantity: e.target.value } : p,
+                    ),
+                  )
+                }
+                required
+              />
+            </label>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setParts(parts.filter((_, i) => i !== index))}
+            >
+              Remover ingrediente {index + 1}
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="secondary"
+          disabled={locked || parts.length >= 30}
+          onClick={() => setParts([...parts, { productId: "", quantity: "1" }])}
+        >
+          Adicionar ingrediente
+        </button>
+        <button disabled={locked}>Confirmar ficha completa</button>
+      </WorkspaceForm>
+      <LookupModal
+        open={lookupIndex !== null}
+        title="Consultar ingrediente (F2)"
+        placeholder="Buscar por código ou nome do insumo…"
+        selectedValue={
+          lookupIndex !== null ? (parts[lookupIndex]?.productId ?? "") : ""
+        }
+        items={stockProducts.map((p) => ({
+          value: p.id,
+          code: p.code,
+          label: p.name,
+          meta: `${formatStockQty(p.quantity, p.unit)} · ${p.unit}`,
+        }))}
+        onSelect={(val) => {
+          if (lookupIndex === null) return;
+          setParts(
+            parts.map((p, i) =>
+              i === lookupIndex ? { ...p, productId: val } : p,
+            ),
+          );
+        }}
+        onClose={() => setLookupIndex(null)}
+      />
+    </>
   );
 }
 

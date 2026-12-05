@@ -6,6 +6,7 @@ import type {
 import { api, envelope } from "./api.js";
 import { field, Panel, type FormHandler, type Submit } from "./components.js";
 import { TaskLauncher, WorkspaceForm } from "./Workspace.js";
+import { LookupControl, LookupModal } from "./LookupModal.js";
 
 type Detail = Pick<FiscalPurchase, "id" | "key" | "supplier" | "issuedDate"> & {
   lines: FiscalPurchaseLine[];
@@ -262,53 +263,84 @@ function PurchaseLineForm({
 }) {
   const [reviewed] = useState({ products: purchase.products, line });
   const item = reviewed.line;
+  const [selectedProduct, setSelectedProduct] = useState(
+    item.review
+      ? (item.review.productId ?? "none")
+      : (item.suggestedProductId ?? ""),
+  );
+  const [lookupOpen, setLookupOpen] = useState(false);
   return (
-    <WorkspaceForm
-      onSubmit={form(async (data) => {
-        const choice = String(data.get("product"));
-        const product = reviewed.products.find(({ id }) => id === choice);
-        if (!product && choice !== "none")
-          throw Error(
-            "Selecione um produto ou indique a conferência sem vínculo.",
-          );
-        await submit({
-          type: "fiscal.purchaseReview",
-          purchaseId: purchase.id,
-          line: item.number,
-          productId: product?.id ?? null,
-          expectedProfileId: product?.profileId ?? null,
-          expectedReviewRevision: item.review?.revision ?? 0,
-          reason: String(data.get("reason")),
-        });
-      })}
-    >
-      <p>
-        {item.description} · {item.quantity} {item.unit} · NCM {item.ncm} · CEST{" "}
-        {item.cest ?? "ausente"}
-      </p>
-      <label>
-        Produto da loja
-        <select
-          name="product"
-          required
-          defaultValue={
-            item.review
-              ? (item.review.productId ?? "none")
-              : (item.suggestedProductId ?? "")
-          }
-        >
-          <option value="">Selecione</option>
-          <option value="none">Conferir sem vínculo com produto</option>
-          {reviewed.products.map((product) => (
-            <option key={product.id} value={product.id}>
-              {product.name} · {product.unit}
-            </option>
-          ))}
-        </select>
-      </label>
-      {field("Justificativa da conferência", "reason")}
-      <button disabled={locked}>Salvar conferência</button>
-    </WorkspaceForm>
+    <>
+      <WorkspaceForm
+        onSubmit={form(async (data) => {
+          const choice = String(data.get("product"));
+          const product = reviewed.products.find(({ id }) => id === choice);
+          if (!product && choice !== "none")
+            throw Error(
+              "Selecione um produto ou indique a conferência sem vínculo.",
+            );
+          await submit({
+            type: "fiscal.purchaseReview",
+            purchaseId: purchase.id,
+            line: item.number,
+            productId: product?.id ?? null,
+            expectedProfileId: product?.profileId ?? null,
+            expectedReviewRevision: item.review?.revision ?? 0,
+            reason: String(data.get("reason")),
+          });
+        })}
+      >
+        <p>
+          {item.description} · {item.quantity} {item.unit} · NCM {item.ncm} ·
+          CEST {item.cest ?? "ausente"}
+        </p>
+        <label>
+          Produto da loja
+          <LookupControl
+            title="Produto da loja"
+            disabled={locked}
+            onOpen={() => setLookupOpen(true)}
+          >
+            <select
+              name="product"
+              required
+              value={selectedProduct}
+              onChange={(e) => setSelectedProduct(e.target.value)}
+            >
+              <option value="">Selecione</option>
+              <option value="none">Conferir sem vínculo com produto</option>
+              {reviewed.products.map((product) => (
+                <option key={product.id} value={product.id}>
+                  {product.name} · {product.unit}
+                </option>
+              ))}
+            </select>
+          </LookupControl>
+        </label>
+        {field("Justificativa da conferência", "reason")}
+        <button disabled={locked}>Salvar conferência</button>
+      </WorkspaceForm>
+      <LookupModal
+        open={lookupOpen}
+        title="Consultar produto da loja (F2)"
+        placeholder="Buscar por nome ou unidade…"
+        selectedValue={selectedProduct}
+        items={[
+          {
+            value: "none",
+            label: "Conferir sem vínculo com produto",
+            meta: "Sem vínculo",
+          },
+          ...reviewed.products.map((product) => ({
+            value: product.id,
+            label: product.name,
+            meta: product.unit,
+          })),
+        ]}
+        onSelect={(val) => setSelectedProduct(val)}
+        onClose={() => setLookupOpen(false)}
+      />
+    </>
   );
 }
 

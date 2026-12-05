@@ -14,6 +14,7 @@ import type { Command } from "../shared/commands.js";
 import type { Submit } from "./components.js";
 import { api, decimal } from "./api.js";
 import { useWindowEditState } from "./Workspace.js";
+import { LookupControl, LookupModal } from "./LookupModal.js";
 
 type Draft = {
   count: InventoryCount;
@@ -41,22 +42,48 @@ export function InventoryWorkspace({
 }) {
   const selectable = products.filter((p) => p.stock_control);
   const [productId, setProductId] = useState(selectable[0]?.id ?? "");
+  const [lookupOpen, setLookupOpen] = useState(false);
+  const selectRef = useRef<HTMLSelectElement>(null);
   const product = selectable.find((p) => p.id === productId) ?? selectable[0];
   return (
     <div className="inventory-workspace">
       <label>
         Produto do estoque
-        <select
-          value={product?.id ?? ""}
-          onChange={(e) => setProductId(e.target.value)}
+        <LookupControl
+          title="Produto do estoque"
+          disabled={!selectable.length}
+          onOpen={() => setLookupOpen(true)}
         >
-          {selectable.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.code} · {p.name}
-            </option>
-          ))}
-        </select>
+          <select
+            ref={selectRef}
+            value={product?.id ?? ""}
+            onChange={(e) => setProductId(e.target.value)}
+          >
+            {selectable.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.code} · {p.name}
+              </option>
+            ))}
+          </select>
+        </LookupControl>
       </label>
+      <LookupModal
+        open={lookupOpen}
+        title="Consultar produto do estoque (F2)"
+        placeholder="Buscar por código ou nome…"
+        selectedValue={product?.id ?? ""}
+        items={selectable.map((p) => ({
+          value: p.id,
+          code: p.code,
+          label: p.name,
+          meta: `${p.quantity} ${p.unit}`,
+        }))}
+        onSelect={(val) => setProductId(val)}
+        onClose={() => {
+          setLookupOpen(false);
+          requestAnimationFrame(() => selectRef.current?.focus());
+        }}
+      />
       {product ? (
         <ProductInventory
           key={actorId + product.id}

@@ -36,6 +36,7 @@ import { OrderProductEntry } from "./OrderProductEntry.js";
 import { KitchenBoard } from "./KitchenBoard.js";
 import { OrderBrowser } from "./OrderBrowser.js";
 import { OrderIdentity } from "./OrderIdentity.js";
+import { LookupControl, LookupModal } from "./LookupModal.js";
 import type { DraftItem } from "../shared/order-entry.js";
 function App() {
   const [training, setTraining] = useState(false);
@@ -1339,33 +1340,21 @@ function OrderPanel({
         submit={submit}
       />
       {cashier && (
-        <label>
-          Cliente cadastrado (para fiado)
-          <select
-            value={order.customer_id ?? ""}
-            disabled={locked}
-            onChange={(e) => {
-              const customerId = e.target.value || null;
-              void run(() =>
-                submit({
-                  type: "order.customer",
-                  orderId: order.id,
-                  expectedVersion: order.version,
-                  customerId,
-                }),
-              );
-            }}
-          >
-            <option value="">Sem cliente identificado</option>
-            {state.customers
-              .filter((c) => c.active)
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-          </select>
-        </label>
+        <OrderCustomerSelect
+          order={order}
+          customers={state.customers}
+          locked={locked}
+          onChange={(customerId) => {
+            void run(() =>
+              submit({
+                type: "order.customer",
+                orderId: order.id,
+                expectedVersion: order.version,
+                customerId,
+              }),
+            );
+          }}
+        />
       )}
       <p className="muted">
         Comanda {order.id.slice(0, 8)} · versão {order.version}
@@ -1449,3 +1438,64 @@ function OrderPanel({
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
+
+function OrderCustomerSelect({
+  order,
+  customers,
+  locked,
+  onChange,
+}: {
+  order: Order;
+  customers: State["customers"];
+  locked: boolean;
+  onChange: (customerId: string | null) => void;
+}) {
+  const [lookupOpen, setLookupOpen] = useState(false);
+  const selectRef = useRef<HTMLSelectElement>(null);
+  const activeCustomers = customers.filter((c) => c.active);
+  return (
+    <>
+      <label>
+        Cliente cadastrado (para fiado)
+        <LookupControl
+          title="Cliente cadastrado"
+          disabled={locked}
+          onOpen={() => setLookupOpen(true)}
+        >
+          <select
+            ref={selectRef}
+            value={order.customer_id ?? ""}
+            disabled={locked}
+            onChange={(e) => onChange(e.target.value || null)}
+          >
+            <option value="">Sem cliente identificado</option>
+            {activeCustomers.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </LookupControl>
+      </label>
+      <LookupModal
+        open={lookupOpen}
+        title="Consultar cliente (F2)"
+        placeholder="Buscar por nome ou telefone…"
+        selectedValue={order.customer_id ?? ""}
+        allowClear
+        clearLabel="Sem cliente"
+        items={activeCustomers.map((c) => ({
+          value: c.id,
+          label: c.name,
+          meta: `Disp. ${brl(c.credit_limit_cents - c.debt_cents)}${c.phone ? ` · ${c.phone}` : ""}`,
+          searchText: `${c.phone} ${c.email}`,
+        }))}
+        onSelect={(val) => onChange(val || null)}
+        onClose={() => {
+          setLookupOpen(false);
+          requestAnimationFrame(() => selectRef.current?.focus());
+        }}
+      />
+    </>
+  );
+}
