@@ -240,6 +240,23 @@ export async function createApp(config: Config, db: Database, logger = true) {
     operations.execute.bind(operations),
   );
   app.get(
+    "/v1/sales",
+    {
+      schema: {
+        ...secured,
+        querystring: {
+          type: "object",
+          required: ["from", "to"],
+          properties: {
+            from: { type: "string", format: "date" },
+            to: { type: "string", format: "date" },
+          },
+        },
+      },
+    },
+    operations.sales.bind(operations),
+  );
+  app.get(
     "/v1/reports/daily",
     {
       schema: {

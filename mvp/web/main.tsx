@@ -14,21 +14,18 @@ import type { Command, Envelope } from "../shared/commands.js";
 import type { State, Order, Report } from "../shared/views.js";
 import "./style.css";
 import "./desktop.css";
-import { actionLabel, fiscalLabel } from "./labels.js";
+import { actionLabel } from "./labels.js";
 import { Panel, field } from "./components.js";
 import { CustomerManagement } from "./CustomerManagement.js";
 import { PaymentDialog } from "./PaymentDialog.js";
-import { DailyReconciliation, SaleReceipts } from "./DailyReconciliation.js";
+import { DailyReconciliation } from "./DailyReconciliation.js";
 import {
   ClosedShiftReconciliation,
   ClosedShiftModal,
 } from "./ClosedShiftReconciliation.js";
-import { SaleNfceActions, DanfeNfceModal } from "./SaleNfceActions.js";
-import {
-  CashMovementForm,
-  ReversalForm,
-  ShiftCloseForm,
-} from "./FinancialForms.js";
+import { DanfeNfceModal } from "./SaleNfceActions.js";
+import { CashMovementForm, ShiftCloseForm } from "./FinancialForms.js";
+import { SalesWorkspace } from "./SalesWorkspace.js";
 import { CatalogManagement } from "./CatalogManagement.js";
 import { FiscalManagement } from "./FiscalManagement.js";
 import { TrainingFiscalLab } from "./TrainingFiscalLab.js";
@@ -345,7 +342,7 @@ function App() {
     ...(operating ? ["salão"] : []),
     ...(state.actor.role !== "Contador" ? ["cozinha"] : []),
     ...(cashier ? ["caixa"] : []),
-    ...(finance ? ["gestão", "fiado"] : []),
+    ...(finance ? ["vendas", "gestão", "fiado"] : []),
     ...(manager ? ["cadastros", "equipe"] : []),
     // TODO(remocao-futura): aba "fiscal" oculta temporariamente; edição fiscal integrada ao cadastro do produto.
     ...(training && manager ? ["laboratório"] : []),
@@ -414,6 +411,7 @@ function App() {
                       salão: "Atendimento da casa",
                       cozinha: "Fila da cozinha",
                       caixa: "Caixa e passagem",
+                      vendas: "Vendas e documentos fiscais",
                       gestão: "Conferência do dia",
                       fiado: "Clientes e recebimentos",
                       cadastros: "Produtos e estoque",
@@ -748,6 +746,22 @@ function App() {
                 </div>
               </ModuleView>
             )}
+            {opened.includes("vendas") && (
+              <ModuleView name="vendas" active={page === "vendas"}>
+                <SalesWorkspace
+                  active={page === "vendas"}
+                  initialDate={date}
+                  shift={shift}
+                  revision={state.revision}
+                  locked={locked}
+                  training={training}
+                  manager={manager}
+                  cashier={cashier}
+                  submit={submit}
+                  form={form}
+                />
+              </ModuleView>
+            )}
             {opened.includes("gestão") && (
               <ModuleView name="gestão" active={page === "gestão"}>
                 <>
@@ -773,6 +787,13 @@ function App() {
                           />
                         )}
                       </TaskLauncher>
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => selectPage("vendas")}
+                      >
+                        Ver vendas do dia
+                      </button>
                     </div>
                     <div
                       className="report-exports"
@@ -849,176 +870,6 @@ function App() {
                         ))}
                       </div>
                       <DailyReconciliation report={report} />
-                      <Panel title="Vendas e documentos externos">
-                        <p className="report-fiscal-hint">
-                          Emissões NFC-e diretas exibem protocolo, DANFE e XML
-                          abaixo. Para vendas com emissor externo, o XML
-                          importado tem conferência manual.
-                        </p>
-                        {report.sales.map((s) => (
-                          <article className="sale" key={s.id}>
-                            <div className="row">
-                              <strong>Venda {s.id.slice(0, 8)}</strong>
-                              <b>{brl(s.total_cents)}</b>
-                              <span>
-                                {s.reversed_at
-                                  ? "Estornada"
-                                  : s.nfce_status === "authorized"
-                                    ? "NFC-e autorizada"
-                                    : fiscalLabel(s.fiscal_status)}
-                              </span>
-                            </div>
-                            <p>
-                              {s.snapshot.items
-                                .map(
-                                  (i) =>
-                                    `${i.quantityMilli / 1000} × ${i.name}`,
-                                )
-                                .join(" · ")}
-                            </p>
-                            <SaleReceipts sale={s} />
-                            {!training && (manager || cashier) && (
-                              <SaleNfceActions
-                                sale={s}
-                                locked={locked}
-                                canCancel={manager}
-                                onUpdated={() =>
-                                  void api<Report>(
-                                    `reports/daily?date=${report.date}`,
-                                  ).then((data) =>
-                                    setReport({ actorId: state.actor.id, data }),
-                                  )
-                                }
-                              />
-                            )}
-                            {s.access_key && (
-                              <p className="key">Chave: {s.access_key}</p>
-                            )}
-                            {manager && !s.reversed_at && (
-                              <TaskDetails>
-                                <summary>Documento e revisão da venda</summary>
-                                {!s.document_id ? (
-                                  <WorkspaceForm
-                                    onSubmit={form(async (d) => {
-                                      const file = d.get("xml");
-                                      if (!(file instanceof File))
-                                        throw Error("Selecione o XML.");
-                                      await submit({
-                                        type: "fiscal.import",
-                                        saleId: s.id,
-                                        xml: await file.text(),
-                                        basis:
-                                          d.get("basis") === "sem_servico"
-                                            ? "sem_servico"
-                                            : "conta",
-                                      });
-                                    })}
-                                  >
-                                    <label>
-                                      XML processado do emissor
-                                      <input
-                                        name="xml"
-                                        type="file"
-                                        accept=".xml"
-                                        required
-                                      />
-                                    </label>
-                                    {s.snapshot.serviceCents > 0 && (
-                                      <label>
-                                        Base de comparação com este documento
-                                        <select name="basis" required>
-                                          <option value="conta">
-                                            Total da conta, incluindo serviço
-                                          </option>
-                                          <option value="sem_servico">
-                                            Venda sem o serviço destacado
-                                          </option>
-                                        </select>
-                                        <small>
-                                          Selecione conforme o documento do
-                                          emissor. Esta escolha não define o
-                                          tratamento tributário.
-                                        </small>
-                                      </label>
-                                    )}
-                                    <button disabled={locked}>
-                                      Vincular à venda selecionada
-                                    </button>
-                                  </WorkspaceForm>
-                                ) : (
-                                  ![
-                                    "conferido_manualmente",
-                                    "cancelado_no_emissor",
-                                  ].includes(s.fiscal_status ?? "") && (
-                                    <WorkspaceForm
-                                      onSubmit={form(async (d) => {
-                                        await submit({
-                                          type: "fiscal.review",
-                                          documentId: s.document_id!,
-                                          reason: String(d.get("reason")),
-                                        });
-                                      })}
-                                    >
-                                      {field(
-                                        "Evidência da conferência no emissor",
-                                        "reason",
-                                      )}
-                                      <button disabled={locked}>
-                                        Registrar conferência manual
-                                      </button>
-                                    </WorkspaceForm>
-                                  )
-                                )}
-                                {s.document_id &&
-                                  s.fiscal_status !==
-                                    "cancelado_no_emissor" && (
-                                    <WorkspaceForm
-                                      onSubmit={form(async (d) => {
-                                        await submit({
-                                          type: "fiscal.cancelExternal",
-                                          documentId: s.document_id!,
-                                          reason: String(d.get("reason")),
-                                          reference: String(d.get("reference")),
-                                        });
-                                      })}
-                                    >
-                                      {field(
-                                        "Motivo do cancelamento já feito no emissor",
-                                        "reason",
-                                      )}
-                                      {field(
-                                        "Protocolo ou comprovante externo",
-                                        "reference",
-                                      )}
-                                      <button
-                                        className="danger"
-                                        disabled={locked}
-                                      >
-                                        Registrar cancelamento externo conferido
-                                      </button>
-                                    </WorkspaceForm>
-                                  )}
-                                {(!s.document_id ||
-                                  s.fiscal_status ===
-                                    "cancelado_no_emissor") && (
-                                  <ReversalForm
-                                    sale={s}
-                                    shift={shift}
-                                    locked={locked}
-                                    submit={submit}
-                                    form={form}
-                                  />
-                                )}
-                              </TaskDetails>
-                            )}
-                          </article>
-                        ))}
-                        {!report.sales.length && (
-                          <p className="empty report-empty">
-                            Nenhuma venda nesta data.
-                          </p>
-                        )}
-                      </Panel>
                     </div>
                   )}
                 </>

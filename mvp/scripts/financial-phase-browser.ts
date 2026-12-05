@@ -202,7 +202,6 @@ try {
     }),
   ).toBeVisible();
   await expect(page.getByText("E2E-DEBT-123", { exact: false })).toBeVisible();
-  await expect(page.getByText(/Referência: NSU-CARD-123/)).toBeVisible();
   const table = page.getByRole("table");
   await expect(table.locator("tfoot")).toContainText(/65,00/);
   await mkdir(".validation", { recursive: true });
@@ -214,6 +213,8 @@ try {
   await page.getByRole("link", { name: "Recebimentos (CSV)" }).click();
   const download = await downloadPromise;
   await download.saveAs(".validation/financial-phase-receipts.csv");
+  await page.getByRole("tab", { name: "Vendas", exact: true }).click();
+  await expect(page.getByText(/Referência: NSU-CARD-123/)).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   if (
     !(await page.evaluate(

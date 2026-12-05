@@ -250,6 +250,10 @@ try {
     .click();
   await pos.getByRole("tab", { name: "Gestão", exact: true }).click();
   await expect(
+    pos.getByRole("heading", { name: "Conferência dos recebimentos" }),
+  ).toBeVisible();
+  await pos.getByRole("tab", { name: "Vendas", exact: true }).click();
+  await expect(
     pos.getByRole("heading", { name: "Vendas e documentos externos" }),
   ).toBeVisible();
   await pos.screenshot({

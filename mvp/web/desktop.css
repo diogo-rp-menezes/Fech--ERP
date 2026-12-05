@@ -678,7 +678,8 @@ kbd {
   flex-direction: column;
   align-items: flex-start;
 }
-.desktop-shell .module-gestão {
+.desktop-shell .module-gestão,
+.desktop-shell .module-vendas {
   gap: 14px;
   overflow: hidden;
 }
@@ -693,12 +694,14 @@ kbd {
   gap: 16px;
   padding: 2px 4px 16px 0;
 }
-.desktop-shell .module-gestão .panel {
+.desktop-shell .module-gestão .panel,
+.desktop-shell .module-vendas .panel {
   height: auto;
   overflow: visible;
   flex: none;
 }
-.desktop-shell .module-gestão .panel-body {
+.desktop-shell .module-gestão .panel-body,
+.desktop-shell .module-vendas .panel-body {
   overflow: visible;
 }
 .desktop-shell .metrics {

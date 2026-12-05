@@ -38,6 +38,22 @@ export class OperationController extends BaseController {
       ),
     );
   }
+  async sales(request: FastifyRequest, reply: FastifyReply) {
+    const query = z
+      .object({
+        from: z.iso.date(),
+        to: z.iso.date(),
+      })
+      .parse(request.query);
+    return this.success(
+      reply,
+      await this.queries.salesRange(
+        await this.actor(request),
+        query.from,
+        query.to,
+      ),
+    );
+  }
   async report(request: FastifyRequest, reply: FastifyReply) {
     const query = z
       .object({

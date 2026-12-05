@@ -1162,6 +1162,44 @@ button.customer-choice[aria-pressed="true"] {
 .est-readiness-item.est-pending {
   border-left: 3px solid #d97706;
 }
+.sales-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+}
+.sales-presets {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sales-total-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #eef3ee;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.sales-filter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.9fr);
+  gap: 12px;
+  align-items: end;
+}
+.sales-payment-filter {
+  margin: 0;
+}
+.sales-payment-filter select {
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .sales-filter-row {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 600px) {
   .est-readiness-grid {
     grid-template-columns: 1fr;
