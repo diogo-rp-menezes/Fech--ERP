@@ -23,6 +23,12 @@ export interface SvrsGateway {
     accessKey: string,
     cert: LoadedCertificateA1,
   ): Promise<SvrsResponse>;
+  cancelEvent(
+    environment: "homologacao" | "producao",
+    lotId: string,
+    signedEventXml: string,
+    cert: LoadedCertificateA1,
+  ): Promise<SvrsResponse>;
 }
 
 const endpoints = {
@@ -31,11 +37,15 @@ const endpoints = {
       "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
     consult:
       "https://nfce-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NFeConsulta4.asmx",
+    event:
+      "https://nfce-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
   },
   producao: {
     authorize:
       "https://nfce.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx",
     consult: "https://nfce.svrs.rs.gov.br/ws/NfeConsulta/NFeConsulta4.asmx",
+    event:
+      "https://nfce.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx",
   },
 } as const;
 
@@ -132,6 +142,23 @@ function parseConsultation(rawXml: string): SvrsResponse {
   return { cStat, xMotivo, protocol, rawXml };
 }
 
+function parseEvent(rawXml: string): SvrsResponse {
+  const parsed = parser.parse(rawXml);
+  const body = parsed?.Envelope?.Body;
+  const ret =
+    body?.nfeResultMsg?.retEnvEvento ??
+    body?.nfeRecepcaoEventoResult?.retEnvEvento ??
+    body?.retEnvEvento;
+  const firstEvent = Array.isArray(ret?.retEvento)
+    ? ret.retEvento[0]
+    : ret?.retEvento;
+  const inf = firstEvent?.infEvento;
+  const cStat = String(inf?.cStat ?? ret?.cStat ?? "");
+  const xMotivo = String(inf?.xMotivo ?? ret?.xMotivo ?? "Evento sem detalhe");
+  const protocol = inf?.nProt ? String(inf.nProt) : null;
+  return { cStat, xMotivo, protocol, rawXml };
+}
+
 export const svrsClient: SvrsGateway = {
   async authorize(environment, lotId, signedXml, cert) {
     const soap =
@@ -168,5 +195,22 @@ export const svrsClient: SvrsGateway = {
       `</soap12:Envelope>`;
     const raw = await postSoap(endpoints[environment].consult, soap, cert);
     return parseConsultation(raw);
+  },
+
+  async cancelEvent(environment, lotId, signedEventXml, cert) {
+    const soap =
+      `<?xml version="1.0" encoding="utf-8"?>` +
+      `<soap12:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://www.w3.org/2003/05/soap-envelope">` +
+      `<soap12:Body>` +
+      `<nfeDadosMsg xmlns="http://www.portalfiscal.inf.br/nfe/wsdl/NFeRecepcaoEvento4">` +
+      `<envEvento xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.00">` +
+      `<idLote>${lotId}</idLote>` +
+      signedEventXml +
+      `</envEvento>` +
+      `</nfeDadosMsg>` +
+      `</soap12:Body>` +
+      `</soap12:Envelope>`;
+    const raw = await postSoap(endpoints[environment].event, soap, cert);
+    return parseEvent(raw);
   },
 };

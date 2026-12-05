@@ -110,6 +110,8 @@ export type Sale = {
   nfce_access_key?: string | null;
   nfce_xmotivo?: string | null;
   nfce_environment?: "homologacao" | "producao" | null;
+  nfce_tp_emis?: number | null;
+  nfce_cancel_protocol?: string | null;
 };
 export type SaleAdjustment = {
   id: string;

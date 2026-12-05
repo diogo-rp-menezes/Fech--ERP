@@ -28,6 +28,9 @@ export type NfceItemTax = {
 
 export type NfceBuildInput = {
   environment: "homologacao" | "producao";
+  tpEmis?: "1" | "9";
+  contingencyAt?: Date;
+  contingencyReason?: string;
   series: number;
   number: number;
   numericCode: string; // 8 digits (cNF)
@@ -104,10 +107,17 @@ export function buildQrCodeUrl(params: {
   environment: "homologacao" | "producao";
   cscId: string;
   cscToken: string;
+  offline?: {
+    dayOfMonth: string; // DD
+    totalFormatted: string; // 6.00
+    digestValueBase64: string;
+  };
 }): { qrUrl: string; urlChave: string } {
   const tpAmb = params.environment === "producao" ? "1" : "2";
   const idCscNum = String(Number(params.cscId));
-  const payload = `${params.accessKey}|2|${tpAmb}|${idCscNum}`;
+  const payload = params.offline
+    ? `${params.accessKey}|2|${tpAmb}|${params.offline.dayOfMonth}|${params.offline.totalFormatted}|${Buffer.from(params.offline.digestValueBase64, "utf8").toString("hex")}|${idCscNum}`
+    : `${params.accessKey}|2|${tpAmb}|${idCscNum}`;
   const hash = createHash("sha1")
     .update(payload + params.cscToken)
     .digest("hex")
@@ -216,19 +226,16 @@ export function buildNfceXml(input: NfceBuildInput): {
   accessKey: string;
   qrUrl: string;
   signedXml: string;
+  tpEmis: "1" | "9";
 } {
+  const tpEmis = input.tpEmis ?? "1";
   const { accessKey, dv } = buildAccessKey({
     issuedAt: input.issuedAt,
     cnpj: input.issuer.cnpj,
     series: input.series,
     number: input.number,
+    tpEmis,
     numericCode: input.numericCode,
-  });
-  const { qrUrl, urlChave } = buildQrCodeUrl({
-    accessKey,
-    environment: input.environment,
-    cscId: input.cscId,
-    cscToken: input.cscToken,
   });
   const tpAmb = input.environment === "producao" ? "1" : "2";
   const xNome =
@@ -356,7 +363,7 @@ export function buildNfceXml(input: NfceBuildInput): {
     `<idDest>1</idDest>` +
     `<cMunFG>${input.issuer.cityCode}</cMunFG>` +
     `<tpImp>4</tpImp>` +
-    `<tpEmis>1</tpEmis>` +
+    `<tpEmis>${tpEmis}</tpEmis>` +
     `<cDV>${dv}</cDV>` +
     `<tpAmb>${tpAmb}</tpAmb>` +
     `<finNFe>1</finNFe>` +
@@ -364,6 +371,9 @@ export function buildNfceXml(input: NfceBuildInput): {
     `<indPres>1</indPres>` +
     `<procEmi>0</procEmi>` +
     `<verProc>Fecho-ERP-0.1</verProc>` +
+    (tpEmis === "9"
+      ? `<dhCont>${brtIso(input.contingencyAt ?? input.issuedAt)}</dhCont><xJust>${xmlEscape((input.contingencyReason ?? "Contingencia offline por falha de comunicacao com a SEFAZ").slice(0, 256))}</xJust>`
+      : "") +
     `</ide>` +
     `<emit>` +
     `<CNPJ>${input.issuer.cnpj}</CNPJ>` +
@@ -397,9 +407,121 @@ export function buildNfceXml(input: NfceBuildInput): {
     `<pag>${detPagXml}${trocoXml}</pag>` +
     `</infNFe>`;
 
+  const canonicalInfNFe = infNFeXml.replace(
+    `<infNFe Id="${infNFeId}" versao="4.00">`,
+    `<infNFe xmlns="http://www.portalfiscal.inf.br/nfe" Id="${infNFeId}" versao="4.00">`,
+  );
+  const digestValueBase64 = createHash("sha1")
+    .update(canonicalInfNFe, "utf8")
+    .digest("base64");
+  const { qrUrl, urlChave } = buildQrCodeUrl({
+    accessKey,
+    environment: input.environment,
+    cscId: input.cscId,
+    cscToken: input.cscToken,
+    offline:
+      tpEmis === "9"
+        ? {
+            dayOfMonth: brtIso(input.issuedAt).slice(8, 10),
+            totalFormatted: moneyStr(totalNfCents),
+            digestValueBase64,
+          }
+        : undefined,
+  });
+
   return {
     accessKey,
     qrUrl,
     signedXml: signInfNFe(infNFeXml, infNFeId, qrUrl, urlChave, input.certificate),
+    tpEmis,
   };
+}
+
+export function buildCancelEventXml(params: {
+  environment: "homologacao" | "producao";
+  cnpj: string;
+  accessKey: string;
+  protocol: string;
+  reason: string;
+  eventAt?: Date;
+  certificate: LoadedCertificateA1;
+}): string {
+  const tpAmb = params.environment === "producao" ? "1" : "2";
+  const infId = `ID110111${params.accessKey}01`;
+  const dhEvento = brtIso(params.eventAt ?? new Date());
+  const xJust = xmlEscape(params.reason.trim().slice(0, 255));
+  ensure(
+    xJust.length >= 15,
+    "Justificativa de cancelamento NFC-e exige no mínimo 15 caracteres.",
+  );
+
+  const infEvento =
+    `<infEvento Id="${infId}">` +
+    `<cOrgao>53</cOrgao>` +
+    `<tpAmb>${tpAmb}</tpAmb>` +
+    `<CNPJ>${params.cnpj}</CNPJ>` +
+    `<chNFe>${params.accessKey}</chNFe>` +
+    `<dhEvento>${dhEvento}</dhEvento>` +
+    `<tpEvento>110111</tpEvento>` +
+    `<nSeqEvento>1</nSeqEvento>` +
+    `<verEvento>1.00</verEvento>` +
+    `<detEvento versao="1.00">` +
+    `<descEvento>Cancelamento</descEvento>` +
+    `<nProt>${params.protocol}</nProt>` +
+    `<xJust>${xJust}</xJust>` +
+    `</detEvento>` +
+    `</infEvento>`;
+
+  const canonicalInfEvento = infEvento.replace(
+    `<infEvento Id="${infId}">`,
+    `<infEvento xmlns="http://www.portalfiscal.inf.br/nfe" Id="${infId}">`,
+  );
+  const digestValue = createHash("sha1")
+    .update(canonicalInfEvento, "utf8")
+    .digest("base64");
+
+  const signedInfoCanonical =
+    `<SignedInfo xmlns="http://www.w3.org/2000/09/xmldsig#">` +
+    `<CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"></CanonicalizationMethod>` +
+    `<SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1"></SignatureMethod>` +
+    `<Reference URI="#${infId}">` +
+    `<Transforms>` +
+    `<Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"></Transform>` +
+    `<Transform Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"></Transform>` +
+    `</Transforms>` +
+    `<DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1"></DigestMethod>` +
+    `<DigestValue>${digestValue}</DigestValue>` +
+    `</Reference>` +
+    `</SignedInfo>`;
+
+  const signer = createSign("RSA-SHA1");
+  signer.update(signedInfoCanonical, "utf8");
+  const signatureValue = signer.sign(params.certificate.privateKeyPem, "base64");
+  const signedInfoInner = signedInfoCanonical.replace(
+    `<SignedInfo xmlns="http://www.w3.org/2000/09/xmldsig#">`,
+    `<SignedInfo>`,
+  );
+
+  return (
+    `<evento xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.00">` +
+    infEvento +
+    `<Signature xmlns="http://www.w3.org/2000/09/xmldsig#">` +
+    signedInfoInner +
+    `<SignatureValue>${signatureValue}</SignatureValue>` +
+    `<KeyInfo><X509Data><X509Certificate>${params.certificate.certificateBase64}</X509Certificate></X509Data></KeyInfo>` +
+    `</Signature>` +
+    `</evento>`
+  );
+}
+
+export function buildNfeProcXml(signedNfeXml: string, svrsRawXml: string): string {
+  const protMatch = svrsRawXml.match(/<protNFe\b[^>]*>[\s\S]*?<\/protNFe>/);
+  if (!protMatch) return signedNfeXml;
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>` +
+    `<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">` +
+    signedNfeXml +
+    protMatch[0] +
+    `</nfeProc>`
+  );
 }

@@ -9,7 +9,12 @@ import {
   loadNfceSecrets,
   type LoadedCertificateA1,
 } from "./certificateA1.js";
-import { buildNfceXml } from "./nfceXml.js";
+import {
+  buildCancelEventXml,
+  buildNfceXml,
+  buildNfeProcXml,
+  type NfceBuildInput,
+} from "./nfceXml.js";
 import { svrsClient, type SvrsGateway } from "./svrsClient.js";
 
 export const issuerInputSchema = z.strictObject({
@@ -236,12 +241,13 @@ export async function emitNfceForSale(
     });
 
     const numericCode = String(randomInt(10_000_000, 99_999_999));
-    const { accessKey, qrUrl, signedXml } = buildNfceXml({
+    const issuedAt = new Date();
+    const buildInput: NfceBuildInput = {
       environment: issuerRow.environment,
       series: issuerRow.series,
       number: issuerRow.allocated_number,
       numericCode,
-      issuedAt: new Date(),
+      issuedAt,
       issuer: {
         cnpj: issuerRow.cnpj,
         legalName: issuerRow.legal_name,
@@ -264,14 +270,15 @@ export async function emitNfceForSale(
       payments: sale.payments as Payment[],
       changeCents: sale.change_cents ?? 0,
       certificate: cert,
-    });
+    };
+    const { accessKey, qrUrl, signedXml } = buildNfceXml(buildInput);
 
     const emissionId = randomUUID();
     const inserted = (
       await c.query(
         `INSERT INTO fiscal_nfce_emissions
-          (id,sale_id,environment,series,number,access_key,status,signed_xml,qr_url,actor_id)
-         VALUES($1,$2,$3,$4,$5,$6,'pending',$7,$8,$9)
+          (id,sale_id,environment,series,number,access_key,status,signed_xml,qr_url,actor_id,tp_emis)
+         VALUES($1,$2,$3,$4,$5,$6,'pending',$7,$8,$9,1)
          RETURNING *`,
         [
           emissionId,
@@ -286,7 +293,7 @@ export async function emitNfceForSale(
         ],
       )
     ).rows[0];
-    return { already: false as const, emission: inserted };
+    return { already: false as const, emission: inserted, buildInput };
   });
 
   if (prepared.already) {
@@ -297,18 +304,32 @@ export async function emitNfceForSale(
           prepared.emission.access_key,
           cert,
         );
-        const status = res.cStat === "100" ? "authorized" : "rejected";
+        const authorized = res.cStat === "100" || res.cStat === "150";
+        const status = authorized ? "authorized" : "rejected";
         return (
           await db.pool.query(
             `UPDATE fiscal_nfce_emissions
-             SET status=$2, protocol=$3, cstat=$4, xmotivo=$5, updated_at=now()
+             SET status=$2, protocol=$3, cstat=$4, xmotivo=$5,
+                 authorized_xml=COALESCE($6, authorized_xml), updated_at=now()
              WHERE id=$1 RETURNING *`,
-            [prepared.emission.id, status, res.protocol, res.cStat, res.xMotivo],
+            [
+              prepared.emission.id,
+              status,
+              res.protocol,
+              res.cStat,
+              res.xMotivo,
+              authorized
+                ? buildNfeProcXml(prepared.emission.signed_xml, res.rawXml)
+                : null,
+            ],
           )
         ).rows[0];
       } catch {
         return prepared.emission;
       }
+    }
+    if (prepared.emission.status === "contingency") {
+      return retransmitContingencyRow(db, prepared.emission, gateway, cert);
     }
     return prepared.emission;
   }
@@ -321,11 +342,12 @@ export async function emitNfceForSale(
       em.signed_xml,
       cert,
     );
-    const status = res.cStat === "100" ? "authorized" : "rejected";
+    const authorized = res.cStat === "100" || res.cStat === "150";
+    const status = authorized ? "authorized" : "rejected";
     return (
       await db.pool.query(
         `UPDATE fiscal_nfce_emissions
-         SET status=$2, protocol=$3, cstat=$4, xmotivo=$5, authorized_xml=$6, updated_at=now()
+         SET status=$2, protocol=$3, cstat=$4, xmotivo=$5, authorized_xml=$6, last_error=NULL, updated_at=now()
          WHERE id=$1 RETURNING *`,
         [
           em.id,
@@ -333,20 +355,250 @@ export async function emitNfceForSale(
           res.protocol,
           res.cStat,
           res.xMotivo,
-          status === "authorized" ? res.rawXml : null,
+          authorized ? buildNfeProcXml(em.signed_xml, res.rawXml) : null,
         ],
       )
     ).rows[0];
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Falha na transmissão à SVRS.";
+    const contingencyAt = new Date();
+    const contingencyReason =
+      "Contingencia offline por falha de comunicacao com a SEFAZ SVRS";
+    const offlineBuilt = buildNfceXml({
+      ...prepared.buildInput,
+      tpEmis: "9",
+      contingencyAt,
+      contingencyReason,
+    });
     return (
       await db.pool.query(
         `UPDATE fiscal_nfce_emissions
-         SET xmotivo=$2, updated_at=now()
+         SET status='contingency', tp_emis=9, access_key=$2, signed_xml=$3, qr_url=$4,
+             contingency_at=$5, contingency_reason=$6, xmotivo=$7, last_error=$7, updated_at=now()
+         WHERE id=$1 RETURNING *`,
+        [
+          em.id,
+          offlineBuilt.accessKey,
+          offlineBuilt.signedXml,
+          offlineBuilt.qrUrl,
+          contingencyAt,
+          contingencyReason,
+          message,
+        ],
+      )
+    ).rows[0];
+  }
+}
+
+async function retransmitContingencyRow(
+  db: Database,
+  em: {
+    id: string;
+    environment: "homologacao" | "producao";
+    number: number;
+    signed_xml: string;
+  },
+  gateway: SvrsGateway,
+  cert: LoadedCertificateA1,
+) {
+  try {
+    const res = await gateway.authorize(
+      em.environment,
+      String(em.number).padStart(15, "0"),
+      em.signed_xml,
+      cert,
+    );
+    const authorized = res.cStat === "100" || res.cStat === "150";
+    const status = authorized ? "authorized" : "rejected";
+    return (
+      await db.pool.query(
+        `UPDATE fiscal_nfce_emissions
+         SET status=$2, protocol=$3, cstat=$4, xmotivo=$5,
+             authorized_xml=COALESCE($6, authorized_xml),
+             retry_count=retry_count + 1,
+             last_error=$7,
+             updated_at=now()
+         WHERE id=$1 RETURNING *`,
+        [
+          em.id,
+          status,
+          res.protocol,
+          res.cStat,
+          res.xMotivo,
+          authorized ? buildNfeProcXml(em.signed_xml, res.rawXml) : null,
+          authorized ? null : res.xMotivo,
+        ],
+      )
+    ).rows[0];
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Falha na retransmissão à SVRS.";
+    return (
+      await db.pool.query(
+        `UPDATE fiscal_nfce_emissions
+         SET retry_count=retry_count + 1, last_error=$2, updated_at=now()
          WHERE id=$1 RETURNING *`,
         [em.id, message],
       )
     ).rows[0];
   }
+}
+
+export async function flushPendingContingency(
+  db: Database,
+  gateway: SvrsGateway = svrsClient,
+  secretsOverride?: {
+    cert: LoadedCertificateA1;
+    cscId: string;
+    cscToken: string;
+  },
+) {
+  const { cert } = secretsOverride ?? (await resolveCertAndSecrets());
+  const rows = (
+    await db.pool.query(
+      "SELECT id,environment,number,signed_xml FROM fiscal_nfce_emissions WHERE status='contingency' ORDER BY created_at ASC LIMIT 20",
+    )
+  ).rows;
+  let authorized = 0;
+  let rejected = 0;
+  let remaining = 0;
+  for (const row of rows) {
+    const updated = await retransmitContingencyRow(db, row, gateway, cert);
+    if (updated.status === "authorized") authorized += 1;
+    else if (updated.status === "rejected") rejected += 1;
+    else remaining += 1;
+  }
+  return { processed: rows.length, authorized, rejected, remaining };
+}
+
+export async function cancelNfceForSale(
+  db: Database,
+  actor: Actor,
+  saleId: string,
+  rawReason: string,
+  gateway: SvrsGateway = svrsClient,
+  secretsOverride?: {
+    cert: LoadedCertificateA1;
+    cscId: string;
+    cscToken: string;
+  },
+) {
+  const reason = rawReason.trim();
+  ensure(
+    reason.length >= 15 && reason.length <= 255,
+    "Justificativa de cancelamento NFC-e exige entre 15 e 255 caracteres.",
+  );
+  const { cert } = secretsOverride ?? (await resolveCertAndSecrets());
+
+  const em = (
+    await db.pool.query(
+      `SELECT e.*, (SELECT issuer_cnpj FROM site WHERE id=1) AS cnpj
+       FROM fiscal_nfce_emissions e
+       WHERE e.sale_id=$1`,
+      [saleId],
+    )
+  ).rows[0];
+  ensure(em, "NFC-e não encontrada para esta venda.", 404);
+  ensure(
+    em.status === "authorized",
+    "Somente NFC-e autorizada pode ser cancelada via evento SEFAZ.",
+    409,
+  );
+  ensure(em.protocol, "Protocolo de autorização da NFC-e ausente.", 409);
+  ensure(em.cnpj, "CNPJ do emitente não configurado.");
+
+  const signedEventXml = buildCancelEventXml({
+    environment: em.environment,
+    cnpj: em.cnpj,
+    accessKey: em.access_key,
+    protocol: em.protocol,
+    reason,
+    eventAt: new Date(),
+    certificate: cert,
+  });
+
+  const res = await gateway.cancelEvent(
+    em.environment,
+    String(em.number).padStart(15, "0"),
+    signedEventXml,
+    cert,
+  );
+  const cancelled = res.cStat === "135" || res.cStat === "155";
+  ensure(
+    cancelled,
+    `SEFAZ recusou o cancelamento (${res.cStat}): ${res.xMotivo}`,
+    422,
+  );
+
+  const updated = (
+    await db.pool.query(
+      `UPDATE fiscal_nfce_emissions
+       SET status='cancelled', cancel_protocol=$2, cancel_xml=$3,
+           cancelled_at=now(), xmotivo=$4, updated_at=now()
+       WHERE id=$1 RETURNING *`,
+      [em.id, res.protocol, res.rawXml, res.xMotivo],
+    )
+  ).rows[0];
+
+  await db.pool.query(
+    "INSERT INTO audit(actor_id,command_id,action,detail) VALUES($1,$2,'fiscal.nfceCancel',$3)",
+    [
+      actor.id,
+      randomUUID(),
+      JSON.stringify({
+        saleId,
+        accessKey: em.access_key,
+        cancelProtocol: res.protocol,
+        cStat: res.cStat,
+        reason,
+      }),
+    ],
+  );
+  return updated;
+}
+
+export async function getNfceXmlForSale(pool: Pool, saleId: string) {
+  const row = (
+    await pool.query<{
+      access_key: string;
+      status: string;
+      authorized_xml: string | null;
+      signed_xml: string;
+    }>(
+      "SELECT access_key, status, authorized_xml, signed_xml FROM fiscal_nfce_emissions WHERE sale_id=$1",
+      [saleId],
+    )
+  ).rows[0];
+  ensure(row, "NFC-e não encontrada para esta venda.", 404);
+  return {
+    filename: `nfce-${row.access_key}.xml`,
+    xml: row.authorized_xml || row.signed_xml,
+    status: row.status,
+  };
+}
+
+export async function getNfceHealth(pool: Pool) {
+  const pending = (
+    await pool.query<{ count: number }>(
+      "SELECT count(*)::int AS count FROM fiscal_nfce_emissions WHERE status='contingency'",
+    )
+  ).rows[0]?.count ?? 0;
+  const cfg = (
+    await pool.query<{ cert_valid_until: Date | null; environment: string }>(
+      "SELECT cert_valid_until, environment FROM fiscal_issuer_config WHERE site_id=1",
+    )
+  ).rows[0];
+  let certDaysRemaining: number | null = null;
+  if (cfg?.cert_valid_until) {
+    const ms = new Date(cfg.cert_valid_until).getTime() - Date.now();
+    certDaysRemaining = Math.ceil(ms / (24 * 60 * 60 * 1000));
+  }
+  return {
+    configured: Boolean(cfg),
+    environment: cfg?.environment ?? null,
+    pendingContingencyCount: pending,
+    certValidUntil: cfg?.cert_valid_until ?? null,
+    certDaysRemaining,
+  };
 }

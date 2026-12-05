@@ -5,7 +5,12 @@ import type { FiscalProductSummary } from "../shared/fiscalCatalog.js";
 import { api, decimal, brl } from "./api.js";
 import { Panel, field, type Submit, type FormHandler } from "./components.js";
 import { InventoryWorkspace } from "./InventoryWorkspace.js";
-import { FiscalProductForm } from "./FiscalProductForm.js";
+import {
+  FiscalProductApproval,
+  FiscalProductForm,
+  FiscalProductHistory,
+} from "./FiscalProductForm.js";
+import { FiscalPurchaseWorkspace } from "./FiscalPurchaseWorkspace.js";
 import { NfceIssuerForm } from "./NfceIssuerModal.js";
 
 type Props = {
@@ -144,18 +149,72 @@ export function CatalogManagement({
             </WorkspaceForm>
           </TaskLauncher>
           {canEditFiscal && (
-            <TaskLauncher
-              title="Emitente NFC-e DF (SVRS)"
-              label="Emitente NFC-e"
-              className="secondary small"
-              disabled={locked}
-            >
-              <NfceIssuerForm locked={locked} form={form} />
-            </TaskLauncher>
+            <>
+              <TaskLauncher
+                title="Emitente NFC-e DF (SVRS)"
+                label="Emitente NFC-e"
+                className="secondary small"
+                disabled={locked}
+              >
+                <NfceIssuerForm locked={locked} form={form} />
+              </TaskLauncher>
+              <TaskLauncher
+                title="Carregar tabela NCM"
+                label="Tabela NCM"
+                className="secondary small"
+                disabled={locked}
+              >
+                <WorkspaceForm
+                  onSubmit={form(async (data) => {
+                    const file = data.get("ncm");
+                    if (
+                      !(file instanceof File) ||
+                      !file.size ||
+                      file.size > 12_000_000
+                    )
+                      throw Error(
+                        "Selecione o JSON do Classif de até 12 MB.",
+                      );
+                    await api("fiscal/ncm/import", {
+                      raw: await file.text(),
+                    });
+                  })}
+                >
+                  <p>
+                    Selecione o arquivo JSON de nomenclaturas baixado do Classif
+                    da Receita Federal.
+                  </p>
+                  <label>
+                    JSON do Classif
+                    <input
+                      type="file"
+                      name="ncm"
+                      accept=".json,application/json"
+                      required
+                    />
+                  </label>
+                  <button disabled={locked}>Carregar referência NCM</button>
+                </WorkspaceForm>
+              </TaskLauncher>
+            </>
           )}
         </div>
 
         <div className="catalog-primary-actions">
+          {canEditFiscal && (
+            <TaskLauncher
+              title="Compras e recebimento NF-e"
+              label="Compras fiscais"
+              className="secondary"
+            >
+              <FiscalPurchaseWorkspace
+                locked={locked}
+                revision={state.revision}
+                form={form}
+                submit={submit}
+              />
+            </TaskLauncher>
+          )}
           <TaskLauncher
             title="Estoque e inventário"
             label="Estoque e inventário"
@@ -349,6 +408,7 @@ export function CatalogManagement({
                 >
                   <EditProductModal
                     product={p}
+                    revision={state.revision}
                     locked={locked}
                     submit={submit}
                     form={form}
@@ -357,7 +417,6 @@ export function CatalogManagement({
                       (canEditFiscal || Boolean(openFiscal)) &&
                       p.kind !== "servico"
                     }
-                    onOpenFiscalTab={openFiscal ? () => openFiscal(p.id) : undefined}
                   />
                 </TaskLauncher>
 
@@ -403,14 +462,15 @@ export function CatalogManagement({
 
 function EditProductModal({
   product,
+  revision,
   locked,
   submit,
   form,
   operation,
   canEditFiscal,
-  onOpenFiscalTab,
 }: {
   product: Product;
+  revision: number;
   locked: boolean;
   submit: Submit;
   form: FormHandler;
@@ -420,7 +480,6 @@ function EditProductModal({
     minimumMilli: number;
   };
   canEditFiscal: boolean;
-  onOpenFiscalTab?: () => void;
 }) {
   const [expectedVersion] = useState(product.version);
   const [tab, setTab] = useState<"general" | "fiscal">("general");
@@ -448,7 +507,12 @@ function EditProductModal({
     return () => {
       active = false;
     };
-  }, [tab, canEditFiscal, product.id]);
+  }, [tab, canEditFiscal, product.id, revision]);
+
+  const draft =
+    fiscalData?.item?.latest?.status === "draft"
+      ? fiscalData.item.latest
+      : null;
 
   return (
     <>
@@ -481,6 +545,38 @@ function EditProductModal({
           <p className="muted">Carregando dados fiscais…</p>
         ) : (
           <div className="modal-fiscal-wrap">
+            <p className="muted">
+              {fiscalData.item.requiresReview
+                ? "Cadastro vigente exige revisão"
+                : fiscalData.item.effective
+                  ? `Cadastro aprovado em vigor · versão ${fiscalData.item.effective.revision} · desde ${fiscalData.item.effective.effectiveFrom}`
+                  : "Sem cadastro aprovado em vigor"}
+            </p>
+            <div className="row">
+              {draft && (
+                <TaskLauncher
+                  title="Aprovar cadastro fiscal"
+                  label={`Aprovar rascunho v${draft.revision}`}
+                  className="primary small"
+                  disabled={locked || !product.active}
+                >
+                  <FiscalProductApproval
+                    productId={product.id}
+                    draft={draft}
+                    locked={locked}
+                    form={form}
+                    submit={submit}
+                  />
+                </TaskLauncher>
+              )}
+              <TaskLauncher
+                title="Histórico fiscal"
+                label="Histórico fiscal"
+                className="secondary small"
+              >
+                <FiscalProductHistory id={product.id} />
+              </TaskLauncher>
+            </div>
             <FiscalProductForm
               product={fiscalData.item}
               date={fiscalData.date}
@@ -488,18 +584,6 @@ function EditProductModal({
               form={form}
               submit={submit}
             />
-            {onOpenFiscalTab && (
-              <p className="muted">
-                Para aprovar revisão ou carregar tabela NCM:{" "}
-                <button
-                  type="button"
-                  className="link"
-                  onClick={onOpenFiscalTab}
-                >
-                  Abrir painel fiscal completo
-                </button>
-              </p>
-            )}
           </div>
         )
       ) : (

@@ -15,7 +15,13 @@ import {
   buildQrCodeUrl,
   verifySignedNfceXml,
 } from "../server/fiscal/nfceXml.js";
-import { emitNfceForSale } from "../server/fiscal/nfceService.js";
+import {
+  cancelNfceForSale,
+  emitNfceForSale,
+  flushPendingContingency,
+  getNfceHealth,
+  getNfceXmlForSale,
+} from "../server/fiscal/nfceService.js";
 import type { SvrsGateway } from "../server/fiscal/svrsClient.js";
 import { fixture, reviewTestCommand } from "./helpers.js";
 
@@ -159,18 +165,27 @@ test(
       payments: [{ method: "dinheiro", amountCents: 600, reference: "" }],
     });
 
-    let authorizedKey = "";
-    const timeoutThenRecoverGateway: SvrsGateway = {
+    let authorizeCalls = 0;
+    const contingencyThenAuthorizeGateway: SvrsGateway = {
       async authorize(_env, _lot, signedXml) {
+        authorizeCalls += 1;
         assert.equal(verifySignedNfceXml(signedXml), true);
         const tampered = signedXml.replace("6.00", "9.00");
         assert.equal(verifySignedNfceXml(tampered), false);
-        const match = signedXml.match(/Id="NFe([0-9A-Z]{44})"/);
-        authorizedKey = match![1];
-        throw new Error("Timeout simulado na SVRS");
+        if (authorizeCalls === 1) {
+          throw new Error("Timeout simulado na SVRS");
+        }
+        assert.match(signedXml, /<tpEmis>9<\/tpEmis>/);
+        assert.match(signedXml, /<dhCont>/);
+        return {
+          cStat: "100",
+          xMotivo: "Autorizado o uso da NF-e",
+          protocol: "353260000000001",
+          rawXml:
+            '<retEnviNFe><protNFe versao="4.00"><infProt><cStat>100</cStat><nProt>353260000000001</nProt></infProt></protNFe></retEnviNFe>',
+        };
       },
-      async consult(_env, accessKey) {
-        assert.equal(accessKey, authorizedKey);
+      async consult() {
         return {
           cStat: "100",
           xMotivo: "Autorizado o uso da NF-e",
@@ -178,30 +193,48 @@ test(
           rawXml: "<retConsSitNFe/>",
         };
       },
+      async cancelEvent(_env, _lot, signedEventXml) {
+        assert.match(signedEventXml, /<tpEvento>110111<\/tpEvento>/);
+        assert.match(signedEventXml, /<SignatureValue>/);
+        return {
+          cStat: "135",
+          xMotivo: "Evento registrado e vinculado a NF-e",
+          protocol: "353260000000099",
+          rawXml:
+            '<retEnvEvento><retEvento versao="1.00"><infEvento><cStat>135</cStat><nProt>353260000000099</nProt></infEvento></retEvento></retEnvEvento>',
+        };
+      },
     };
 
+    // 1ª tentativa cai na rede -> fallback automático para contingência offline (tpEmis=9)
     const firstTry = await emitNfceForSale(
       f.db,
       f.actors.Gerente,
       sale.id,
-      timeoutThenRecoverGateway,
+      contingencyThenAuthorizeGateway,
       { cert, cscId: secrets.cscId, cscToken: secrets.cscToken },
     );
-    assert.equal(firstTry.status, "pending");
+    assert.equal(firstTry.status, "contingency");
+    assert.equal(firstTry.tp_emis, 9);
     assert.equal(firstTry.number, 1);
     assert.equal(verifySignedNfceXml(firstTry.signed_xml), true);
 
-    // 2ª chamada consulta pela mesma chave sem gastar número 2!
-    const recovered = await emitNfceForSale(
+    const healthPending = await getNfceHealth(f.db.pool);
+    assert.equal(healthPending.pendingContingencyCount, 1);
+
+    // Retransmissão da contingência autoriza sem gastar número 2 e grava nfeProc
+    const flushed = await flushPendingContingency(
       f.db,
-      f.actors.Gerente,
-      sale.id,
-      timeoutThenRecoverGateway,
+      contingencyThenAuthorizeGateway,
       { cert, cscId: secrets.cscId, cscToken: secrets.cscToken },
     );
-    assert.equal(recovered.status, "authorized");
-    assert.equal(recovered.number, 1);
-    assert.equal(recovered.protocol, "353260000000001");
+    assert.equal(flushed.authorized, 1);
+    assert.equal(flushed.remaining, 0);
+
+    const xmlExport = await getNfceXmlForSale(f.db.pool, sale.id);
+    assert.match(xmlExport.xml, /<nfeProc /);
+    assert.match(xmlExport.xml, /<protNFe /);
+    assert.match(xmlExport.filename, /^nfce-\d{44}\.xml$/);
 
     const nextNumber = (
       await f.db.pool.query(
@@ -217,5 +250,20 @@ test(
     assert.match(danfeHtml, /<svg /);
     assert.match(danfeHtml, /353260000000001/);
     assert.match(danfeHtml, /HOMOLOGAÇÃO/);
+
+    // Cancelamento oficial evento 110111 -> cStat 135
+    const cancelled = await cancelNfceForSale(
+      f.db,
+      f.actors.Gerente,
+      sale.id,
+      "Cancelamento de teste em homologacao DF",
+      contingencyThenAuthorizeGateway,
+      { cert, cscId: secrets.cscId, cscToken: secrets.cscToken },
+    );
+    assert.equal(cancelled.status, "cancelled");
+    assert.equal(cancelled.cancel_protocol, "353260000000099");
+
+    const healthAfter = await getNfceHealth(f.db.pool);
+    assert.equal(healthAfter.pendingContingencyCount, 0);
   },
 );

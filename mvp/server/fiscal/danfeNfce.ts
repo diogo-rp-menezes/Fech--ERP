@@ -64,8 +64,12 @@ export async function getDanfeNfceData(pool: Pool, saleId: string) {
     accessKey: String(emission.access_key),
     formattedKey: fmtKey(String(emission.access_key)),
     status: String(emission.status),
+    tpEmis: Number(emission.tp_emis ?? 1),
     cstat: emission.cstat ? String(emission.cstat) : null,
     protocol: emission.protocol ? String(emission.protocol) : null,
+    cancelProtocol: emission.cancel_protocol
+      ? String(emission.cancel_protocol)
+      : null,
     xmotivo: emission.xmotivo ? String(emission.xmotivo) : null,
     emittedAt: new Date(emission.created_at).toLocaleString("pt-BR", {
       timeZone: "America/Sao_Paulo",

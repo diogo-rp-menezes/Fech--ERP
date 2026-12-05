@@ -88,6 +88,16 @@ export async function provisionRuntimeRole(
           role,
       );
     if (
+      (
+        await c.query(
+          "SELECT to_regclass('public.fiscal_nfce_inutilizations') AS name",
+        )
+      ).rows[0].name
+    )
+      await c.query(
+        "GRANT INSERT,UPDATE ON fiscal_nfce_inutilizations TO " + role,
+      );
+    if (
       (await c.query("SELECT to_regclass('public.inventory_counts') AS name"))
         .rows[0].name
     )

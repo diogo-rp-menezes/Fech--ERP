@@ -18,8 +18,10 @@ type DanfeData = {
   accessKey: string;
   formattedKey: string;
   status: string;
+  tpEmis?: number;
   cstat: string | null;
   protocol: string | null;
+  cancelProtocol?: string | null;
   xmotivo: string | null;
   emittedAt: string;
   qrUrl: string;
@@ -119,6 +121,13 @@ export function DanfeNfceModal({
             >
               Copiar link QR
             </button>
+            <a
+              className="button secondary"
+              href={`/v1/fiscal/nfce/${saleId}/xml`}
+              download={`nfce-${data.accessKey}.xml`}
+            >
+              Baixar XML
+            </a>
           </div>
 
           <form className="danfe-email-form no-print" onSubmit={sendEmail}>
@@ -161,6 +170,17 @@ export function DanfeNfceModal({
             {data.environment === "homologacao" && (
               <div className="danfe-homolog">
                 EMITIDA EM AMBIENTE DE HOMOLOGAÇÃO — SEM VALOR FISCAL
+              </div>
+            )}
+            {data.tpEmis === 9 && data.status === "contingency" && (
+              <div className="danfe-homolog">
+                EMITIDA EM CONTINGÊNCIA OFFLINE — PENDENTE DE AUTORIZAÇÃO SEFAZ
+              </div>
+            )}
+            {data.status === "cancelled" && (
+              <div className="danfe-homolog">
+                NFC-e CANCELADA NA SEFAZ
+                {data.cancelProtocol ? ` · Protocolo ${data.cancelProtocol}` : ""}
               </div>
             )}
             <div className="danfe-hr" />
@@ -250,15 +270,19 @@ export function DanfeNfceModal({
 export function SaleNfceActions({
   sale,
   locked,
+  canCancel = false,
   onUpdated,
 }: {
   sale: Sale;
   locked: boolean;
+  canCancel?: boolean;
   onUpdated: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [showDanfe, setShowDanfe] = useState(false);
+  const [showCancel, setShowCancel] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
 
   if (sale.reversed_at || sale.document_id) return null;
 
@@ -270,12 +294,36 @@ export function SaleNfceActions({
         "fiscal/nfce/emit",
         { saleId: sale.id },
       );
-      if (res.status !== "authorized" && res.xmotivo) {
+      if (
+        res.status !== "authorized" &&
+        res.status !== "contingency" &&
+        res.xmotivo
+      ) {
         setError(res.xmotivo);
       }
       onUpdated();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao emitir NFC-e.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitCancel(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await api(`fiscal/nfce/${sale.id}/cancel`, {
+        reason: cancelReason.trim(),
+      });
+      setShowCancel(false);
+      setCancelReason("");
+      onUpdated();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Falha ao cancelar NFC-e na SEFAZ.",
+      );
     } finally {
       setBusy(false);
     }
@@ -299,6 +347,70 @@ export function SaleNfceActions({
           >
             Ver / Imprimir DANFE
           </button>
+          <a
+            className="button secondary small"
+            href={`/v1/fiscal/nfce/${sale.id}/xml`}
+            download={`nfce-${sale.nfce_access_key ?? sale.id}.xml`}
+          >
+            Baixar XML
+          </a>
+          {canCancel && (
+            <button
+              type="button"
+              className="secondary small"
+              disabled={locked || busy}
+              onClick={() => {
+                setError("");
+                setShowCancel(true);
+              }}
+            >
+              Cancelar NFC-e
+            </button>
+          )}
+        </div>
+      ) : sale.nfce_status === "contingency" ? (
+        <div className="nfce-sale-row">
+          <span className="stock-warn-badge">
+            NFC-e {sale.nfce_series}/{sale.nfce_number} · Contingência offline
+          </span>
+          <button
+            type="button"
+            className="secondary small"
+            onClick={() => setShowDanfe(true)}
+          >
+            Ver / Imprimir DANFE
+          </button>
+          <button
+            type="button"
+            className="secondary small"
+            disabled={locked || busy}
+            onClick={() => void emit()}
+          >
+            {busy ? "Retransmitindo…" : "Retransmitir à SEFAZ"}
+          </button>
+        </div>
+      ) : sale.nfce_status === "cancelled" ? (
+        <div className="nfce-sale-row">
+          <span className="badge-muted">
+            NFC-e {sale.nfce_series}/{sale.nfce_number} · Cancelada
+            {sale.nfce_cancel_protocol
+              ? ` · Protocolo ${sale.nfce_cancel_protocol}`
+              : ""}
+          </span>
+          <button
+            type="button"
+            className="secondary small"
+            onClick={() => setShowDanfe(true)}
+          >
+            Ver DANFE
+          </button>
+          <a
+            className="button secondary small"
+            href={`/v1/fiscal/nfce/${sale.id}/xml`}
+            download={`nfce-${sale.nfce_access_key ?? sale.id}.xml`}
+          >
+            Baixar XML
+          </a>
         </div>
       ) : (
         <div className="nfce-sale-row">
@@ -334,6 +446,53 @@ export function SaleNfceActions({
           title={`DANFE NFC-e ${sale.nfce_series}/${sale.nfce_number}`}
           onClose={() => setShowDanfe(false)}
         />
+      )}
+      {showCancel && (
+        <TaskWindow
+          open
+          title={`Cancelar NFC-e ${sale.nfce_series}/${sale.nfce_number}`}
+          onClose={() => setShowCancel(false)}
+        >
+          <form className="stack" onSubmit={(e) => void submitCancel(e)}>
+            <p className="muted">
+              O cancelamento transmite o evento oficial 110111 à SEFAZ-DF (prazo
+              legal de até 30 minutos após a autorização).
+            </p>
+            <label>
+              Justificativa do cancelamento (mínimo 15 caracteres)
+              <textarea
+                rows={3}
+                minLength={15}
+                maxLength={255}
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                placeholder="Ex.: Erro de digitação no item da venda solicitado pelo cliente"
+                required
+              />
+            </label>
+            {error && (
+              <p role="alert" className="error">
+                {error}
+              </p>
+            )}
+            <div className="row">
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setShowCancel(false)}
+              >
+                Voltar
+              </button>
+              <button
+                type="submit"
+                className="danger"
+                disabled={busy || cancelReason.trim().length < 15}
+              >
+                {busy ? "Cancelando na SEFAZ…" : "Confirmar cancelamento NFC-e"}
+              </button>
+            </div>
+          </form>
+        </TaskWindow>
       )}
     </div>
   );

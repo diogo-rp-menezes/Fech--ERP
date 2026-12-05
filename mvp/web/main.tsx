@@ -47,6 +47,12 @@ function App() {
     series: number;
     number: number;
   } | null>(null);
+  const [nfceHealth, setNfceHealth] = useState<{
+    pendingContingencyCount: number;
+    certDaysRemaining: number | null;
+    certValidUntil: string | null;
+  } | null>(null);
+  const [flushingContingency, setFlushingContingency] = useState(false);
   const [fiscalSelection] = useState({
     product: "",
     visit: 0,
@@ -180,6 +186,22 @@ function App() {
       obsolete = true;
     };
   }, [actorId, date, finance, page, state?.revision]);
+  useEffect(() => {
+    if (!cashier || !actorId || training) return;
+    let active = true;
+    void api<{
+      pendingContingencyCount: number;
+      certDaysRemaining: number | null;
+      certValidUntil: string | null;
+    }>("fiscal/nfce/health")
+      .then((data) => {
+        if (active) setNfceHealth(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [actorId, cashier, training, state?.revision]);
   async function run(task: () => Promise<unknown>) {
     setBusy(true);
     setError("");
@@ -233,7 +255,10 @@ function App() {
               number: number;
               xmotivo?: string | null;
             }>("fiscal/nfce/emit", { saleId: result.id });
-            if (emitted.status === "authorized") {
+            if (
+              emitted.status === "authorized" ||
+              emitted.status === "contingency"
+            ) {
               setAutoDanfe({
                 saleId: result.id,
                 series: emitted.series,
@@ -417,6 +442,62 @@ function App() {
                 {message}
               </p>
             )}
+            {!training &&
+              nfceHealth &&
+              nfceHealth.pendingContingencyCount > 0 && (
+                <div className="notice" role="status">
+                  <strong>
+                    {nfceHealth.pendingContingencyCount} NFC-e(s) em contingência
+                    offline aguardando transmissão à SEFAZ.
+                  </strong>
+                  <button
+                    type="button"
+                    className="secondary small"
+                    disabled={flushingContingency || !connected}
+                    onClick={() => {
+                      setFlushingContingency(true);
+                      void api<{
+                        processed: number;
+                        authorized: number;
+                        remaining: number;
+                      }>("fiscal/nfce/flush-contingency", {})
+                        .then((res) => {
+                          setMessage(
+                            `Retransmissão concluída: ${res.authorized} autorizada(s), ${res.remaining} pendente(s).`,
+                          );
+                          return api<{
+                            pendingContingencyCount: number;
+                            certDaysRemaining: number | null;
+                            certValidUntil: string | null;
+                          }>("fiscal/nfce/health");
+                        })
+                        .then(setNfceHealth)
+                        .catch((e) =>
+                          setError(
+                            e instanceof Error
+                              ? e.message
+                              : "Falha ao retransmitir contingências.",
+                          ),
+                        )
+                        .finally(() => setFlushingContingency(false));
+                    }}
+                  >
+                    {flushingContingency
+                      ? "Retransmitindo…"
+                      : "Retransmitir agora"}
+                  </button>
+                </div>
+              )}
+            {!training &&
+              nfceHealth &&
+              nfceHealth.certDaysRemaining !== null &&
+              nfceHealth.certDaysRemaining <= 30 && (
+                <p className="error" role="status">
+                  {nfceHealth.certDaysRemaining <= 0
+                    ? "Certificado digital A1 vencido! Renove antes de emitir NFC-e."
+                    : `Certificado digital A1 vence em ${nfceHealth.certDaysRemaining} dia(s).`}
+                </p>
+              )}
             {pending && (
               <div className="notice" role="status">
                 <strong>
@@ -751,6 +832,7 @@ function App() {
                               <SaleNfceActions
                                 sale={s}
                                 locked={locked}
+                                canCancel={manager}
                                 onUpdated={() =>
                                   void api<Report>(
                                     `reports/daily?date=${report.date}`,
