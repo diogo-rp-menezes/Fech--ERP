@@ -34,14 +34,14 @@ const statusMeta: Record<
   Exclude<ConferenceFilter, "all">,
   { label: string; className: string }
 > = {
-  pending: { label: "Pendente de conferência", className: "stock-warn-badge" },
+  pending: { label: "Pendente", className: "stock-warn-badge" },
   conferido: { label: "Conferido", className: "nfce-badge-ok" },
   conferido_com_ajuste: {
-    label: "Conferido com ajuste",
+    label: "Com ajuste",
     className: "nfce-badge-ok",
   },
   divergencia_pendente: {
-    label: "Divergência pendente",
+    label: "Divergência",
     className: "stock-warn-badge",
   },
 };
@@ -98,7 +98,10 @@ export function ShiftConferenceWorkspace({
 
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ConferenceFilter>("all");
-  const [reviewing, setReviewing] = useState<ClosedShiftDetail | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [initialModalTab, setInitialModalTab] = useState<"detail" | "review">(
+    "detail",
+  );
 
   useEffect(() => {
     setToDate((prev) => (initialDate > prev ? initialDate : prev));
@@ -174,6 +177,11 @@ export function ShiftConferenceWorkspace({
       return hay.includes(q);
     });
   }, [shifts, filter, query]);
+
+  const selectedShift = useMemo(
+    () => shifts.find((s) => s.id === selectedId) ?? null,
+    [shifts, selectedId],
+  );
 
   const todayStr = shiftBusinessDate(0);
   const weekStartStr = shiftBusinessDate(-6);
@@ -275,14 +283,15 @@ export function ShiftConferenceWorkspace({
         </div>
         <div className="report-exports">
           <span className="sales-total-pill">
-            {counts.all} fechamento(s) · <strong>{counts.pending} pendente(s)</strong>
+            {counts.all} fechamento(s) ·{" "}
+            <strong>{counts.pending} pendente(s)</strong>
           </span>
         </div>
       </div>
 
       <div className="report-results">
         <Panel
-          title="Fechamentos e auditoria de caixa"
+          title="Fechamentos de caixa"
           filters={
             <div className="catalog-filters">
               <div className="catalog-search-row">
@@ -338,248 +347,114 @@ export function ShiftConferenceWorkspace({
             </p>
           )}
 
-          <div className="conference-list">
-            {filtered.map((s) => {
-              const latest = s.conferences[0] ?? null;
-              const statusKey = latest ? latest.status : "pending";
-              const badge = statusMeta[statusKey];
-              const finalCash = latest
-                ? latest.cash_counted_cents
-                : (s.counted_cents ?? 0);
-              const finalRetained = latest
-                ? latest.retained_cents
-                : (s.retained_cents ?? 0);
-              const finalRemitted = latest
-                ? latest.remitted_cents
-                : (s.remitted_cents ?? 0);
-              const finalCard = latest
-                ? latest.card_cents
-                : s.expected_card_cents;
-              const finalPix = latest ? latest.pix_cents : s.expected_pix_cents;
-              const finalCredit = latest
-                ? latest.credit_cents
-                : s.expected_credit_cents;
-              const cashDiff = finalCash - s.computed_expected_cents;
-              const cardDiff = finalCard - s.expected_card_cents;
-              const pixDiff = finalPix - s.expected_pix_cents;
-              const creditDiff = finalCredit - s.expected_credit_cents;
+          {filtered.length > 0 && (
+            <>
+              <div className="conference-table-head" aria-hidden="true">
+                <span>Fechamento · Operador</span>
+                <span className="num">Dinheiro (Gaveta)</span>
+                <span className="num">Diferença</span>
+                <span>Situação</span>
+                <span className="actions-col">Ações</span>
+              </div>
 
-              // Chronological list for audit trail (oldest first)
-              const chronological = [...s.conferences].reverse();
+              {filtered.map((s) => {
+                const latest = s.conferences[0] ?? null;
+                const statusKey = latest ? latest.status : "pending";
+                const badge = statusMeta[statusKey];
+                const finalCash = latest
+                  ? latest.cash_counted_cents
+                  : (s.counted_cents ?? 0);
+                const cashDiff = finalCash - s.computed_expected_cents;
 
-              return (
-                <article className="conference-card" key={s.id}>
-                  <div className="conference-card-head">
-                    <div>
+                return (
+                  <article className="list-row conference-row" key={s.id}>
+                    <div className="conference-cell-main">
                       <strong>
                         {s.business_date} · {s.operator_name}
                       </strong>
-                      <p className="muted">
+                      <span className="muted">
                         Turno {s.id.slice(0, 8)} ·{" "}
-                        {new Date(s.opened_at).toLocaleString("pt-BR")} até{" "}
-                        {new Date(s.closed_at).toLocaleString("pt-BR")}
-                      </p>
+                        {new Date(s.opened_at).toLocaleTimeString("pt-BR", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}{" "}
+                        →{" "}
+                        {new Date(s.closed_at).toLocaleTimeString("pt-BR", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
                     </div>
-                    <div className="conference-card-actions">
+
+                    <div className="conference-cell-cash num">
+                      <b>
+                        {latest ? "Conferido " : "Contado "}
+                        {brl(finalCash)}
+                      </b>
+                      <span className="muted">
+                        Esperado {brl(s.computed_expected_cents)}
+                      </span>
+                    </div>
+
+                    <div className="conference-cell-diff num">
+                      <b className={cashDiff !== 0 ? "stock-warn-text" : ""}>
+                        {brl(cashDiff)}
+                      </b>
+                      <span className="muted">
+                        {cashDiff === 0 ? "Sem diferença" : "Divergência"}
+                      </span>
+                    </div>
+
+                    <div className="conference-cell-status">
                       <span className={badge.className}>
                         {badge.label}
                         {latest ? ` · rev. ${latest.revision}` : ""}
                       </span>
+                    </div>
+
+                    <div className="conference-cell-actions">
+                      <button
+                        type="button"
+                        className="secondary small"
+                        onClick={() => {
+                          setInitialModalTab("detail");
+                          setSelectedId(s.id);
+                        }}
+                      >
+                        Abrir conferência
+                      </button>
                       {canReview && (
                         <button
                           type="button"
-                          className="secondary small"
+                          className="small"
                           disabled={locked}
-                          onClick={() => setReviewing(s)}
+                          onClick={() => {
+                            setInitialModalTab("review");
+                            setSelectedId(s.id);
+                          }}
                         >
-                          {latest
-                            ? "Nova revisão / ajuste"
-                            : "Conferir / Ajustar valores"}
+                          {latest ? "Ajustar" : "Conferir"}
                         </button>
                       )}
                     </div>
-                  </div>
-
-                  <div className="table-scroll">
-                    <table className="reconciliation-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">Item / Forma</th>
-                          <th scope="col">Esperado (sistema)</th>
-                          <th scope="col">Fechamento (operador)</th>
-                          <th scope="col">Valor conferido</th>
-                          <th scope="col">Diferença final</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <th scope="row">Dinheiro contado</th>
-                          <td>{brl(s.computed_expected_cents)}</td>
-                          <td>{brl(s.counted_cents ?? 0)}</td>
-                          <td>
-                            {latest ? (
-                              <strong>{brl(latest.cash_counted_cents)}</strong>
-                            ) : (
-                              <span className="muted">Pendente</span>
-                            )}
-                          </td>
-                          <td>{brl(cashDiff)}</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">Fundo retido</th>
-                          <td className="muted">—</td>
-                          <td>
-                            {s.retained_cents === null
-                              ? "—"
-                              : brl(s.retained_cents)}
-                          </td>
-                          <td>
-                            {latest ? (
-                              <strong>{brl(latest.retained_cents)}</strong>
-                            ) : (
-                              <span className="muted">Pendente</span>
-                            )}
-                          </td>
-                          <td className="muted">—</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">Recolhimento</th>
-                          <td className="muted">—</td>
-                          <td>
-                            {s.remitted_cents === null
-                              ? "—"
-                              : brl(s.remitted_cents)}
-                          </td>
-                          <td>
-                            {latest ? (
-                              <strong>{brl(latest.remitted_cents)}</strong>
-                            ) : (
-                              <span className="muted">Pendente</span>
-                            )}
-                          </td>
-                          <td className="muted">—</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">Cartão externo</th>
-                          <td>{brl(s.expected_card_cents)}</td>
-                          <td className="muted">Sistema</td>
-                          <td>
-                            {latest ? (
-                              <strong>{brl(latest.card_cents)}</strong>
-                            ) : (
-                              <span className="muted">Pendente</span>
-                            )}
-                          </td>
-                          <td>{brl(cardDiff)}</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">PIX externo</th>
-                          <td>{brl(s.expected_pix_cents)}</td>
-                          <td className="muted">Sistema</td>
-                          <td>
-                            {latest ? (
-                              <strong>{brl(latest.pix_cents)}</strong>
-                            ) : (
-                              <span className="muted">Pendente</span>
-                            )}
-                          </td>
-                          <td>{brl(pixDiff)}</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">Fiado</th>
-                          <td>{brl(s.expected_credit_cents)}</td>
-                          <td className="muted">Sistema</td>
-                          <td>
-                            {latest ? (
-                              <strong>{brl(latest.credit_cents)}</strong>
-                            ) : (
-                              <span className="muted">Pendente</span>
-                            )}
-                          </td>
-                          <td>{brl(creditDiff)}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <p className="muted conference-breakdown">
-                    Composição da gaveta: fundo inicial {brl(s.opening_cents)} ·
-                    vendas {brl(s.sales_cash_cents)} · fiado recebido{" "}
-                    {brl(s.credit_receipts_cash_cents)} · estornos{" "}
-                    {brl(s.reversal_cash_cents)} · suprimentos{" "}
-                    {brl(s.supply_cents)} · sangrias {brl(s.withdrawal_cents)} ·
-                    final conferido: retido {brl(finalRetained)} / recolhido{" "}
-                    {brl(finalRemitted)}.
-                  </p>
-
-                  <div className="conference-timeline">
-                    <p className="est-section-title">
-                      Histórico e rastreabilidade
-                    </p>
-                    <div className="conference-timeline-entry">
-                      <strong>
-                        Fechamento original · {s.operator_name}
-                      </strong>
-                      <span className="muted">
-                        {new Date(s.closed_at).toLocaleString("pt-BR")}
-                      </span>
-                      <p>
-                        Contado {brl(s.counted_cents ?? 0)} · Fundo retido{" "}
-                        {s.retained_cents === null
-                          ? "—"
-                          : brl(s.retained_cents)}{" "}
-                        · Recolhimento{" "}
-                        {s.remitted_cents === null
-                          ? "—"
-                          : brl(s.remitted_cents)}
-                        {s.reason ? ` · Motivo: ${s.reason}` : ""}
-                        {s.handover ? ` · Passagem: ${s.handover}` : ""}
-                      </p>
-                    </div>
-                    {chronological.map((conf, idx) => {
-                      const prev = idx > 0 ? chronological[idx - 1] : null;
-                      const diffs = describeDiffs(s, conf, prev);
-                      return (
-                        <div
-                          className="conference-timeline-entry conference-timeline-review"
-                          key={conf.id}
-                        >
-                          <strong>
-                            Conferência #{conf.revision} · {conf.reviewer_name}{" "}
-                            ({statusMeta[conf.status].label})
-                          </strong>
-                          <span className="muted">
-                            {new Date(conf.created_at).toLocaleString("pt-BR")}
-                          </span>
-                          {diffs.length > 0 ? (
-                            <p className="conference-diffs">
-                              Ajustes: {diffs.join(" · ")}
-                            </p>
-                          ) : (
-                            <p className="muted">
-                              Valores confirmados sem alteração em relação à
-                              etapa anterior.
-                            </p>
-                          )}
-                          {conf.notes && <p>Observação: {conf.notes}</p>}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                  </article>
+                );
+              })}
+            </>
+          )}
         </Panel>
       </div>
 
-      {reviewing && (
-        <ShiftConferenceModal
-          shift={reviewing}
+      {selectedShift && (
+        <ShiftConferenceDetailModal
+          key={`${selectedShift.id}-${initialModalTab}-${selectedShift.conferences.length}`}
+          shift={selectedShift}
+          initialTab={initialModalTab}
           locked={locked}
-          onClose={() => setReviewing(null)}
+          canReview={canReview}
+          onClose={() => setSelectedId(null)}
           onSaved={() => {
-            setReviewing(null);
+            setInitialModalTab("detail");
             setReload((n) => n + 1);
           }}
         />
@@ -588,18 +463,49 @@ export function ShiftConferenceWorkspace({
   );
 }
 
-function ShiftConferenceModal({
+function ShiftConferenceDetailModal({
   shift,
+  initialTab,
   locked,
+  canReview,
   onClose,
   onSaved,
 }: {
   shift: ClosedShiftDetail;
+  initialTab: "detail" | "review";
   locked: boolean;
+  canReview: boolean;
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const [tab, setTab] = useState<"detail" | "review">(
+    canReview ? initialTab : "detail",
+  );
   const latest = shift.conferences[0] ?? null;
+  const statusKey = latest ? latest.status : "pending";
+  const badge = statusMeta[statusKey];
+
+  const finalCash = latest
+    ? latest.cash_counted_cents
+    : (shift.counted_cents ?? 0);
+  const finalRetained = latest
+    ? latest.retained_cents
+    : (shift.retained_cents ?? 0);
+  const finalRemitted = latest
+    ? latest.remitted_cents
+    : (shift.remitted_cents ?? 0);
+  const finalCard = latest ? latest.card_cents : shift.expected_card_cents;
+  const finalPix = latest ? latest.pix_cents : shift.expected_pix_cents;
+  const finalCredit = latest
+    ? latest.credit_cents
+    : shift.expected_credit_cents;
+  const cashDiff = finalCash - shift.computed_expected_cents;
+  const cardDiff = finalCard - shift.expected_card_cents;
+  const pixDiff = finalPix - shift.expected_pix_cents;
+  const creditDiff = finalCredit - shift.expected_credit_cents;
+  const chronological = [...shift.conferences].reverse();
+
+  // Review form state
   const [cashStr, setCashStr] = useState(
     centsToInput(latest ? latest.cash_counted_cents : shift.counted_cents),
   );
@@ -664,6 +570,7 @@ function ShiftConferenceModal({
         creditCents,
         notes: notes.trim(),
       });
+      setTab("detail");
       onSaved();
     } catch (err) {
       setError(
@@ -679,157 +586,378 @@ function ShiftConferenceModal({
   return (
     <TaskWindow
       open
-      title={`Conferir fechamento · ${shift.business_date} · ${shift.operator_name}`}
+      title={`Conferência · ${shift.business_date} · ${shift.operator_name}`}
       onClose={onClose}
     >
-      <form className="stack" onSubmit={(e) => void handleSubmit(e)}>
-        <p className="muted">
-          O fechamento original do operador permanece intacto no histórico. Os
-          valores abaixo gravam uma nova revisão auditável de conferência.
-        </p>
-
-        {error && (
-          <p role="alert" className="error">
-            {error}
-          </p>
+      <div className="establishment-modal">
+        {canReview && (
+          <div
+            className="modal-tabs"
+            role="tablist"
+            aria-label="Abas da conferência"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "detail"}
+              className={tab === "detail" ? "" : "secondary"}
+              onClick={() => setTab("detail")}
+            >
+              Análise e histórico
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "review"}
+              className={tab === "review" ? "" : "secondary"}
+              onClick={() => setTab("review")}
+            >
+              {latest ? "Nova revisão / ajuste" : "Conferir / Ajustar valores"}
+            </button>
+          </div>
         )}
 
-        <p className="est-section-title">Gaveta em dinheiro</p>
-        <div className="est-grid est-grid-sefaz">
-          <label>
-            Dinheiro contado (R$)
-            <input
-              type="text"
-              inputMode="decimal"
-              value={cashStr}
-              onChange={(e) => setCashStr(e.target.value)}
-              required
-            />
-            <small className="muted">
-              Operador: {brl(shift.counted_cents ?? 0)} · Esperado:{" "}
-              {brl(shift.computed_expected_cents)}
-            </small>
-          </label>
-          <label>
-            Fundo retido (R$)
-            <input
-              type="text"
-              inputMode="decimal"
-              value={retainedStr}
-              onChange={(e) => setRetainedStr(e.target.value)}
-              required
-            />
-            <small className="muted">
-              Operador:{" "}
-              {shift.retained_cents === null ? "—" : brl(shift.retained_cents)}
-            </small>
-          </label>
-          <label>
-            Recolhimento (calculado)
-            <input type="text" value={brl(remittedCents)} readOnly disabled />
-            <small className="muted">
-              Dif. gaveta: {brl(cashCents - shift.computed_expected_cents)}
-            </small>
-          </label>
-        </div>
+        {tab === "detail" && (
+          <div className="stack">
+            <div className="conference-card-head">
+              <div>
+                <strong>Turno {shift.id.slice(0, 8)}</strong>
+                <p className="muted">
+                  {new Date(shift.opened_at).toLocaleString("pt-BR")} até{" "}
+                  {new Date(shift.closed_at).toLocaleString("pt-BR")}
+                </p>
+              </div>
+              <span className={badge.className}>
+                {badge.label}
+                {latest ? ` · rev. ${latest.revision}` : ""}
+              </span>
+            </div>
 
-        <p className="est-section-title">Demais formas de pagamento</p>
-        <div className="est-grid est-grid-sefaz">
-          <label>
-            Cartão externo (R$)
-            <input
-              type="text"
-              inputMode="decimal"
-              value={cardStr}
-              onChange={(e) => setCardStr(e.target.value)}
-              required
-            />
-            <small className="muted">
-              Sistema: {brl(shift.expected_card_cents)}
-            </small>
-          </label>
-          <label>
-            PIX externo (R$)
-            <input
-              type="text"
-              inputMode="decimal"
-              value={pixStr}
-              onChange={(e) => setPixStr(e.target.value)}
-              required
-            />
-            <small className="muted">
-              Sistema: {brl(shift.expected_pix_cents)}
-            </small>
-          </label>
-          <label>
-            Fiado (R$)
-            <input
-              type="text"
-              inputMode="decimal"
-              value={creditStr}
-              onChange={(e) => setCreditStr(e.target.value)}
-              required
-            />
-            <small className="muted">
-              Sistema: {brl(shift.expected_credit_cents)}
-            </small>
-          </label>
-        </div>
+            <div className="table-scroll">
+              <table className="reconciliation-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Item / Forma</th>
+                    <th scope="col">Esperado</th>
+                    <th scope="col">Operador</th>
+                    <th scope="col">Conferido</th>
+                    <th scope="col">Diferença</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Dinheiro contado</th>
+                    <td>{brl(shift.computed_expected_cents)}</td>
+                    <td>{brl(shift.counted_cents ?? 0)}</td>
+                    <td>
+                      {latest ? (
+                        <strong>{brl(latest.cash_counted_cents)}</strong>
+                      ) : (
+                        <span className="muted">Pendente</span>
+                      )}
+                    </td>
+                    <td>{brl(cashDiff)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Fundo retido</th>
+                    <td className="muted">—</td>
+                    <td>
+                      {shift.retained_cents === null
+                        ? "—"
+                        : brl(shift.retained_cents)}
+                    </td>
+                    <td>
+                      {latest ? (
+                        <strong>{brl(latest.retained_cents)}</strong>
+                      ) : (
+                        <span className="muted">Pendente</span>
+                      )}
+                    </td>
+                    <td className="muted">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Recolhimento</th>
+                    <td className="muted">—</td>
+                    <td>
+                      {shift.remitted_cents === null
+                        ? "—"
+                        : brl(shift.remitted_cents)}
+                    </td>
+                    <td>
+                      {latest ? (
+                        <strong>{brl(latest.remitted_cents)}</strong>
+                      ) : (
+                        <span className="muted">Pendente</span>
+                      )}
+                    </td>
+                    <td className="muted">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Cartão externo</th>
+                    <td>{brl(shift.expected_card_cents)}</td>
+                    <td className="muted">Sistema</td>
+                    <td>
+                      {latest ? (
+                        <strong>{brl(latest.card_cents)}</strong>
+                      ) : (
+                        <span className="muted">Pendente</span>
+                      )}
+                    </td>
+                    <td>{brl(cardDiff)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">PIX externo</th>
+                    <td>{brl(shift.expected_pix_cents)}</td>
+                    <td className="muted">Sistema</td>
+                    <td>
+                      {latest ? (
+                        <strong>{brl(latest.pix_cents)}</strong>
+                      ) : (
+                        <span className="muted">Pendente</span>
+                      )}
+                    </td>
+                    <td>{brl(pixDiff)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Fiado</th>
+                    <td>{brl(shift.expected_credit_cents)}</td>
+                    <td className="muted">Sistema</td>
+                    <td>
+                      {latest ? (
+                        <strong>{brl(latest.credit_cents)}</strong>
+                      ) : (
+                        <span className="muted">Pendente</span>
+                      )}
+                    </td>
+                    <td>{brl(creditDiff)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
-        <p className="est-section-title">Parecer do conferente</p>
-        <div className="est-grid est-grid-1">
-          <label>
-            Situação da conferência
-            <select
-              value={status}
-              onChange={(e) => {
-                setStatusTouched(true);
-                setStatus(
-                  e.target.value as
-                    | "conferido"
-                    | "conferido_com_ajuste"
-                    | "divergencia_pendente",
+            <p className="muted conference-breakdown">
+              Composição da gaveta: abertura {brl(shift.opening_cents)} · vendas{" "}
+              {brl(shift.sales_cash_cents)} · fiado recebido{" "}
+              {brl(shift.credit_receipts_cash_cents)} · estornos{" "}
+              {brl(shift.reversal_cash_cents)} · suprimentos{" "}
+              {brl(shift.supply_cents)} · sangrias {brl(shift.withdrawal_cents)}{" "}
+              · retido {brl(finalRetained)} / recolhido {brl(finalRemitted)}.
+            </p>
+
+            <div className="conference-timeline">
+              <p className="est-section-title">Histórico e rastreabilidade</p>
+              <div className="conference-timeline-entry">
+                <strong>Fechamento original · {shift.operator_name}</strong>
+                <span className="muted">
+                  {new Date(shift.closed_at).toLocaleString("pt-BR")}
+                </span>
+                <p>
+                  Contado {brl(shift.counted_cents ?? 0)} · Fundo retido{" "}
+                  {shift.retained_cents === null
+                    ? "—"
+                    : brl(shift.retained_cents)}{" "}
+                  · Recolhimento{" "}
+                  {shift.remitted_cents === null
+                    ? "—"
+                    : brl(shift.remitted_cents)}
+                  {shift.reason ? ` · Motivo: ${shift.reason}` : ""}
+                  {shift.handover ? ` · Passagem: ${shift.handover}` : ""}
+                </p>
+              </div>
+              {chronological.map((conf, idx) => {
+                const prev = idx > 0 ? chronological[idx - 1] : null;
+                const diffs = describeDiffs(shift, conf, prev);
+                return (
+                  <div
+                    className="conference-timeline-entry conference-timeline-review"
+                    key={conf.id}
+                  >
+                    <strong>
+                      Conferência #{conf.revision} · {conf.reviewer_name} (
+                      {statusMeta[conf.status].label})
+                    </strong>
+                    <span className="muted">
+                      {new Date(conf.created_at).toLocaleString("pt-BR")}
+                    </span>
+                    {diffs.length > 0 ? (
+                      <p className="conference-diffs">
+                        Ajustes: {diffs.join(" · ")}
+                      </p>
+                    ) : (
+                      <p className="muted">
+                        Valores confirmados sem alteração em relação à etapa
+                        anterior.
+                      </p>
+                    )}
+                    {conf.notes && <p>Observação: {conf.notes}</p>}
+                  </div>
                 );
-              }}
-            >
-              <option value="conferido">Conferido sem divergência</option>
-              <option value="conferido_com_ajuste">
-                Conferido com ajuste de valores
-              </option>
-              <option value="divergencia_pendente">
-                Divergência pendente de apuração
-              </option>
-            </select>
-          </label>
-          <label>
-            Justificativa / observação{" "}
-            {status !== "conferido" ? "(obrigatória)" : "(opcional)"}
-            <textarea
-              rows={3}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              required={status !== "conferido"}
-              minLength={status !== "conferido" ? 5 : 0}
-              maxLength={500}
-              placeholder="Ex.: Conferido envelope físico de dinheiro, encontrados R$ 50,00 adicionais na contagem."
-            />
-          </label>
-        </div>
+              })}
+            </div>
+          </div>
+        )}
 
-        <div className="row">
-          <button
-            type="button"
-            className="secondary"
-            onClick={onClose}
-            disabled={busy}
-          >
-            Cancelar
-          </button>
-          <button type="submit" disabled={locked || busy}>
-            {busy ? "Registrando conferência…" : "Salvar conferência auditada"}
-          </button>
-        </div>
-      </form>
+        {tab === "review" && canReview && (
+          <form className="stack" onSubmit={(e) => void handleSubmit(e)}>
+            <p className="muted">
+              O fechamento original do operador permanece intacto no histórico.
+              Os valores abaixo gravam uma nova revisão auditável de
+              conferência.
+            </p>
+
+            {error && (
+              <p role="alert" className="error">
+                {error}
+              </p>
+            )}
+
+            <p className="est-section-title">Gaveta em dinheiro</p>
+            <div className="est-grid est-grid-sefaz">
+              <label>
+                Dinheiro contado (R$)
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={cashStr}
+                  onChange={(e) => setCashStr(e.target.value)}
+                  required
+                />
+                <small className="muted">
+                  Operador: {brl(shift.counted_cents ?? 0)} · Esperado:{" "}
+                  {brl(shift.computed_expected_cents)}
+                </small>
+              </label>
+              <label>
+                Fundo retido (R$)
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={retainedStr}
+                  onChange={(e) => setRetainedStr(e.target.value)}
+                  required
+                />
+                <small className="muted">
+                  Operador:{" "}
+                  {shift.retained_cents === null
+                    ? "—"
+                    : brl(shift.retained_cents)}
+                </small>
+              </label>
+              <label>
+                Recolhimento (calculado)
+                <input
+                  type="text"
+                  value={brl(remittedCents)}
+                  readOnly
+                  disabled
+                />
+                <small className="muted">
+                  Dif. gaveta: {brl(cashCents - shift.computed_expected_cents)}
+                </small>
+              </label>
+            </div>
+
+            <p className="est-section-title">Demais formas de pagamento</p>
+            <div className="est-grid est-grid-sefaz">
+              <label>
+                Cartão externo (R$)
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={cardStr}
+                  onChange={(e) => setCardStr(e.target.value)}
+                  required
+                />
+                <small className="muted">
+                  Sistema: {brl(shift.expected_card_cents)}
+                </small>
+              </label>
+              <label>
+                PIX externo (R$)
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={pixStr}
+                  onChange={(e) => setPixStr(e.target.value)}
+                  required
+                />
+                <small className="muted">
+                  Sistema: {brl(shift.expected_pix_cents)}
+                </small>
+              </label>
+              <label>
+                Fiado (R$)
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={creditStr}
+                  onChange={(e) => setCreditStr(e.target.value)}
+                  required
+                />
+                <small className="muted">
+                  Sistema: {brl(shift.expected_credit_cents)}
+                </small>
+              </label>
+            </div>
+
+            <p className="est-section-title">Parecer do conferente</p>
+            <div className="est-grid est-grid-1">
+              <label>
+                Situação da conferência
+                <select
+                  value={status}
+                  onChange={(e) => {
+                    setStatusTouched(true);
+                    setStatus(
+                      e.target.value as
+                        | "conferido"
+                        | "conferido_com_ajuste"
+                        | "divergencia_pendente",
+                    );
+                  }}
+                >
+                  <option value="conferido">Conferido sem divergência</option>
+                  <option value="conferido_com_ajuste">
+                    Conferido com ajuste de valores
+                  </option>
+                  <option value="divergencia_pendente">
+                    Divergência pendente de apuração
+                  </option>
+                </select>
+              </label>
+              <label>
+                Justificativa / observação{" "}
+                {status !== "conferido" ? "(obrigatória)" : "(opcional)"}
+                <textarea
+                  rows={3}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  required={status !== "conferido"}
+                  minLength={status !== "conferido" ? 5 : 0}
+                  maxLength={500}
+                  placeholder="Ex.: Conferido envelope físico de dinheiro, encontrados R$ 50,00 adicionais na contagem."
+                />
+              </label>
+            </div>
+
+            <div className="row">
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setTab("detail")}
+                disabled={busy}
+              >
+                Voltar à análise
+              </button>
+              <button type="submit" disabled={locked || busy}>
+                {busy
+                  ? "Registrando conferência…"
+                  : "Salvar conferência auditada"}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
     </TaskWindow>
   );
 }

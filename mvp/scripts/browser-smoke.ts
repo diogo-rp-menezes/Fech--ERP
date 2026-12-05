@@ -156,8 +156,10 @@ try {
   await pos.getByRole("button", { name: "Confirmar fechamento" }).click();
   await expect(pos.getByRole("dialog")).toHaveCount(0);
   await pos.getByRole("tab", { name: "Conferência", exact: true }).click();
-  await expect(pos.getByText(/Fechamento original/)).toBeVisible();
   await expect(pos.getByText(/Contado R\$\s?121,00/)).toBeVisible();
+  await pos.getByRole("button", { name: "Abrir conferência" }).first().click();
+  await expect(pos.getByRole("dialog").getByText(/Fechamento original/)).toBeVisible();
+  await pos.getByRole("dialog").getByRole("button", { name: "Fechar" }).click();
   await pos.getByRole("tab", { name: "Cadastros", exact: true }).click();
   await pos.getByRole("button", { name: "Editar produto", exact: true }).first().click();
   const edit = pos.getByRole("dialog");
