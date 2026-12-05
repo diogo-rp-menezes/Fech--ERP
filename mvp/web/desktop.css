@@ -679,13 +679,8 @@ kbd {
   align-items: flex-start;
 }
 .desktop-shell .module-gestão {
-  gap: 12px;
+  gap: 14px;
   overflow: hidden;
-}
-.desktop-shell .module-gestão > .toolbar {
-  background: #eef1ec;
-  padding: 8px 0;
-  flex-shrink: 0;
 }
 .report-results {
   flex: 1;
@@ -695,7 +690,8 @@ kbd {
   scrollbar-gutter: stable;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  padding: 2px 4px 16px 0;
 }
 .desktop-shell .module-gestão .panel {
   height: auto;
@@ -707,26 +703,11 @@ kbd {
 }
 .desktop-shell .metrics {
   margin: 0;
-  gap: 10px;
   flex-shrink: 0;
-}
-.desktop-shell .metric {
-  padding: 12px;
-  border-radius: 6px;
-  gap: 5px;
-}
-.desktop-shell .metric strong {
-  font-size: 20px;
 }
 .desktop-shell .financial-reconciliation {
   margin: 0;
-  gap: 12px;
-}
-.desktop-shell .financial-totals div {
-  padding: 12px;
-}
-.desktop-shell .financial-totals dd {
-  font-size: 20px;
+  gap: 16px;
 }
 .desktop-shell .task-entry {
   border: 0;

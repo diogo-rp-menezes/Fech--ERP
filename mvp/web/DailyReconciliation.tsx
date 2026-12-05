@@ -25,9 +25,9 @@ export function DailyReconciliation({ report }: { report: Report }) {
             <dd>{brl(report.summary.newCreditCents)}</dd>
           </div>
         </dl>
-        <p>
-          Recebimentos de fiado quitam dívidas e não aumentam as vendas do dia.
-          Fiado novo continua a receber.
+        <p className="reconciliation-intro muted">
+          Recebimentos de fiado quitam dívidas e não aumentam as vendas do dia;
+          fiado novo permanece a receber.
         </p>
         <p className="table-hint">
           Deslize a tabela para ver todas as colunas.
@@ -77,92 +77,72 @@ export function DailyReconciliation({ report }: { report: Report }) {
             Fiado novo nas vendas: {brl(report.summary.newCreditCents)}
           </strong>
         </p>
-        <p className="muted">
-          Totais excluem vendas estornadas. Recebimentos e referências de
-          cartão/PIX são registros manuais e precisam ser conferidos com os
-          comprovantes externos. Sangrias, suprimentos e fundo inicial são
-          conferidos no Caixa.
+        <p className="reconciliation-footnote muted">
+          Totais excluem vendas estornadas. Comprovantes de cartão/PIX são
+          conferidos externamente; sangrias, suprimentos e fundo inicial ficam
+          em Caixa.
         </p>
       </Panel>
-      {report.adjustments.length > 0 && (
-        <Panel title="Ajustes e estornos pós-fechamento">
-          {report.adjustments.map((adj) => (
-            <article className="sale" key={adj.id}>
-              <strong>
-                {adj.kind === "estorno_com_fiado_recebido"
-                  ? "Estorno com fiado recebido"
-                  : "Estorno pós-fechamento"}{" "}
-                · Venda {brl(adj.sale_total_cents)}
-              </strong>
+      <div className="financial-side-stack">
+        <Panel title="Fiado recebido nesta data">
+          {report.receipts.map((r) => (
+            <article className="sale" key={r.id}>
+              <div className="row">
+                <strong>{r.customer_name}</strong>
+                <b>{brl(r.amount_cents)}</b>
+                <span>{labels[r.method]}</span>
+              </div>
               <p>
-                Registrado por {adj.actor_name} · Saída de gaveta{" "}
-                {brl(adj.cash_refund_cents)} · Fiado cancelado{" "}
-                {brl(adj.credit_cancelled_cents)} · Fiado restituído{" "}
-                {brl(adj.credit_refunded_cents)}
-                {adj.credit_refund_method
-                  ? ` (${adj.credit_refund_method})`
-                  : ""}
+                Recebimento {r.id.slice(0, 8)} · Caixa {r.shift_id.slice(0, 8)}{" "}
+                · {new Date(r.created_at).toLocaleString("pt-BR")}
               </p>
-              <p className="muted">
-                Turno original {adj.original_shift_id.slice(0, 8)} preservado ·
-                Compensado no turno {adj.adjustment_shift_id.slice(0, 8)} ·{" "}
-                {adj.reason}
+              {r.reference && <p>Referência externa: {r.reference}</p>}
+              <p>
+                Abatimentos:{" "}
+                {r.allocations
+                  .map(
+                    (a) =>
+                      `venda ${a.saleId.slice(0, 8)} (${brl(a.amountCents)})`,
+                  )
+                  .join(" · ")}
               </p>
             </article>
           ))}
+          {!report.receipts.length && (
+            <p className="empty report-empty">
+              Nenhum recebimento de fiado nesta data.
+            </p>
+          )}
         </Panel>
-      )}
-      <Panel title="Fiado recebido nesta data">
-        <div className="row-actions">
-          <a
-            className="button secondary"
-            href={`/v1/reports/daily?date=${report.date}&format=receipts-csv`}
-            download={`fecho-recebimentos-${report.date}.csv`}
-          >
-            Recebimentos (CSV)
-          </a>
-          <a
-            className="button secondary"
-            href={`/v1/reports/daily?date=${report.date}&format=shifts-csv`}
-            download={`fecho-turnos-${report.date}.csv`}
-          >
-            Turnos fechados (CSV)
-          </a>
-          <a
-            className="button secondary"
-            href={`/v1/reports/daily?date=${report.date}&format=package`}
-            download={`fecho-pacote-diario-${report.date}.json`}
-          >
-            Pacote diário verificável (JSON + SHA-256)
-          </a>
-        </div>
-        {report.receipts.map((r) => (
-          <article className="sale" key={r.id}>
-            <div className="row">
-              <strong>{r.customer_name}</strong>
-              <b>{brl(r.amount_cents)}</b>
-              <span>{labels[r.method]}</span>
-            </div>
-            <p>
-              Recebimento {r.id.slice(0, 8)} · Caixa {r.shift_id.slice(0, 8)} ·{" "}
-              {new Date(r.created_at).toLocaleString("pt-BR")}
-            </p>
-            {r.reference && <p>Referência externa: {r.reference}</p>}
-            <p>
-              Abatimentos:{" "}
-              {r.allocations
-                .map(
-                  (a) =>
-                    `venda ${a.saleId.slice(0, 8)} (${brl(a.amountCents)})`,
-                )
-                .join(" · ")}
-            </p>
-          </article>
-        ))}
-        {!report.receipts.length && (
-          <p className="empty">Nenhum recebimento de fiado nesta data.</p>
+        {report.adjustments.length > 0 && (
+          <Panel title="Ajustes e estornos pós-fechamento">
+            {report.adjustments.map((adj) => (
+              <article className="sale" key={adj.id}>
+                <strong>
+                  {adj.kind === "estorno_com_fiado_recebido"
+                    ? "Estorno com fiado recebido"
+                    : "Estorno pós-fechamento"}{" "}
+                  · Venda {brl(adj.sale_total_cents)}
+                </strong>
+                <p>
+                  Registrado por {adj.actor_name} · Saída de gaveta{" "}
+                  {brl(adj.cash_refund_cents)} · Fiado cancelado{" "}
+                  {brl(adj.credit_cancelled_cents)} · Fiado restituído{" "}
+                  {brl(adj.credit_refunded_cents)}
+                  {adj.credit_refund_method
+                    ? ` (${adj.credit_refund_method})`
+                    : ""}
+                </p>
+                <p className="muted">
+                  Turno original {adj.original_shift_id.slice(0, 8)} preservado
+                  · Compensado no turno {adj.adjustment_shift_id.slice(0, 8)} ·{" "}
+                  {adj.reason}
+                </p>
+              </article>
+            ))}
+          </Panel>
         )}
-      </Panel>
+      </div>
     </div>
   );
 }

@@ -750,61 +750,109 @@ function App() {
             {opened.includes("gestão") && (
               <ModuleView name="gestão" active={page === "gestão"}>
                 <>
-                  <div className="toolbar">
-                    <label>
-                      Data operacional
-                      <input
-                        type="date"
-                        value={date}
-                        onChange={(e) => setDate(e.target.value)}
-                      />
-                    </label>
-                    <a
-                      className="button secondary"
-                      href={`/v1/reports/daily?date=${date}&format=csv`}
-                    >
-                      Exportar vendas CSV
-                    </a>
-                    <TaskLauncher
-                      title="Conferência dos caixas fechados"
-                      label="Conferir caixas fechados"
-                      disabled={!report}
-                    >
-                      {report && (
-                        <ClosedShiftReconciliation
-                          shifts={report.closedShifts}
+                  <div className="report-header">
+                    <div className="report-header-left">
+                      <label className="report-date-field">
+                        <span>Data operacional</span>
+                        <input
+                          type="date"
+                          value={date}
+                          onChange={(e) => setDate(e.target.value)}
                         />
-                      )}
-                    </TaskLauncher>
+                      </label>
+                      <TaskLauncher
+                        title="Conferência dos caixas fechados"
+                        label="Conferir caixas fechados"
+                        className="primary"
+                        disabled={!report}
+                      >
+                        {report && (
+                          <ClosedShiftReconciliation
+                            shifts={report.closedShifts}
+                          />
+                        )}
+                      </TaskLauncher>
+                    </div>
+                    <div
+                      className="report-exports"
+                      role="group"
+                      aria-label="Exportações do dia"
+                    >
+                      <span className="report-exports-label">Exportar</span>
+                      <a
+                        className="button secondary small"
+                        href={`/v1/reports/daily?date=${date}&format=csv`}
+                        download={`fecho-vendas-${date}.csv`}
+                      >
+                        Vendas (CSV)
+                      </a>
+                      <a
+                        className="button secondary small"
+                        href={`/v1/reports/daily?date=${date}&format=receipts-csv`}
+                        download={`fecho-recebimentos-${date}.csv`}
+                      >
+                        Recebimentos (CSV)
+                      </a>
+                      <a
+                        className="button secondary small"
+                        href={`/v1/reports/daily?date=${date}&format=shifts-csv`}
+                        download={`fecho-turnos-${date}.csv`}
+                      >
+                        Turnos fechados (CSV)
+                      </a>
+                      <a
+                        className="button secondary small"
+                        href={`/v1/reports/daily?date=${date}&format=package`}
+                        download={`fecho-pacote-diario-${date}.json`}
+                        title="Pacote diário verificável (JSON + SHA-256)"
+                      >
+                        Pacote diário (JSON)
+                      </a>
+                    </div>
                   </div>
                   {report && (
                     <div className="report-results">
-                      <div className="metrics">
+                      <div className="metrics report-metrics">
                         {[
-                          ["Vendas", String(report.summary.salesCount)],
-                          ["Total vendido", brl(report.summary.totalCents)],
-                          [
-                            "Serviço separado",
-                            brl(report.summary.serviceCents),
-                          ],
-                          [
-                            "Conferências fiscais pendentes",
-                            String(report.summary.fiscalPending),
-                          ],
-                        ].map(([label, value]) => (
-                          <div className="metric" key={label}>
-                            <span>{label}</span>
-                            <strong>{value}</strong>
+                          {
+                            label: "Vendas no dia",
+                            value: String(report.summary.salesCount),
+                            tone: "neutral",
+                          },
+                          {
+                            label: "Total vendido",
+                            value: brl(report.summary.totalCents),
+                            tone: "accent",
+                          },
+                          {
+                            label: "Serviço separado",
+                            value: brl(report.summary.serviceCents),
+                            tone: "neutral",
+                          },
+                          {
+                            label: "Pendências fiscais",
+                            value: String(report.summary.fiscalPending),
+                            tone:
+                              report.summary.fiscalPending > 0
+                                ? "warn"
+                                : "ok",
+                          },
+                        ].map((m) => (
+                          <div
+                            className={`metric metric-${m.tone}`}
+                            key={m.label}
+                          >
+                            <span>{m.label}</span>
+                            <strong>{m.value}</strong>
                           </div>
                         ))}
                       </div>
                       <DailyReconciliation report={report} />
                       <Panel title="Vendas e documentos externos">
-                        <p className="notice">
-                          A emissão e eventuais cancelamentos são feitos no
-                          emissor existente. O XML importado não é validado por
-                          assinatura ou consulta à SEFAZ; a conferência é
-                          manual.
+                        <p className="report-fiscal-hint">
+                          Emissões NFC-e diretas exibem protocolo, DANFE e XML
+                          abaixo. Para vendas com emissor externo, o XML
+                          importado tem conferência manual.
                         </p>
                         {report.sales.map((s) => (
                           <article className="sale" key={s.id}>
@@ -965,7 +1013,9 @@ function App() {
                           </article>
                         ))}
                         {!report.sales.length && (
-                          <p className="empty">Nenhuma venda nesta data.</p>
+                          <p className="empty report-empty">
+                            Nenhuma venda nesta data.
+                          </p>
                         )}
                       </Panel>
                     </div>
