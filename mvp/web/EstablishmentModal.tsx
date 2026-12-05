@@ -327,7 +327,8 @@ export function EstablishmentModal({
             setStatusMsg("Dados gerais do estabelecimento salvos.");
           })}
         >
-          <div className="row">
+          <p className="est-section-title">Identificação e dados fiscais</p>
+          <div className="est-grid est-grid-wide-narrow">
             {field("Nome da loja", "name", "text", site.name)}
             {field(
               "CNPJ do estabelecimento",
@@ -338,7 +339,7 @@ export function EstablishmentModal({
           </div>
           {canEditFiscal && (
             <>
-              <div className="row">
+              <div className="est-grid est-grid-1">
                 {field(
                   "Razão social",
                   "legalName",
@@ -346,6 +347,8 @@ export function EstablishmentModal({
                   config?.legal_name ?? "",
                   false,
                 )}
+              </div>
+              <div className="est-grid est-grid-1">
                 {field(
                   "Nome fantasia",
                   "tradeName",
@@ -354,7 +357,7 @@ export function EstablishmentModal({
                   false,
                 )}
               </div>
-              <div className="row">
+              <div className="est-grid est-grid-2">
                 {field(
                   "CF/DF (Inscrição Estadual)",
                   "ie",
@@ -372,7 +375,8 @@ export function EstablishmentModal({
                   </select>
                 </label>
               </div>
-              <div className="row">
+              <p className="est-section-title">Endereço do estabelecimento</p>
+              <div className="est-grid est-grid-street">
                 {field(
                   "Logradouro",
                   "street",
@@ -388,7 +392,7 @@ export function EstablishmentModal({
                   false,
                 )}
               </div>
-              <div className="row">
+              <div className="est-grid est-grid-wide-narrow">
                 {field(
                   "Bairro",
                   "neighborhood",
@@ -404,19 +408,19 @@ export function EstablishmentModal({
                   false,
                 )}
               </div>
-              <div className="row">
-                {field(
-                  "Código IBGE DF",
-                  "cityCode",
-                  "text",
-                  config?.city_code ?? "5300108",
-                  false,
-                )}
+              <div className="est-grid est-grid-wide-narrow">
                 {field(
                   "Município",
                   "cityName",
                   "text",
                   config?.city_name ?? "BRASILIA",
+                  false,
+                )}
+                {field(
+                  "Código IBGE DF",
+                  "cityCode",
+                  "text",
+                  config?.city_code ?? "5300108",
                   false,
                 )}
               </div>
@@ -496,7 +500,7 @@ export function EstablishmentModal({
                 autoComplete="new-password"
               />
             </label>
-            <div className="row">
+            <div className="est-grid est-grid-narrow-wide">
               <label>
                 ID do CSC (6 dígitos)
                 <input
@@ -590,7 +594,7 @@ export function EstablishmentModal({
                 setStatusMsg("Parâmetros de emissão NFC-e atualizados.");
               })}
             >
-              <div className="row">
+              <div className="est-grid est-grid-sefaz">
                 <label>
                   Ambiente SVRS-DF
                   <select
