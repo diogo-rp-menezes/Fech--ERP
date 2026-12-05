@@ -25,6 +25,7 @@ import {
   getNfceHealth,
   getNfceXmlForSale,
   saveIssuerConfig,
+  saveIssuerCredentials,
 } from "../fiscal/nfceService.js";
 import {
   getDanfeNfceData,
@@ -143,6 +144,19 @@ export function registerFiscalOperation(
     ensure(actor.role === "Gerente", "Somente Gerente configura emitente.", 403);
     return saveIssuerConfig(db.pool, actor, req.body);
   });
+  app.post(
+    "/v1/fiscal/issuer/credentials",
+    { schema, bodyLimit: 2_000_000 },
+    async (req) => {
+      const actor = await auth.actor(req.cookies.fecho);
+      ensure(
+        actor.role === "Gerente",
+        "Somente Gerente configura certificado A1 e CSC.",
+        403,
+      );
+      return saveIssuerCredentials(db.pool, actor, req.body);
+    },
+  );
   app.get("/v1/fiscal/nfce/health", { schema }, async (req) => {
     const actor = await auth.actor(req.cookies.fecho);
     ensure(

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import forge from "node-forge";
@@ -63,6 +63,161 @@ export async function loadNfceSecrets(): Promise<NfceSecrets> {
   return {
     ...parsed,
     pfxPath: resolve(localRoot, parsed.pfxPath),
+  };
+}
+
+export type NfceCredentialsStatus = {
+  hasCertificate: boolean;
+  hasCscToken: boolean;
+  cscId: string | null;
+  certSubject: string | null;
+  certCnpj: string | null;
+  certSerial: string | null;
+  certValidUntil: string | null;
+  certDaysRemaining: number | null;
+  error: string | null;
+};
+
+export async function getNfceCredentialsStatus(): Promise<NfceCredentialsStatus> {
+  try {
+    const secrets = await loadNfceSecrets();
+    const pfxBytes = await readFile(secrets.pfxPath);
+    const cert = loadCertificateA1(pfxBytes, secrets.pfxPassword);
+    const days = Math.ceil(
+      (cert.notAfter.getTime() - Date.now()) / (24 * 60 * 60 * 1000),
+    );
+    return {
+      hasCertificate: true,
+      hasCscToken: Boolean(secrets.cscToken),
+      cscId: secrets.cscId,
+      certSubject: cert.subject,
+      certCnpj: cert.cnpj,
+      certSerial: cert.serialNumber,
+      certValidUntil: cert.notAfter.toISOString(),
+      certDaysRemaining: days,
+      error: null,
+    };
+  } catch (err) {
+    const localRoot = resolveLocalRoot();
+    const secretsPath = resolve(localRoot, "nfce-secrets.json");
+    let partial: Partial<NfceSecrets> = {};
+    if (existsSync(secretsPath)) {
+      try {
+        partial = JSON.parse(await readFile(secretsPath, "utf8")) as Partial<NfceSecrets>;
+      } catch {
+        // ignore invalid json
+      }
+    }
+    return {
+      hasCertificate: Boolean(
+        partial.pfxPath && existsSync(resolve(localRoot, partial.pfxPath)),
+      ),
+      hasCscToken: Boolean(partial.cscToken),
+      cscId: partial.cscId ?? null,
+      certSubject: null,
+      certCnpj: null,
+      certSerial: null,
+      certValidUntil: null,
+      certDaysRemaining: null,
+      error: err instanceof Error ? err.message : null,
+    };
+  }
+}
+
+export async function saveNfceCredentials(input: {
+  pfxBase64?: string;
+  pfxPassword?: string;
+  cscId?: string;
+  cscToken?: string;
+  expectedCnpj?: string | null;
+}): Promise<{ cert: LoadedCertificateA1 | null; cscId: string; hasCscToken: boolean }> {
+  const localRoot = resolveLocalRoot();
+  const certsDir = resolve(localRoot, "certs");
+  const secretsPath = resolve(localRoot, "nfce-secrets.json");
+  await mkdir(certsDir, { recursive: true });
+
+  let existing: Partial<NfceSecrets> = {};
+  if (existsSync(secretsPath)) {
+    try {
+      existing = JSON.parse(await readFile(secretsPath, "utf8")) as Partial<NfceSecrets>;
+    } catch {
+      existing = {};
+    }
+  }
+
+  const nextPfxRelPath = "certs/emitente-a1.pfx";
+  const nextPfxAbsPath = resolve(localRoot, nextPfxRelPath);
+  const nextPassword = input.pfxPassword?.trim() || existing.pfxPassword || "";
+  let cert: LoadedCertificateA1 | null = null;
+
+  if (input.pfxBase64) {
+    const pfxBytes = Buffer.from(input.pfxBase64, "base64");
+    ensure(
+      pfxBytes.length > 0 && pfxBytes.length <= 1_000_000,
+      "Arquivo de certificado A1 (.pfx) inválido ou acima de 1 MB.",
+    );
+    ensure(nextPassword.length > 0, "Informe a senha do certificado A1.");
+    try {
+      cert = loadCertificateA1(pfxBytes, nextPassword);
+    } catch (err) {
+      ensure(
+        false,
+        `Não foi possível abrir o certificado A1: ${err instanceof Error ? err.message : "verifique o arquivo e a senha."}`,
+      );
+    }
+    if (input.expectedCnpj && cert.cnpj && cert.cnpj !== input.expectedCnpj) {
+      ensure(
+        false,
+        `CNPJ do certificado A1 (${cert.cnpj}) difere do CNPJ da loja (${input.expectedCnpj}).`,
+      );
+    }
+    await writeFile(nextPfxAbsPath, pfxBytes);
+  } else if (input.pfxPassword?.trim()) {
+    const currentPath = existing.pfxPath
+      ? resolve(localRoot, existing.pfxPath)
+      : nextPfxAbsPath;
+    ensure(
+      existsSync(currentPath),
+      "Envie o arquivo do certificado A1 (.pfx) antes de definir a senha.",
+    );
+    const pfxBytes = await readFile(currentPath);
+    try {
+      cert = loadCertificateA1(pfxBytes, nextPassword);
+    } catch (err) {
+      ensure(
+        false,
+        `Senha incorreta para o certificado A1 atual: ${err instanceof Error ? err.message : "verifique a senha."}`,
+      );
+    }
+  } else if (existing.pfxPath && existing.pfxPassword) {
+    const currentPath = resolve(localRoot, existing.pfxPath);
+    if (existsSync(currentPath)) {
+      try {
+        cert = loadCertificateA1(await readFile(currentPath), existing.pfxPassword);
+      } catch {
+        cert = null;
+      }
+    }
+  }
+
+  const rawCscId = (input.cscId?.trim() || existing.cscId || "").replace(/\D/g, "");
+  const nextCscId = rawCscId ? rawCscId.padStart(6, "0").slice(-6) : "";
+  const nextCscToken = input.cscToken?.trim() || existing.cscToken || "";
+
+  const nextSecrets: NfceSecrets = {
+    pfxPath: existsSync(nextPfxAbsPath)
+      ? nextPfxRelPath
+      : (existing.pfxPath ?? nextPfxRelPath),
+    pfxPassword: nextPassword,
+    cscId: nextCscId,
+    cscToken: nextCscToken,
+  };
+  await writeFile(secretsPath, JSON.stringify(nextSecrets, null, 2), "utf8");
+
+  return {
+    cert,
+    cscId: nextCscId,
+    hasCscToken: Boolean(nextCscToken),
   };
 }
 

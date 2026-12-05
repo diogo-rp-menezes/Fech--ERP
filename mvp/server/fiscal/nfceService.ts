@@ -5,8 +5,10 @@ import { z } from "zod";
 import { businessDate, ensure, type Actor, type OrderItem, type Payment } from "../../shared/domain.js";
 import type { Database } from "../repositories/Database.js";
 import {
+  getNfceCredentialsStatus,
   loadCertificateA1,
   loadNfceSecrets,
+  saveNfceCredentials,
   type LoadedCertificateA1,
 } from "./certificateA1.js";
 import {
@@ -53,7 +55,63 @@ export async function getIssuerConfig(pool: Pool) {
   const cfg = (
     await pool.query("SELECT * FROM fiscal_issuer_config WHERE site_id=1")
   ).rows[0];
-  return { site, config: cfg ?? null };
+  const credentials = await getNfceCredentialsStatus();
+  const health = await getNfceHealth(pool);
+  return { site, config: cfg ?? null, credentials, health };
+}
+
+export const credentialsInputSchema = z.strictObject({
+  pfxBase64: z.string().min(16).max(1_500_000).optional(),
+  pfxPassword: z.string().min(1).max(200).optional(),
+  cscId: z.string().trim().regex(/^\d{1,6}$/).optional(),
+  cscToken: z.string().trim().min(6).max(120).optional(),
+});
+
+export async function saveIssuerCredentials(
+  pool: Pool,
+  actor: Actor,
+  rawInput: unknown,
+) {
+  const input = credentialsInputSchema.parse(rawInput);
+  const site = (
+    await pool.query<{ issuer_cnpj: string | null }>(
+      "SELECT issuer_cnpj FROM site WHERE id=1",
+    )
+  ).rows[0];
+  const saved = await saveNfceCredentials({
+    ...input,
+    expectedCnpj: site?.issuer_cnpj ?? null,
+  });
+
+  await pool.query(
+    `UPDATE fiscal_issuer_config
+        SET csc_id = COALESCE(NULLIF($1, ''), csc_id),
+            cert_subject = COALESCE($2, cert_subject),
+            cert_serial = COALESCE($3, cert_serial),
+            cert_valid_until = COALESCE($4, cert_valid_until),
+            updated_at = now()
+      WHERE site_id = 1`,
+    [
+      saved.cscId,
+      saved.cert?.subject ?? null,
+      saved.cert?.serialNumber ?? null,
+      saved.cert?.notAfter ?? null,
+    ],
+  );
+  await pool.query(
+    "INSERT INTO audit(actor_id,command_id,action,detail) VALUES($1,$2,'fiscal.credentialsConfigure',$3)",
+    [
+      actor.id,
+      randomUUID(),
+      JSON.stringify({
+        updatedPfx: Boolean(input.pfxBase64),
+        updatedCscId: Boolean(input.cscId),
+        updatedCscToken: Boolean(input.cscToken),
+        certSerial: saved.cert?.serialNumber ?? null,
+      }),
+    ],
+  );
+  return getIssuerConfig(pool);
 }
 
 export async function saveIssuerConfig(
@@ -62,7 +120,16 @@ export async function saveIssuerConfig(
   rawInput: unknown,
 ) {
   const input = issuerInputSchema.parse(rawInput);
-  const { cert, cscId } = await resolveCertAndSecrets();
+  let cert: LoadedCertificateA1 | null = null;
+  let cscId = "000001";
+  try {
+    const resolved = await resolveCertAndSecrets();
+    cert = resolved.cert;
+    cscId = resolved.cscId;
+  } catch {
+    const status = await getNfceCredentialsStatus();
+    if (status.cscId) cscId = status.cscId;
+  }
   const site = (
     await pool.query<{ issuer_cnpj: string | null }>(
       "SELECT issuer_cnpj FROM site WHERE id=1",
@@ -70,12 +137,14 @@ export async function saveIssuerConfig(
   ).rows[0];
   ensure(
     site?.issuer_cnpj,
-    "Configure o CNPJ da loja em Cadastros antes de habilitar o emitente NFC-e.",
+    "Configure o CNPJ da loja antes de salvar o emitente NFC-e.",
   );
-  ensure(
-    !cert.cnpj || cert.cnpj === site.issuer_cnpj,
-    `CNPJ do certificado A1 (${cert.cnpj}) difere do CNPJ da loja (${site.issuer_cnpj}).`,
-  );
+  if (cert?.cnpj) {
+    ensure(
+      cert.cnpj === site.issuer_cnpj,
+      `CNPJ do certificado A1 (${cert.cnpj}) difere do CNPJ da loja (${site.issuer_cnpj}).`,
+    );
+  }
 
   const row = (
     await pool.query(
@@ -97,9 +166,9 @@ export async function saveIssuerConfig(
          csc_id=EXCLUDED.csc_id,
          series=EXCLUDED.series,
          next_number=COALESCE($14, fiscal_issuer_config.next_number),
-         cert_subject=EXCLUDED.cert_subject,
-         cert_serial=EXCLUDED.cert_serial,
-         cert_valid_until=EXCLUDED.cert_valid_until,
+         cert_subject=COALESCE(EXCLUDED.cert_subject, fiscal_issuer_config.cert_subject),
+         cert_serial=COALESCE(EXCLUDED.cert_serial, fiscal_issuer_config.cert_serial),
+         cert_valid_until=COALESCE(EXCLUDED.cert_valid_until, fiscal_issuer_config.cert_valid_until),
          updated_at=now()
        RETURNING *`,
       [
@@ -117,9 +186,9 @@ export async function saveIssuerConfig(
         cscId,
         input.series,
         input.nextNumber ?? 1,
-        cert.subject,
-        cert.serialNumber,
-        cert.notAfter,
+        cert?.subject ?? null,
+        cert?.serialNumber ?? null,
+        cert?.notAfter ?? null,
       ],
     )
   ).rows[0];
@@ -131,7 +200,7 @@ export async function saveIssuerConfig(
       JSON.stringify({
         environment: input.environment,
         series: input.series,
-        certSerial: cert.serialNumber,
+        certSerial: cert?.serialNumber ?? null,
       }),
     ],
   );

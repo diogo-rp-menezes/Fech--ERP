@@ -11,7 +11,7 @@ import {
   FiscalProductHistory,
 } from "./FiscalProductForm.js";
 import { FiscalPurchaseWorkspace } from "./FiscalPurchaseWorkspace.js";
-import { NfceIssuerForm } from "./NfceIssuerModal.js";
+import { EstablishmentModal } from "./EstablishmentModal.js";
 import { LookupControl, LookupModal } from "./LookupModal.js";
 
 type Props = {
@@ -122,82 +122,58 @@ export function CatalogManagement({
             CNPJ {state.site.issuer_cnpj || "não informado"}
           </span>
           <TaskLauncher
-            title="Identificação da loja"
-            label="Identificação da loja"
+            title="Dados do estabelecimento"
+            label="Estabelecimento"
             className="secondary small"
             disabled={locked}
           >
-            <p>Informe o emitente usado no sistema fiscal existente.</p>
-            <WorkspaceForm
-              onSubmit={form(async (d) => {
-                await submit({
-                  type: "site.configure",
-                  name: String(d.get("name")),
-                  issuerCnpj: String(d.get("cnpj"))
-                    .toUpperCase()
-                    .replace(/[.\/\s-]/g, ""),
-                });
-              })}
-            >
-              {field("Nome da loja", "name", "text", state.site.name)}
-              {field(
-                "CNPJ do estabelecimento",
-                "cnpj",
-                "text",
-                state.site.issuer_cnpj ?? "",
-              )}
-              <button disabled={locked}>Salvar identificação</button>
-            </WorkspaceForm>
+            <EstablishmentModal
+              site={state.site}
+              locked={locked}
+              canEditFiscal={canEditFiscal}
+              submit={submit}
+              form={form}
+            />
           </TaskLauncher>
           {canEditFiscal && (
-            <>
-              <TaskLauncher
-                title="Emitente NFC-e DF (SVRS)"
-                label="Emitente NFC-e"
-                className="secondary small"
-                disabled={locked}
+            <TaskLauncher
+              title="Carregar tabela NCM"
+              label="Tabela NCM"
+              className="secondary small"
+              disabled={locked}
+            >
+              <WorkspaceForm
+                onSubmit={form(async (data) => {
+                  const file = data.get("ncm");
+                  if (
+                    !(file instanceof File) ||
+                    !file.size ||
+                    file.size > 12_000_000
+                  )
+                    throw Error(
+                      "Selecione o JSON do Classif de até 12 MB.",
+                    );
+                  await api("fiscal/ncm/import", {
+                    raw: await file.text(),
+                  });
+                })}
               >
-                <NfceIssuerForm locked={locked} form={form} />
-              </TaskLauncher>
-              <TaskLauncher
-                title="Carregar tabela NCM"
-                label="Tabela NCM"
-                className="secondary small"
-                disabled={locked}
-              >
-                <WorkspaceForm
-                  onSubmit={form(async (data) => {
-                    const file = data.get("ncm");
-                    if (
-                      !(file instanceof File) ||
-                      !file.size ||
-                      file.size > 12_000_000
-                    )
-                      throw Error(
-                        "Selecione o JSON do Classif de até 12 MB.",
-                      );
-                    await api("fiscal/ncm/import", {
-                      raw: await file.text(),
-                    });
-                  })}
-                >
-                  <p>
-                    Selecione o arquivo JSON de nomenclaturas baixado do Classif
-                    da Receita Federal.
-                  </p>
-                  <label>
-                    JSON do Classif
-                    <input
-                      type="file"
-                      name="ncm"
-                      accept=".json,application/json"
-                      required
-                    />
-                  </label>
-                  <button disabled={locked}>Carregar referência NCM</button>
-                </WorkspaceForm>
-              </TaskLauncher>
-            </>
+                <p>
+                  Selecione o arquivo JSON de nomenclaturas baixado do Classif
+                  da Receita Federal.
+                </p>
+                <label>
+                  JSON do Classif
+                  <input
+                    type="file"
+                    name="ncm"
+                    accept=".json,application/json"
+                    required
+                  />
+                </label>
+                <button disabled={locked}>Carregar referência NCM</button>
+              </WorkspaceForm>
+            </TaskLauncher>
           )}
         </div>
 
