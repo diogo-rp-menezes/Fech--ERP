@@ -63,6 +63,7 @@ const sourceTables = [
   "fiscal_issuer_config",
   "fiscal_nfce_emissions",
   "fiscal_nfce_inutilizations",
+  "shift_conferences",
   "inventory_counts",
 ];
 const snapshotSQL = (table: string) =>

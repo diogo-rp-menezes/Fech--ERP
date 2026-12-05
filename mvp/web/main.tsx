@@ -19,13 +19,10 @@ import { Panel, field } from "./components.js";
 import { CustomerManagement } from "./CustomerManagement.js";
 import { PaymentDialog } from "./PaymentDialog.js";
 import { DailyReconciliation } from "./DailyReconciliation.js";
-import {
-  ClosedShiftReconciliation,
-  ClosedShiftModal,
-} from "./ClosedShiftReconciliation.js";
 import { DanfeNfceModal } from "./SaleNfceActions.js";
 import { CashMovementForm, ShiftCloseForm } from "./FinancialForms.js";
 import { SalesWorkspace } from "./SalesWorkspace.js";
+import { ShiftConferenceWorkspace } from "./ShiftConferenceWorkspace.js";
 import { CatalogManagement } from "./CatalogManagement.js";
 import { FiscalManagement } from "./FiscalManagement.js";
 import { TrainingFiscalLab } from "./TrainingFiscalLab.js";
@@ -37,9 +34,6 @@ import { LookupControl, LookupModal } from "./LookupModal.js";
 import type { DraftItem } from "../shared/order-entry.js";
 function App() {
   const [training, setTraining] = useState(false);
-  const [inspectShift, setInspectShift] = useState<
-    State["shifts"][number] | null
-  >(null);
   const [autoDanfe, setAutoDanfe] = useState<{
     saleId: string;
     series: number;
@@ -342,7 +336,7 @@ function App() {
     ...(operating ? ["salão"] : []),
     ...(state.actor.role !== "Contador" ? ["cozinha"] : []),
     ...(cashier ? ["caixa"] : []),
-    ...(finance ? ["vendas", "gestão", "fiado"] : []),
+    ...(finance ? ["conferência", "vendas", "gestão", "fiado"] : []),
     ...(manager ? ["cadastros", "equipe"] : []),
     // TODO(remocao-futura): aba "fiscal" oculta temporariamente; edição fiscal integrada ao cadastro do produto.
     ...(training && manager ? ["laboratório"] : []),
@@ -410,7 +404,8 @@ function App() {
                     {
                       salão: "Atendimento da casa",
                       cozinha: "Fila da cozinha",
-                      caixa: "Caixa e passagem",
+                      caixa: "Caixa atual",
+                      conferência: "Conferência de caixas",
                       vendas: "Vendas e documentos fiscais",
                       gestão: "Conferência do dia",
                       fiado: "Clientes e recebimentos",
@@ -704,46 +699,18 @@ function App() {
                       />
                     </TaskLauncher>
                   </Panel>
-                  <Panel title="Fechamentos recentes">
-                    {state.shifts
-                      .filter((s) => s.closed_at)
-                      .map((s) => (
-                        <article className="list-row" key={s.id}>
-                          <strong>
-                            {s.business_date} · {s.operator_name}
-                          </strong>
-                          <p>
-                            Contado {brl(s.counted_cents ?? 0)} · Esperado{" "}
-                            {brl(s.expected_cents ?? 0)} · Diferença{" "}
-                            {brl(s.difference_cents ?? 0)}
-                          </p>
-                          {s.reason && <p>{s.reason}</p>}
-                          {s.handover && <p>Passagem: {s.handover}</p>}
-                          <p>
-                            Fundo retido:{" "}
-                            {s.retained_cents === null
-                              ? "Não registrado"
-                              : brl(s.retained_cents)}{" "}
-                            · Recolhimento:{" "}
-                            {s.remitted_cents === null
-                              ? "Não registrado"
-                              : brl(s.remitted_cents)}
-                          </p>
-                          <button
-                            type="button"
-                            className="secondary small"
-                            onClick={() => setInspectShift(s)}
-                          >
-                            Ver conferência
-                          </button>
-                        </article>
-                      ))}
-                    <ClosedShiftModal
-                      shift={inspectShift}
-                      onClose={() => setInspectShift(null)}
-                    />
-                  </Panel>
                 </div>
+              </ModuleView>
+            )}
+            {opened.includes("conferência") && (
+              <ModuleView name="conferência" active={page === "conferência"}>
+                <ShiftConferenceWorkspace
+                  active={page === "conferência"}
+                  initialDate={date}
+                  revision={state.revision}
+                  locked={locked}
+                  canReview={manager || state.actor.role === "Contador"}
+                />
               </ModuleView>
             )}
             {opened.includes("vendas") && (
@@ -775,18 +742,13 @@ function App() {
                           onChange={(e) => setDate(e.target.value)}
                         />
                       </label>
-                      <TaskLauncher
-                        title="Conferência dos caixas fechados"
-                        label="Conferir caixas fechados"
+                      <button
+                        type="button"
                         className="primary"
-                        disabled={!report}
+                        onClick={() => selectPage("conferência")}
                       >
-                        {report && (
-                          <ClosedShiftReconciliation
-                            shifts={report.closedShifts}
-                          />
-                        )}
-                      </TaskLauncher>
+                        Conferir caixas fechados
+                      </button>
                       <button
                         type="button"
                         className="secondary"

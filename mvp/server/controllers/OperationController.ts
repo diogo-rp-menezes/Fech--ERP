@@ -38,6 +38,49 @@ export class OperationController extends BaseController {
       ),
     );
   }
+  async closedShifts(request: FastifyRequest, reply: FastifyReply) {
+    const query = z
+      .object({
+        from: z.iso.date(),
+        to: z.iso.date(),
+      })
+      .parse(request.query);
+    return this.success(
+      reply,
+      await this.queries.closedShiftsRange(
+        await this.actor(request),
+        query.from,
+        query.to,
+      ),
+    );
+  }
+  async createShiftConference(request: FastifyRequest, reply: FastifyReply) {
+    const { shiftId } = z.object({ shiftId: z.uuid() }).parse(request.params);
+    const body = z
+      .strictObject({
+        status: z.enum([
+          "conferido",
+          "conferido_com_ajuste",
+          "divergencia_pendente",
+        ]),
+        cashCountedCents: z.number().int().min(0),
+        retainedCents: z.number().int().min(0),
+        remittedCents: z.number().int().min(0),
+        cardCents: z.number().int().min(0),
+        pixCents: z.number().int().min(0),
+        creditCents: z.number().int().min(0),
+        notes: z.string().max(500).default(""),
+      })
+      .parse(request.body);
+    return this.success(
+      reply,
+      await this.queries.recordShiftConference(
+        await this.actor(request),
+        shiftId,
+        body,
+      ),
+    );
+  }
   async sales(request: FastifyRequest, reply: FastifyReply) {
     const query = z
       .object({

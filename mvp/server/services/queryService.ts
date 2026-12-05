@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { reconcileDay } from "../../shared/reconciliation.js";
+import { randomUUID } from "node:crypto";
 import { Database } from "../repositories/Database.js";
 import { ensure, type Actor } from "../../shared/domain.js";
 export class QueryService {
@@ -73,6 +74,224 @@ export class QueryService {
         customers,
         recipes,
         revision,
+      };
+    });
+  }
+  async closedShiftsRange(actor: Actor, from: string, to: string) {
+    ensure(
+      ["Gerente", "Caixa", "Contador"].includes(actor.role),
+      "Sem acesso à conferência de caixas.",
+      403,
+    );
+    ensure(from <= to, "A data inicial não pode ser posterior à data final.");
+    const rows = (
+      await this.db.pool.query(
+        `SELECT s.id, s.business_date, u.name AS operator_name, s.opened_at, s.closed_at,
+                s.opening_cents, s.expected_cents, s.counted_cents, s.difference_cents,
+                s.retained_cents, s.remitted_cents, s.reason, s.handover,
+                COALESCE(m.sales_cash_cents, 0)::bigint AS sales_cash_cents,
+                COALESCE(m.credit_receipts_cash_cents, 0)::bigint AS credit_receipts_cash_cents,
+                COALESCE(m.reversal_cash_cents, 0)::bigint AS reversal_cash_cents,
+                COALESCE(m.supply_cents, 0)::bigint AS supply_cents,
+                COALESCE(m.withdrawal_cents, 0)::bigint AS withdrawal_cents,
+                COALESCE(m.other_cash_cents, 0)::bigint AS other_cash_cents,
+                (s.opening_cents + COALESCE(m.total_movements_cents, 0))::bigint AS computed_expected_cents,
+                (COALESCE(sp.sales_card_cents, 0) + COALESCE(cr.receipts_card_cents, 0))::bigint AS expected_card_cents,
+                (COALESCE(sp.sales_pix_cents, 0) + COALESCE(cr.receipts_pix_cents, 0))::bigint AS expected_pix_cents,
+                COALESCE(sp.sales_credit_cents, 0)::bigint AS expected_credit_cents,
+                COALESCE(
+                  (SELECT jsonb_agg(
+                     jsonb_build_object(
+                       'id', sc.id,
+                       'shift_id', sc.shift_id,
+                       'revision', sc.revision,
+                       'reviewer_id', sc.reviewer_id,
+                       'reviewer_name', ru.name,
+                       'status', sc.status,
+                       'cash_counted_cents', sc.cash_counted_cents,
+                       'retained_cents', sc.retained_cents,
+                       'remitted_cents', sc.remitted_cents,
+                       'card_cents', sc.card_cents,
+                       'pix_cents', sc.pix_cents,
+                       'credit_cents', sc.credit_cents,
+                       'notes', sc.notes,
+                       'created_at', sc.created_at
+                     ) ORDER BY sc.revision DESC
+                   )
+                   FROM shift_conferences sc
+                   JOIN users ru ON ru.id = sc.reviewer_id
+                   WHERE sc.shift_id = s.id),
+                  '[]'::jsonb
+                ) AS conferences
+           FROM shifts s
+           JOIN users u ON u.id = s.operator_id
+           LEFT JOIN LATERAL (
+             SELECT
+               COALESCE(SUM(amount_cents) FILTER (WHERE kind = 'venda'), 0) AS sales_cash_cents,
+               COALESCE(SUM(amount_cents) FILTER (WHERE kind = 'recebimento_fiado'), 0) AS credit_receipts_cash_cents,
+               COALESCE(SUM(amount_cents) FILTER (WHERE kind = 'estorno'), 0) AS reversal_cash_cents,
+               COALESCE(SUM(amount_cents) FILTER (WHERE kind = 'suprimento'), 0) AS supply_cents,
+               COALESCE(SUM(amount_cents) FILTER (WHERE kind = 'sangria'), 0) AS withdrawal_cents,
+               COALESCE(SUM(amount_cents) FILTER (WHERE kind NOT IN ('venda','recebimento_fiado','estorno','suprimento','sangria')), 0) AS other_cash_cents,
+               COALESCE(SUM(amount_cents), 0) AS total_movements_cents
+             FROM cash_movements
+             WHERE shift_id = s.id
+           ) m ON true
+           LEFT JOIN LATERAL (
+             SELECT
+               COALESCE(SUM((p->>'amountCents')::bigint) FILTER (WHERE p->>'method' = 'cartao'), 0) AS sales_card_cents,
+               COALESCE(SUM((p->>'amountCents')::bigint) FILTER (WHERE p->>'method' = 'pix'), 0) AS sales_pix_cents,
+               COALESCE(SUM((p->>'amountCents')::bigint) FILTER (WHERE p->>'method' = 'fiado'), 0) AS sales_credit_cents
+             FROM sales sa, jsonb_array_elements(sa.payments) AS p
+             WHERE sa.shift_id = s.id AND sa.reversed_at IS NULL
+           ) sp ON true
+           LEFT JOIN LATERAL (
+             SELECT
+               COALESCE(SUM(amount_cents) FILTER (WHERE method = 'cartao'), 0) AS receipts_card_cents,
+               COALESCE(SUM(amount_cents) FILTER (WHERE method = 'pix'), 0) AS receipts_pix_cents
+             FROM credit_receipts
+             WHERE shift_id = s.id
+           ) cr ON true
+          WHERE s.closed_at IS NOT NULL
+            AND s.business_date BETWEEN $1 AND $2
+          ORDER BY s.closed_at DESC
+          LIMIT 200`,
+        [from, to],
+      )
+    ).rows.map((r) => ({
+      ...r,
+      opening_cents: Number(r.opening_cents),
+      expected_cents: r.expected_cents === null ? null : Number(r.expected_cents),
+      counted_cents: r.counted_cents === null ? null : Number(r.counted_cents),
+      difference_cents:
+        r.difference_cents === null ? null : Number(r.difference_cents),
+      retained_cents: r.retained_cents === null ? null : Number(r.retained_cents),
+      remitted_cents: r.remitted_cents === null ? null : Number(r.remitted_cents),
+      sales_cash_cents: Number(r.sales_cash_cents),
+      credit_receipts_cash_cents: Number(r.credit_receipts_cash_cents),
+      reversal_cash_cents: Number(r.reversal_cash_cents),
+      supply_cents: Number(r.supply_cents),
+      withdrawal_cents: Number(r.withdrawal_cents),
+      other_cash_cents: Number(r.other_cash_cents),
+      computed_expected_cents: Number(r.computed_expected_cents),
+      expected_card_cents: Number(r.expected_card_cents),
+      expected_pix_cents: Number(r.expected_pix_cents),
+      expected_credit_cents: Number(r.expected_credit_cents),
+      conferences: Array.isArray(r.conferences)
+        ? r.conferences.map((c: Record<string, unknown>) => ({
+            ...c,
+            cash_counted_cents: Number(c.cash_counted_cents),
+            retained_cents: Number(c.retained_cents),
+            remitted_cents: Number(c.remitted_cents),
+            card_cents: Number(c.card_cents),
+            pix_cents: Number(c.pix_cents),
+            credit_cents: Number(c.credit_cents),
+          }))
+        : [],
+    }));
+    return { from, to, shifts: rows };
+  }
+  async recordShiftConference(
+    actor: Actor,
+    shiftId: string,
+    input: {
+      status: "conferido" | "conferido_com_ajuste" | "divergencia_pendente";
+      cashCountedCents: number;
+      retainedCents: number;
+      remittedCents: number;
+      cardCents: number;
+      pixCents: number;
+      creditCents: number;
+      notes: string;
+    },
+  ) {
+    ensure(
+      ["Gerente", "Contador"].includes(actor.role),
+      "Somente Gerente ou Contador pode registrar conferência de caixa.",
+      403,
+    );
+    ensure(
+      input.retainedCents + input.remittedCents === input.cashCountedCents,
+      "Fundo retido + recolhimento conferidos devem somar exatamente o dinheiro contado conferido.",
+    );
+    const notes = input.notes.trim();
+    if (input.status !== "conferido") {
+      ensure(
+        notes.length >= 5,
+        "Informe a justificativa do ajuste ou divergência (mínimo 5 caracteres).",
+      );
+    }
+    return this.db.transaction(async (c) => {
+      const shift = (
+        await c.query(
+          "SELECT id, closed_at, counted_cents, retained_cents, remitted_cents FROM shifts WHERE id=$1 FOR UPDATE",
+          [shiftId],
+        )
+      ).rows[0];
+      ensure(shift, "Turno não encontrado.", 404);
+      ensure(
+        shift.closed_at,
+        "Somente turnos fechados podem receber conferência.",
+        409,
+      );
+      const nextRev =
+        Number(
+          (
+            await c.query<{ rev: number }>(
+              "SELECT COALESCE(MAX(revision), 0)::int AS rev FROM shift_conferences WHERE shift_id=$1",
+              [shiftId],
+            )
+          ).rows[0]?.rev ?? 0,
+        ) + 1;
+      const id = randomUUID();
+      const inserted = (
+        await c.query(
+          `INSERT INTO shift_conferences
+            (id, shift_id, revision, reviewer_id, status, cash_counted_cents, retained_cents, remitted_cents, card_cents, pix_cents, credit_cents, notes)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+           RETURNING *`,
+          [
+            id,
+            shiftId,
+            nextRev,
+            actor.id,
+            input.status,
+            input.cashCountedCents,
+            input.retainedCents,
+            input.remittedCents,
+            input.cardCents,
+            input.pixCents,
+            input.creditCents,
+            notes,
+          ],
+        )
+      ).rows[0];
+      await c.query(
+        "INSERT INTO audit(actor_id,command_id,action,detail) VALUES($1,$2,'shift.conference',$3)",
+        [
+          actor.id,
+          randomUUID(),
+          JSON.stringify({
+            shiftId,
+            revision: nextRev,
+            status: input.status,
+            originalCountedCents: Number(shift.counted_cents ?? 0),
+            conferredCashCents: input.cashCountedCents,
+            cardCents: input.cardCents,
+            pixCents: input.pixCents,
+            creditCents: input.creditCents,
+          }),
+        ],
+      );
+      return {
+        ...inserted,
+        reviewer_name: actor.name,
+        cash_counted_cents: Number(inserted.cash_counted_cents),
+        retained_cents: Number(inserted.retained_cents),
+        remitted_cents: Number(inserted.remitted_cents),
+        card_cents: Number(inserted.card_cents),
+        pix_cents: Number(inserted.pix_cents),
+        credit_cents: Number(inserted.credit_cents),
       };
     });
   }

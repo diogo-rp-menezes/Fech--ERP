@@ -1200,6 +1200,70 @@ button.customer-choice[aria-pressed="true"] {
     grid-template-columns: 1fr;
   }
 }
+
+.conference-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.conference-card {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.conference-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.conference-card-head p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+.conference-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.conference-breakdown {
+  margin: 0;
+  font-size: 13px;
+}
+.conference-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+.conference-timeline-entry {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f6f8f5;
+  border-left: 3px solid var(--line);
+  font-size: 13px;
+}
+.conference-timeline-entry strong {
+  display: inline-block;
+  margin-right: 8px;
+}
+.conference-timeline-entry p {
+  margin: 4px 0 0;
+}
+.conference-timeline-review {
+  background: #eff6f1;
+  border-left-color: var(--green);
+}
+.conference-diffs {
+  font-weight: 600;
+  color: var(--green);
+}
 @media (max-width: 600px) {
   .est-readiness-grid {
     grid-template-columns: 1fr;

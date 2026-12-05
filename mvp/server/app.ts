@@ -240,6 +240,28 @@ export async function createApp(config: Config, db: Database, logger = true) {
     operations.execute.bind(operations),
   );
   app.get(
+    "/v1/shifts/closed",
+    {
+      schema: {
+        ...secured,
+        querystring: {
+          type: "object",
+          required: ["from", "to"],
+          properties: {
+            from: { type: "string", format: "date" },
+            to: { type: "string", format: "date" },
+          },
+        },
+      },
+    },
+    operations.closedShifts.bind(operations),
+  );
+  app.post(
+    "/v1/shifts/:shiftId/conferences",
+    { schema: secured },
+    operations.createShiftConference.bind(operations),
+  );
+  app.get(
     "/v1/sales",
     {
       schema: {

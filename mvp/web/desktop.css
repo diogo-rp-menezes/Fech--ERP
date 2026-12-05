@@ -506,24 +506,14 @@ kbd {
   text-overflow: ellipsis;
 }
 .desktop-shell .module-caixa > .workspace {
-  grid-template-columns: minmax(240px, 0.75fr) minmax(0, 1.25fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto;
+  align-items: start;
+  gap: 16px;
 }
 .desktop-shell .module-caixa > .workspace > .panel {
-  grid-column: 1;
-}
-.desktop-shell .module-caixa > .workspace > .panel:nth-child(1) {
-  grid-row: 1;
-}
-.desktop-shell .module-caixa > .workspace > .panel:nth-child(2) {
-  grid-row: 2;
-}
-.desktop-shell .module-caixa > .workspace > .panel:nth-child(3) {
-  grid-row: 3;
-}
-.desktop-shell .module-caixa > .workspace > .panel:nth-child(4) {
-  grid-column: 2;
-  grid-row: 1/4;
+  height: auto;
+  min-height: 190px;
 }
 .desktop-shell .customer-app {
   display: flex;
@@ -679,7 +669,8 @@ kbd {
   align-items: flex-start;
 }
 .desktop-shell .module-gestão,
-.desktop-shell .module-vendas {
+.desktop-shell .module-vendas,
+.desktop-shell .module-conferência {
   gap: 14px;
   overflow: hidden;
 }
@@ -695,13 +686,15 @@ kbd {
   padding: 2px 4px 16px 0;
 }
 .desktop-shell .module-gestão .panel,
-.desktop-shell .module-vendas .panel {
+.desktop-shell .module-vendas .panel,
+.desktop-shell .module-conferência .panel {
   height: auto;
   overflow: visible;
   flex: none;
 }
 .desktop-shell .module-gestão .panel-body,
-.desktop-shell .module-vendas .panel-body {
+.desktop-shell .module-vendas .panel-body,
+.desktop-shell .module-conferência .panel-body {
   overflow: visible;
 }
 .desktop-shell .metrics {

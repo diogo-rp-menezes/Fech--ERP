@@ -170,6 +170,31 @@ export type ClosedShiftReport = Pick<
   computed_expected_cents: number;
 };
 
+export type ShiftConference = {
+  id: string;
+  shift_id: string;
+  revision: number;
+  reviewer_id: string;
+  reviewer_name: string;
+  status: "conferido" | "conferido_com_ajuste" | "divergencia_pendente";
+  cash_counted_cents: number;
+  retained_cents: number;
+  remitted_cents: number;
+  card_cents: number;
+  pix_cents: number;
+  credit_cents: number;
+  notes: string;
+  created_at: string;
+};
+
+export type ClosedShiftDetail = ClosedShiftReport & {
+  business_date: string;
+  expected_card_cents: number;
+  expected_pix_cents: number;
+  expected_credit_cents: number;
+  conferences: ShiftConference[];
+};
+
 export type CreditReceipt = {
   id: string;
   customer_id: string;
