@@ -51,7 +51,13 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
   const manager = state.actor.role === "Gerente",
     cashier = manager || state.actor.role === "Caixa";
   const selected = state.customers.find((c) => c.id === selectedId),
+    activeCustomers = state.customers.filter((c) => c.active),
     debtors = state.customers.filter((c) => c.debt_cents > 0),
+    totalDebtCents = debtors.reduce((sum, c) => sum + c.debt_cents, 0),
+    totalLimitCents = activeCustomers.reduce(
+      (sum, c) => sum + c.credit_limit_cents,
+      0,
+    ),
     openShift = state.shifts.some((s) => !s.closed_at);
   const currentEditor =
     editor?.mode === "edit"
@@ -72,43 +78,69 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
     }
   }, [selectedId, editor, receipt]);
   return (
-    <div className="customer-app">
-      <div className="customer-toolbar">
-        <div
-          className="customer-switch"
-          role="group"
-          aria-label="Clientes e fiado"
+    <div className="customer-app fiado-bento-app">
+      <div className="fiado-bento-top">
+        <section className="bento-card bento-hero-open fiado-bento-nav">
+          <div className="bento-card-head">
+            <div>
+              <p className="bento-eyebrow">CLIENTES E CRÉDITO</p>
+              <h2>Carteira de fiado</h2>
+            </div>
+            {cashier && (
+              <button
+                type="button"
+                className="primary"
+                disabled={locked || changing}
+                onClick={() => {
+                  setArea("clients");
+                  setEditor({ mode: "create" });
+                }}
+              >
+                Novo cliente
+              </button>
+            )}
+          </div>
+          <div
+            className="customer-switch"
+            role="group"
+            aria-label="Clientes e fiado"
+          >
+            <button
+              type="button"
+              aria-pressed={area === "clients"}
+              disabled={changing || locked}
+              onClick={() => setArea("clients")}
+            >
+              Clientes
+            </button>
+            <button
+              type="button"
+              aria-pressed={area === "receipts"}
+              disabled={changing || locked}
+              onClick={() => setArea("receipts")}
+            >
+              Receber fiado
+            </button>
+          </div>
+        </section>
+
+        <section
+          className={`bento-card fiado-bento-stat ${totalDebtCents > 0 ? "fiado-bento-warn" : "fiado-bento-ok"}`}
         >
-          <button
-            type="button"
-            aria-pressed={area === "clients"}
-            disabled={changing || locked}
-            onClick={() => setArea("clients")}
-          >
-            Clientes
-          </button>
-          <button
-            type="button"
-            aria-pressed={area === "receipts"}
-            disabled={changing || locked}
-            onClick={() => setArea("receipts")}
-          >
-            Receber fiado
-          </button>
-        </div>
-        {cashier && (
-          <button
-            type="button"
-            className="secondary"
-            disabled={locked || changing}
-            onClick={() => {
-              setArea("clients");
-              setEditor({ mode: "create" });
-            }}
-          >
-            Novo cliente
-          </button>
-        )}
+          <p className="bento-eyebrow">TOTAL A RECEBER</p>
+          <strong className="bento-stat-value">{brl(totalDebtCents)}</strong>
+          <p className="muted">
+            {debtors.length} cliente(s) com saldo em aberto
+          </p>
+        </section>
+
+        <section className="bento-card fiado-bento-stat">
+          <p className="bento-eyebrow">CARTEIRA ATIVA</p>
+          <strong className="bento-stat-value">
+            {activeCustomers.length} cliente(s)
+          </strong>
+          <p className="muted">Limite total: {brl(totalLimitCents)}</p>
+        </section>
       </div>
       {editor && (
         <TaskWindow
@@ -293,6 +325,17 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
                     <dt>Limite de fiado</dt>
                     <dd>{brl(selected.credit_limit_cents)}</dd>
                   </div>
+                  <div>
+                    <dt>Disponível</dt>
+                    <dd>
+                      {brl(
+                        Math.max(
+                          0,
+                          selected.credit_limit_cents - selected.debt_cents,
+                        ),
+                      )}
+                    </dd>
+                  </div>
                 </dl>
                 {selected.notes && (
                   <p className="customer-notes">{selected.notes}</p>
@@ -325,16 +368,9 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
           </section>
         </div>
       ) : (
-        <>
-          <p className="customer-receivables">
-            <strong>
-              {brl(debtors.reduce((sum, c) => sum + c.debt_cents, 0))}
-            </strong>{" "}
-            em aberto · {debtors.length} cliente(s) com saldo a receber
-          </p>
-          <div className="workspace customer-workspace">
-            <Panel
-              title="Selecione quem vai pagar"
+        <div className="workspace customer-workspace fiado-bento-main">
+          <Panel
+            title="Selecione quem vai pagar"
               filters={
                 <label>
                   Buscar fiados
@@ -438,8 +474,7 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
                 </div>
               )}
             </section>
-          </div>
-        </>
+        </div>
       )}
     </div>
   );
