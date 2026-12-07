@@ -741,6 +741,17 @@ kbd {
   background: #fff;
   overflow: hidden;
 }
+.task-window-wide {
+  width: min(1240px, calc(100vw - 40px));
+  height: min(860px, calc(100dvh - 40px));
+  max-height: calc(100dvh - 40px);
+  max-width: calc(100vw - 40px);
+}
+.task-window-wide > .task-body:has(> .purchase-workspace) {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
 .task-window:not([open]) {
   display: none;
 }

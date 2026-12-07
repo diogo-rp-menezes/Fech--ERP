@@ -78,6 +78,7 @@ export function TaskWindow({
   onClose,
   autoClose = false,
   compact = false,
+  wide = false,
 }: {
   open: boolean;
   title: string;
@@ -85,6 +86,7 @@ export function TaskWindow({
   onClose: () => void;
   autoClose?: boolean;
   compact?: boolean;
+  wide?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     opener = useRef<HTMLElement | null>(null),
@@ -135,7 +137,7 @@ export function TaskWindow({
   return (
     <dialog
       ref={dialog}
-      className={`task-window${compact ? " task-window-compact" : ""}`}
+      className={`task-window${compact ? " task-window-compact" : ""}${wide ? " task-window-wide" : ""}`}
       aria-labelledby={id}
       onCancel={(e) => {
         e.preventDefault();
@@ -233,6 +235,7 @@ export function TaskLauncher({
   disabled = false,
   className = "secondary",
   autoClose = true,
+  wide = false,
 }: {
   title: string;
   label?: string;
@@ -241,6 +244,7 @@ export function TaskLauncher({
   disabled?: boolean;
   className?: string;
   autoClose?: boolean;
+  wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -261,6 +265,7 @@ export function TaskLauncher({
           title={title}
           onClose={() => setOpen(false)}
           autoClose={autoClose}
+          wide={wide}
         >
           {children}
         </TaskWindow>

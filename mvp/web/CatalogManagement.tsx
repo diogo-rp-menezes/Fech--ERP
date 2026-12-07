@@ -274,6 +274,7 @@ export function CatalogManagement({
                   label="Compras fiscais"
                   className="secondary small"
                   autoClose={false}
+                  wide
                 >
                   <FiscalPurchaseWorkspace
                     locked={locked}
@@ -288,6 +289,7 @@ export function CatalogManagement({
                 label="Estoque e inventário"
                 className="secondary small"
                 autoClose={false}
+                wide
               >
                 <InventoryWorkspace
                   products={state.products}
