@@ -106,13 +106,40 @@ function differences(
 export async function fiscalPurchaseList(pool: Pool) {
   return (
     await pool.query(
-      `SELECT p.id, p.access_key AS key,p.supplier_name AS supplier,p.issuer_cnpj AS issuer,
-      p.issued_date AS "issuedDate", count(l.line_number)::int AS count,
-      count(l.line_number) FILTER (WHERE r.line_number IS NULL)::int AS pending
-     FROM fiscal_purchases p JOIN fiscal_purchase_lines l ON l.purchase_id=p.id
-     LEFT JOIN (SELECT DISTINCT purchase_id,line_number FROM fiscal_purchase_line_reviews) r
-       ON r.purchase_id=p.id AND r.line_number=l.line_number
-     GROUP BY p.id ORDER BY pending DESC,p.issued_date DESC,p.id`,
+      `SELECT p.id, p.access_key AS key, p.supplier_name AS supplier, p.issuer_cnpj AS issuer,
+        p.issued_date AS "issuedDate",
+        count(l.line_number)::int AS count,
+        count(l.line_number) FILTER (WHERE lr.revision IS NULL)::int AS pending,
+        count(l.line_number) FILTER (
+          WHERE lr.revision IS NOT NULL
+            AND lr.product_id IS NOT NULL
+            AND COALESCE(prod.stock_control, false)
+            AND COALESCE(rc.received_qty, 0) < (l.evidence->>'quantity')::numeric
+        )::int AS "awaitingReceipt"
+       FROM fiscal_purchases p
+       JOIN fiscal_purchase_lines l ON l.purchase_id = p.id
+       LEFT JOIN LATERAL (
+         SELECT r.revision, r.product_id
+         FROM fiscal_purchase_line_reviews r
+         WHERE r.purchase_id = l.purchase_id AND r.line_number = l.line_number
+         ORDER BY r.revision DESC LIMIT 1
+       ) lr ON true
+       LEFT JOIN products prod ON prod.id = lr.product_id
+       LEFT JOIN LATERAL (
+         SELECT SUM(pr.commercial_quantity) AS received_qty
+         FROM fiscal_purchase_receipts pr
+         WHERE pr.purchase_id = l.purchase_id AND pr.line_number = l.line_number
+       ) rc ON true
+       GROUP BY p.id
+       ORDER BY (
+         count(l.line_number) FILTER (WHERE lr.revision IS NULL) +
+         count(l.line_number) FILTER (
+           WHERE lr.revision IS NOT NULL
+             AND lr.product_id IS NOT NULL
+             AND COALESCE(prod.stock_control, false)
+             AND COALESCE(rc.received_qty, 0) < (l.evidence->>'quantity')::numeric
+         )
+       ) DESC, p.issued_date DESC, p.id`,
     )
   ).rows;
 }

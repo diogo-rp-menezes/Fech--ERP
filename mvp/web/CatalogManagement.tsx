@@ -10,7 +10,6 @@ import {
   FiscalProductForm,
   FiscalProductHistory,
 } from "./FiscalProductForm.js";
-import { FiscalPurchaseWorkspace } from "./FiscalPurchaseWorkspace.js";
 import { EstablishmentModal } from "./EstablishmentModal.js";
 import { LookupControl, LookupModal } from "./LookupModal.js";
 
@@ -21,6 +20,7 @@ type Props = {
   form: FormHandler;
   canEditFiscal?: boolean;
   openFiscal?: (productId: string) => void;
+  onOpenEntries?: () => void;
 };
 
 type FilterKey = "all" | "low" | Product["kind"];
@@ -62,6 +62,7 @@ export function CatalogManagement({
   form,
   canEditFiscal = false,
   openFiscal,
+  onOpenEntries,
 }: Props) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterKey>("all");
@@ -267,38 +268,20 @@ export function CatalogManagement({
                 <button disabled={locked}>Salvar produto</button>
               </WorkspaceForm>
             </TaskLauncher>
-            <div className="catalog-actions-pair">
-              {canEditFiscal && (
-                <TaskLauncher
-                  title="Compras e recebimento NF-e"
-                  label="Compras fiscais"
-                  className="secondary small"
-                  autoClose={false}
-                  wide
-                >
-                  <FiscalPurchaseWorkspace
-                    locked={locked}
-                    revision={state.revision}
-                    form={form}
-                    submit={submit}
-                  />
-                </TaskLauncher>
-              )}
-              <TaskLauncher
-                title="Estoque e inventário"
-                label="Estoque e inventário"
-                className="secondary small"
-                autoClose={false}
-                wide
-              >
-                <InventoryWorkspace
-                  products={state.products}
-                  actorId={state.actor.id}
-                  submit={submit}
-                  revision={state.revision}
-                />
-              </TaskLauncher>
-            </div>
+            <TaskLauncher
+              title="Estoque e inventário"
+              label="Estoque e inventário"
+              className="secondary catalog-btn-full"
+              autoClose={false}
+              wide
+            >
+              <InventoryWorkspace
+                products={state.products}
+                actorId={state.actor.id}
+                submit={submit}
+                revision={state.revision}
+              />
+            </TaskLauncher>
           </div>
         </section>
       </div>
@@ -416,9 +399,9 @@ export function CatalogManagement({
               <div className="catalog-cell-actions">
                 {p.stock_control && (
                   <TaskLauncher
-                    title={`Estoque · ${p.code} ${p.name}`}
-                    label="Estoque"
-                    ariaLabel="Entrada, contagem ou perda"
+                    title={`Ajuste de estoque · ${p.code} ${p.name}`}
+                    label="Ajustar"
+                    ariaLabel="Contagem ou perda"
                     className="secondary small"
                     disabled={locked}
                   >
@@ -427,6 +410,7 @@ export function CatalogManagement({
                       locked={locked}
                       submit={submit}
                       form={form}
+                      onOpenEntries={onOpenEntries}
                     />
                   </TaskLauncher>
                 )}
@@ -688,11 +672,13 @@ function StockAdjustModal({
   locked,
   submit,
   form,
+  onOpenEntries,
 }: {
   product: Product;
   locked: boolean;
   submit: Submit;
   form: FormHandler;
+  onOpenEntries?: () => void;
 }) {
   const [expectedVersion] = useState(product.version);
   return (
@@ -702,25 +688,34 @@ function StockAdjustModal({
           type: "stock.adjust",
           productId: product.id,
           expectedVersion,
-          kind: d.get("kind") as "entrada" | "contagem" | "perda",
+          kind: d.get("kind") as "contagem" | "perda",
           quantityMilli: decimal(d.get("quantity"), 3),
-          ...(String(d.get("cost")).trim()
-            ? { unitCostCents: decimal(d.get("cost")) }
-            : {}),
           reason: String(d.get("reason")),
         });
       })}
     >
+      {onOpenEntries && (
+        <p className="muted">
+          Para registrar compra por XML ou entrada avulsa de mercadorias, acesse
+          a aba{" "}
+          <button
+            type="button"
+            className="link"
+            onClick={() => onOpenEntries()}
+          >
+            Entradas
+          </button>
+          .
+        </p>
+      )}
       <label>
         Operação
-        <select name="kind">
-          <option value="entrada">Entrada</option>
+        <select name="kind" defaultValue="contagem">
           <option value="contagem">Saldo contado</option>
           <option value="perda">Perda física</option>
         </select>
       </label>
       {field("Quantidade em " + product.unit, "quantity")}
-      {field("Custo unitário da entrada (opcional)", "cost", "text", "", false)}
       {field("Motivo ou documento de origem", "reason")}
       <button disabled={locked}>Confirmar ajuste</button>
     </WorkspaceForm>

@@ -205,7 +205,7 @@ try {
     .getByRole("button", { name: "Descartar alterações", exact: true })
     .click();
   await pos
-    .getByRole("button", { name: "Entrada, contagem ou perda", exact: true })
+    .getByRole("button", { name: "Contagem ou perda", exact: true })
     .first()
     .click();
   const adjustment = pos.getByRole("dialog");

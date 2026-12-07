@@ -58,6 +58,7 @@ export type FiscalPurchase = {
   issuedDate: string;
   count: number;
   pending: number;
+  awaitingReceipt?: number;
 };
 export type FiscalPurchaseReceipt = {
   id: string;

@@ -1689,9 +1689,12 @@ button.customer-choice[aria-pressed="true"] {
 }
 .catalog-mini-btn {
   cursor: pointer;
+  color: var(--ink);
 }
 .catalog-mini-btn:hover {
   border-color: var(--green);
+  background: #eef3ef;
+  filter: none;
 }
 .catalog-mini-warn {
   border-left: 3px solid #d97706;
@@ -2699,5 +2702,124 @@ button.customer-choice[aria-pressed="true"] {
     border: 0;
     padding: 0;
     margin: 0;
+  }
+}
+
+/* Aba Entradas — Bento Grid */
+.entries-bento-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+.entries-bento-top {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  flex-shrink: 0;
+}
+.entries-bento-hero {
+  grid-column: span 5;
+  justify-content: space-between;
+}
+.entries-bento-kpis {
+  grid-column: span 4;
+  justify-content: space-between;
+}
+.entries-bento-filters {
+  grid-column: span 3;
+  justify-content: space-between;
+}
+.entries-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.entries-search-label {
+  margin: 0;
+}
+.entries-bento-main {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.36fr) minmax(0, 0.64fr);
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+.entries-bento-main > .panel {
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 35, 25, 0.04);
+  min-height: 0;
+}
+.purchase-note-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f9fbf9;
+  color: var(--ink);
+}
+.purchase-note-card.purchase-note-selected {
+  background: #eaf3ed;
+  border-color: var(--green);
+  box-shadow: inset 3px 0 0 var(--green);
+}
+.purchase-note-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.purchase-note-top strong {
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.purchase-note-meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.purchase-line-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.purchase-line-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+@media (max-width: 1120px) {
+  .entries-bento-hero {
+    grid-column: span 12;
+  }
+  .entries-bento-kpis {
+    grid-column: span 7;
+  }
+  .entries-bento-filters {
+    grid-column: span 5;
+  }
+}
+@media (max-width: 960px) {
+  .entries-bento-kpis,
+  .entries-bento-filters {
+    grid-column: span 12;
+  }
+  .entries-bento-main {
+    grid-template-columns: 1fr;
+    flex: none;
+  }
+}
+@media (max-width: 560px) {
+  .entries-mini-grid {
+    grid-template-columns: 1fr;
   }
 }

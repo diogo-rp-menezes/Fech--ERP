@@ -250,11 +250,13 @@ try {
       "Salão",
       "Cozinha",
       "Caixa",
+      "Conferência",
+      "Vendas",
       "Gestão",
       "Fiado",
+      "Entradas",
       "Cadastros",
       "Equipe",
-      "Fiscal",
     ]) {
       await page.getByRole("tab", { name, exact: true }).click();
       await fixed();
@@ -274,7 +276,7 @@ try {
   ).toBeFocused();
   await page.keyboard.press("End");
   await expect(
-    page.getByRole("tab", { name: "Fiscal", exact: true }),
+    page.getByRole("tab", { name: "Equipe", exact: true }),
   ).toBeFocused();
   await writeFile(
     ".validation/desktop-workspace-result.json",

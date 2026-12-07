@@ -24,6 +24,7 @@ import { CashMovementForm, ShiftCloseForm } from "./FinancialForms.js";
 import { SalesWorkspace } from "./SalesWorkspace.js";
 import { ShiftConferenceWorkspace } from "./ShiftConferenceWorkspace.js";
 import { CatalogManagement } from "./CatalogManagement.js";
+import { EntriesWorkspace } from "./FiscalPurchaseWorkspace.js";
 import { FiscalManagement } from "./FiscalManagement.js";
 import { TrainingFiscalLab } from "./TrainingFiscalLab.js";
 import { OrderProductEntry } from "./OrderProductEntry.js";
@@ -354,7 +355,7 @@ function App() {
     ...(state.actor.role !== "Contador" ? ["cozinha"] : []),
     ...(cashier ? ["caixa"] : []),
     ...(finance ? ["conferência", "vendas", "gestão", "fiado"] : []),
-    ...(manager ? ["cadastros", "equipe"] : []),
+    ...(manager ? ["entradas", "cadastros", "equipe"] : []),
     // TODO(remocao-futura): aba "fiscal" oculta temporariamente; edição fiscal integrada ao cadastro do produto.
     ...(training && manager ? ["laboratório"] : []),
   ];
@@ -426,6 +427,7 @@ function App() {
                       vendas: "Vendas e documentos fiscais",
                       gestão: "Conferência do dia",
                       fiado: "Clientes e recebimentos",
+                      entradas: "Entrada de mercadorias",
                       cadastros: "Produtos e estoque",
                       equipe: "Pessoas e acessos",
                       fiscal: "Cadastro e compras fiscais",
@@ -1062,6 +1064,18 @@ function App() {
                 />
               </ModuleView>
             )}
+            {opened.includes("entradas") && (
+              <ModuleView name="entradas" active={page === "entradas"}>
+                <EntriesWorkspace
+                  state={state}
+                  active={page === "entradas"}
+                  training={training}
+                  locked={locked}
+                  submit={submit}
+                  form={form}
+                />
+              </ModuleView>
+            )}
             {opened.includes("cadastros") && (
               <ModuleView name="cadastros" active={page === "cadastros"}>
                 <CatalogManagement
@@ -1070,6 +1084,7 @@ function App() {
                   submit={submit}
                   form={form}
                   canEditFiscal={!training}
+                  onOpenEntries={() => selectPage("entradas")}
                 />
               </ModuleView>
             )}
