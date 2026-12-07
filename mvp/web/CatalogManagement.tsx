@@ -73,8 +73,14 @@ export function CatalogManagement({
     minimumMilli: decimal(d.get("minimum"), 3),
   });
 
+  const activeList = state.products.filter((p) => p.active);
   const baseList = state.products.filter((p) => showInactive || p.active);
   const lowCount = state.products.filter(isLowStock).length;
+  const revendaCount = activeList.filter((p) => p.kind === "revenda").length;
+  const preparadoCount = activeList.filter((p) => p.kind === "preparado").length;
+  const insumoCount = activeList.filter((p) => p.kind === "insumo").length;
+  const servicoCount = activeList.filter((p) => p.kind === "servico").length;
+
   const chips: { key: FilterKey; label: string; warn?: boolean }[] = [
     { key: "all", label: `Todos (${baseList.length})` },
     {
@@ -114,138 +120,182 @@ export function CatalogManagement({
   });
 
   return (
-    <div className="workspace catalog-workspace">
-      <div className="catalog-header">
-        <div className="catalog-site-summary">
-          <strong>{state.site.name || "Loja não identificada"}</strong>
-          <span className="muted">
-            CNPJ {state.site.issuer_cnpj || "não informado"}
-          </span>
-          <TaskLauncher
-            title="Dados do estabelecimento"
-            label="Estabelecimento"
-            className="secondary small"
-            disabled={locked}
-          >
-            <EstablishmentModal
-              site={state.site}
-              locked={locked}
-              canEditFiscal={canEditFiscal}
-              submit={submit}
-              form={form}
-            />
-          </TaskLauncher>
-          {canEditFiscal && (
+    <div className="workspace catalog-workspace catalog-bento-workspace">
+      <div className="catalog-bento-top">
+        <section className="bento-card bento-hero-open catalog-bento-hero">
+          <div className="bento-card-head">
+            <div>
+              <p className="bento-eyebrow">ESTABELECIMENTO &amp; FISCAL</p>
+              <h2>{state.site.name || "Loja não identificada"}</h2>
+              <p className="muted">
+                CNPJ {state.site.issuer_cnpj || "não informado"}
+              </p>
+            </div>
+            {canEditFiscal && (
+              <span
+                className={
+                  state.site.issuer_cnpj ? "nfce-badge-ok" : "stock-warn-badge"
+                }
+              >
+                {state.site.issuer_cnpj ? "NFC-e ativa" : "CNPJ pendente"}
+              </span>
+            )}
+          </div>
+          <div className="bento-quick-links">
             <TaskLauncher
-              title="Carregar tabela NCM"
-              label="Tabela NCM"
+              title="Dados do estabelecimento"
+              label="Estabelecimento"
               className="secondary small"
               disabled={locked}
             >
-              <WorkspaceForm
-                onSubmit={form(async (data) => {
-                  const file = data.get("ncm");
-                  if (
-                    !(file instanceof File) ||
-                    !file.size ||
-                    file.size > 12_000_000
-                  )
-                    throw Error(
-                      "Selecione o JSON do Classif de até 12 MB.",
-                    );
-                  await api("fiscal/ncm/import", {
-                    raw: await file.text(),
-                  });
-                })}
-              >
-                <p>
-                  Selecione o arquivo JSON de nomenclaturas baixado do Classif
-                  da Receita Federal.
-                </p>
-                <label>
-                  JSON do Classif
-                  <input
-                    type="file"
-                    name="ncm"
-                    accept=".json,application/json"
-                    required
-                  />
-                </label>
-                <button disabled={locked}>Carregar referência NCM</button>
-              </WorkspaceForm>
-            </TaskLauncher>
-          )}
-        </div>
-
-        <div className="catalog-primary-actions">
-          {canEditFiscal && (
-            <TaskLauncher
-              title="Compras e recebimento NF-e"
-              label="Compras fiscais"
-              className="secondary"
-            >
-              <FiscalPurchaseWorkspace
+              <EstablishmentModal
+                site={state.site}
                 locked={locked}
-                revision={state.revision}
-                form={form}
+                canEditFiscal={canEditFiscal}
                 submit={submit}
+                form={form}
               />
             </TaskLauncher>
-          )}
-          <TaskLauncher
-            title="Estoque e inventário"
-            label="Estoque e inventário"
-            className="secondary"
-          >
-            <InventoryWorkspace
-              products={state.products}
-              actorId={state.actor.id}
-              submit={submit}
-              revision={state.revision}
-            />
-          </TaskLauncher>
-          <TaskLauncher
-            title="Cadastrar produto"
-            label="Novo produto"
-            className="primary"
-            disabled={locked}
-          >
-            <WorkspaceForm
-              onSubmit={form(async (d, f) => {
-                if (
-                  await submit({
-                    type: "product.create",
-                    name: String(d.get("name")),
-                    priceCents: decimal(d.get("price")),
-                    costCents: decimal(d.get("cost")),
-                    unit: d.get("unit") as "UN" | "KG" | "L",
-                    stockControl: d.get("stock") === "on",
-                    ...operation(d),
-                  })
-                )
-                  f.reset();
-              })}
+            {canEditFiscal && (
+              <TaskLauncher
+                title="Carregar tabela NCM"
+                label="Tabela NCM"
+                className="secondary small"
+                disabled={locked}
+              >
+                <WorkspaceForm
+                  onSubmit={form(async (data) => {
+                    const file = data.get("ncm");
+                    if (
+                      !(file instanceof File) ||
+                      !file.size ||
+                      file.size > 12_000_000
+                    )
+                      throw Error(
+                        "Selecione o JSON do Classif de até 12 MB.",
+                      );
+                    await api("fiscal/ncm/import", {
+                      raw: await file.text(),
+                    });
+                  })}
+                >
+                  <p>
+                    Selecione o arquivo JSON de nomenclaturas baixado do Classif
+                    da Receita Federal.
+                  </p>
+                  <label>
+                    JSON do Classif
+                    <input
+                      type="file"
+                      name="ncm"
+                      accept=".json,application/json"
+                      required
+                    />
+                  </label>
+                  <button disabled={locked}>Carregar referência NCM</button>
+                </WorkspaceForm>
+              </TaskLauncher>
+            )}
+          </div>
+        </section>
+
+        <section className="bento-card catalog-bento-kpis">
+          <p className="bento-eyebrow">RESUMO DO CATÁLOGO</p>
+          <div className="catalog-mini-grid">
+            <div className="catalog-mini-stat">
+              <span>Produtos ativos</span>
+              <strong>{activeList.length}</strong>
+            </div>
+            <button
+              type="button"
+              className={`catalog-mini-stat catalog-mini-btn ${lowCount > 0 ? "catalog-mini-warn" : ""}`}
+              onClick={() => setFilter(filter === "low" ? "all" : "low")}
+              title="Filtrar itens com estoque baixo"
             >
-              {field("Nome", "name")}
-              {field("Preço em reais", "price")}
-              {field("Custo por unidade em reais", "cost")}
-              <OperationFields />
-              <label>
-                Unidade do produto
-                <select name="unit" defaultValue="UN">
-                  <option>UN</option>
-                  <option>KG</option>
-                  <option>L</option>
-                </select>
-              </label>
-              <label className="check">
-                <input type="checkbox" name="stock" defaultChecked /> Controlar
-                saldo direto
-              </label>
-              <button disabled={locked}>Salvar produto</button>
-            </WorkspaceForm>
-          </TaskLauncher>
-        </div>
+              <span>Estoque baixo</span>
+              <strong>{lowCount}</strong>
+            </button>
+          </div>
+          <p className="muted">
+            {revendaCount} revenda · {preparadoCount} preparado · {insumoCount}{" "}
+            insumo · {servicoCount} serviço
+          </p>
+        </section>
+
+        <section className="bento-card catalog-bento-actions">
+          <p className="bento-eyebrow">AÇÕES RÁPIDAS</p>
+          <div className="catalog-actions-stack">
+            <TaskLauncher
+              title="Cadastrar produto"
+              label="Novo produto"
+              className="primary catalog-btn-full"
+              disabled={locked}
+            >
+              <WorkspaceForm
+                onSubmit={form(async (d, f) => {
+                  if (
+                    await submit({
+                      type: "product.create",
+                      name: String(d.get("name")),
+                      priceCents: decimal(d.get("price")),
+                      costCents: decimal(d.get("cost")),
+                      unit: d.get("unit") as "UN" | "KG" | "L",
+                      stockControl: d.get("stock") === "on",
+                      ...operation(d),
+                    })
+                  )
+                    f.reset();
+                })}
+              >
+                {field("Nome", "name")}
+                {field("Preço em reais", "price")}
+                {field("Custo por unidade em reais", "cost")}
+                <OperationFields />
+                <label>
+                  Unidade do produto
+                  <select name="unit" defaultValue="UN">
+                    <option>UN</option>
+                    <option>KG</option>
+                    <option>L</option>
+                  </select>
+                </label>
+                <label className="check">
+                  <input type="checkbox" name="stock" defaultChecked /> Controlar
+                  saldo direto
+                </label>
+                <button disabled={locked}>Salvar produto</button>
+              </WorkspaceForm>
+            </TaskLauncher>
+            <div className="catalog-actions-pair">
+              {canEditFiscal && (
+                <TaskLauncher
+                  title="Compras e recebimento NF-e"
+                  label="Compras fiscais"
+                  className="secondary small"
+                >
+                  <FiscalPurchaseWorkspace
+                    locked={locked}
+                    revision={state.revision}
+                    form={form}
+                    submit={submit}
+                  />
+                </TaskLauncher>
+              )}
+              <TaskLauncher
+                title="Estoque e inventário"
+                label="Estoque e inventário"
+                className="secondary small"
+              >
+                <InventoryWorkspace
+                  products={state.products}
+                  actorId={state.actor.id}
+                  submit={submit}
+                  revision={state.revision}
+                />
+              </TaskLauncher>
+            </div>
+          </div>
+        </section>
       </div>
 
       <Panel
