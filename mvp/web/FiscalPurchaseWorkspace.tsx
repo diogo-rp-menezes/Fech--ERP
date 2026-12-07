@@ -3,7 +3,7 @@ import type {
   FiscalPurchase,
   FiscalPurchaseLine,
 } from "../shared/fiscalCatalog.js";
-import { api, envelope } from "./api.js";
+import { api, decimal, envelope } from "./api.js";
 import { field, Panel, type FormHandler, type Submit } from "./components.js";
 import { TaskLauncher, WorkspaceForm } from "./Workspace.js";
 import { LookupControl, LookupModal } from "./LookupModal.js";
@@ -209,36 +209,57 @@ export function FiscalPurchaseWorkspace({
                     {receipt.reason}
                   </p>
                 ))}
-                <TaskLauncher
-                  title={`Conferir item ${line.number}`}
-                  label={line.review ? "Revisar novamente" : "Conferir item"}
-                  disabled={locked}
-                >
-                  <PurchaseLineForm
-                    purchase={current}
-                    line={line}
-                    locked={locked}
-                    form={form}
-                    submit={submit}
-                  />
-                </TaskLauncher>
-                {canReceive && linkedProduct && line.review && (
+                <div className="row-actions">
                   <TaskLauncher
-                    title={`Receber item ${line.number} no estoque`}
-                    label="Receber no estoque"
+                    title={`Conferir item ${line.number}`}
+                    label={line.review ? "Revisar novamente" : "Conferir item"}
+                    className="secondary small"
                     disabled={locked}
                   >
-                    <PurchaseReceiveForm
-                      purchaseId={current.id}
+                    <PurchaseLineForm
+                      purchase={current}
                       line={line}
-                      reviewRevision={line.review.revision}
-                      product={linkedProduct}
                       locked={locked}
                       form={form}
                       submit={submit}
                     />
                   </TaskLauncher>
-                )}
+                  {!line.review?.productId && (
+                    <TaskLauncher
+                      title={`Cadastrar produto · Item ${line.number}`}
+                      label="+ Cadastrar produto novo"
+                      className="secondary small"
+                      disabled={locked}
+                    >
+                      <PurchaseCreateProductForm
+                        purchase={current}
+                        line={line}
+                        locked={locked}
+                        form={form}
+                        submit={submit}
+                        onCreated={() => setReload((n) => n + 1)}
+                      />
+                    </TaskLauncher>
+                  )}
+                  {canReceive && linkedProduct && line.review && (
+                    <TaskLauncher
+                      title={`Receber item ${line.number} no estoque`}
+                      label="Receber no estoque"
+                      className="primary small"
+                      disabled={locked}
+                    >
+                      <PurchaseReceiveForm
+                        purchaseId={current.id}
+                        line={line}
+                        reviewRevision={line.review.revision}
+                        product={linkedProduct}
+                        locked={locked}
+                        form={form}
+                        submit={submit}
+                      />
+                    </TaskLauncher>
+                  )}
+                </div>
               </article>
             );
           })}
@@ -344,6 +365,223 @@ function PurchaseLineForm({
   );
 }
 
+function formatUnitValue(raw?: string | null): string {
+  if (!raw) return "";
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num <= 0) return "";
+  return num.toFixed(2).replace(".", ",");
+}
+
+function inferStoreUnit(nfeUnit: string): "UN" | "KG" | "L" {
+  const u = nfeUnit.trim().toUpperCase();
+  if (u === "KG") return "KG";
+  if (u === "L" || u === "LT") return "L";
+  return "UN";
+}
+
+function PurchaseCreateProductForm({
+  purchase,
+  line,
+  locked,
+  form,
+  submit,
+  onCreated,
+}: {
+  purchase: Detail;
+  line: FiscalPurchaseLine;
+  locked: boolean;
+  form: FormHandler;
+  submit: Submit;
+  onCreated: () => void;
+}) {
+  const defaultUnit = inferStoreUnit(line.unit);
+  const [kind, setKind] = useState<"revenda" | "insumo">("revenda");
+  const [route, setRoute] = useState<"balcao" | "cozinha" | "nenhum">("balcao");
+  const defaultCost = formatUnitValue(line.unitValue);
+  const suggestedPrice =
+    line.unitValue && Number(line.unitValue) > 0
+      ? (Number(line.unitValue) * 2).toFixed(2).replace(".", ",")
+      : "0,00";
+
+  return (
+    <WorkspaceForm
+      onSubmit={form(async (data) => {
+        const name = String(data.get("name") ?? "").trim();
+        const unit = String(data.get("unit") ?? defaultUnit) as
+          | "UN"
+          | "KG"
+          | "L";
+        const selectedKind = String(data.get("kind") ?? "revenda") as
+          | "revenda"
+          | "insumo";
+        const selectedRoute = String(data.get("route") ?? "balcao") as
+          | "balcao"
+          | "cozinha"
+          | "nenhum";
+        const costCents = decimal(data.get("cost") || "0");
+        const priceCents =
+          selectedKind === "insumo" ? 0 : decimal(data.get("price") || "0");
+        const minimumMilli = decimal(data.get("minimum") || "0", 3);
+        const stockControl = data.get("stock") === "on";
+
+        // 1. Cria o produto no catálogo
+        const created = await api<{ id: string }>(
+          "commands",
+          envelope({
+            type: "product.create",
+            name,
+            priceCents,
+            costCents,
+            unit,
+            stockControl,
+            kind: selectedKind,
+            route: selectedRoute,
+            minimumMilli,
+          }),
+        );
+
+        // 2. Grava rascunho fiscal a partir do XML da NF-e e tenta aprovar se NCM existir no Classif
+        let approvedProfileId: string | null = null;
+        if (/^\d{8}$/.test(line.ncm)) {
+          try {
+            await api(
+              "commands",
+              envelope({
+                type: "fiscal.productDraft",
+                productId: created.id,
+                expectedRevision: 0,
+                expectedProduct: { name, unit, kind: selectedKind },
+                effectiveFrom: purchase.issuedDate,
+                data: {
+                  ncm: line.ncm,
+                  ...(line.gtin ? { gtin: line.gtin } : {}),
+                  cestStatus: line.cest ? "informed" : "notApplicable",
+                  ...(line.cest ? { cest: line.cest } : {}),
+                  origin: "0",
+                  taxUnit: unit,
+                  taxFactor: "1",
+                },
+              }),
+            );
+            try {
+              const approved = await api<{ id?: string }>(
+                "commands",
+                envelope({
+                  type: "fiscal.productApprove",
+                  productId: created.id,
+                  expectedRevision: 1,
+                  reviewReference: `Cadastro via NF-e ${purchase.key.slice(25, 34)}`,
+                }),
+              );
+              approvedProfileId = approved.id ?? null;
+            } catch {
+              // Mantém como rascunho se a tabela Classif não estiver carregada para a data da nota
+            }
+          } catch {
+            // Se falhar o rascunho fiscal, ainda vincula o produto normalmente
+          }
+        }
+
+        // Busca o profileId vigente se não retornou diretamente
+        if (!approvedProfileId) {
+          try {
+            const refreshed = await api<Detail>(`fiscal/purchases/${purchase.id}`);
+            approvedProfileId =
+              refreshed.products.find((p) => p.id === created.id)?.profileId ??
+              null;
+          } catch {
+            approvedProfileId = null;
+          }
+        }
+
+        // 3. Já vincula o produto recém-criado ao item da nota (liberando o recebimento no estoque)
+        await submit({
+          type: "fiscal.purchaseReview",
+          purchaseId: purchase.id,
+          line: line.number,
+          productId: created.id,
+          expectedProfileId: approvedProfileId,
+          expectedReviewRevision: line.review?.revision ?? 0,
+          reason: `Produto cadastrado e vinculado na entrada da NF-e (${line.supplierCode})`,
+        });
+        onCreated();
+      })}
+    >
+      <p className="muted">
+        Item {line.number} da NF-e: <strong>{line.description}</strong> ·{" "}
+        {line.quantity} {line.unit} · NCM {line.ncm}
+        {line.cest ? ` · CEST ${line.cest}` : ""}
+        {line.gtin ? ` · GTIN ${line.gtin}` : ""}
+      </p>
+      {field("Nome do produto na loja", "name", "text", line.description)}
+      <div className="est-grid est-grid-2">
+        <label>
+          Tipo operacional
+          <select
+            name="kind"
+            value={kind}
+            onChange={(e) => {
+              const next = e.target.value as "revenda" | "insumo";
+              setKind(next);
+              setRoute(next === "insumo" ? "nenhum" : "balcao");
+            }}
+          >
+            <option value="revenda">Revenda</option>
+            <option value="insumo">Insumo</option>
+          </select>
+        </label>
+        <label>
+          Destino do pedido
+          <select
+            name="route"
+            value={route}
+            onChange={(e) =>
+              setRoute(e.target.value as "balcao" | "cozinha" | "nenhum")
+            }
+          >
+            {kind === "revenda" && (
+              <>
+                <option value="balcao">Balcão</option>
+                <option value="cozinha">Cozinha</option>
+              </>
+            )}
+            <option value="nenhum">Sem produção</option>
+          </select>
+        </label>
+      </div>
+      <div className="est-grid est-grid-sefaz">
+        <label>
+          Unidade na loja
+          <select name="unit" defaultValue={defaultUnit}>
+            <option value="UN">UN</option>
+            <option value="KG">KG</option>
+            <option value="L">L</option>
+          </select>
+        </label>
+        {field(
+          "Custo unitário (R$)",
+          "cost",
+          "text",
+          defaultCost || "0,00",
+        )}
+        {kind === "revenda" &&
+          field("Preço de venda (R$)", "price", "text", suggestedPrice)}
+      </div>
+      {field("Estoque mínimo", "minimum", "text", "0")}
+      <label className="check">
+        <input type="checkbox" name="stock" defaultChecked /> Controlar saldo
+        direto no estoque
+      </label>
+      <p className="muted">
+        O produto será criado com os dados fiscais do XML (NCM {line.ncm}
+        {line.gtin ? `, GTIN ${line.gtin}` : ""}) e já ficará vinculado a este
+        item para recebimento imediato no estoque.
+      </p>
+      <button disabled={locked}>Cadastrar e vincular à nota</button>
+    </WorkspaceForm>
+  );
+}
+
 function parseOptionalCents(raw: string): number | undefined {
   const clean = raw.trim().replace(",", ".");
   if (!clean) return undefined;
@@ -434,10 +672,17 @@ function PurchaseReceiveForm({
         `Custo unitário por ${product.unit} (R$, opcional)`,
         "unitCost",
         "text",
-        "",
+        line.unit.toUpperCase() === product.unit
+          ? formatUnitValue(line.unitValue)
+          : "",
         false,
       )}
-      {field("Observação do recebimento", "reason")}
+      {field(
+        "Observação do recebimento",
+        "reason",
+        "text",
+        `Recebimento NF-e item ${line.number}`,
+      )}
       <button disabled={locked}>Confirmar recebimento</button>
     </WorkspaceForm>
   );

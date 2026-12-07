@@ -29,6 +29,11 @@ const lineSchema = z.object({
     .nullable(),
   unit: z.string().min(1).max(6),
   quantity: z.string().regex(/^\d{1,11}(?:\.\d{1,4})?$/),
+  unitValue: z
+    .string()
+    .regex(/^\d{1,11}(?:\.\d{1,10})?$/)
+    .nullable()
+    .optional(),
 });
 type Evidence = z.infer<typeof lineSchema>;
 function scaleDecimal(value: string, decimals: number): bigint {
@@ -269,6 +274,10 @@ export async function handleFiscalPurchase(
         gtin: rawGtin === "SEM GTIN" || !rawGtin ? null : rawGtin,
         unit: p?.uCom,
         quantity: p?.qCom,
+        unitValue:
+          typeof p?.vUnCom === "string" && /^\d{1,11}(?:\.\d{1,10})?$/.test(p.vUnCom)
+            ? p.vUnCom
+            : null,
       });
       ensure(
         parsed.success &&

@@ -78,6 +78,7 @@ export type FiscalPurchaseLine = {
   gtin: string | null;
   unit: string;
   quantity: string;
+  unitValue?: string | null;
   suggestedProductId: string | null;
   review: {
     revision: number;
