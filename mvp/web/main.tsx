@@ -533,7 +533,7 @@ function App() {
             {opened.includes("salão") && (
               <ModuleView name="salão" active={page === "salão"}>
                 <div
-                  className="workspace salon-workspace"
+                  className="workspace salon-workspace salon-bento"
                   data-order-selected={!!order}
                 >
                   <OrderBrowser
@@ -551,6 +551,35 @@ function App() {
                       }));
                     }}
                   />
+                  <section
+                    className="bento-card salon-bento-pulse"
+                    aria-label="Resumo do salão"
+                  >
+                    <div className="salon-pulse-stat">
+                      <span>Abertas</span>
+                      <strong>
+                        {new Set(state.orders.map((o) => o.table_number)).size}{" "}
+                        mesa(s) · {state.orders.length} cmd
+                      </strong>
+                    </div>
+                    <div className="salon-pulse-divider" aria-hidden="true" />
+                    <div className="salon-pulse-stat">
+                      <span>Em consumo</span>
+                      <strong>
+                        {brl(
+                          state.orders.reduce(
+                            (sum, o) => sum + totals(o.items).totalCents,
+                            0,
+                          ),
+                        )}
+                      </strong>
+                    </div>
+                    <span
+                      className={shift ? "nfce-badge-ok" : "stock-warn-badge"}
+                    >
+                      {shift ? "Caixa aberto" : "Caixa fechado"}
+                    </span>
+                  </section>
                   {order ? (
                     <OrderPanel
                       key={order.id}
@@ -571,10 +600,20 @@ function App() {
                     />
                   ) : (
                     <Panel title="Selecione uma mesa">
-                      <p className="empty">
-                        Os itens enviados e os próximos pedidos ficam juntos na
-                        comanda.
-                      </p>
+                      <div className="salon-empty-state">
+                        <p className="empty">
+                          Os itens enviados e os próximos pedidos ficam juntos
+                          na comanda.
+                        </p>
+                        <div className="salon-shortcuts-box">
+                          <p className="bento-eyebrow">ATALHOS DE OPERAÇÃO</p>
+                          <p className="muted">
+                            <kbd>F4</kbd> Buscar comanda · <kbd>F2</kbd>{" "}
+                            Consultar produto/cliente · <kbd>F3</kbd> Lançamento
+                            rápido
+                          </p>
+                        </div>
+                      </div>
                     </Panel>
                   )}
                 </div>
@@ -1378,131 +1417,152 @@ function OrderPanel({
         />
       }
     >
-      {!!draft.length && (
-        <div className="draft" ref={draftPreview}>
-          <strong>Rascunho · ainda não enviado</strong>
-          {draft.map((i, n) => (
-            <p key={n} className="draft-row">
-              <span>
-                {i.quantityMilli / 1000} ×{" "}
-                {state.products.find((p) => p.id === i.productId)?.name}{" "}
-                {i.note && <small>{i.note}</small>}
-              </span>
-              <button
-                className="link"
-                disabled={locked}
-                onClick={() => save(draft.filter((_, j) => j !== n))}
-              >
-                Remover
-              </button>
-            </p>
-          ))}
-          <WorkspaceForm onSubmit={form(sendDraft)}>
-            <button disabled={locked}>Enviar pedido à cozinha</button>
-          </WorkspaceForm>
-        </div>
-      )}
-      <OrderIdentity
-        order={order}
-        locked={locked}
-        form={form}
-        submit={submit}
-      />
-      {cashier && (
-        <OrderCustomerSelect
-          order={order}
-          customers={state.customers}
-          locked={locked}
-          onChange={(customerId) => {
-            void run(() =>
-              submit({
-                type: "order.customer",
-                orderId: order.id,
-                expectedVersion: order.version,
-                customerId,
-              }),
-            );
-          }}
-        />
-      )}
-      <p className="muted">
-        Comanda {order.id.slice(0, 8)} · versão {order.version}
-      </p>
-      {order.items.map((i, n) => (
-        <div className="item" key={n}>
-          <span>
-            {i.quantityMilli / 1000} × {i.name}
-            {i.note && <small>{i.note}</small>}
-          </span>
-          <b>{brl(Math.round((i.unitCents * i.quantityMilli) / 1000))}</b>
-        </div>
-      ))}
-      <p className="total">
-        Subtotal <strong>{brl(totals(order.items).totalCents)}</strong>
-      </p>
-      {cashier && !!order.items.length && (
-        <>
-          {draft.length > 0 && (
-            <p role="status">
-              Envie ou remova os itens do rascunho antes de receber.
-            </p>
+      <div className="salon-order-layout">
+        <div className="salon-order-scroll">
+          {!!draft.length && (
+            <div className="draft" ref={draftPreview}>
+              <strong>Rascunho · ainda não enviado</strong>
+              {draft.map((i, n) => (
+                <p key={n} className="draft-row">
+                  <span>
+                    {i.quantityMilli / 1000} ×{" "}
+                    {state.products.find((p) => p.id === i.productId)?.name}{" "}
+                    {i.note && <small>{i.note}</small>}
+                  </span>
+                  <button
+                    className="link"
+                    disabled={locked}
+                    onClick={() => save(draft.filter((_, j) => j !== n))}
+                  >
+                    Remover
+                  </button>
+                </p>
+              ))}
+              <WorkspaceForm onSubmit={form(sendDraft)}>
+                <button disabled={locked}>Enviar pedido à cozinha</button>
+              </WorkspaceForm>
+            </div>
           )}
-          <button
-            disabled={locked || draft.length > 0}
-            className="order-receive"
-            onClick={() => setQuote(order)}
-          >
-            Receber e encerrar comanda
-          </button>
-        </>
-      )}
-      {quote && (
-        <PaymentDialog
-          quote={quote}
-          currentVersion={order.version}
-          state={state}
-          locked={locked}
-          error={error}
-          submit={submit}
-          form={form}
-          close={() => setQuote(null)}
-          hasDraft={() =>
-            JSON.parse(localStorage.getItem(key) ?? "[]").length > 0
-          }
-        />
-      )}
-      {manager && (
-        <TaskDetails
-          onOpen={(element) => {
-            if (element.open)
-              element.querySelector("form")!.dataset.expectedVersion = String(
-                order.version,
-              );
-          }}
-        >
-          <summary>Cancelar comanda</summary>
-          <WorkspaceForm
-            onSubmit={form(async (d, f) => {
-              await submit({
-                type: "order.cancel",
-                orderId: order.id,
-                expectedVersion: Number(f.dataset.expectedVersion),
-                reason: String(d.get("reason")),
-                returnStock: d.get("returnStock") === "on",
-              });
-            })}
-          >
-            {field("Motivo do cancelamento", "reason")}
-            <label className="check">
-              <input name="returnStock" type="checkbox" /> Revenda retornou
-              fisicamente ao estoque
-            </label>
-            <button className="danger" disabled={locked}>
-              Confirmar cancelamento
-            </button>
-          </WorkspaceForm>
-        </TaskDetails>
-      )}
+
+          <div className="salon-order-meta">
+            <OrderIdentity
+              order={order}
+              locked={locked}
+              form={form}
+              submit={submit}
+            />
+            {cashier && (
+              <OrderCustomerSelect
+                order={order}
+                customers={state.customers}
+                locked={locked}
+                onChange={(customerId) => {
+                  void run(() =>
+                    submit({
+                      type: "order.customer",
+                      orderId: order.id,
+                      expectedVersion: order.version,
+                      customerId,
+                    }),
+                  );
+                }}
+              />
+            )}
+          </div>
+
+          <div className="salon-order-items">
+            <div className="salon-items-head">
+              <span>Itens enviados ({order.items.length})</span>
+              <span className="muted">
+                Comanda {order.id.slice(0, 8)} · v{order.version}
+              </span>
+            </div>
+            {!order.items.length && (
+              <p className="muted salon-no-items">
+                Nenhum item enviado ainda. Use F2 ou F3 acima para lançar.
+              </p>
+            )}
+            {order.items.map((i, n) => (
+              <div className="item" key={n}>
+                <span>
+                  {i.quantityMilli / 1000} × {i.name}
+                  {i.note && <small>{i.note}</small>}
+                </span>
+                <b>{brl(Math.round((i.unitCents * i.quantityMilli) / 1000))}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="salon-order-footer">
+          <p className="total">
+            Subtotal <strong>{brl(totals(order.items).totalCents)}</strong>
+          </p>
+          {cashier && !!order.items.length && (
+            <>
+              {draft.length > 0 && (
+                <p role="status" className="salon-draft-warning">
+                  Envie ou remova os itens do rascunho antes de receber.
+                </p>
+              )}
+              <button
+                disabled={locked || draft.length > 0}
+                className="order-receive"
+                onClick={() => setQuote(order)}
+              >
+                Receber e encerrar comanda
+              </button>
+            </>
+          )}
+          {manager && (
+            <TaskDetails
+              onOpen={(element) => {
+                if (element.open)
+                  element.querySelector("form")!.dataset.expectedVersion =
+                    String(order.version);
+              }}
+            >
+              <summary>Cancelar comanda</summary>
+              <WorkspaceForm
+                onSubmit={form(async (d, f) => {
+                  await submit({
+                    type: "order.cancel",
+                    orderId: order.id,
+                    expectedVersion: Number(f.dataset.expectedVersion),
+                    reason: String(d.get("reason")),
+                    returnStock: d.get("returnStock") === "on",
+                  });
+                })}
+              >
+                {field("Motivo do cancelamento", "reason")}
+                <label className="check">
+                  <input name="returnStock" type="checkbox" /> Revenda retornou
+                  fisicamente ao estoque
+                </label>
+                <button className="danger" disabled={locked}>
+                  Confirmar cancelamento
+                </button>
+              </WorkspaceForm>
+            </TaskDetails>
+          )}
+        </div>
+
+        {quote && (
+          <PaymentDialog
+            quote={quote}
+            currentVersion={order.version}
+            state={state}
+            locked={locked}
+            error={error}
+            submit={submit}
+            form={form}
+            close={() => setQuote(null)}
+            hasDraft={() =>
+              JSON.parse(localStorage.getItem(key) ?? "[]").length > 0
+            }
+          />
+        )}
+      </div>
     </Panel>
   );
 }

@@ -505,6 +505,21 @@ kbd {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.desktop-shell .module-salão > .workspace.salon-bento {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 14px;
+}
+.desktop-shell .module-salão > .workspace.salon-bento > .panel > .panel-body {
+  padding: 0;
+  overflow: hidden;
+}
+@media (max-width: 960px) {
+  .desktop-shell .module-salão > .workspace.salon-bento {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 0.42fr) minmax(0, 0.58fr);
+  }
+}
 .desktop-shell .module-caixa {
   overflow: auto;
   padding-bottom: 12px;
@@ -917,17 +932,17 @@ button.window-close {
   .desktop-shell .panel {
     padding: 12px;
   }
-  .desktop-shell .module-salão > .workspace {
+  .desktop-shell .module-salão > .workspace.salon-bento {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(150px, 0.4fr) minmax(0, 0.6fr);
+    grid-template-rows: minmax(0, 0.28fr) minmax(0, 0.72fr);
   }
-  .desktop-shell .salon-workspace[data-order-selected="false"] {
-    grid-template-rows: minmax(300px, 0.7fr) minmax(130px, 0.3fr);
+  .desktop-shell .salon-workspace.salon-bento[data-order-selected="false"] {
+    grid-template-rows: minmax(0, 0.72fr) minmax(0, 0.28fr);
   }
   .desktop-shell
     .module-salão:has(.order-browser[data-searching="true"])
-    > .workspace {
-    grid-template-rows: minmax(260px, 0.6fr) minmax(175px, 0.4fr);
+    > .workspace.salon-bento {
+    grid-template-rows: minmax(240px, 0.6fr) minmax(140px, 0.4fr);
   }
   .desktop-shell .board {
     grid-template-columns: repeat(3, minmax(260px, 1fr));
