@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gerador de NF-e de Entrada (Simulador XML — Fechô ERP)</title>
+<style>
+  :root {
+    --green: #173d31;
+    --green-soft: #e7eee9;
+    --ink: #18251f;
+    --muted: #56685f;
+    --line: #d7e0d9;
+    --bg: #eef1ec;
+    --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand span { display: block; font-size: 11px; font-weight: 600; opacity: 0.8; letter-spacing: 0.08em; text-transform: uppercase; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  main {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 18px 24px 32px;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 1px 2px rgba(15, 35, 25, 0.04);
+  }
+  .card-hero {
+    background: linear-gradient(155deg, #ffffff 0%, #f2f7f3 100%);
+    border-color: #c2d6c8;
+  }
+  .col-4 { grid-column: span 4; }
+  .col-5 { grid-column: span 5; }
+  .col-6 { grid-column: span 6; }
+  .col-7 { grid-column: span 7; }
+  .col-8 { grid-column: span 8; }
+  .col-12 { grid-column: span 12; }
+
+  .eyebrow {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  h2 { margin: 2px 0 0; font-size: 17px; }
+  .head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    min-width: 0;
+  }
+  input, select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--ink);
+    background: #fff;
+  }
+  input:focus, select:focus {
+    outline: 2px solid var(--green);
+    outline-offset: 1px;
+  }
+  .inline-input {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+  }
+  .inline-input input { flex: 1; min-width: 0; }
+
+  button {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    background: var(--green-soft);
+    color: var(--green);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { filter: brightness(0.97); }
+  button.primary {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+  }
+  button.light {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border-color: rgba(255,255,255,0.28);
+  }
+  button.small { padding: 5px 9px; font-size: 12px; }
+  button.danger {
+    background: #fef2f2;
+    color: var(--danger);
+    border-color: #fecaca;
+  }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .items-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .item-card {
+    background: #f8faf8;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .item-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+    background: #e2f3e8;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .item-grid-1 {
+    display: grid;
+    grid-template-columns: minmax(110px, 0.9fr) minmax(240px, 2.5fr) minmax(90px, 0.6fr) minmax(90px, 0.7fr) minmax(110px, 0.8fr);
+    gap: 8px;
+  }
+  .item-grid-2 {
+    display: grid;
+    grid-template-columns: minmax(110px, 0.9fr) minmax(110px, 0.9fr) minmax(200px, 1.8fr);
+    gap: 8px;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi {
+    background: #f6f8f5;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .kpi span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+  .kpi strong { display: block; font-size: 20px; color: var(--green); margin-top: 2px; }
+  .mono {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 12px;
+    word-break: break-all;
+  }
+  .status-ok {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #e2f3e8;
+    border: 1px solid #15803d;
+    color: #14532d;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .status-err {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #dc2626;
+    color: #991b1b;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  pre {
+    margin: 0;
+    padding: 12px;
+    border-radius: 10px;
+    background: #14221c;
+    color: #dbece2;
+    font-size: 11px;
+    line-height: 1.45;
+    max-height: 260px;
+    overflow: auto;
+  }
+  @media (max-width: 980px) {
+    .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; }
+    .item-grid-1, .item-grid-2, .grid-3, .kpi-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      Gerador de NF-e de Entrada
+      <span>Simulador standalone (modelo 55) · 100% compatível com o Fechô ERP</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="light" id="btnCopy">Copiar XML</button>
+      <button type="button" class="primary" style="background:#fff;color:#173d31;border-color:#fff;" id="btnDownload">Baixar XML (.xml)</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- FORNECEDOR -->
+    <section class="card col-4">
+      <div>
+        <p class="eyebrow">EMITENTE (FORNECEDOR)</p>
+        <h2>Dados do fornecedor</h2>
+      </div>
+      <label>
+        Razão social do fornecedor
+        <input id="emitName" value="DISTRIBUIDORA PLANALTO DE BEBIDAS E ALIMENTOS LTDA" />
+      </label>
+      <label>
+        CNPJ do fornecedor (14 dígitos válidos)
+        <div class="inline-input">
+          <input id="emitCnpj" value="11222333000181" maxlength="14" />
+          <button type="button" class="small" id="btnRandCnpj" title="Gerar outro CNPJ válido">Gerar</button>
+        </div>
+      </label>
+      <div class="grid-2">
+        <label>
+          Série
+          <input id="series" type="number" min="1" max="999" value="1" />
+        </label>
+        <label>
+          Nº da NF-e
+          <div class="inline-input">
+            <input id="number" type="number" min="1" max="999999999" value="4522" />
+            <button type="button" class="small" id="btnNextNum" title="Avançar número (+1)">+1</button>
+          </div>
+        </label>
+      </div>
+      <label>
+        Data de emissão
+        <input id="issueDate" type="date" />
+      </label>
+    </section>
+
+    <!-- DESTINATÁRIO -->
+    <section class="card col-4">
+      <div>
+        <p class="eyebrow">DESTINATÁRIO (SUA LOJA NO FECHÔ)</p>
+        <h2>Estabelecimento</h2>
+      </div>
+      <label>
+        Razão social da loja
+        <input id="destName" value="SUDOESTE COMERCIO VAREJISTA EM LOJA DE CONVENIENCIA LTDA" />
+      </label>
+      <label>
+        CNPJ da loja (deve bater com o Fechô)
+        <input id="destCnpj" value="06290773000136" maxlength="14" />
+      </label>
+      <label>
+        Inscrição Estadual (CF/DF)
+        <input id="destIe" value="0745600200196" maxlength="14" />
+      </label>
+      <p class="eyebrow" style="margin-top:auto;">
+        O XML é gerado com modelo 55, ambiente 1 (produção), protocolo simulado (cStat 100) e chave módulo 11 válida.
+      </p>
+    </section>
+
+    <!-- RESUMO & VALIDAÇÃO -->
+    <section class="card card-hero col-4">
+      <div>
+        <p class="eyebrow">RESUMO DA SIMULAÇÃO</p>
+        <h2>Validação em tempo real</h2>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi">
+          <span>Itens</span>
+          <strong id="kpiCount">0</strong>
+        </div>
+        <div class="kpi" style="grid-column: span 2;">
+          <span>Total da NF-e</span>
+          <strong id="kpiTotal">R$ 0,00</strong>
+        </div>
+      </div>
+      <div id="validationBox" class="status-ok">XML válido e pronto para importar no Fechô.</div>
+      <div>
+        <p class="eyebrow">Chave de acesso (44 dígitos · DV calculado)</p>
+        <div id="accessKeyOut" class="mono">—</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:auto;">
+        <button type="button" class="primary" style="flex:1;" id="btnDownload2">Baixar XML para o Fechô</button>
+      </div>
+    </section>
+
+    <!-- ITENS DA NF-E -->
+    <section class="card col-12">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">PRODUTOS DA NOTA</p>
+          <h2>Itens da NF-e de entrada</h2>
+        </div>
+        <div class="presets">
+          <button type="button" class="small" data-preset="agua">+ Existente (Água UN)</button>
+          <button type="button" class="small" data-preset="insumo">+ Existente (Insumo KG)</button>
+          <button type="button" class="small" data-preset="bebida">+ Novo (Bebida c/ GTIN)</button>
+          <button type="button" class="small" data-preset="caixa">+ Fardo/Caixa (CX — fator conversão)</button>
+          <button type="button" class="small primary" data-preset="blank">+ Item em branco</button>
+        </div>
+      </div>
+      <div id="itemsList" class="items-wrap"></div>
+    </section>
+
+    <!-- PRÉVIA XML -->
+    <section class="card col-12">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">INSPEÇÃO</p>
+          <h2>Prévia do XML gerado (nfeProc 4.00)</h2>
+        </div>
+        <button type="button" class="small" id="btnCopy2">Copiar XML</button>
+      </div>
+      <pre id="xmlPreview"></pre>
+    </section>
+  </main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  function todayIso() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function cnpjDigit(base, weights) {
+    let sum = 0;
+    for (let i = 0; i < weights.length; i++) sum += Number(base[i]) * weights[i];
+    const mod = sum % 11;
+    return mod < 2 ? 0 : 11 - mod;
+  }
+
+  function validCnpj(raw) {
+    const c = String(raw || "").replace(/\D/g, "");
+    if (!/^\d{14}$/.test(c) || /^(\d)\1{13}$/.test(c)) return false;
+    const d1 = cnpjDigit(c.slice(0, 12), [5,4,3,2,9,8,7,6,5,4,3,2]);
+    const d2 = cnpjDigit(c.slice(0, 13), [6,5,4,3,2,9,8,7,6,5,4,3,2]);
+    return Number(c[12]) === d1 && Number(c[13]) === d2;
+  }
+
+  function randomValidCnpj() {
+    let base = "";
+    for (let i = 0; i < 8; i++) base += Math.floor(Math.random() * 10);
+    base += "0001";
+    const d1 = cnpjDigit(base, [5,4,3,2,9,8,7,6,5,4,3,2]);
+    const d2 = cnpjDigit(base + d1, [6,5,4,3,2,9,8,7,6,5,4,3,2]);
+    return base + d1 + d2;
+  }
+
+  function makeGtin13(prefix12) {
+    const clean = String(prefix12).replace(/\D/g, "").padEnd(12, "0").slice(0, 12);
+    const sum = [...clean].reverse().reduce((acc, d, i) => acc + Number(d) * (i % 2 ? 1 : 3), 0);
+    return clean + String((10 - (sum % 10)) % 10);
+  }
+
+  function randomValidGtin13() {
+    let prefix = "789";
+    for (let i = 0; i < 9; i++) prefix += Math.floor(Math.random() * 10);
+    return makeGtin13(prefix);
+  }
+
+  function validGtin(value) {
+    if (!/^(?:\d{8}|\d{12,14})$/.test(value) || !/[1-9]/.test(value)) return false;
+    const sum = [...value.slice(0, -1)].reverse().reduce((t, d, i) => t + Number(d) * (i % 2 ? 1 : 3), 0);
+    return (10 - (sum % 10)) % 10 === Number(value.at(-1));
+  }
+
+  function fiscalCheckDigit(key43) {
+    let sum = 0;
+    let weight = 2;
+    for (let i = key43.length - 1; i >= 0; i--) {
+      sum += Number(key43[i]) * weight;
+      weight = weight === 9 ? 2 : weight + 1;
+    }
+    const mod = sum % 11;
+    return mod < 2 ? 0 : 11 - mod;
+  }
+
+  function xmlEsc(v) {
+    return String(v ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  }
+
+  function brl(num) {
+    return "R$ " + Number(num || 0).toFixed(2).replace(".", ",");
+  }
+
+  const presets = {
+    agua: () => ({
+      supplierCode: "DIST-AGUA-500",
+      description: "AGUA MINERAL SEM GAS 500ML",
+      unit: "UN",
+      quantity: "24",
+      unitValue: "1.85",
+      ncm: "22011000",
+      cest: "0300100",
+      gtin: "",
+    }),
+    insumo: () => ({
+      supplierCode: "DIST-INS-PORCAO",
+      description: "INSUMO PORCAO CONGELADA PCT",
+      unit: "KG",
+      quantity: "5.000",
+      unitValue: "19.50",
+      ncm: "16023220",
+      cest: "",
+      gtin: "",
+    }),
+    bebida: () => ({
+      supplierCode: "DIST-BEB-" + Math.floor(100 + Math.random() * 900),
+      description: "ENERGETICO LATA 473ML",
+      unit: "UN",
+      quantity: "12",
+      unitValue: "6.40",
+      ncm: "22029900",
+      cest: "0301200",
+      gtin: randomValidGtin13(),
+    }),
+    caixa: () => ({
+      supplierCode: "DIST-CX-CERV",
+      description: "CERVEJA PILSEN LATA 350ML CX C/12",
+      unit: "CX",
+      quantity: "4",
+      unitValue: "38.40",
+      ncm: "22030000",
+      cest: "0302100",
+      gtin: randomValidGtin13(),
+    }),
+    blank: () => ({
+      supplierCode: "ITEM-" + (items.length + 1),
+      description: "NOVO PRODUTO TESTE",
+      unit: "UN",
+      quantity: "10",
+      unitValue: "5.00",
+      ncm: "21069090",
+      cest: "",
+      gtin: "",
+    }),
+  };
+
+  let items = [presets.agua(), presets.bebida(), presets.caixa()];
+  let randomCnf = String(Math.floor(10000000 + Math.random() * 89999999));
+  $("issueDate").value = todayIso();
+
+  function renderItems() {
+    const wrap = $("itemsList");
+    wrap.innerHTML = "";
+    items.forEach((item, idx) => {
+      const lineTotal = (Number(item.quantity) || 0) * (Number(item.unitValue) || 0);
+      const card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML = `
+        <div class="item-top">
+          <span class="item-badge">Item #${idx + 1} · Total ${brl(lineTotal)}</span>
+          <button type="button" class="danger small" data-rm="${idx}">Remover item</button>
+        </div>
+        <div class="item-grid-1">
+          <label>Cód. fornecedor
+            <input data-k="supplierCode" data-i="${idx}" value="${xmlEsc(item.supplierCode)}" />
+          </label>
+          <label>Descrição do produto na NF-e
+            <input data-k="description" data-i="${idx}" value="${xmlEsc(item.description)}" maxlength="120" />
+          </label>
+          <label>Unidade
+            <select data-k="unit" data-i="${idx}">
+              ${["UN","KG","L","CX","FD","PCT","DZ"].map(u => `<option value="${u}" ${item.unit === u ? "selected" : ""}>${u}</option>`).join("")}
+            </select>
+          </label>
+          <label>Quantidade
+            <input data-k="quantity" data-i="${idx}" value="${xmlEsc(item.quantity)}" />
+          </label>
+          <label>Valor unit. (R$)
+            <input data-k="unitValue" data-i="${idx}" value="${xmlEsc(item.unitValue)}" />
+          </label>
+        </div>
+        <div class="item-grid-2">
+          <label>NCM (8 dígitos)
+            <input data-k="ncm" data-i="${idx}" value="${xmlEsc(item.ncm)}" maxlength="8" />
+          </label>
+          <label>CEST (7 dígitos, opcional)
+            <input data-k="cest" data-i="${idx}" value="${xmlEsc(item.cest)}" maxlength="7" placeholder="Opcional" />
+          </label>
+          <label>GTIN / EAN (vazio = SEM GTIN)
+            <div class="inline-input">
+              <input data-k="gtin" data-i="${idx}" value="${xmlEsc(item.gtin)}" maxlength="14" placeholder="SEM GTIN" />
+              <button type="button" class="small" data-gtin="${idx}">Gerar EAN-13</button>
+              <button type="button" class="small" data-cleargtin="${idx}">Limpar</button>
+            </div>
+          </label>
+        </div>
+      `;
+      wrap.appendChild(card);
+    });
+    updateOutput();
+  }
+
+  function buildXml() {
+    const errors = [];
+    const emitCnpj = $("emitCnpj").value.replace(/\D/g, "");
+    const destCnpj = $("destCnpj").value.replace(/\D/g, "");
+    const emitName = $("emitName").value.trim() || "FORNECEDOR SIMULADO LTDA";
+    const destName = $("destName").value.trim() || "LOJA DESTINATARIA LTDA";
+    const destIe = $("destIe").value.replace(/\D/g, "") || "0745600200196";
+    const series = Math.max(1, Math.min(999, Number($("series").value) || 1));
+    const number = Math.max(1, Math.min(999999999, Number($("number").value) || 1));
+    const issueDate = $("issueDate").value || todayIso();
+
+    if (!validCnpj(emitCnpj)) errors.push("CNPJ do fornecedor inválido.");
+    if (!validCnpj(destCnpj)) errors.push("CNPJ da loja (destinatário) inválido.");
+    if (emitCnpj === destCnpj) errors.push("CNPJ do fornecedor precisa ser diferente do CNPJ da loja.");
+    if (issueDate > todayIso()) errors.push("Data de emissão não pode ser futura.");
+    if (!items.length) errors.push("Adicione pelo menos 1 item à NF-e.");
+
+    const aamm = issueDate.slice(2, 4) + issueDate.slice(5, 7);
+    const base43 =
+      "53" +
+      aamm +
+      emitCnpj.padStart(14, "0").slice(0, 14) +
+      "55" +
+      String(series).padStart(3, "0") +
+      String(number).padStart(9, "0") +
+      "1" +
+      randomCnf;
+    const dv = /^\d{43}$/.test(base43) ? fiscalCheckDigit(base43) : 0;
+    const key = base43 + String(dv);
+
+    let totalCents = 0;
+    const detXml = items.map((item, idx) => {
+      const nItem = idx + 1;
+      const qtyStr = String(item.quantity || "").trim().replace(",", ".");
+      const unitValStr = String(item.unitValue || "").trim().replace(",", ".");
+      const qtyNum = Number(qtyStr);
+      const valNum = Number(unitValStr);
+      const ncm = String(item.ncm || "").replace(/\D/g, "");
+      const cest = String(item.cest || "").replace(/\D/g, "");
+      const gtin = String(item.gtin || "").replace(/\D/g, "");
+
+      if (!/^\d{1,11}(?:\.\d{1,4})?$/.test(qtyStr) || !(qtyNum > 0))
+        errors.push(`Item #${nItem}: quantidade inválida.`);
+      if (!/^\d{1,11}(?:\.\d{1,4})?$/.test(unitValStr) || !(valNum > 0))
+        errors.push(`Item #${nItem}: valor unitário inválido.`);
+      if (!/^\d{8}$/.test(ncm))
+        errors.push(`Item #${nItem}: NCM precisa ter 8 dígitos.`);
+      if (cest && !/^\d{7}$/.test(cest))
+        errors.push(`Item #${nItem}: CEST precisa ter 7 dígitos (ou ficar vazio).`);
+      if (gtin && !validGtin(gtin))
+        errors.push(`Item #${nItem}: GTIN/EAN inválido (use "Gerar EAN-13" ou deixe vazio).`);
+
+      const lineCents = Math.round(qtyNum * valNum * 100);
+      totalCents += Number.isFinite(lineCents) ? lineCents : 0;
+      const vProd = ((Number.isFinite(lineCents) ? lineCents : 0) / 100).toFixed(2);
+      const cEan = gtin || "SEM GTIN";
+
+      return `      <det nItem="${nItem}">
+        <prod>
+          <cProd>${xmlEsc(item.supplierCode || "ITEM-" + nItem)}</cProd>
+          <cEAN>${cEan}</cEAN>
+          <xProd>${xmlEsc((item.description || "PRODUTO").slice(0, 120))}</xProd>
+          <NCM>${ncm}</NCM>${cest ? `\n          <CEST>${cest}</CEST>` : ""}
+          <CFOP>5102</CFOP>
+          <uCom>${xmlEsc(item.unit || "UN")}</uCom>
+          <qCom>${qtyStr}</qCom>
+          <vUnCom>${valNum.toFixed(2)}</vUnCom>
+          <vProd>${vProd}</vProd>
+          <cEANTrib>${cEan}</cEANTrib>
+          <uTrib>${xmlEsc(item.unit || "UN")}</uTrib>
+          <qTrib>${qtyStr}</qTrib>
+          <vUnTrib>${valNum.toFixed(2)}</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>`;
+    }).join("\n");
+
+    const vNF = (totalCents / 100).toFixed(2);
+    const nProt = "15326" + String(number).padStart(10, "0").slice(-10);
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+    <infNFe Id="NFe${key}" versao="4.00">
+      <ide>
+        <cUF>53</cUF>
+        <cNF>${randomCnf}</cNF>
+        <natOp>VENDA DE MERCADORIA ADQUIRIDA DE TERCEIROS</natOp>
+        <mod>55</mod>
+        <serie>${series}</serie>
+        <nNF>${number}</nNF>
+        <dhEmi>${issueDate}T08:00:00-03:00</dhEmi>
+        <tpNF>1</tpNF>
+        <idDest>1</idDest>
+        <cMunFG>5300108</cMunFG>
+        <tpImp>1</tpImp>
+        <tpEmis>1</tpEmis>
+        <cDV>${dv}</cDV>
+        <tpAmb>1</tpAmb>
+        <finNFe>1</finNFe>
+        <indFinal>0</indFinal>
+        <indPres>0</indPres>
+        <procEmi>0</procEmi>
+        <verProc>GERADOR-NFE-FECHO-1.0</verProc>
+      </ide>
+      <emit>
+        <CNPJ>${emitCnpj}</CNPJ>
+        <xNome>${xmlEsc(emitName.slice(0, 60))}</xNome>
+        <xFant>${xmlEsc(emitName.slice(0, 60))}</xFant>
+        <enderEmit>
+          <xLgr>SIA TRECHO 3 LOTE 120</xLgr>
+          <nro>120</nro>
+          <xBairro>ZONA INDUSTRIAL</xBairro>
+          <cMun>5300108</cMun>
+          <xMun>BRASILIA</xMun>
+          <UF>DF</UF>
+          <CEP>71200030</CEP>
+        </enderEmit>
+        <IE>0730012300199</IE>
+        <CRT>3</CRT>
+      </emit>
+      <dest>
+        <CNPJ>${destCnpj}</CNPJ>
+        <xNome>${xmlEsc(destName.slice(0, 60))}</xNome>
+        <enderDest>
+          <xLgr>CLSW 300A BLOCO 01 LOJA 01</xLgr>
+          <nro>S/N</nro>
+          <xBairro>SETOR SUDOESTE</xBairro>
+          <cMun>5300108</cMun>
+          <xMun>BRASILIA</xMun>
+          <UF>DF</UF>
+          <CEP>70673000</CEP>
+        </enderDest>
+        <indIEDest>1</indIEDest>
+        <IE>${destIe}</IE>
+      </dest>
+${detXml}
+      <total>
+        <ICMSTot>
+          <vBC>0.00</vBC>
+          <vICMS>0.00</vICMS>
+          <vProd>${vNF}</vProd>
+          <vNF>${vNF}</vNF>
+        </ICMSTot>
+      </total>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <tpAmb>1</tpAmb>
+      <verAplic>SVRS20261207</verAplic>
+      <chNFe>${key}</chNFe>
+      <dhRecbto>${issueDate}T08:00:05-03:00</dhRecbto>
+      <nProt>${nProt}</nProt>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso da NF-e</xMotivo>
+    </infProt>
+  </protNFe>
+</nfeProc>
+`;
+    return { xml, key, number, totalCents, errors };
+  }
+
+  function updateOutput() {
+    const { xml, key, totalCents, errors } = buildXml();
+    $("kpiCount").textContent = String(items.length);
+    $("kpiTotal").textContent = brl(totalCents / 100);
+    $("accessKeyOut").textContent = key;
+    $("xmlPreview").textContent = xml;
+    const box = $("validationBox");
+    if (errors.length) {
+      box.className = "status-err";
+      box.textContent = errors.join(" ");
+    } else {
+      box.className = "status-ok";
+      box.textContent = "XML válido e pronto para importar em Cadastros → Compras fiscais.";
+    }
+  }
+
+  function downloadXml() {
+    const { xml, key, number, errors } = buildXml();
+    if (errors.length) {
+      alert("Corrija antes de baixar:\n- " + errors.join("\n- "));
+      return;
+    }
+    const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `nfe-entrada-${number}-${key.slice(-8)}.xml`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    // Avança número e cNF automaticamente para a próxima simulação nunca colidir!
+    $("number").value = String(number + 1);
+    randomCnf = String(Math.floor(10000000 + Math.random() * 89999999));
+    updateOutput();
+  }
+
+  async function copyXml() {
+    const { xml } = buildXml();
+    await navigator.clipboard.writeText(xml);
+    const box = $("validationBox");
+    box.className = "status-ok";
+    box.textContent = "XML copiado para a área de transferência!";
+  }
+
+  ["emitName","emitCnpj","destName","destCnpj","destIe","series","number","issueDate"].forEach((id) => {
+    $(id).addEventListener("input", updateOutput);
+  });
+
+  function onItemFieldChange(e) {
+    const el = e.target;
+    if (!el.dataset || el.dataset.k === undefined) return;
+    const i = Number(el.dataset.i);
+    items[i][el.dataset.k] = el.value;
+    // Atualiza badge total do item sem perder o foco
+    const card = el.closest(".item-card");
+    const badge = card?.querySelector(".item-badge");
+    if (badge) {
+      const q = Number(String(items[i].quantity).replace(",", ".")) || 0;
+      const v = Number(String(items[i].unitValue).replace(",", ".")) || 0;
+      badge.textContent = `Item #${i + 1} · Total ${brl(q * v)}`;
+    }
+    updateOutput();
+  }
+  $("itemsList").addEventListener("input", onItemFieldChange);
+  $("itemsList").addEventListener("change", onItemFieldChange);
+
+  $("itemsList").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.rm !== undefined) {
+      items.splice(Number(btn.dataset.rm), 1);
+      renderItems();
+    } else if (btn.dataset.gtin !== undefined) {
+      items[Number(btn.dataset.gtin)].gtin = randomValidGtin13();
+      renderItems();
+    } else if (btn.dataset.cleargtin !== undefined) {
+      items[Number(btn.dataset.cleargtin)].gtin = "";
+      renderItems();
+    }
+  });
+
+  document.querySelectorAll("[data-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      items.push(presets[btn.dataset.preset]());
+      renderItems();
+    });
+  });
+
+  $("btnRandCnpj").addEventListener("click", () => {
+    $("emitCnpj").value = randomValidCnpj();
+    updateOutput();
+  });
+  $("btnNextNum").addEventListener("click", () => {
+    $("number").value = String((Number($("number").value) || 1) + 1);
+    randomCnf = String(Math.floor(10000000 + Math.random() * 89999999));
+    updateOutput();
+  });
+  $("btnDownload").addEventListener("click", downloadXml);
+  $("btnDownload2").addEventListener("click", downloadXml);
+  $("btnCopy").addEventListener("click", copyXml);
+  $("btnCopy2").addEventListener("click", copyXml);
+
+  renderItems();
+})();
+</script>
+</body>
+</html>
