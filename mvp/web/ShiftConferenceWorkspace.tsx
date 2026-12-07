@@ -206,87 +206,116 @@ export function ShiftConferenceWorkspace({
     },
   ];
 
+  const reviewedCount = counts.conferido + counts.conferido_com_ajuste;
+
   return (
-    <div className="sales-workspace">
-      <div className="report-header">
-        <div className="report-header-left">
-          <label className="report-date-field">
-            <span>De</span>
-            <input
-              type="date"
-              value={fromDate}
-              max={toDate}
-              onChange={(e) => {
-                const v = e.target.value;
-                setFromDate(v);
-                if (v > toDate) setToDate(v);
-              }}
-            />
-          </label>
-          <label className="report-date-field">
-            <span>Até</span>
-            <input
-              type="date"
-              value={toDate}
-              min={fromDate}
-              onChange={(e) => {
-                const v = e.target.value;
-                setToDate(v);
-                if (v < fromDate) setFromDate(v);
-              }}
-            />
-          </label>
-          <div className="sales-presets" role="group" aria-label="Período rápido">
-            <button
-              type="button"
-              className={
-                fromDate === todayStr && toDate === todayStr
-                  ? "small"
-                  : "secondary small"
-              }
-              onClick={() => {
-                setFromDate(todayStr);
-                setToDate(todayStr);
-              }}
+    <div className="sales-workspace sales-bento-workspace">
+      <div className="sales-bento-top">
+        <section className="bento-card bento-hero-open sales-bento-period">
+          <div className="bento-card-head">
+            <div>
+              <p className="bento-eyebrow">PERÍODO DE CONFERÊNCIA</p>
+              <h2>Fechamentos por data</h2>
+            </div>
+            <div
+              className="sales-presets"
+              role="group"
+              aria-label="Período rápido"
             >
-              Hoje
-            </button>
-            <button
-              type="button"
-              className={
-                fromDate === weekStartStr && toDate === todayStr
-                  ? "small"
-                  : "secondary small"
-              }
-              onClick={() => {
-                setFromDate(weekStartStr);
-                setToDate(todayStr);
-              }}
-            >
-              7 dias
-            </button>
-            <button
-              type="button"
-              className={
-                fromDate === monthStartStr && toDate === todayStr
-                  ? "small"
-                  : "secondary small"
-              }
-              onClick={() => {
-                setFromDate(monthStartStr);
-                setToDate(todayStr);
-              }}
-            >
-              30 dias
-            </button>
+              <button
+                type="button"
+                className={
+                  fromDate === todayStr && toDate === todayStr
+                    ? "small"
+                    : "secondary small"
+                }
+                onClick={() => {
+                  setFromDate(todayStr);
+                  setToDate(todayStr);
+                }}
+              >
+                Hoje
+              </button>
+              <button
+                type="button"
+                className={
+                  fromDate === weekStartStr && toDate === todayStr
+                    ? "small"
+                    : "secondary small"
+                }
+                onClick={() => {
+                  setFromDate(weekStartStr);
+                  setToDate(todayStr);
+                }}
+              >
+                7 dias
+              </button>
+              <button
+                type="button"
+                className={
+                  fromDate === monthStartStr && toDate === todayStr
+                    ? "small"
+                    : "secondary small"
+                }
+                onClick={() => {
+                  setFromDate(monthStartStr);
+                  setToDate(todayStr);
+                }}
+              >
+                30 dias
+              </button>
+            </div>
           </div>
-        </div>
-        <div className="report-exports">
-          <span className="sales-total-pill">
-            {counts.all} fechamento(s) ·{" "}
-            <strong>{counts.pending} pendente(s)</strong>
-          </span>
-        </div>
+          <div className="sales-date-pair">
+            <label className="report-date-field">
+              <span>De</span>
+              <input
+                type="date"
+                value={fromDate}
+                max={toDate}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setFromDate(v);
+                  if (v > toDate) setToDate(v);
+                }}
+              />
+            </label>
+            <label className="report-date-field">
+              <span>Até</span>
+              <input
+                type="date"
+                value={toDate}
+                min={fromDate}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setToDate(v);
+                  if (v < fromDate) setFromDate(v);
+                }}
+              />
+            </label>
+          </div>
+        </section>
+
+        <section
+          className={`bento-card sales-bento-stat ${counts.pending > 0 ? "fiado-bento-warn" : "fiado-bento-ok"}`}
+        >
+          <p className="bento-eyebrow">PENDENTES DE CONFERÊNCIA</p>
+          <strong className="bento-stat-value">
+            {counts.pending} {counts.pending === 1 ? "turno" : "turnos"}
+          </strong>
+          <p className="muted">{counts.all} fechamento(s) no período</p>
+        </section>
+
+        <section className="bento-card sales-bento-stat">
+          <p className="bento-eyebrow">CAIXAS AUDITADOS</p>
+          <strong className="bento-stat-value">
+            {reviewedCount} {reviewedCount === 1 ? "conferido" : "conferidos"}
+          </strong>
+          <p className="muted">
+            {counts.conferido_com_ajuste} com ajuste ·{" "}
+            {counts.divergencia_pendente} divergência(s)
+          </p>
+        </section>
       </div>
 
       <div className="report-results">
