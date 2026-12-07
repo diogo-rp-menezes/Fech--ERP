@@ -193,96 +193,128 @@ export function SalesWorkspace({
   const yesterdayStr = shiftBusinessDate(-1);
   const weekStartStr = shiftBusinessDate(-6);
 
-  return (
-    <div className="sales-workspace">
-      <div className="report-header">
-        <div className="report-header-left">
-          <label className="report-date-field">
-            <span>De</span>
-            <input
-              type="date"
-              value={fromDate}
-              max={toDate}
-              onChange={(e) => {
-                const v = e.target.value;
-                setFromDate(v);
-                if (v > toDate) setToDate(v);
-              }}
-            />
-          </label>
-          <label className="report-date-field">
-            <span>Até</span>
-            <input
-              type="date"
-              value={toDate}
-              min={fromDate}
-              onChange={(e) => {
-                const v = e.target.value;
-                setToDate(v);
-                if (v < fromDate) setFromDate(v);
-              }}
-            />
-          </label>
-          <div className="sales-presets" role="group" aria-label="Período rápido">
-            <button
-              type="button"
-              className={
-                fromDate === todayStr && toDate === todayStr
-                  ? "small"
-                  : "secondary small"
-              }
-              onClick={() => {
-                setFromDate(todayStr);
-                setToDate(todayStr);
-              }}
-            >
-              Hoje
-            </button>
-            <button
-              type="button"
-              className={
-                fromDate === yesterdayStr && toDate === yesterdayStr
-                  ? "small"
-                  : "secondary small"
-              }
-              onClick={() => {
-                setFromDate(yesterdayStr);
-                setToDate(yesterdayStr);
-              }}
-            >
-              Ontem
-            </button>
-            <button
-              type="button"
-              className={
-                fromDate === weekStartStr && toDate === todayStr
-                  ? "small"
-                  : "secondary small"
-              }
-              onClick={() => {
-                setFromDate(weekStartStr);
-                setToDate(todayStr);
-              }}
-            >
-              7 dias
-            </button>
-          </div>
-        </div>
+  const pendingFiscalCount = counts.pending + counts.contingency;
 
-        <div className="report-exports">
-          <span className="sales-total-pill">
-            {filtered.length} venda(s) · <strong>{brl(filteredTotalCents)}</strong>
-          </span>
-          {fromDate === toDate && (
-            <a
-              className="button secondary small"
-              href={`/v1/reports/daily?date=${fromDate}&format=csv`}
-              download={`fecho-vendas-${fromDate}.csv`}
+  return (
+    <div className="sales-workspace sales-bento-workspace">
+      <div className="sales-bento-top">
+        <section className="bento-card bento-hero-open sales-bento-period">
+          <div className="bento-card-head">
+            <div>
+              <p className="bento-eyebrow">PERÍODO DE CONSULTA</p>
+              <h2>Filtro de datas</h2>
+            </div>
+            <div
+              className="sales-presets"
+              role="group"
+              aria-label="Período rápido"
             >
-              Exportar vendas CSV
-            </a>
-          )}
-        </div>
+              <button
+                type="button"
+                className={
+                  fromDate === todayStr && toDate === todayStr
+                    ? "small"
+                    : "secondary small"
+                }
+                onClick={() => {
+                  setFromDate(todayStr);
+                  setToDate(todayStr);
+                }}
+              >
+                Hoje
+              </button>
+              <button
+                type="button"
+                className={
+                  fromDate === yesterdayStr && toDate === yesterdayStr
+                    ? "small"
+                    : "secondary small"
+                }
+                onClick={() => {
+                  setFromDate(yesterdayStr);
+                  setToDate(yesterdayStr);
+                }}
+              >
+                Ontem
+              </button>
+              <button
+                type="button"
+                className={
+                  fromDate === weekStartStr && toDate === todayStr
+                    ? "small"
+                    : "secondary small"
+                }
+                onClick={() => {
+                  setFromDate(weekStartStr);
+                  setToDate(todayStr);
+                }}
+              >
+                7 dias
+              </button>
+            </div>
+          </div>
+          <div className="sales-date-pair">
+            <label className="report-date-field">
+              <span>De</span>
+              <input
+                type="date"
+                value={fromDate}
+                max={toDate}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setFromDate(v);
+                  if (v > toDate) setToDate(v);
+                }}
+              />
+            </label>
+            <label className="report-date-field">
+              <span>Até</span>
+              <input
+                type="date"
+                value={toDate}
+                min={fromDate}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setToDate(v);
+                  if (v < fromDate) setFromDate(v);
+                }}
+              />
+            </label>
+          </div>
+        </section>
+
+        <section className="bento-card sales-bento-stat">
+          <p className="bento-eyebrow">TOTAL FILTRADO</p>
+          <strong className="bento-stat-value">{brl(filteredTotalCents)}</strong>
+          <p className="muted">
+            {filtered.length} venda(s) · {counts.authorized} NFC-e autorizada(s)
+          </p>
+        </section>
+
+        <section
+          className={`bento-card sales-bento-stat ${pendingFiscalCount > 0 ? "fiado-bento-warn" : "fiado-bento-ok"}`}
+        >
+          <p className="bento-eyebrow">FISCAL &amp; EXPORTAÇÃO</p>
+          <strong className="bento-stat-value">
+            {pendingFiscalCount}{" "}
+            {pendingFiscalCount === 1 ? "pendência" : "pendências"}
+          </strong>
+          <div className="bento-quick-links">
+            {fromDate === toDate ? (
+              <a
+                className="button secondary small"
+                href={`/v1/reports/daily?date=${fromDate}&format=csv`}
+                download={`fecho-vendas-${fromDate}.csv`}
+              >
+                Exportar vendas CSV
+              </a>
+            ) : (
+              <span className="muted">
+                Selecione 1 dia para exportar CSV
+              </span>
+            )}
+          </div>
+        </section>
       </div>
 
       <div className="report-results">
