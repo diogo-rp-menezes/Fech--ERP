@@ -2191,6 +2191,65 @@ button.customer-choice[aria-pressed="true"] {
     font-size: 18px;
   }
 }
+
+.purchase-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.purchase-workspace > .panel {
+  height: auto;
+  overflow: visible;
+  padding: 14px 16px;
+}
+.purchase-workspace > .panel > .panel-body {
+  overflow: visible;
+}
+.purchase-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+.purchase-progress-banner {
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+.purchase-progress-open {
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #78350f;
+}
+.purchase-progress-done {
+  background: #e2f3e8;
+  border: 1px solid #15803d;
+  color: #14532d;
+}
+.purchase-progress-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.purchase-progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+.purchase-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--green);
+  transition: width 0.25s ease;
+}
 @media (max-width: 600px) {
   .est-readiness-grid {
     grid-template-columns: 1fr;

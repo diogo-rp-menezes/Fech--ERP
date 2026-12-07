@@ -33,7 +33,7 @@ export function FiscalPurchaseWorkspace({
   const [notes, setNotes] = useState<FiscalPurchase[]>();
   const [selected, setSelected] = useState("");
   const [detail, setDetail] = useState<Detail>();
-  const [lineFilter, setLineFilter] = useState("pending");
+  const [lineFilter, setLineFilter] = useState("open");
   const [reload, setReload] = useState(0);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -65,16 +65,55 @@ export function FiscalPurchaseWorkspace({
     };
   }, [selected, revision, reload]);
   const current = detail?.id === selected ? detail : undefined;
+  const lineProgress = current
+    ? current.lines.reduce(
+        (acc, line) => {
+          const linkedProduct = line.review?.productId
+            ? current.products.find(({ id }) => id === line.review?.productId)
+            : undefined;
+          const needsStockReceipt =
+            Boolean(linkedProduct?.stockControl) &&
+            Number(line.remainingCommercial) > 0;
+          acc.total += 1;
+          if (!line.review) {
+            acc.unreviewed += 1;
+          } else if (needsStockReceipt) {
+            acc.awaitingReceipt += 1;
+          } else {
+            acc.completed += 1;
+          }
+          return acc;
+        },
+        { total: 0, unreviewed: 0, awaitingReceipt: 0, completed: 0 },
+      )
+    : null;
+  const pendingTotal = lineProgress
+    ? lineProgress.unreviewed + lineProgress.awaitingReceipt
+    : 0;
+  const progressPct =
+    lineProgress && lineProgress.total > 0
+      ? Math.round((lineProgress.completed / lineProgress.total) * 100)
+      : 0;
+
   const shown =
-    current?.lines.filter(
-      (line) =>
-        lineFilter === "all" ||
-        (!line.review &&
-          (lineFilter === "pending" || !line.suggestedProductId)),
-    ) ?? [];
+    current?.lines.filter((line) => {
+      if (lineFilter === "all") return true;
+      if (lineFilter === "open") {
+        if (!line.review) return true;
+        const linkedProduct = line.review.productId
+          ? current.products.find(({ id }) => id === line.review?.productId)
+          : undefined;
+        return (
+          Boolean(linkedProduct?.stockControl) &&
+          Number(line.remainingCommercial) > 0
+        );
+      }
+      if (lineFilter === "pending") return !line.review;
+      return !line.review && !line.suggestedProductId;
+    }) ?? [];
 
   return (
-    <>
+    <div className="purchase-workspace">
       <Panel
         title="Notas de compra"
         toolbar={
@@ -119,18 +158,20 @@ export function FiscalPurchaseWorkspace({
         }
       >
         {error && <p role="alert">{error}</p>}
-        {notes?.map((note) => (
-          <button
-            type="button"
-            className="secondary list-row"
-            key={note.id}
-            aria-pressed={selected === note.id}
-            onClick={() => setSelected(note.id)}
-          >
-            {note.supplier} · {note.issuedDate} · {note.pending}/{note.count}{" "}
-            pendentes
-          </button>
-        ))}
+        <div className="purchase-notes-list">
+          {notes?.map((note) => (
+            <button
+              type="button"
+              className="secondary list-row"
+              key={note.id}
+              aria-pressed={selected === note.id}
+              onClick={() => setSelected(note.id)}
+            >
+              {note.supplier} · {note.issuedDate} · {note.pending}/{note.count}{" "}
+              pendentes
+            </button>
+          ))}
+        </div>
         {notes?.length === 0 && <p>Nenhuma nota de compra importada.</p>}
       </Panel>
       {current && (
@@ -143,15 +184,59 @@ export function FiscalPurchaseWorkspace({
                 value={lineFilter}
                 onChange={(event) => setLineFilter(event.target.value)}
               >
-                <option value="pending">Pendentes</option>
-                <option value="exceptions">Só exceções pendentes</option>
-                <option value="all">Todos</option>
+                <option value="open">
+                  Pendentes (conferir ou receber) ({pendingTotal})
+                </option>
+                <option value="pending">
+                  Somente sem conferência ({lineProgress?.unreviewed ?? 0})
+                </option>
+                <option value="exceptions">Só exceções sem sugestão</option>
+                <option value="all">
+                  Todos os itens ({lineProgress?.total ?? 0})
+                </option>
               </select>
             </label>
           }
         >
+          {lineProgress && (
+            <div
+              className={`purchase-progress-banner ${pendingTotal === 0 ? "purchase-progress-done" : "purchase-progress-open"}`}
+              role="status"
+            >
+              <div className="purchase-progress-row">
+                <strong>
+                  {pendingTotal === 0
+                    ? `Entrada concluída 100%! Todos os ${lineProgress.total} itens foram conferidos e recebidos.`
+                    : `Progresso da entrada: ${lineProgress.completed}/${lineProgress.total} concluído(s) (${progressPct}%)`}
+                </strong>
+                {pendingTotal > 0 && (
+                  <span>
+                    Faltam <strong>{pendingTotal}</strong> item(ns)
+                    {lineProgress.unreviewed > 0
+                      ? ` · ${lineProgress.unreviewed} sem vínculo`
+                      : ""}
+                    {lineProgress.awaitingReceipt > 0
+                      ? ` · ${lineProgress.awaitingReceipt} aguardando recebimento`
+                      : ""}
+                  </span>
+                )}
+              </div>
+              <div className="purchase-progress-track" aria-hidden="true">
+                <div
+                  className="purchase-progress-fill"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+          )}
           <p className="muted">Chave {current.key}</p>
-          {!shown.length && <p>Nenhum item neste filtro.</p>}
+          {!shown.length && (
+            <p className="empty report-empty">
+              {pendingTotal === 0
+                ? "Nenhum item pendente — entrada da NF-e 100% finalizada."
+                : "Nenhum item neste filtro."}
+            </p>
+          )}
           {shown.map((line) => {
             const linkedProduct = line.review?.productId
               ? current.products.find(({ id }) => id === line.review?.productId)
@@ -265,7 +350,7 @@ export function FiscalPurchaseWorkspace({
           })}
         </Panel>
       )}
-    </>
+    </div>
   );
 }
 

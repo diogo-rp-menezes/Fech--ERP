@@ -143,6 +143,11 @@ export function TaskWindow({
       }}
       onChangeCapture={(event) => {
         if (
+          event.target instanceof Element &&
+          event.target.closest("dialog") !== dialog.current
+        )
+          return;
+        if (
           !(
             event.target instanceof HTMLInputElement &&
             event.target.type === "search"
@@ -150,7 +155,12 @@ export function TaskWindow({
         )
           setDirty(true);
       }}
-      onSubmitCapture={() => {
+      onSubmitCapture={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("dialog") !== dialog.current
+        )
+          return;
         attempt.current = status.completion;
       }}
     >
@@ -222,6 +232,7 @@ export function TaskLauncher({
   children,
   disabled = false,
   className = "secondary",
+  autoClose = true,
 }: {
   title: string;
   label?: string;
@@ -229,6 +240,7 @@ export function TaskLauncher({
   children: ReactNode;
   disabled?: boolean;
   className?: string;
+  autoClose?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -244,7 +256,12 @@ export function TaskLauncher({
         {label}
       </button>
       {open && (
-        <TaskWindow open title={title} onClose={() => setOpen(false)} autoClose>
+        <TaskWindow
+          open
+          title={title}
+          onClose={() => setOpen(false)}
+          autoClose={autoClose}
+        >
           {children}
         </TaskWindow>
       )}

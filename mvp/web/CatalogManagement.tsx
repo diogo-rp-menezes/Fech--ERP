@@ -147,6 +147,7 @@ export function CatalogManagement({
               label="Estabelecimento"
               className="secondary small"
               disabled={locked}
+              autoClose={false}
             >
               <EstablishmentModal
                 site={state.site}
@@ -272,6 +273,7 @@ export function CatalogManagement({
                   title="Compras e recebimento NF-e"
                   label="Compras fiscais"
                   className="secondary small"
+                  autoClose={false}
                 >
                   <FiscalPurchaseWorkspace
                     locked={locked}
@@ -285,6 +287,7 @@ export function CatalogManagement({
                 title="Estoque e inventário"
                 label="Estoque e inventário"
                 className="secondary small"
+                autoClose={false}
               >
                 <InventoryWorkspace
                   products={state.products}
