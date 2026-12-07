@@ -580,125 +580,284 @@ function App() {
             )}
             {opened.includes("caixa") && (
               <ModuleView name="caixa" active={page === "caixa"}>
-                <div className="workspace">
-                  <Panel title={shift ? "Turno aberto" : "Abrir turno"}>
+                <div className="caixa-bento">
+                  <section
+                    className={`bento-card bento-hero ${shift ? "bento-hero-open" : "bento-hero-closed"}`}
+                  >
+                    <div className="bento-card-head">
+                      <div>
+                        <p className="bento-eyebrow">OPERAÇÃO DO TURNO</p>
+                        <h2>{shift ? "Turno aberto" : "Abrir turno"}</h2>
+                      </div>
+                      <span
+                        className={
+                          shift ? "nfce-badge-ok" : "stock-warn-badge"
+                        }
+                      >
+                        {shift ? "Caixa em operação" : "Caixa fechado"}
+                      </span>
+                    </div>
+
                     {shift ? (
-                      <>
-                        <p>
-                          Operador: <strong>{shift.operator_name}</strong>
-                        </p>
-                        <p>Data operacional: {shift.business_date}</p>
-                        <p>Fundo inicial: {brl(shift.opening_cents)}</p>
-                        {shift.previous_shift_id && (
-                          <p>
-                            Fundo esperado na passagem:{" "}
-                            {shift.expected_opening_cents === null
-                              ? "Não registrado no fechamento anterior"
-                              : brl(shift.expected_opening_cents)}{" "}
-                            · Diferença na abertura:{" "}
-                            {shift.opening_difference_cents === null
-                              ? "Não apurada"
-                              : brl(shift.opening_difference_cents)}{" "}
-                            {shift.opening_reason}
+                      <div className="bento-hero-body">
+                        <div className="bento-hero-kpi">
+                          <span className="bento-kpi-label">Fundo inicial</span>
+                          <strong className="bento-kpi-value">
+                            {brl(shift.opening_cents)}
+                          </strong>
+                        </div>
+                        <dl className="bento-meta-grid">
+                          <div>
+                            <dt>Operador</dt>
+                            <dd>{shift.operator_name}</dd>
+                          </div>
+                          <div>
+                            <dt>Data operacional</dt>
+                            <dd>{shift.business_date}</dd>
+                          </div>
+                          {shift.previous_shift_id && (
+                            <>
+                              <div>
+                                <dt>Esperado na passagem</dt>
+                                <dd>
+                                  {shift.expected_opening_cents === null
+                                    ? "Não registrado"
+                                    : brl(shift.expected_opening_cents)}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>Diferença na abertura</dt>
+                                <dd>
+                                  {shift.opening_difference_cents === null
+                                    ? "Não apurada"
+                                    : brl(shift.opening_difference_cents)}
+                                </dd>
+                              </div>
+                            </>
+                          )}
+                        </dl>
+                        {shift.opening_reason && (
+                          <p className="bento-note muted">
+                            Justificativa na abertura: {shift.opening_reason}
                           </p>
                         )}
-                      </>
+                      </div>
                     ) : (
+                      <div className="bento-hero-body">
+                        <p className="muted">
+                          Nenhum turno aberto no momento. Confira o fundo de
+                          troco na gaveta para iniciar o atendimento no caixa.
+                        </p>
+                        {previousShift && (
+                          <div className="bento-hero-kpi">
+                            <span className="bento-kpi-label">
+                              Fundo deixado no turno anterior
+                            </span>
+                            <strong className="bento-kpi-value">
+                              {previousShift.retained_cents === null
+                                ? "Não registrado"
+                                : brl(previousShift.retained_cents)}
+                            </strong>
+                          </div>
+                        )}
+                        <div className="bento-hero-actions">
+                          <TaskLauncher
+                            title="Abrir turno"
+                            label="Abrir caixa"
+                            className="primary"
+                            disabled={locked}
+                          >
+                            {" "}
+                            <WorkspaceForm
+                              key={previousShift?.id ?? "primeira-abertura"}
+                              onSubmit={form(async (d) => {
+                                await submit({
+                                  type: "shift.open",
+                                  openingCents: decimal(d.get("opening")),
+                                  previousShiftId: previousShift?.id,
+                                  openingReason: String(
+                                    d.get("openingReason") ?? "",
+                                  ),
+                                });
+                              })}
+                            >
+                              {previousShift && (
+                                <>
+                                  <p>
+                                    Fundo deixado pelo turno anterior:{" "}
+                                    <strong>
+                                      {previousShift.retained_cents === null
+                                        ? "Não registrado"
+                                        : brl(previousShift.retained_cents)}
+                                    </strong>
+                                  </p>
+                                  {previousShift.handover && (
+                                    <p>Passagem: {previousShift.handover}</p>
+                                  )}
+                                </>
+                              )}
+                              {field(
+                                "Fundo contado em reais",
+                                "opening",
+                                "text",
+                                ((previousShift?.retained_cents ?? 0) / 100)
+                                  .toFixed(2)
+                                  .replace(".", ","),
+                              )}
+                              {previousShift && (
+                                <>
+                                  <label className="check">
+                                    <input type="checkbox" required /> Conferi o
+                                    fundo recebido desta passagem
+                                  </label>
+                                  {field(
+                                    "Justificativa da diferença na abertura ou fundo anterior não registrado",
+                                    "openingReason",
+                                    "text",
+                                    "",
+                                    false,
+                                  )}
+                                </>
+                              )}
+                              <button disabled={locked}>Abrir caixa</button>
+                            </WorkspaceForm>
+                          </TaskLauncher>
+                        </div>
+                      </div>
+                    )}
+                  </section>
+
+                  <section className="bento-card bento-action bento-move">
+                    <div className="bento-card-head">
+                      <div>
+                        <p className="bento-eyebrow">GAVETA</p>
+                        <h2>Movimentar caixa</h2>
+                      </div>
+                    </div>
+                    <p className="muted">
+                      Registre suprimentos (entrada de troco) ou sangrias
+                      (retiradas) com justificativa auditada.
+                    </p>
+                    <div className="bento-card-footer">
                       <TaskLauncher
-                        title="Abrir turno"
-                        label="Abrir caixa"
-                        disabled={locked}
+                        title="Movimentar caixa"
+                        label="Registrar movimento"
+                        className="secondary"
+                        disabled={locked || !shift}
                       >
                         {" "}
-                        <WorkspaceForm
-                          key={previousShift?.id ?? "primeira-abertura"}
-                          onSubmit={form(async (d) => {
-                            await submit({
-                              type: "shift.open",
-                              openingCents: decimal(d.get("opening")),
-                              previousShiftId: previousShift?.id,
-                              openingReason: String(
-                                d.get("openingReason") ?? "",
-                              ),
-                            });
-                          })}
-                        >
-                          {previousShift && (
-                            <>
-                              <p>
-                                Fundo deixado pelo turno anterior:{" "}
-                                <strong>
-                                  {previousShift.retained_cents === null
-                                    ? "Não registrado"
-                                    : brl(previousShift.retained_cents)}
-                                </strong>
-                              </p>
-                              {previousShift.handover && (
-                                <p>Passagem: {previousShift.handover}</p>
-                              )}
-                            </>
-                          )}
-                          {field(
-                            "Fundo contado em reais",
-                            "opening",
-                            "text",
-                            ((previousShift?.retained_cents ?? 0) / 100)
-                              .toFixed(2)
-                              .replace(".", ","),
-                          )}
-                          {previousShift && (
-                            <>
-                              <label className="check">
-                                <input type="checkbox" required /> Conferi o
-                                fundo recebido desta passagem
-                              </label>
-                              {field(
-                                "Justificativa da diferença na abertura ou fundo anterior não registrado",
-                                "openingReason",
-                                "text",
-                                "",
-                                false,
-                              )}
-                            </>
-                          )}
-                          <button disabled={locked}>Abrir caixa</button>
-                        </WorkspaceForm>
+                        <CashMovementForm
+                          shift={shift}
+                          locked={locked}
+                          submit={submit}
+                          form={form}
+                        />
                       </TaskLauncher>
-                    )}
-                  </Panel>
-                  <Panel title="Movimentar caixa">
-                    <TaskLauncher
-                      title="Movimentar caixa"
-                      label="Registrar movimento"
-                      disabled={locked || !shift}
-                    >
-                      {" "}
-                      <CashMovementForm
-                        shift={shift}
-                        locked={locked}
-                        submit={submit}
-                        form={form}
-                      />
-                    </TaskLauncher>
-                  </Panel>
-                  <Panel title="Contagem e passagem">
-                    <p>
+                    </div>
+                  </section>
+
+                  <section className="bento-card bento-action bento-close">
+                    <div className="bento-card-head">
+                      <div>
+                        <p className="bento-eyebrow">ENCERRAMENTO</p>
+                        <h2>Contagem e passagem</h2>
+                      </div>
+                    </div>
+                    <p className="muted">
                       Confira a gaveta e registre a passagem para o próximo
                       turno.
                     </p>
-                    <TaskLauncher
-                      title="Contagem e passagem"
-                      label="Conferir e fechar caixa"
-                      disabled={locked || !shift}
-                    >
-                      <ShiftCloseForm
-                        shift={shift}
-                        locked={locked}
-                        submit={submit}
-                        form={form}
-                      />
-                    </TaskLauncher>
-                  </Panel>
+                    <div className="bento-card-footer">
+                      <TaskLauncher
+                        title="Contagem e passagem"
+                        label="Conferir e fechar caixa"
+                        className={shift ? "primary" : "secondary"}
+                        disabled={locked || !shift}
+                      >
+                        <ShiftCloseForm
+                          shift={shift}
+                          locked={locked}
+                          submit={submit}
+                          form={form}
+                        />
+                      </TaskLauncher>
+                    </div>
+                  </section>
+
+                  <section className="bento-card bento-stat">
+                    <p className="bento-eyebrow">SALÃO AGORA</p>
+                    <strong className="bento-stat-value">
+                      {state.orders.length}{" "}
+                      {state.orders.length === 1
+                        ? "comanda aberta"
+                        : "comandas abertas"}
+                    </strong>
+                    <p className="muted">
+                      Em consumo:{" "}
+                      <strong>
+                        {brl(
+                          state.orders.reduce(
+                            (sum, o) => sum + totals(o.items).totalCents,
+                            0,
+                          ),
+                        )}
+                      </strong>
+                    </p>
+                  </section>
+
+                  <section className="bento-card bento-stat">
+                    <p className="bento-eyebrow">ÚLTIMA PASSAGEM</p>
+                    {previousShift ? (
+                      <>
+                        <strong className="bento-stat-value">
+                          {previousShift.retained_cents === null
+                            ? "Sem registro"
+                            : brl(previousShift.retained_cents)}
+                        </strong>
+                        <p className="muted">
+                          {previousShift.business_date} ·{" "}
+                          {previousShift.operator_name}
+                          {previousShift.handover
+                            ? ` · ${previousShift.handover}`
+                            : ""}
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <strong className="bento-stat-value">—</strong>
+                        <p className="muted">
+                          Nenhum fechamento anterior registrado.
+                        </p>
+                      </>
+                    )}
+                  </section>
+
+                  <section className="bento-card bento-stat">
+                    <p className="bento-eyebrow">ACESSO RÁPIDO</p>
+                    <p className="muted">
+                      Consulte vendas emitidas ou audite fechamentos anteriores.
+                    </p>
+                    <div className="bento-quick-links">
+                      {finance && (
+                        <>
+                          <button
+                            type="button"
+                            className="secondary small"
+                            onClick={() => selectPage("vendas")}
+                          >
+                            Ver vendas
+                          </button>
+                          <button
+                            type="button"
+                            className="secondary small"
+                            onClick={() => selectPage("conferência")}
+                          >
+                            Conferência de caixas
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </section>
                 </div>
               </ModuleView>
             )}

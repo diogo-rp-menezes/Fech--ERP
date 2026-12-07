@@ -505,15 +505,9 @@ kbd {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.desktop-shell .module-caixa > .workspace {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: auto;
-  align-items: start;
-  gap: 16px;
-}
-.desktop-shell .module-caixa > .workspace > .panel {
-  height: auto;
-  min-height: 190px;
+.desktop-shell .module-caixa {
+  overflow: auto;
+  padding-bottom: 12px;
 }
 .desktop-shell .customer-app {
   display: flex;
