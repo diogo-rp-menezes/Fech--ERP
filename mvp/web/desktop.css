@@ -656,11 +656,9 @@ kbd {
 .fiscal-profile-values dd {
   margin: 0;
 }
-.desktop-shell .module-equipe > .workspace > .panel:first-child .panel-body {
-  display: flex;
-  gap: 12px;
-  flex-direction: column;
-  align-items: flex-start;
+.desktop-shell .module-equipe {
+  overflow: auto;
+  padding-bottom: 12px;
 }
 .desktop-shell .module-gestão,
 .desktop-shell .module-vendas,
