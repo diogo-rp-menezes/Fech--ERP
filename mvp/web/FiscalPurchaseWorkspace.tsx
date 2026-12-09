@@ -46,6 +46,8 @@ export function EntriesWorkspace({
   const [detail, setDetail] = useState<Detail>();
   const [noteFilter, setNoteFilter] = useState<NoteFilter>("all");
   const [noteQuery, setNoteQuery] = useState("");
+  const [supplierLookupOpen, setSupplierLookupOpen] = useState(false);
+  const noteQueryInputRef = useRef<HTMLInputElement>(null);
   const [reload, setReload] = useState(0);
   const [error, setError] = useState("");
 
@@ -102,6 +104,49 @@ export function EntriesWorkspace({
       n.key.includes(q)
     );
   });
+
+  const supplierEntries = Array.from(
+    allNotes.reduce((map, n) => {
+      const prev = map.get(n.supplier) ?? { count: 0, open: 0 };
+      prev.count += 1;
+      if (noteOpenCount(n) > 0) prev.open += 1;
+      map.set(n.supplier, prev);
+      return map;
+    }, new Map<string, { count: number; open: number }>()),
+  ).map(([supplier, stats]) => ({
+    value: supplier,
+    code: "Fornecedor",
+    label: supplier,
+    meta:
+      stats.open > 0
+        ? `${stats.count} nota(s) · ${stats.open} em aberto`
+        : `${stats.count} nota(s) concluída(s)`,
+  }));
+
+  const dateEntries = Array.from(
+    allNotes.reduce((map, n) => {
+      map.set(n.issuedDate, (map.get(n.issuedDate) ?? 0) + 1);
+      return map;
+    }, new Map<string, number>()),
+  ).map(([issuedDate, count]) => ({
+    value: issuedDate,
+    code: "Data",
+    label: issuedDate,
+    meta: `${count} nota(s)`,
+  }));
+
+  const keyEntries = allNotes.map((n) => {
+    const open = noteOpenCount(n);
+    return {
+      value: n.key,
+      code: "Chave",
+      label: `${n.supplier} · ${n.issuedDate}`,
+      meta: `${n.key} · ${open > 0 ? `${open}/${n.count} pendentes` : "Concluída"}`,
+      searchText: `${n.supplier} ${n.issuedDate} ${n.key}`,
+    };
+  });
+
+  const filterLookupItems = [...supplierEntries, ...dateEntries, ...keyEntries];
 
   const current = detail?.id === modalNoteId ? detail : undefined;
 
@@ -233,12 +278,19 @@ export function EntriesWorkspace({
           <p className="bento-eyebrow">FILTRAR NOTAS FISCAIS</p>
           <label className="entries-search-label">
             Fornecedor, data ou chave
-            <input
-              value={noteQuery}
-              onChange={(e) => setNoteQuery(e.target.value)}
-              placeholder="Buscar nota de compra…"
-              disabled={training}
-            />
+            <LookupControl
+              title="Fornecedor, data ou chave"
+              disabled={training || !allNotes.length}
+              onOpen={() => setSupplierLookupOpen(true)}
+            >
+              <input
+                ref={noteQueryInputRef}
+                value={noteQuery}
+                onChange={(e) => setNoteQuery(e.target.value)}
+                placeholder="Buscar ou F2 (fornecedor, data, chave)…"
+                disabled={training}
+              />
+            </LookupControl>
           </label>
           <div
             className="catalog-chips"
@@ -370,6 +422,21 @@ export function EntriesWorkspace({
               <p className="muted">Carregando itens da nota…</p>
             )}
           </TaskWindow>
+
+          <LookupModal
+            open={supplierLookupOpen}
+            title="Filtrar por fornecedor, data ou chave (F2)"
+            placeholder="Digite fornecedor, data (AAAA-MM-DD) ou chave…"
+            selectedValue={noteQuery}
+            allowClear
+            clearLabel="Limpar filtro (mostrar todas)"
+            items={filterLookupItems}
+            onSelect={(val) => setNoteQuery(val)}
+            onClose={() => {
+              setSupplierLookupOpen(false);
+              requestAnimationFrame(() => noteQueryInputRef.current?.focus());
+            }}
+          />
         </div>
       )}
     </div>
