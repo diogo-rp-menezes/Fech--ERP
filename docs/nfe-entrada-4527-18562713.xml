@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+    <infNFe Id="NFe53261211222333000181550010000045271818562713" versao="4.00">
+      <ide>
+        <cUF>53</cUF>
+        <cNF>81856271</cNF>
+        <natOp>VENDA DE MERCADORIA ADQUIRIDA DE TERCEIROS</natOp>
+        <mod>55</mod>
+        <serie>1</serie>
+        <nNF>4527</nNF>
+        <dhEmi>2026-12-09T08:00:00-03:00</dhEmi>
+        <tpNF>1</tpNF>
+        <idDest>1</idDest>
+        <cMunFG>5300108</cMunFG>
+        <tpImp>1</tpImp>
+        <tpEmis>1</tpEmis>
+        <cDV>3</cDV>
+        <tpAmb>1</tpAmb>
+        <finNFe>1</finNFe>
+        <indFinal>0</indFinal>
+        <indPres>0</indPres>
+        <procEmi>0</procEmi>
+        <verProc>GERADOR-NFE-FECHO-2.0</verProc>
+      </ide>
+      <emit>
+        <CNPJ>11222333000181</CNPJ>
+        <xNome>DISTRIBUIDORA PLANALTO DE BEBIDAS E ALIMENTOS LTDA</xNome>
+        <xFant>DISTRIBUIDORA PLANALTO DE BEBIDAS E ALIMENTOS LTDA</xFant>
+        <enderEmit>
+          <xLgr>SIA TRECHO 3 LOTE 120</xLgr>
+          <nro>100</nro>
+          <xBairro>ZONA INDUSTRIAL</xBairro>
+          <cMun>5300108</cMun>
+          <xMun>BRASILIA</xMun>
+          <UF>DF</UF>
+          <CEP>71200030</CEP>
+        </enderEmit>
+        <IE>0730012300199</IE>
+        <CRT>3</CRT>
+      </emit>
+      <dest>
+        <CNPJ>06290773000136</CNPJ>
+        <xNome>SUDOESTE COMERCIO VAREJISTA EM LOJA DE CONVENIENCIA LTDA</xNome>
+        <enderDest>
+          <xLgr>CLSW 300A BLOCO 01 LOJA 01</xLgr>
+          <nro>S/N</nro>
+          <xBairro>SETOR SUDOESTE</xBairro>
+          <cMun>5300108</cMun>
+          <xMun>BRASILIA</xMun>
+          <UF>DF</UF>
+          <CEP>70673000</CEP>
+        </enderDest>
+        <indIEDest>1</indIEDest>
+        <IE>0745600200196</IE>
+      </dest>
+      <det nItem="1">
+        <prod>
+          <cProd>BEB-ENERG-TROP</cProd>
+          <cEAN>9002490205973</cEAN>
+          <xProd>ENERGETICO TROPICAL LATA 250ML CX C/6</xProd>
+          <NCM>22029900</NCM>
+          <CEST>0301200</CEST>
+          <CFOP>5102</CFOP>
+          <uCom>CX</uCom>
+          <qCom>4</qCom>
+          <vUnCom>42.81</vUnCom>
+          <vProd>171.24</vProd>
+          <cEANTrib>9002490205973</cEANTrib>
+          <uTrib>CX</uTrib>
+          <qTrib>4</qTrib>
+          <vUnTrib>42.81</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>
+      <det nItem="2">
+        <prod>
+          <cProd>BEB-COLA-350</cProd>
+          <cEAN>7894900010015</cEAN>
+          <xProd>REFRIGERANTE COLA LATA 350ML</xProd>
+          <NCM>22021000</NCM>
+          <CEST>0300700</CEST>
+          <CFOP>5102</CFOP>
+          <uCom>UN</uCom>
+          <qCom>24</qCom>
+          <vUnCom>2.95</vUnCom>
+          <vProd>70.80</vProd>
+          <cEANTrib>7894900010015</cEANTrib>
+          <uTrib>UN</uTrib>
+          <qTrib>24</qTrib>
+          <vUnTrib>2.95</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>
+      <det nItem="3">
+        <prod>
+          <cProd>BEB-COLA-2L</cProd>
+          <cEAN>7894900027013</cEAN>
+          <xProd>REFRIGERANTE COLA PET 2 LITROS</xProd>
+          <NCM>22021000</NCM>
+          <CEST>0300700</CEST>
+          <CFOP>5102</CFOP>
+          <uCom>UN</uCom>
+          <qCom>12</qCom>
+          <vUnCom>6.97</vUnCom>
+          <vProd>83.64</vProd>
+          <cEANTrib>7894900027013</cEANTrib>
+          <uTrib>UN</uTrib>
+          <qTrib>12</qTrib>
+          <vUnTrib>6.97</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>
+      <det nItem="4">
+        <prod>
+          <cProd>BEB-CERV-LNECK</cProd>
+          <cEAN>7896045506125</cEAN>
+          <xProd>CERVEJA PREMIUM LONG NECK 330ML CX C/6</xProd>
+          <NCM>22030000</NCM>
+          <CEST>0302100</CEST>
+          <CFOP>5102</CFOP>
+          <uCom>CX</uCom>
+          <qCom>8</qCom>
+          <vUnCom>35.07</vUnCom>
+          <vProd>280.56</vProd>
+          <cEANTrib>7896045506125</cEANTrib>
+          <uTrib>CX</uTrib>
+          <qTrib>8</qTrib>
+          <vUnTrib>35.07</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>
+      <det nItem="5">
+        <prod>
+          <cProd>BEB-GUAR-350</cProd>
+          <cEAN>7891991010023</cEAN>
+          <xProd>REFRIGERANTE GUARANA LATA 350ML</xProd>
+          <NCM>22021000</NCM>
+          <CEST>0300700</CEST>
+          <CFOP>5102</CFOP>
+          <uCom>FD</uCom>
+          <qCom>3</qCom>
+          <vUnCom>29.58</vUnCom>
+          <vProd>88.74</vProd>
+          <cEANTrib>7891991010023</cEANTrib>
+          <uTrib>FD</uTrib>
+          <qTrib>3</qTrib>
+          <vUnTrib>29.58</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>
+      <det nItem="6">
+        <prod>
+          <cProd>BEB-ENERG-473</cProd>
+          <cEAN>7898215151470</cEAN>
+          <xProd>ENERGETICO TRADICIONAL LATA 473ML</xProd>
+          <NCM>22029900</NCM>
+          <CEST>0301200</CEST>
+          <CFOP>5102</CFOP>
+          <uCom>UN</uCom>
+          <qCom>24</qCom>
+          <vUnCom>5.92</vUnCom>
+          <vProd>142.08</vProd>
+          <cEANTrib>7898215151470</cEANTrib>
+          <uTrib>UN</uTrib>
+          <qTrib>24</qTrib>
+          <vUnTrib>5.92</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>
+      <total>
+        <ICMSTot>
+          <vBC>0.00</vBC>
+          <vICMS>0.00</vICMS>
+          <vProd>837.06</vProd>
+          <vNF>837.06</vNF>
+        </ICMSTot>
+      </total>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <tpAmb>1</tpAmb>
+      <verAplic>SVRS20261209</verAplic>
+      <chNFe>53261211222333000181550010000045271818562713</chNFe>
+      <dhRecbto>2026-12-09T08:00:05-03:00</dhRecbto>
+      <nProt>153260000004527</nProt>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso da NF-e</xMotivo>
+    </infProt>
+  </protNFe>
+</nfeProc>

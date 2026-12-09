@@ -778,7 +778,8 @@ kbd {
   max-height: calc(100dvh - 40px);
   max-width: calc(100vw - 40px);
 }
-.task-window-wide > .task-body:has(> .purchase-workspace) {
+.task-window-wide > .task-body:has(> .purchase-workspace),
+.task-window-wide > .task-body:has(> .purchase-wizard) {
   overflow: hidden;
   display: flex;
   flex-direction: column;
