@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+    <infNFe Id="NFe53261211222333000181550010000045221845782471" versao="4.00">
+      <ide>
+        <cUF>53</cUF>
+        <cNF>84578247</cNF>
+        <natOp>VENDA DE MERCADORIA ADQUIRIDA DE TERCEIROS</natOp>
+        <mod>55</mod>
+        <serie>1</serie>
+        <nNF>4522</nNF>
+        <dhEmi>2026-12-07T08:00:00-03:00</dhEmi>
+        <tpNF>1</tpNF>
+        <idDest>1</idDest>
+        <cMunFG>5300108</cMunFG>
+        <tpImp>1</tpImp>
+        <tpEmis>1</tpEmis>
+        <cDV>1</cDV>
+        <tpAmb>1</tpAmb>
+        <finNFe>1</finNFe>
+        <indFinal>0</indFinal>
+        <indPres>0</indPres>
+        <procEmi>0</procEmi>
+        <verProc>GERADOR-NFE-FECHO-1.0</verProc>
+      </ide>
+      <emit>
+        <CNPJ>11222333000181</CNPJ>
+        <xNome>DISTRIBUIDORA PLANALTO DE BEBIDAS E ALIMENTOS LTDA</xNome>
+        <xFant>DISTRIBUIDORA PLANALTO DE BEBIDAS E ALIMENTOS LTDA</xFant>
+        <enderEmit>
+          <xLgr>SIA TRECHO 3 LOTE 120</xLgr>
+          <nro>120</nro>
+          <xBairro>ZONA INDUSTRIAL</xBairro>
+          <cMun>5300108</cMun>
+          <xMun>BRASILIA</xMun>
+          <UF>DF</UF>
+          <CEP>71200030</CEP>
+        </enderEmit>
+        <IE>0730012300199</IE>
+        <CRT>3</CRT>
+      </emit>
+      <dest>
+        <CNPJ>06290773000136</CNPJ>
+        <xNome>SUDOESTE COMERCIO VAREJISTA EM LOJA DE CONVENIENCIA LTDA</xNome>
+        <enderDest>
+          <xLgr>CLSW 300A BLOCO 01 LOJA 01</xLgr>
+          <nro>S/N</nro>
+          <xBairro>SETOR SUDOESTE</xBairro>
+          <cMun>5300108</cMun>
+          <xMun>BRASILIA</xMun>
+          <UF>DF</UF>
+          <CEP>70673000</CEP>
+        </enderDest>
+        <indIEDest>1</indIEDest>
+        <IE>0745600200196</IE>
+      </dest>
+      <det nItem="1">
+        <prod>
+          <cProd>DIST-AGUA-500</cProd>
+          <cEAN>SEM GTIN</cEAN>
+          <xProd>AGUA MINERAL SEM GAS 500ML</xProd>
+          <NCM>22011000</NCM>
+          <CEST>0300100</CEST>
+          <CFOP>5102</CFOP>
+          <uCom>UN</uCom>
+          <qCom>24</qCom>
+          <vUnCom>1.85</vUnCom>
+          <vProd>44.40</vProd>
+          <cEANTrib>SEM GTIN</cEANTrib>
+          <uTrib>UN</uTrib>
+          <qTrib>24</qTrib>
+          <vUnTrib>1.85</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>
+      <det nItem="2">
+        <prod>
+          <cProd>DIST-BEB-673</cProd>
+          <cEAN>7898626256412</cEAN>
+          <xProd>ENERGETICO LATA 473ML</xProd>
+          <NCM>22029900</NCM>
+          <CEST>0301200</CEST>
+          <CFOP>5102</CFOP>
+          <uCom>UN</uCom>
+          <qCom>12</qCom>
+          <vUnCom>6.40</vUnCom>
+          <vProd>76.80</vProd>
+          <cEANTrib>7898626256412</cEANTrib>
+          <uTrib>UN</uTrib>
+          <qTrib>12</qTrib>
+          <vUnTrib>6.40</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>
+      <det nItem="3">
+        <prod>
+          <cProd>DIST-CX-CERV</cProd>
+          <cEAN>7897573902632</cEAN>
+          <xProd>CERVEJA PILSEN LATA 350ML CX C/12</xProd>
+          <NCM>22030000</NCM>
+          <CEST>0302100</CEST>
+          <CFOP>5102</CFOP>
+          <uCom>CX</uCom>
+          <qCom>4</qCom>
+          <vUnCom>38.40</vUnCom>
+          <vProd>153.60</vProd>
+          <cEANTrib>7897573902632</cEANTrib>
+          <uTrib>CX</uTrib>
+          <qTrib>4</qTrib>
+          <vUnTrib>38.40</vUnTrib>
+          <indTot>1</indTot>
+        </prod>
+      </det>
+      <total>
+        <ICMSTot>
+          <vBC>0.00</vBC>
+          <vICMS>0.00</vICMS>
+          <vProd>274.80</vProd>
+          <vNF>274.80</vNF>
+        </ICMSTot>
+      </total>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <tpAmb>1</tpAmb>
+      <verAplic>SVRS20261207</verAplic>
+      <chNFe>53261211222333000181550010000045221845782471</chNFe>
+      <dhRecbto>2026-12-07T08:00:05-03:00</dhRecbto>
+      <nProt>153260000004522</nProt>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso da NF-e</xMotivo>
+    </infProt>
+  </protNFe>
+</nfeProc>
