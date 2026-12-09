@@ -7,7 +7,10 @@
 <style>
   :root {
     --green: #173d31;
+    --green-dark: #0f2921;
     --green-soft: #e7eee9;
+    --accent: #d97706;
+    --accent-soft: #fef3c7;
     --ink: #18251f;
     --muted: #56685f;
     --line: #d7e0d9;
@@ -33,13 +36,13 @@
     gap: 12px;
   }
   .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-  .brand span { display: block; font-size: 11px; font-weight: 600; opacity: 0.8; letter-spacing: 0.08em; text-transform: uppercase; }
+  .brand span { display: block; font-size: 11px; font-weight: 600; opacity: 0.82; letter-spacing: 0.08em; text-transform: uppercase; }
   .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
   main {
-    max-width: 1360px;
+    max-width: 1380px;
     margin: 0 auto;
-    padding: 18px 24px 32px;
+    padding: 18px 24px 36px;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 16px;
@@ -58,6 +61,20 @@
     background: linear-gradient(155deg, #ffffff 0%, #f2f7f3 100%);
     border-color: #c2d6c8;
   }
+  .card-sim {
+    background: linear-gradient(135deg, #173d31 0%, #215444 100%);
+    border-color: #173d31;
+    color: #fff;
+  }
+  .card-sim .eyebrow { color: #b9d9c8; }
+  .card-sim label { color: #d6ebe0; }
+  .card-sim input,
+  .card-sim select {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: var(--ink);
+  }
+
   .col-4 { grid-column: span 4; }
   .col-5 { grid-column: span 5; }
   .col-6 { grid-column: span 6; }
@@ -79,8 +96,26 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
   }
+  .sim-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.4fr) repeat(3, minmax(110px, 0.6fr)) auto;
+    gap: 12px;
+    align-items: end;
+  }
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .sim-summary {
+    font-size: 12.5px;
+    color: #d6ebe0;
+    margin: 0;
+  }
+
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 
@@ -104,7 +139,7 @@
     background: #fff;
   }
   input:focus, select:focus {
-    outline: 2px solid var(--green);
+    outline: 2px solid var(--accent);
     outline-offset: 1px;
   }
   .inline-input {
@@ -112,7 +147,7 @@
     gap: 6px;
     align-items: stretch;
   }
-  .inline-input input { flex: 1; min-width: 0; }
+  .inline-input input, .inline-input select { flex: 1; min-width: 0; }
 
   button {
     border: 1px solid var(--line);
@@ -125,17 +160,31 @@
     color: var(--green);
     cursor: pointer;
     white-space: nowrap;
+    transition: transform 0.05s ease, filter 0.12s ease;
   }
-  button:hover { filter: brightness(0.97); }
+  button:hover { filter: brightness(0.96); }
+  button:active { transform: translateY(1px); }
   button.primary {
     background: var(--green);
     color: #fff;
     border-color: var(--green);
   }
+  button.gold {
+    background: #f59e0b;
+    color: #1c1917;
+    border-color: #f59e0b;
+    font-weight: 700;
+  }
+  button.white-cta {
+    background: #fff;
+    color: var(--green);
+    border-color: #fff;
+    font-weight: 700;
+  }
   button.light {
-    background: rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.15);
     color: #fff;
-    border-color: rgba(255,255,255,0.28);
+    border-color: rgba(255,255,255,0.3);
   }
   button.small { padding: 5px 9px; font-size: 12px; }
   button.danger {
@@ -144,7 +193,7 @@
     border-color: #fecaca;
   }
 
-  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .items-wrap { display: flex; flex-direction: column; gap: 10px; }
   .item-card {
     background: #f8faf8;
@@ -229,9 +278,75 @@
     max-height: 260px;
     overflow: auto;
   }
+
+  /* Base fictícia expansível */
+  details.db-panel > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  details.db-panel > summary::-webkit-details-marker { display: none; }
+  .db-badge {
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--green-soft);
+    color: var(--green);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .db-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+    gap: 16px;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .db-list {
+    max-height: 280px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 4px;
+  }
+  .db-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f9fbf9;
+    font-size: 12px;
+  }
+  .db-item strong { display: block; font-size: 12.5px; color: var(--ink); }
+  .db-item span { color: var(--muted); }
+  .db-add-box {
+    background: #f4f7f5;
+    border: 1px dashed #b9c9be;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 1080px) {
+    .sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .db-columns { grid-template-columns: 1fr; }
+  }
   @media (max-width: 980px) {
     .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; }
-    .item-grid-1, .item-grid-2, .grid-3, .kpi-row { grid-template-columns: 1fr; }
+    .item-grid-1, .item-grid-2, .grid-3, .kpi-row, .sim-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -239,21 +354,66 @@
   <header>
     <div class="brand">
       Gerador de NF-e de Entrada
-      <span>Simulador standalone (modelo 55) · 100% compatível com o Fechô ERP</span>
+      <span>Simulador standalone (modelo 55) · Base fictícia aleatória · Fechô ERP</span>
     </div>
     <div class="header-actions">
+      <button type="button" class="gold" id="btnHeaderRandom">🎲 Sortear Nova NF-e</button>
       <button type="button" class="light" id="btnCopy">Copiar XML</button>
-      <button type="button" class="primary" style="background:#fff;color:#173d31;border-color:#fff;" id="btnDownload">Baixar XML (.xml)</button>
+      <button type="button" class="white-cta" id="btnDownload">Baixar XML (.xml)</button>
     </div>
   </header>
 
   <main>
+    <!-- SORTEADOR ALEATÓRIO -->
+    <section class="card card-sim col-12">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">SIMULADOR AUTOMÁTICO DE ENTRADAS</p>
+          <h2 style="margin:2px 0 0;">Gerador aleatório de NF-e a partir da base fictícia</h2>
+        </div>
+        <p class="sim-summary" id="lastRollSummary">Pronto para sortear fornecedor + itens variáveis.</p>
+      </div>
+      <div class="sim-grid">
+        <label>
+          Modo de sorteio dos produtos
+          <select id="simMode">
+            <option value="segment">Coerente com o ramo do fornecedor sorteado</option>
+            <option value="mixed">Totalmente misto (qualquer produto da base)</option>
+          </select>
+        </label>
+        <label>
+          Mín. de itens
+          <input id="simMinItems" type="number" min="1" max="20" value="2" />
+        </label>
+        <label>
+          Máx. de itens
+          <input id="simMaxItems" type="number" min="1" max="25" value="6" />
+        </label>
+        <label>
+          Variação de preço
+          <select id="simPriceJitter">
+            <option value="0.08">±8% realista</option>
+            <option value="0.15">±15% ampla</option>
+            <option value="0">Preço fixo da base</option>
+          </select>
+        </label>
+        <div class="sim-actions">
+          <button type="button" class="gold" id="btnGenerateRandom">🎲 Gerar NF-e Aleatória</button>
+          <button type="button" class="white-cta" id="btnGenerateAndDownload">⚡ Gerar + Baixar XML</button>
+        </div>
+      </div>
+    </section>
+
     <!-- FORNECEDOR -->
     <section class="card col-4">
       <div>
         <p class="eyebrow">EMITENTE (FORNECEDOR)</p>
         <h2>Dados do fornecedor</h2>
       </div>
+      <label>
+        Selecionar fornecedor da base fictícia
+        <select id="supplierPicker"></select>
+      </label>
       <label>
         Razão social do fornecedor
         <input id="emitName" value="DISTRIBUIDORA PLANALTO DE BEBIDAS E ALIMENTOS LTDA" />
@@ -262,15 +422,15 @@
         CNPJ do fornecedor (14 dígitos válidos)
         <div class="inline-input">
           <input id="emitCnpj" value="11222333000181" maxlength="14" />
-          <button type="button" class="small" id="btnRandCnpj" title="Gerar outro CNPJ válido">Gerar</button>
+          <button type="button" class="small" id="btnRandCnpj" title="Gerar outro CNPJ válido">CNPJ aleatório</button>
         </div>
       </label>
-      <div class="grid-2">
+      <div class="grid-3">
         <label>
           Série
           <input id="series" type="number" min="1" max="999" value="1" />
         </label>
-        <label>
+        <label style="grid-column: span 2;">
           Nº da NF-e
           <div class="inline-input">
             <input id="number" type="number" min="1" max="999999999" value="4522" />
@@ -323,7 +483,7 @@
           <strong id="kpiTotal">R$ 0,00</strong>
         </div>
       </div>
-      <div id="validationBox" class="status-ok">XML válido e pronto para importar no Fechô.</div>
+      <div id="validationBox" class="status-ok">XML válido e pronto para importar na aba Entradas.</div>
       <div>
         <p class="eyebrow">Chave de acesso (44 dígitos · DV calculado)</p>
         <div id="accessKeyOut" class="mono">—</div>
@@ -341,15 +501,94 @@
           <h2>Itens da NF-e de entrada</h2>
         </div>
         <div class="presets">
-          <button type="button" class="small" data-preset="agua">+ Existente (Água UN)</button>
-          <button type="button" class="small" data-preset="insumo">+ Existente (Insumo KG)</button>
-          <button type="button" class="small" data-preset="bebida">+ Novo (Bebida c/ GTIN)</button>
-          <button type="button" class="small" data-preset="caixa">+ Fardo/Caixa (CX — fator conversão)</button>
-          <button type="button" class="small primary" data-preset="blank">+ Item em branco</button>
+          <div class="inline-input" style="min-width:280px;">
+            <select id="catalogProductPicker" aria-label="Escolher produto da base fictícia"></select>
+            <button type="button" class="small" id="btnAddFromCatalog">+ Incluir da base</button>
+          </div>
+          <button type="button" class="small" id="btnAddRandomOne">+ 1 Aleatório</button>
+          <button type="button" class="small primary" id="btnAddBlank">+ Item em branco</button>
         </div>
       </div>
       <div id="itemsList" class="items-wrap"></div>
     </section>
+
+    <!-- BASE FICTÍCIA (CONSULTA E CUSTOMIZAÇÃO) -->
+    <details class="card col-12 db-panel" id="dbPanel">
+      <summary>
+        <span>📚 Base Fictícia de Testes (Fornecedores e Produtos)</span>
+        <span class="db-badge" id="dbStatsBadge">0 fornecedores · 0 produtos</span>
+      </summary>
+      <div class="db-columns">
+        <!-- COLUNA FORNECEDORES -->
+        <div>
+          <div class="head-row">
+            <strong>Fornecedores cadastrados na base</strong>
+            <button type="button" class="small" id="btnResetDb" title="Restaurar fornecedores e produtos originais">Restaurar base padrão</button>
+          </div>
+          <div id="dbSuppliersList" class="db-list" style="margin-top:8px;"></div>
+          <div class="db-add-box">
+            <strong style="font-size:12px;">+ Novo fornecedor fictício na base</strong>
+            <div class="grid-2">
+              <input id="newSupName" placeholder="Razão social do fornecedor" />
+              <select id="newSupSegment">
+                <option value="bebidas">Ramo: Bebidas e Cervejaria</option>
+                <option value="mercearia">Ramo: Mercearia e Snacks</option>
+                <option value="frigorifico">Ramo: Frigorífico e Congelados</option>
+                <option value="laticinios">Ramo: Laticínios e Frios</option>
+                <option value="insumos">Ramo: Insumos e Hortifruti</option>
+                <option value="embalagens">Ramo: Embalagens e Conveniência</option>
+              </select>
+            </div>
+            <div class="inline-input">
+              <input id="newSupCnpj" placeholder="CNPJ (vazio = gera válido automático)" maxlength="14" />
+              <button type="button" class="small primary" id="btnSaveSupplier">Salvar fornecedor</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA PRODUTOS -->
+        <div>
+          <div class="head-row">
+            <strong>Catálogo de produtos fictícios para sorteio</strong>
+            <span style="font-size:12px;color:var(--muted);">Inclui UN, CX/FD (conversão), KG/L e itens c/ ou sem GTIN</span>
+          </div>
+          <div id="dbProductsList" class="db-list" style="margin-top:8px;"></div>
+          <div class="db-add-box">
+            <strong style="font-size:12px;">+ Novo produto fictício na base</strong>
+            <div class="grid-3">
+              <input id="newProdDesc" placeholder="Descrição do produto" style="grid-column: span 2;" />
+              <select id="newProdSegment">
+                <option value="bebidas">Bebidas</option>
+                <option value="mercearia">Mercearia/Snacks</option>
+                <option value="frigorifico">Congelados/Carnes</option>
+                <option value="laticinios">Laticínios/Frios</option>
+                <option value="insumos">Insumos</option>
+                <option value="embalagens">Embalagens/Outros</option>
+              </select>
+            </div>
+            <div class="grid-3">
+              <select id="newProdUnit">
+                <option value="UN">UN</option>
+                <option value="CX">CX (Caixa)</option>
+                <option value="FD">FD (Fardo)</option>
+                <option value="PCT">PCT (Pacote)</option>
+                <option value="KG">KG</option>
+                <option value="L">L</option>
+              </select>
+              <input id="newProdPrice" placeholder="Custo base (ex: 4.50)" />
+              <input id="newProdNcm" placeholder="NCM 8 dígitos" value="21069090" maxlength="8" />
+            </div>
+            <div class="inline-input">
+              <label style="flex-direction:row;align-items:center;gap:6px;flex:1;">
+                <input type="checkbox" id="newProdWithGtin" checked style="width:auto;" />
+                Gerar EAN-13 válido para este produto
+              </label>
+              <button type="button" class="small primary" id="btnSaveProduct">Salvar produto</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
 
     <!-- PRÉVIA XML -->
     <section class="card col-12">
@@ -367,6 +606,8 @@
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
+  const STORAGE_KEY = "fecho:nfe-generator-db:v1";
+  const NUMBER_KEY = "fecho:nfe-generator-seq:v1";
 
   function todayIso() {
     const d = new Date();
@@ -383,6 +624,13 @@
     return mod < 2 ? 0 : 11 - mod;
   }
 
+  function makeValidCnpj(base12) {
+    const clean = String(base12).replace(/\D/g, "").padEnd(12, "0").slice(0, 12);
+    const d1 = cnpjDigit(clean, [5,4,3,2,9,8,7,6,5,4,3,2]);
+    const d2 = cnpjDigit(clean + d1, [6,5,4,3,2,9,8,7,6,5,4,3,2]);
+    return clean + d1 + d2;
+  }
+
   function validCnpj(raw) {
     const c = String(raw || "").replace(/\D/g, "");
     if (!/^\d{14}$/.test(c) || /^(\d)\1{13}$/.test(c)) return false;
@@ -394,10 +642,7 @@
   function randomValidCnpj() {
     let base = "";
     for (let i = 0; i < 8; i++) base += Math.floor(Math.random() * 10);
-    base += "0001";
-    const d1 = cnpjDigit(base, [5,4,3,2,9,8,7,6,5,4,3,2]);
-    const d2 = cnpjDigit(base + d1, [6,5,4,3,2,9,8,7,6,5,4,3,2]);
-    return base + d1 + d2;
+    return makeValidCnpj(base + "0001");
   }
 
   function makeGtin13(prefix12) {
@@ -441,68 +686,335 @@
     return "R$ " + Number(num || 0).toFixed(2).replace(".", ",");
   }
 
-  const presets = {
-    agua: () => ({
-      supplierCode: "DIST-AGUA-500",
-      description: "AGUA MINERAL SEM GAS 500ML",
-      unit: "UN",
-      quantity: "24",
-      unitValue: "1.85",
-      ncm: "22011000",
-      cest: "0300100",
-      gtin: "",
-    }),
-    insumo: () => ({
-      supplierCode: "DIST-INS-PORCAO",
-      description: "INSUMO PORCAO CONGELADA PCT",
-      unit: "KG",
-      quantity: "5.000",
-      unitValue: "19.50",
-      ncm: "16023220",
-      cest: "",
-      gtin: "",
-    }),
-    bebida: () => ({
-      supplierCode: "DIST-BEB-" + Math.floor(100 + Math.random() * 900),
-      description: "ENERGETICO LATA 473ML",
-      unit: "UN",
-      quantity: "12",
-      unitValue: "6.40",
-      ncm: "22029900",
-      cest: "0301200",
-      gtin: randomValidGtin13(),
-    }),
-    caixa: () => ({
-      supplierCode: "DIST-CX-CERV",
-      description: "CERVEJA PILSEN LATA 350ML CX C/12",
-      unit: "CX",
-      quantity: "4",
-      unitValue: "38.40",
-      ncm: "22030000",
-      cest: "0302100",
-      gtin: randomValidGtin13(),
-    }),
-    blank: () => ({
-      supplierCode: "ITEM-" + (items.length + 1),
-      description: "NOVO PRODUTO TESTE",
-      unit: "UN",
-      quantity: "10",
-      unitValue: "5.00",
-      ncm: "21069090",
-      cest: "",
-      gtin: "",
-    }),
-  };
+  function randInt(min, max) {
+    const lo = Math.min(min, max);
+    const hi = Math.max(min, max);
+    return Math.floor(Math.random() * (hi - lo + 1)) + lo;
+  }
 
-  let items = [presets.agua(), presets.bebida(), presets.caixa()];
+  function pickOne(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // ==================== BASE FICTÍCIA PADRÃO ====================
+  function createDefaultDb() {
+    return {
+      suppliers: [
+        {
+          id: "sup-planalto",
+          name: "DISTRIBUIDORA PLANALTO DE BEBIDAS E ALIMENTOS LTDA",
+          cnpj: makeValidCnpj("112223330001"),
+          ie: "0730012300199",
+          street: "SIA TRECHO 3 LOTE 120",
+          district: "ZONA INDUSTRIAL",
+          series: 1,
+          segment: "bebidas",
+        },
+        {
+          id: "sup-alvorada",
+          name: "CERVEJARIA E BEBIDAS ALVORADA DISTRIBUICAO S.A.",
+          cnpj: makeValidCnpj("234567890001"),
+          ie: "0734451200180",
+          street: "ADE CONJUNTO 14 LOTE 08",
+          district: "AGUAS CLARAS",
+          series: 2,
+          segment: "bebidas",
+        },
+        {
+          id: "sup-cerrado",
+          name: "ATACADAO CERRADO DE CONVENIENCIA E MERCEARIA LTDA",
+          cnpj: makeValidCnpj("345678910001"),
+          ie: "0739821000144",
+          street: "SOF SUL QUADRA 09 CONJUNTO B",
+          district: "GUARA",
+          series: 1,
+          segment: "mercearia",
+        },
+        {
+          id: "sup-sudoeste-snacks",
+          name: "DOCES SNACKS E BOMBONIERE CAPITAL ATACADO LTDA",
+          cnpj: makeValidCnpj("456789120001"),
+          ie: "0741129000177",
+          street: "SCIA QUADRA 15 CONJUNTO 04 LOTE 11",
+          district: "CIDADE DO AUTOMOVEL",
+          series: 3,
+          segment: "mercearia",
+        },
+        {
+          id: "sup-frigorifico",
+          name: "FRIGORIFICO E CONGELADOS BRASILIA CENTRAL LTDA",
+          cnpj: makeValidCnpj("567891230001"),
+          ie: "0743301800152",
+          street: "SIA TRECHO 8 LOTE 210",
+          district: "ZONA INDUSTRIAL",
+          series: 1,
+          segment: "frigorifico",
+        },
+        {
+          id: "sup-paranoa",
+          name: "LATICINIOS E FRIOS VALE DO PARANOA LTDA",
+          cnpj: makeValidCnpj("678912340001"),
+          ie: "0745098100120",
+          street: "RODOVIA DF-250 KM 04 GALPAO 02",
+          district: "PARANOA",
+          series: 1,
+          segment: "laticinios",
+        },
+        {
+          id: "sup-gastro",
+          name: "INSUMOS GASTRONOMICOS E HORTIFRUTI ALVORADA LTDA",
+          cnpj: makeValidCnpj("789123450001"),
+          ie: "0747782300161",
+          street: "CEASA PAVILHAO B4 BOX 18",
+          district: "SIA",
+          series: 1,
+          segment: "insumos",
+        },
+        {
+          id: "sup-embalagens",
+          name: "EMBALAGENS GELO E DESCARTAVEIS EIXO MONUMENTAL LTDA",
+          cnpj: makeValidCnpj("891234560001"),
+          ie: "0749100400133",
+          street: "ST TRC TRECHO 1 CONJUNTO C LOTE 05",
+          district: "PARK SUL",
+          series: 4,
+          segment: "embalagens",
+        },
+      ],
+      products: [
+        // BEBIDAS (UN, CX, FD)
+        { code: "BEB-AGUA-500", description: "AGUA MINERAL SEM GAS 500ML", segment: "bebidas", unit: "UN", qtyOptions: ["12","24","36","48"], basePrice: 1.35, ncm: "22011000", cest: "0300100", gtin: "" },
+        { code: "BEB-AGUAGAS-500", description: "AGUA MINERAL COM GAS 500ML", segment: "bebidas", unit: "UN", qtyOptions: ["12","24","36"], basePrice: 1.65, ncm: "22011000", cest: "0300200", gtin: makeGtin13("789600520101") },
+        { code: "BEB-COLA-350", description: "REFRIGERANTE COLA LATA 350ML", segment: "bebidas", unit: "UN", qtyOptions: ["12","24","36","48"], basePrice: 2.75, ncm: "22021000", cest: "0300700", gtin: makeGtin13("789490001001") },
+        { code: "BEB-COLA-ZERO", description: "REFRIGERANTE COLA ZERO LATA 350ML", segment: "bebidas", unit: "UN", qtyOptions: ["12","24","36"], basePrice: 2.79, ncm: "22021000", cest: "0300700", gtin: makeGtin13("789490001151") },
+        { code: "BEB-GUAR-350", description: "REFRIGERANTE GUARANA LATA 350ML", segment: "bebidas", unit: "FD", qtyOptions: ["2","3","4","6"], basePrice: 31.20, ncm: "22021000", cest: "0300700", gtin: makeGtin13("789199101002") },
+        { code: "BEB-COLA-2L", description: "REFRIGERANTE COLA PET 2 LITROS", segment: "bebidas", unit: "UN", qtyOptions: ["6","12","18"], basePrice: 6.90, ncm: "22021000", cest: "0300700", gtin: makeGtin13("789490002701") },
+        { code: "BEB-ENERG-473", description: "ENERGETICO TRADICIONAL LATA 473ML", segment: "bebidas", unit: "UN", qtyOptions: ["12","24","36"], basePrice: 6.20, ncm: "22029900", cest: "0301200", gtin: makeGtin13("789821515147") },
+        { code: "BEB-ENERG-TROP", description: "ENERGETICO TROPICAL LATA 250ML CX C/6", segment: "bebidas", unit: "CX", qtyOptions: ["2","4","6"], basePrice: 41.90, ncm: "22029900", cest: "0301200", gtin: makeGtin13("900249020597") },
+        { code: "BEB-CERV-PILSEN", description: "CERVEJA PILSEN PURO MALTE LATA 350ML CX C/12", segment: "bebidas", unit: "CX", qtyOptions: ["3","5","8","10"], basePrice: 39.60, ncm: "22030000", cest: "0302100", gtin: makeGtin13("789114910350") },
+        { code: "BEB-CERV-LNECK", description: "CERVEJA PREMIUM LONG NECK 330ML CX C/6", segment: "bebidas", unit: "CX", qtyOptions: ["2","4","6","8"], basePrice: 34.80, ncm: "22030000", cest: "0302100", gtin: makeGtin13("789604550612") },
+        { code: "BEB-SUCO-UVA", description: "SUCO INTEGRAL DE UVA GARRAFA 1L", segment: "bebidas", unit: "UN", qtyOptions: ["6","12"], basePrice: 11.40, ncm: "20096900", cest: "", gtin: makeGtin13("789641120010") },
+        { code: "BEB-CHA-PESSEGO", description: "CHA GELADO SABOR PESSEGO 450ML", segment: "bebidas", unit: "UN", qtyOptions: ["12","24"], basePrice: 3.45, ncm: "22021000", cest: "0301100", gtin: makeGtin13("789109803812") },
+        { code: "BEB-ISOTONICO", description: "BEBIDA ISOTONICA LIMAO PET 500ML", segment: "bebidas", unit: "UN", qtyOptions: ["12","24"], basePrice: 4.10, ncm: "22029900", cest: "0301300", gtin: makeGtin13("789284081242") },
+
+        // MERCEARIA, SNACKS E BOMBONIERE
+        { code: "MER-CHIPS-90G", description: "BATATA CHIPS ONDULADA SALGADA 90G", segment: "mercearia", unit: "UN", qtyOptions: ["10","15","20","30"], basePrice: 5.40, ncm: "20052000", cest: "1703100", gtin: makeGtin13("789284025410") },
+        { code: "MER-AMEND-150", description: "AMENDOIM TORRADO E SALGADO PCT 150G", segment: "mercearia", unit: "UN", qtyOptions: ["12","20","24"], basePrice: 3.85, ncm: "20081100", cest: "", gtin: makeGtin13("789633600115") },
+        { code: "MER-CHOC-BARRA", description: "CHOCOLATE AO LEITE BARRA 80G", segment: "mercearia", unit: "UN", qtyOptions: ["12","24","36"], basePrice: 4.30, ncm: "18063210", cest: "1700300", gtin: makeGtin13("789100024910") },
+        { code: "MER-BOMBOM-CX", description: "BOMBOM RECHEADO DISPLAY CX C/24 UN", segment: "mercearia", unit: "CX", qtyOptions: ["2","3","5"], basePrice: 31.50, ncm: "18069000", cest: "1700400", gtin: makeGtin13("789100809112") },
+        { code: "MER-CHICLETE", description: "GOMA DE MASCAR MENTA CX C/15", segment: "mercearia", unit: "CX", qtyOptions: ["2","4"], basePrice: 22.80, ncm: "17041000", cest: "", gtin: makeGtin13("789580031120") },
+        { code: "MER-CAFE-KG", description: "CAFE TORRADO EM GRAOS ESPECIAL 1KG", segment: "mercearia", unit: "KG", qtyOptions: ["2.000","4.000","6.000"], basePrice: 38.90, ncm: "09012100", cest: "", gtin: makeGtin13("789608901205") },
+        { code: "MER-BISCOITO", description: "BISCOITO COOKIE GOTAS CHOCOLATE 100G", segment: "mercearia", unit: "UN", qtyOptions: ["12","24"], basePrice: 3.15, ncm: "19053100", cest: "1705300", gtin: makeGtin13("789196205140") },
+
+        // FRIGORÍFICO E CONGELADOS
+        { code: "FRI-PORCAO-PCT", description: "INSUMO PORCAO CONGELADA PCT", segment: "frigorifico", unit: "KG", qtyOptions: ["5.000","10.000","15.000"], basePrice: 19.50, ncm: "16023220", cest: "", gtin: "" },
+        { code: "FRI-BATATA-CONG", description: "BATATA PALITO PRE-FRITA CONGELADA", segment: "frigorifico", unit: "KG", qtyOptions: ["5.000","10.000","12.500","20.000"], basePrice: 13.80, ncm: "20041000", cest: "", gtin: makeGtin13("789600400825") },
+        { code: "FRI-ISCA-FRANGO", description: "FILEZINHO SASSAMI DE FRANGO CONGELADO", segment: "frigorifico", unit: "KG", qtyOptions: ["4.000","6.000","10.000"], basePrice: 18.40, ncm: "02071400", cest: "", gtin: "" },
+        { code: "FRI-BURGER-CX", description: "HAMBURGUER BOVINO ARTESANAL 160G CX C/24", segment: "frigorifico", unit: "CX", qtyOptions: ["1","2","3"], basePrice: 124.00, ncm: "16025000", cest: "", gtin: makeGtin13("789300044112") },
+        { code: "FRI-PAODEQUEIJO", description: "PAO DE QUEIJO COQUETEL CONGELADO PCT", segment: "frigorifico", unit: "KG", qtyOptions: ["3.000","5.000","8.000"], basePrice: 16.90, ncm: "19012000", cest: "", gtin: "" },
+
+        // LATICÍNIOS E FRIOS
+        { code: "LAT-MUCARELA-KG", description: "QUEIJO MUCARELA PECA RESFRIADA", segment: "laticinios", unit: "KG", qtyOptions: ["3.500","4.200","6.800","8.000"], basePrice: 36.50, ncm: "04061010", cest: "", gtin: "" },
+        { code: "LAT-PRESUNTO-KG", description: "PRESUNTO COZIDO MAGRO PECA", segment: "laticinios", unit: "KG", qtyOptions: ["3.200","5.000"], basePrice: 24.90, ncm: "16024100", cest: "", gtin: "" },
+        { code: "LAT-LEITE-UHT", description: "LEITE UHT INTEGRAL 1L CX C/12", segment: "laticinios", unit: "CX", qtyOptions: ["2","3","4"], basePrice: 54.00, ncm: "04012010", cest: "", gtin: makeGtin13("789625941012") },
+        { code: "LAT-CHEDDAR-BIS", description: "REQUEIJAO CREMOSO SABOR CHEDDAR BISNAGA 1,5KG", segment: "laticinios", unit: "UN", qtyOptions: ["2","4","6"], basePrice: 29.90, ncm: "04061090", cest: "", gtin: makeGtin13("789612230150") },
+
+        // INSUMOS E COZINHA
+        { code: "INS-OLEO-ALG", description: "OLEO DE ALGODAO ESPECIAL FRITURA BALDE", segment: "insumos", unit: "L", qtyOptions: ["5.000","10.000","15.800"], basePrice: 9.80, ncm: "15122910", cest: "", gtin: "" },
+        { code: "INS-BACON-DEF", description: "BACON DEFUMADO EM MANTA", segment: "insumos", unit: "KG", qtyOptions: ["2.500","4.000","6.000"], basePrice: 34.20, ncm: "02101200", cest: "", gtin: "" },
+        { code: "INS-MOLHO-SACHE", description: "KETCHUP TRADICIONAL SACHE CX C/192", segment: "insumos", unit: "CX", qtyOptions: ["1","2","3"], basePrice: 27.50, ncm: "21032010", cest: "1703300", gtin: makeGtin13("789600781192") },
+
+        // EMBALAGENS, GELO E CONVENIÊNCIA
+        { code: "EMB-GELO-5KG", description: "GELO FILTRADO EM CUBOS SACO 5KG", segment: "embalagens", unit: "PCT", qtyOptions: ["10","15","20","30"], basePrice: 7.50, ncm: "22019000", cest: "", gtin: makeGtin13("789891234005") },
+        { code: "EMB-CARVAO-3KG", description: "CARVAO VEGETAL EUCALIPTO SACO 3KG", segment: "embalagens", unit: "PCT", qtyOptions: ["6","10","15"], basePrice: 12.90, ncm: "44029000", cest: "", gtin: makeGtin13("789894511003") },
+        { code: "EMB-COPO-300", description: "COPO DESCARTAVEL TRANSPARENTE 300ML PCT C/100", segment: "embalagens", unit: "PCT", qtyOptions: ["5","10","20"], basePrice: 6.40, ncm: "39241000", cest: "", gtin: "" },
+        { code: "EMB-GUARDANAPO", description: "GUARDANAPO FOLHA DUPLA FARDO C/20 PCT", segment: "embalagens", unit: "FD", qtyOptions: ["1","2","4"], basePrice: 44.00, ncm: "48183000", cest: "", gtin: "" },
+      ],
+    };
+  }
+
+  function loadDb() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultDb();
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed?.suppliers) && parsed.suppliers.length && Array.isArray(parsed?.products) && parsed.products.length) {
+        return parsed;
+      }
+    } catch {
+      /* fallback */
+    }
+    return createDefaultDb();
+  }
+
+  function saveDb() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    } catch {
+      /* ignore quota */
+    }
+  }
+
+  function loadNextNumber() {
+    try {
+      const saved = Number(localStorage.getItem(NUMBER_KEY));
+      if (Number.isInteger(saved) && saved >= 1) return saved;
+    } catch {
+      /* fallback */
+    }
+    return 4522;
+  }
+
+  function persistNumber(num) {
+    try {
+      localStorage.setItem(NUMBER_KEY, String(num));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  let db = loadDb();
+  let lastSupplierId = "";
+  let currentSupplierMeta = db.suppliers[0];
+  let items = [];
   let randomCnf = String(Math.floor(10000000 + Math.random() * 89999999));
+
   $("issueDate").value = todayIso();
+  $("number").value = String(loadNextNumber());
+
+  function instantiateProduct(prod, jitterRate) {
+    const jitter = Number(jitterRate) || 0;
+    const factor = jitter > 0 ? 1 + (Math.random() * 2 - 1) * jitter : 1;
+    const unitPrice = Math.max(0.5, Number(prod.basePrice || 5) * factor);
+    const qty = Array.isArray(prod.qtyOptions) && prod.qtyOptions.length
+      ? pickOne(prod.qtyOptions)
+      : prod.unit === "KG" || prod.unit === "L"
+        ? `${randInt(2, 10)}.000`
+        : String(randInt(6, 24));
+    return {
+      supplierCode: prod.code || "COD-" + randInt(100, 999),
+      description: prod.description,
+      unit: prod.unit || "UN",
+      quantity: qty,
+      unitValue: unitPrice.toFixed(2),
+      ncm: prod.ncm || "21069090",
+      cest: prod.cest || "",
+      gtin: prod.gtin || "",
+    };
+  }
+
+  function applySupplier(sup) {
+    currentSupplierMeta = sup;
+    lastSupplierId = sup.id;
+    $("emitName").value = sup.name;
+    $("emitCnpj").value = sup.cnpj;
+    $("series").value = String(sup.series || 1);
+    if ($("supplierPicker").value !== sup.id) {
+      $("supplierPicker").value = sup.id;
+    }
+  }
+
+  function generateRandomInvoice() {
+    const destCnpj = $("destCnpj").value.replace(/\D/g, "");
+    const validSuppliers = db.suppliers.filter((s) => s.cnpj !== destCnpj && validCnpj(s.cnpj));
+    const poolSuppliers = validSuppliers.length > 1
+      ? validSuppliers.filter((s) => s.id !== lastSupplierId)
+      : validSuppliers;
+    const chosenSupplier = poolSuppliers.length ? pickOne(poolSuppliers) : db.suppliers[0];
+
+    const curNum = Math.max(1, Number($("number").value) || 4522);
+    const nextNum = items.length ? curNum + 1 : curNum;
+    $("number").value = String(nextNum);
+    persistNumber(nextNum);
+    randomCnf = String(Math.floor(10000000 + Math.random() * 89999999));
+
+    applySupplier(chosenSupplier);
+
+    const minReq = Math.max(1, Math.min(25, Number($("simMinItems").value) || 2));
+    const maxReq = Math.max(minReq, Math.min(25, Number($("simMaxItems").value) || 6));
+    const mode = $("simMode").value;
+    const jitter = Number($("simPriceJitter").value) || 0;
+
+    let candidateProducts = mode === "segment"
+      ? db.products.filter((p) => p.segment === chosenSupplier.segment)
+      : [...db.products];
+
+    // Se o segmento tiver poucos itens para o máximo sorteado, complementa com outros da base
+    const desiredCount = Math.min(db.products.length, randInt(minReq, maxReq));
+    let selectedProducts = shuffle(candidateProducts).slice(0, desiredCount);
+    if (selectedProducts.length < desiredCount) {
+      const usedCodes = new Set(selectedProducts.map((p) => p.code));
+      const extras = shuffle(db.products.filter((p) => !usedCodes.has(p.code))).slice(
+        0,
+        desiredCount - selectedProducts.length
+      );
+      selectedProducts = [...selectedProducts, ...extras];
+    }
+
+    items = selectedProducts.map((p) => instantiateProduct(p, jitter));
+    $("lastRollSummary").textContent =
+      `Sorteado: ${chosenSupplier.name.slice(0, 38)}${chosenSupplier.name.length > 38 ? "…" : ""} · ${items.length} item(ns) · NF-e nº ${nextNum}`;
+    renderItems();
+  }
+
+  function renderDbViews() {
+    $("dbStatsBadge").textContent = `${db.suppliers.length} fornecedores · ${db.products.length} produtos`;
+
+    // Picker de fornecedor
+    const supSel = $("supplierPicker");
+    supSel.innerHTML = `<option value="">— Escolher da base (${db.suppliers.length}) —</option>` +
+      db.suppliers.map((s) => `<option value="${xmlEsc(s.id)}">${xmlEsc(s.name)} (${s.segment})</option>`).join("");
+    if (currentSupplierMeta && db.suppliers.some((s) => s.id === currentSupplierMeta.id)) {
+      supSel.value = currentSupplierMeta.id;
+    }
+
+    // Picker de produto
+    const prodSel = $("catalogProductPicker");
+    prodSel.innerHTML = db.products
+      .map((p, i) => `<option value="${i}">[${p.unit}] ${xmlEsc(p.description)} — R$ ${Number(p.basePrice).toFixed(2)}</option>`)
+      .join("");
+
+    // Lista gerenciável de fornecedores
+    $("dbSuppliersList").innerHTML = db.suppliers
+      .map((s, idx) => `
+        <div class="db-item">
+          <div>
+            <strong>${xmlEsc(s.name)}</strong>
+            <span>CNPJ ${s.cnpj} · Ramo: ${xmlEsc(s.segment)} · Série ${s.series || 1}</span>
+          </div>
+          ${db.suppliers.length > 1 ? `<button type="button" class="danger small" data-del-sup="${idx}">Excluir</button>` : ""}
+        </div>
+      `)
+      .join("");
+
+    // Lista gerenciável de produtos
+    $("dbProductsList").innerHTML = db.products
+      .map((p, idx) => `
+        <div class="db-item">
+          <div>
+            <strong>${xmlEsc(p.description)}</strong>
+            <span>${p.unit} · Base ${brl(p.basePrice)} · NCM ${p.ncm} · ${p.gtin ? "EAN " + p.gtin : "SEM GTIN"} · ${p.segment}</span>
+          </div>
+          ${db.products.length > 1 ? `<button type="button" class="danger small" data-del-prod="${idx}">Excluir</button>` : ""}
+        </div>
+      `)
+      .join("");
+  }
 
   function renderItems() {
     const wrap = $("itemsList");
     wrap.innerHTML = "";
     items.forEach((item, idx) => {
-      const lineTotal = (Number(item.quantity) || 0) * (Number(item.unitValue) || 0);
+      const lineTotal = (Number(String(item.quantity).replace(",", ".")) || 0) * (Number(String(item.unitValue).replace(",", ".")) || 0);
       const card = document.createElement("div");
       card.className = "item-card";
       card.innerHTML = `
@@ -561,6 +1073,10 @@
     const number = Math.max(1, Math.min(999999999, Number($("number").value) || 1));
     const issueDate = $("issueDate").value || todayIso();
 
+    const emitIe = currentSupplierMeta?.ie || "0730012300199";
+    const emitStreet = currentSupplierMeta?.street || "SIA TRECHO 3 LOTE 120";
+    const emitDistrict = currentSupplierMeta?.district || "ZONA INDUSTRIAL";
+
     if (!validCnpj(emitCnpj)) errors.push("CNPJ do fornecedor inválido.");
     if (!validCnpj(destCnpj)) errors.push("CNPJ da loja (destinatário) inválido.");
     if (emitCnpj === destCnpj) errors.push("CNPJ do fornecedor precisa ser diferente do CNPJ da loja.");
@@ -606,6 +1122,7 @@
       totalCents += Number.isFinite(lineCents) ? lineCents : 0;
       const vProd = ((Number.isFinite(lineCents) ? lineCents : 0) / 100).toFixed(2);
       const cEan = gtin || "SEM GTIN";
+      const safeVal = Number.isFinite(valNum) ? valNum.toFixed(2) : "0.00";
 
       return `      <det nItem="${nItem}">
         <prod>
@@ -616,12 +1133,12 @@
           <CFOP>5102</CFOP>
           <uCom>${xmlEsc(item.unit || "UN")}</uCom>
           <qCom>${qtyStr}</qCom>
-          <vUnCom>${valNum.toFixed(2)}</vUnCom>
+          <vUnCom>${safeVal}</vUnCom>
           <vProd>${vProd}</vProd>
           <cEANTrib>${cEan}</cEANTrib>
           <uTrib>${xmlEsc(item.unit || "UN")}</uTrib>
           <qTrib>${qtyStr}</qTrib>
-          <vUnTrib>${valNum.toFixed(2)}</vUnTrib>
+          <vUnTrib>${safeVal}</vUnTrib>
           <indTot>1</indTot>
         </prod>
       </det>`;
@@ -653,22 +1170,22 @@
         <indFinal>0</indFinal>
         <indPres>0</indPres>
         <procEmi>0</procEmi>
-        <verProc>GERADOR-NFE-FECHO-1.0</verProc>
+        <verProc>GERADOR-NFE-FECHO-2.0</verProc>
       </ide>
       <emit>
         <CNPJ>${emitCnpj}</CNPJ>
         <xNome>${xmlEsc(emitName.slice(0, 60))}</xNome>
         <xFant>${xmlEsc(emitName.slice(0, 60))}</xFant>
         <enderEmit>
-          <xLgr>SIA TRECHO 3 LOTE 120</xLgr>
-          <nro>120</nro>
-          <xBairro>ZONA INDUSTRIAL</xBairro>
+          <xLgr>${xmlEsc(emitStreet)}</xLgr>
+          <nro>100</nro>
+          <xBairro>${xmlEsc(emitDistrict)}</xBairro>
           <cMun>5300108</cMun>
           <xMun>BRASILIA</xMun>
           <UF>DF</UF>
           <CEP>71200030</CEP>
         </enderEmit>
-        <IE>0730012300199</IE>
+        <IE>${xmlEsc(emitIe)}</IE>
         <CRT>3</CRT>
       </emit>
       <dest>
@@ -700,7 +1217,7 @@ ${detXml}
   <protNFe versao="4.00">
     <infProt>
       <tpAmb>1</tpAmb>
-      <verAplic>SVRS20261207</verAplic>
+      <verAplic>SVRS20261209</verAplic>
       <chNFe>${key}</chNFe>
       <dhRecbto>${issueDate}T08:00:05-03:00</dhRecbto>
       <nProt>${nProt}</nProt>
@@ -725,7 +1242,7 @@ ${detXml}
       box.textContent = errors.join(" ");
     } else {
       box.className = "status-ok";
-      box.textContent = "XML válido e pronto para importar em Cadastros → Compras fiscais.";
+      box.textContent = "XML válido e pronto para importar em Entradas → Importar XML de compra.";
     }
   }
 
@@ -744,8 +1261,9 @@ ${detXml}
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    // Avança número e cNF automaticamente para a próxima simulação nunca colidir!
-    $("number").value = String(number + 1);
+    const nextNum = number + 1;
+    $("number").value = String(nextNum);
+    persistNumber(nextNum);
     randomCnf = String(Math.floor(10000000 + Math.random() * 89999999));
     updateOutput();
   }
@@ -758,8 +1276,58 @@ ${detXml}
     box.textContent = "XML copiado para a área de transferência!";
   }
 
+  // ==================== EVENTOS ====================
   ["emitName","emitCnpj","destName","destCnpj","destIe","series","number","issueDate"].forEach((id) => {
-    $(id).addEventListener("input", updateOutput);
+    $(id).addEventListener("input", () => {
+      if (id === "number") persistNumber(Math.max(1, Number($("number").value) || 1));
+      updateOutput();
+    });
+  });
+
+  $("supplierPicker").addEventListener("change", (e) => {
+    const sup = db.suppliers.find((s) => s.id === e.target.value);
+    if (sup) {
+      applySupplier(sup);
+      updateOutput();
+    }
+  });
+
+  $("btnGenerateRandom").addEventListener("click", generateRandomInvoice);
+  $("btnHeaderRandom").addEventListener("click", generateRandomInvoice);
+  $("btnGenerateAndDownload").addEventListener("click", () => {
+    generateRandomInvoice();
+    downloadXml();
+  });
+
+  $("btnAddFromCatalog").addEventListener("click", () => {
+    const idx = Number($("catalogProductPicker").value);
+    const prod = db.products[idx];
+    if (prod) {
+      items.push(instantiateProduct(prod, Number($("simPriceJitter").value) || 0));
+      renderItems();
+    }
+  });
+
+  $("btnAddRandomOne").addEventListener("click", () => {
+    const prod = pickOne(db.products);
+    if (prod) {
+      items.push(instantiateProduct(prod, Number($("simPriceJitter").value) || 0));
+      renderItems();
+    }
+  });
+
+  $("btnAddBlank").addEventListener("click", () => {
+    items.push({
+      supplierCode: "ITEM-" + (items.length + 1),
+      description: "NOVO PRODUTO TESTE",
+      unit: "UN",
+      quantity: "10",
+      unitValue: "5.00",
+      ncm: "21069090",
+      cest: "",
+      gtin: "",
+    });
+    renderItems();
   });
 
   function onItemFieldChange(e) {
@@ -767,7 +1335,6 @@ ${detXml}
     if (!el.dataset || el.dataset.k === undefined) return;
     const i = Number(el.dataset.i);
     items[i][el.dataset.k] = el.value;
-    // Atualiza badge total do item sem perder o foco
     const card = el.closest(".item-card");
     const badge = card?.querySelector(".item-badge");
     if (badge) {
@@ -795,11 +1362,81 @@ ${detXml}
     }
   });
 
-  document.querySelectorAll("[data-preset]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      items.push(presets[btn.dataset.preset]());
-      renderItems();
+  // Gerenciamento da base fictícia
+  $("dbPanel").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.delSup !== undefined && db.suppliers.length > 1) {
+      db.suppliers.splice(Number(btn.dataset.delSup), 1);
+      saveDb();
+      renderDbViews();
+    } else if (btn.dataset.delProd !== undefined && db.products.length > 1) {
+      db.products.splice(Number(btn.dataset.delProd), 1);
+      saveDb();
+      renderDbViews();
+    }
+  });
+
+  $("btnSaveSupplier").addEventListener("click", () => {
+    const name = $("newSupName").value.trim().toUpperCase();
+    if (!name) {
+      alert("Informe a razão social do fornecedor.");
+      return;
+    }
+    const rawCnpj = $("newSupCnpj").value.replace(/\D/g, "");
+    const cnpj = rawCnpj ? rawCnpj : randomValidCnpj();
+    if (!validCnpj(cnpj)) {
+      alert("O CNPJ informado é inválido. Deixe em branco para gerar um válido automaticamente.");
+      return;
+    }
+    db.suppliers.push({
+      id: "sup-" + Date.now(),
+      name,
+      cnpj,
+      ie: "073" + String(randInt(1000000, 9999999)) + "199",
+      street: "SIA TRECHO 4 LOTE " + randInt(10, 400),
+      district: "ZONA INDUSTRIAL",
+      series: 1,
+      segment: $("newSupSegment").value,
     });
+    $("newSupName").value = "";
+    $("newSupCnpj").value = "";
+    saveDb();
+    renderDbViews();
+  });
+
+  $("btnSaveProduct").addEventListener("click", () => {
+    const description = $("newProdDesc").value.trim().toUpperCase();
+    const basePrice = Number(String($("newProdPrice").value || "0").replace(",", "."));
+    const ncm = $("newProdNcm").value.replace(/\D/g, "");
+    if (!description || !(basePrice > 0) || !/^\d{8}$/.test(ncm)) {
+      alert("Preencha descrição, custo base (> 0) e NCM de 8 dígitos.");
+      return;
+    }
+    const unit = $("newProdUnit").value;
+    const withGtin = $("newProdWithGtin").checked;
+    db.products.push({
+      code: "CUST-" + randInt(1000, 9999),
+      description,
+      segment: $("newProdSegment").value,
+      unit,
+      qtyOptions: unit === "KG" || unit === "L" ? ["2.000", "5.000", "10.000"] : ["6", "12", "24"],
+      basePrice,
+      ncm,
+      cest: "",
+      gtin: withGtin ? randomValidGtin13() : "",
+    });
+    $("newProdDesc").value = "";
+    $("newProdPrice").value = "";
+    saveDb();
+    renderDbViews();
+  });
+
+  $("btnResetDb").addEventListener("click", () => {
+    db = createDefaultDb();
+    saveDb();
+    renderDbViews();
+    generateRandomInvoice();
   });
 
   $("btnRandCnpj").addEventListener("click", () => {
@@ -807,7 +1444,9 @@ ${detXml}
     updateOutput();
   });
   $("btnNextNum").addEventListener("click", () => {
-    $("number").value = String((Number($("number").value) || 1) + 1);
+    const nextNum = (Number($("number").value) || 1) + 1;
+    $("number").value = String(nextNum);
+    persistNumber(nextNum);
     randomCnf = String(Math.floor(10000000 + Math.random() * 89999999));
     updateOutput();
   });
@@ -816,7 +1455,8 @@ ${detXml}
   $("btnCopy").addEventListener("click", copyXml);
   $("btnCopy2").addEventListener("click", copyXml);
 
-  renderItems();
+  renderDbViews();
+  generateRandomInvoice();
 })();
 </script>
 </body>
