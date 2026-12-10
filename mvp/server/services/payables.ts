@@ -557,7 +557,7 @@ export async function handlePayables(
         await c.query(
           `SELECT id, access_key, issuer_cnpj, supplier_name, issued_date, xml
              FROM fiscal_purchases
-            WHERE id=$1 FOR UPDATE`,
+            WHERE id=$1 AND cancelled_at IS NULL FOR UPDATE`,
           [command.purchaseId],
         )
       ).rows[0];
@@ -918,6 +918,7 @@ export async function listPurchaseCandidates(
             COALESCE(s.default_term_days, 30) AS default_term_days
        FROM fiscal_purchases fp
        LEFT JOIN suppliers s ON s.cnpj = fp.issuer_cnpj
+      WHERE fp.cancelled_at IS NULL
       ORDER BY fp.issued_date DESC, fp.imported_at DESC
       LIMIT 100`,
   );

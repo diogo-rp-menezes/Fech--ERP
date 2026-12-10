@@ -28,6 +28,7 @@ const fiscalCommands: Record<string, Role[]> = {
   "fiscal.purchaseImport": ["Gerente", "Contador"],
   "fiscal.purchaseReview": ["Gerente", "Contador"],
   "fiscal.purchaseReceive": ["Gerente"],
+  "fiscal.purchaseCancel": ["Gerente"],
 };
 const permissions: Record<string, Role[]> = {
   ...fiscalCommands,
@@ -196,6 +197,7 @@ export class OperationService {
       case "fiscal.purchaseImport":
       case "fiscal.purchaseReview":
       case "fiscal.purchaseReceive":
+      case "fiscal.purchaseCancel":
         return handleFiscalPurchase(repo.client, actor, command, repo);
       case "site.configure":
       case "user.active":

@@ -53,11 +53,22 @@ export async function provisionRuntimeRole(
         "GRANT UPDATE (ended_at) ON fiscal_supplier_item_reviews TO " + role,
       );
     }
-    if (fiscalTrials.rows[0].profiles)
+    if (fiscalTrials.rows[0].profiles) {
       await c.query(
         "GRANT INSERT ON fiscal_product_profiles,fiscal_purchases,fiscal_purchase_lines,fiscal_purchase_line_reviews,fiscal_ncm_snapshots TO " +
           role,
       );
+      const hasCancelCol = await c.query(
+        `SELECT 1 FROM information_schema.columns
+          WHERE table_schema='public' AND table_name='fiscal_purchases' AND column_name='cancelled_at'`,
+      );
+      if (hasCancelCol.rowCount) {
+        await c.query(
+          "GRANT UPDATE (cancelled_at, cancel_reason, cancelled_by) ON fiscal_purchases TO " +
+            role,
+        );
+      }
+    }
     if (
       (await c.query("SELECT to_regclass('public.integration_jobs') AS name"))
         .rows[0].name

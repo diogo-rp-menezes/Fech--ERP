@@ -50,6 +50,12 @@ export function EntriesWorkspace({
 }) {
   const [notes, setNotes] = useState<FiscalPurchase[]>();
   const [modalNoteId, setModalNoteId] = useState("");
+  const [cancellingNote, setCancellingNote] = useState<FiscalPurchase | null>(
+    null,
+  );
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelError, setCancelError] = useState("");
+  const [cancelBusy, setCancelBusy] = useState(false);
   const [detail, setDetail] = useState<Detail>();
   const todayIso = () => businessDate(new Date());
   const [noteFilter, setNoteFilter] = useState<NoteFilter>("all");
@@ -432,6 +438,20 @@ export function EntriesWorkspace({
                       >
                         {openCount > 0 ? "Conferir e dar entrada" : "Ver itens"}
                       </button>
+                      {state.actor.role === "Gerente" && (
+                        <button
+                          type="button"
+                          className="danger small"
+                          disabled={locked}
+                          onClick={() => {
+                            setCancellingNote(note);
+                            setCancelReason("");
+                            setCancelError("");
+                          }}
+                        >
+                          Estornar NF-e
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -484,6 +504,102 @@ export function EntriesWorkspace({
               />
             ) : (
               <p className="muted">Carregando itens da nota…</p>
+            )}
+          </TaskWindow>
+
+          <TaskWindow
+            open={Boolean(cancellingNote)}
+            title="Estornar / cancelar entrada de NF-e"
+            compact
+            confirmDiscard={false}
+            onClose={() => {
+              if (!cancelBusy) setCancellingNote(null);
+            }}
+          >
+            {cancellingNote && (
+              <form
+                className="window-form"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setCancelError("");
+                  const cleanReason = cancelReason.trim();
+                  if (cleanReason.length < 5) {
+                    setCancelError(
+                      "Informe uma justificativa com pelo menos 5 caracteres.",
+                    );
+                    return;
+                  }
+                  setCancelBusy(true);
+                  try {
+                    await submit({
+                      type: "fiscal.purchaseCancel",
+                      purchaseId: cancellingNote.id,
+                      reason: cleanReason,
+                    });
+                    if (modalNoteId === cancellingNote.id) setModalNoteId("");
+                    setCancellingNote(null);
+                    setCancelReason("");
+                    setReload((n) => n + 1);
+                  } catch (err) {
+                    setCancelError(
+                      err instanceof Error
+                        ? err.message
+                        : "Não foi possível estornar a NF-e.",
+                    );
+                  } finally {
+                    setCancelBusy(false);
+                  }
+                }}
+              >
+                <div className="window-form-body">
+                  {cancelError && (
+                    <p className="error" role="alert">
+                      {cancelError}
+                    </p>
+                  )}
+                  <p>
+                    <strong>{cancellingNote.supplier}</strong> · Emissão{" "}
+                    {formatDateBr(cancellingNote.issuedDate)} · Chave …
+                    {cancellingNote.key.slice(-12)}
+                  </p>
+                  <p className="muted">
+                    Esta ação estorna os recebimentos de estoque desta nota,
+                    cancela contas a pagar em aberto vinculadas e libera a chave
+                    de acesso para você importar o XML novamente. Se algum título
+                    já tiver pagamento registrado, estorne o pagamento primeiro.
+                  </p>
+                  <label>
+                    Justificativa do estorno (mín. 5 caracteres)
+                    <input
+                      type="text"
+                      required
+                      minLength={5}
+                      maxLength={500}
+                      value={cancelReason}
+                      onChange={(e) => setCancelReason(e.target.value)}
+                      placeholder="Ex.: Erro de fator CX/UN, relançamento da NF-e"
+                      disabled={cancelBusy}
+                    />
+                  </label>
+                </div>
+                <div className="window-form-actions">
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={cancelBusy}
+                    onClick={() => setCancellingNote(null)}
+                  >
+                    Voltar
+                  </button>
+                  <button
+                    type="submit"
+                    className="danger"
+                    disabled={locked || cancelBusy}
+                  >
+                    {cancelBusy ? "Estornando…" : "Confirmar estorno da NF-e"}
+                  </button>
+                </div>
+              </form>
             )}
           </TaskWindow>
 

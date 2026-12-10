@@ -130,6 +130,7 @@ export async function fiscalPurchaseList(pool: Pool) {
          FROM fiscal_purchase_receipts pr
          WHERE pr.purchase_id = l.purchase_id AND pr.line_number = l.line_number
        ) rc ON true
+       WHERE p.cancelled_at IS NULL
        GROUP BY p.id
        ORDER BY (
          count(l.line_number) FILTER (WHERE lr.revision IS NULL) +
@@ -148,7 +149,7 @@ export async function fiscalPurchaseDetail(c: PoolClient, id: string) {
   const purchase = (
     await c.query(
       `SELECT id,access_key AS key,supplier_name AS supplier,issued_date AS "issuedDate"
-     FROM fiscal_purchases WHERE id=$1`,
+     FROM fiscal_purchases WHERE id=$1 AND cancelled_at IS NULL`,
       [id],
     )
   ).rows[0];
@@ -233,7 +234,8 @@ type PurchaseCommand = Extract<
     type:
       | "fiscal.purchaseImport"
       | "fiscal.purchaseReview"
-      | "fiscal.purchaseReceive";
+      | "fiscal.purchaseReceive"
+      | "fiscal.purchaseCancel";
   }
 >;
 
@@ -271,7 +273,7 @@ export async function handleFiscalPurchase(
     const sha = createHash("sha256").update(command.xml).digest("hex");
     const existing = (
       await c.query(
-        "SELECT id,sha256 FROM fiscal_purchases WHERE access_key=$1",
+        "SELECT id,sha256 FROM fiscal_purchases WHERE access_key=$1 AND cancelled_at IS NULL",
         [key],
       )
     ).rows[0];
@@ -343,10 +345,99 @@ export async function handleFiscalPurchase(
     return { id, key, lineCount: lines.length };
   }
 
+  if (command.type === "fiscal.purchaseCancel") {
+    ensure(repo, "Repositório operacional obrigatório para estorno de NF-e.");
+    const purchase = (
+      await c.query<{
+        id: string;
+        access_key: string;
+        supplier_name: string;
+        cancelled_at: string | null;
+      }>(
+        "SELECT id, access_key, supplier_name, cancelled_at FROM fiscal_purchases WHERE id=$1 FOR UPDATE",
+        [command.purchaseId],
+      )
+    ).rows[0];
+    ensure(purchase, "Nota de compra não encontrada.", 404);
+    ensure(!purchase.cancelled_at, "Esta NF-e já foi cancelada.", 409);
+
+    // 1. Verifica e cancela contas a pagar vinculadas (bloqueia se houver baixa)
+    const linkedPayables = (
+      await c.query<{ id: string; status: string; paid_cents: string }>(
+        "SELECT id, status, paid_cents FROM payables WHERE purchase_id=$1 AND status<>'cancelado' FOR UPDATE",
+        [purchase.id],
+      )
+    ).rows;
+    const hasPayments = linkedPayables.some(
+      (p) => p.status !== "aberto" || Number(p.paid_cents) > 0,
+    );
+    ensure(
+      !hasPayments,
+      "Esta NF-e possui contas a pagar com pagamento registrado. Estorne os pagamentos no Contas a Pagar antes de cancelar a entrada.",
+      422,
+    );
+    const payableCancelReason =
+      `NF-e ${purchase.access_key.slice(-9)} estornada: ${command.reason}`.slice(
+        0,
+        500,
+      );
+    for (const payable of linkedPayables) {
+      await c.query(
+        `UPDATE payables
+            SET status='cancelado', cancelled_at=now(), cancel_reason=$2, version=version+1
+          WHERE id=$1`,
+        [payable.id, payableCancelReason],
+      );
+    }
+
+    // 2. Estorna recebimentos de estoque com movimentos compensatórios negativos
+    const receipts = (
+      await c.query<{
+        id: string;
+        line_number: number;
+        product_id: string;
+        stock_quantity_milli: string;
+      }>(
+        `SELECT id, line_number, product_id, stock_quantity_milli
+           FROM fiscal_purchase_receipts
+          WHERE purchase_id=$1
+          ORDER BY received_at DESC, id DESC`,
+        [purchase.id],
+      )
+    ).rows;
+    for (const receipt of receipts) {
+      const qtyMilli = Number(receipt.stock_quantity_milli);
+      const stockReason =
+        `Estorno NF-e ${purchase.access_key.slice(-9)} item ${receipt.line_number}: ${command.reason}`.slice(
+          0,
+          240,
+        );
+      await repo.stock(
+        receipt.product_id,
+        -qtyMilli,
+        "estorno_entrada",
+        stockReason,
+      );
+    }
+
+    // 3. Marca NF-e como cancelada (liberando access_key para reimportação)
+    await c.query(
+      "UPDATE fiscal_purchases SET cancelled_at=now(), cancel_reason=$2, cancelled_by=$3 WHERE id=$1",
+      [purchase.id, command.reason, actor.id],
+    );
+
+    return {
+      id: purchase.id,
+      accessKey: purchase.access_key,
+      reversedReceiptsCount: receipts.length,
+      cancelledPayablesCount: linkedPayables.length,
+    };
+  }
+
   if (command.type === "fiscal.purchaseReview") {
     const row = (
       await c.query(
-        `SELECT p.issued_date,l.evidence,
+        `SELECT p.issued_date,p.cancelled_at,l.evidence,
          COALESCE((SELECT max(r.revision) FROM fiscal_purchase_line_reviews r
            WHERE r.purchase_id=l.purchase_id AND r.line_number=l.line_number),0) AS revision
        FROM fiscal_purchase_lines l JOIN fiscal_purchases p ON p.id=l.purchase_id
@@ -355,6 +446,7 @@ export async function handleFiscalPurchase(
       )
     ).rows[0];
     ensure(row, "Item da nota não encontrado.", 404);
+    ensure(!row.cancelled_at, "Esta NF-e foi cancelada e não pode ser alterada.", 409);
     ensure(
       row.revision === command.expectedReviewRevision,
       "A conferência do item mudou. Atualize a nota.",
@@ -401,10 +493,11 @@ export async function handleFiscalPurchase(
     await c.query<{
       evidence: Evidence;
       access_key: string;
+      cancelled_at: string | null;
       review_revision: number | null;
       product_id: string | null;
     }>(
-      `SELECT l.evidence, p.access_key,
+      `SELECT l.evidence, p.access_key, p.cancelled_at,
         r.revision AS review_revision, r.product_id
        FROM fiscal_purchase_lines l
        JOIN fiscal_purchases p ON p.id=l.purchase_id
@@ -419,6 +512,7 @@ export async function handleFiscalPurchase(
     )
   ).rows[0];
   ensure(lineRow, "Item da nota não encontrado.", 404);
+  ensure(!lineRow.cancelled_at, "Esta NF-e foi cancelada e não pode receber estoque.", 409);
   ensure(
     lineRow.review_revision === command.expectedReviewRevision,
     "A conferência do item mudou. Atualize a nota.",

@@ -950,7 +950,7 @@ export class ReportService {
           `SELECT l.evidence
              FROM fiscal_purchase_lines l
              JOIN fiscal_purchases p ON p.id = l.purchase_id
-            WHERE p.issued_date BETWEEN $1 AND $2`,
+            WHERE p.cancelled_at IS NULL AND p.issued_date BETWEEN $1 AND $2`,
           [from, to],
         ),
       ]);
@@ -1157,7 +1157,7 @@ export class ReportService {
                     ) AS lines_evidence,
                     (SELECT COUNT(DISTINCT r.line_number) FROM fiscal_purchase_line_reviews r WHERE r.purchase_id = p.id)::int AS reviewed_lines
                FROM fiscal_purchases p
-              WHERE p.issued_date BETWEEN $1 AND $2
+              WHERE p.cancelled_at IS NULL AND p.issued_date BETWEEN $1 AND $2
               ORDER BY p.issued_date, p.imported_at`,
             [from, to],
           ),
@@ -1437,7 +1437,7 @@ export class ReportService {
         this.db.pool.query(
           `SELECT access_key, xml
              FROM fiscal_purchases
-            WHERE issued_date BETWEEN $1 AND $2`,
+            WHERE cancelled_at IS NULL AND issued_date BETWEEN $1 AND $2`,
           [from, to],
         ),
         this.db.pool.query(

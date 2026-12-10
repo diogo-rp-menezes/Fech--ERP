@@ -316,6 +316,11 @@ export const commandSchema = z.discriminatedUnion("type", [
     reason,
   }),
   z.object({
+    type: z.literal("fiscal.purchaseCancel"),
+    purchaseId: id,
+    reason,
+  }),
+  z.object({
     type: z.literal("fiscal.cancelExternal"),
     documentId: id,
     reason,

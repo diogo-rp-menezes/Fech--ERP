@@ -289,7 +289,8 @@ export class ReportPhase2Service {
                 '[]'::jsonb
               ) AS lines_evidence
          FROM fiscal_purchases p
-        WHERE ($1 = '' OR lower(p.supplier_name) LIKE '%' || lower($1) || '%' OR p.issuer_cnpj LIKE '%' || $1 || '%')
+        WHERE p.cancelled_at IS NULL
+          AND ($1 = '' OR lower(p.supplier_name) LIKE '%' || lower($1) || '%' OR p.issuer_cnpj LIKE '%' || $1 || '%')
         ORDER BY p.issued_date DESC`,
       [filters.q ?? ""],
     );
@@ -768,7 +769,7 @@ export class ReportPhase2Service {
       `SELECT p.id AS purchase_id, p.issued_date, p.supplier_name, l.evidence
          FROM fiscal_purchase_lines l
          JOIN fiscal_purchases p ON p.id = l.purchase_id
-        WHERE p.issued_date BETWEEN $1 AND $2
+        WHERE p.cancelled_at IS NULL AND p.issued_date BETWEEN $1 AND $2
         ORDER BY p.issued_date ASC, p.imported_at ASC, l.line_number ASC`,
       [from, to],
     );
