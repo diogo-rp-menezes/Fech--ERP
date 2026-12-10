@@ -566,6 +566,8 @@ export type DreReportResponse = {
     cmvCents: number;
     grossProfitCents: number;
     grossMarginPct: number;
+    cardFeesCents?: number;
+    resultAfterCardFeesCents?: number;
     serviceCents: number;
     purchasesTotalCents: number;
   };

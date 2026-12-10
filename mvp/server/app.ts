@@ -26,6 +26,7 @@ import { registerProduction } from "./controllers/ProductionRoutes.js";
 import { registerReports } from "./controllers/ReportRoutes.js";
 import { registerBanking } from "./controllers/BankingRoutes.js";
 import { registerPaymentMethods } from "./controllers/PaymentMethodsRoutes.js";
+import { registerCardReceivables } from "./controllers/CardReceivablesRoutes.js";
 import { classifyProduct } from "./services/fiscalClassification.js";
 import { validateEnvironment } from "./trainingEnvironment.js";
 export async function createApp(config: Config, db: Database, logger = true) {
@@ -77,6 +78,7 @@ export async function createApp(config: Config, db: Database, logger = true) {
   registerReports(app, db, auth);
   registerBanking(app, db, auth);
   registerPaymentMethods(app, db, auth);
+  registerCardReceivables(app, db, auth);
   const operations = new OperationController(
     auth,
     new OperationService(db, config.FECHO_ENVIRONMENT),

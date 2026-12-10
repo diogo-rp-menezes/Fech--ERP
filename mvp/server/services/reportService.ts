@@ -931,29 +931,40 @@ export class ReportService {
     ensure(from <= to, "A data inicial não pode ser posterior à data final.");
     const site = await this.getSite();
 
-    const [{ rows: sales }, { rows: products }, { rows: adjRows }, { rows: purchaseLines }] =
-      await Promise.all([
-        this.db.pool.query(
-          `SELECT total_cents, snapshot, reversed_at
-             FROM sales
-            WHERE business_date BETWEEN $1 AND $2`,
-          [from, to],
-        ),
-        this.db.pool.query(`SELECT id, cost_cents FROM products`),
-        this.db.pool.query(
-          `SELECT COALESCE(SUM(cash_refund_cents + credit_cancelled_cents + credit_refunded_cents), 0)::bigint AS total_adj
-             FROM sale_adjustments
-            WHERE business_date BETWEEN $1 AND $2`,
-          [from, to],
-        ),
-        this.db.pool.query(
-          `SELECT l.evidence
-             FROM fiscal_purchase_lines l
-             JOIN fiscal_purchases p ON p.id = l.purchase_id
-            WHERE p.cancelled_at IS NULL AND p.issued_date BETWEEN $1 AND $2`,
-          [from, to],
-        ),
-      ]);
+    const [
+      { rows: sales },
+      { rows: products },
+      { rows: adjRows },
+      { rows: purchaseLines },
+      { rows: cardFeeRows },
+    ] = await Promise.all([
+      this.db.pool.query(
+        `SELECT total_cents, snapshot, reversed_at
+           FROM sales
+          WHERE business_date BETWEEN $1 AND $2`,
+        [from, to],
+      ),
+      this.db.pool.query(`SELECT id, cost_cents FROM products`),
+      this.db.pool.query(
+        `SELECT COALESCE(SUM(cash_refund_cents + credit_cancelled_cents + credit_refunded_cents), 0)::bigint AS total_adj
+           FROM sale_adjustments
+          WHERE business_date BETWEEN $1 AND $2`,
+        [from, to],
+      ),
+      this.db.pool.query(
+        `SELECT l.evidence
+           FROM fiscal_purchase_lines l
+           JOIN fiscal_purchases p ON p.id = l.purchase_id
+          WHERE p.cancelled_at IS NULL AND p.issued_date BETWEEN $1 AND $2`,
+        [from, to],
+      ),
+      this.db.pool.query(
+        `SELECT COALESCE(SUM(fee_cents + anticipation_fee_cents), 0)::bigint AS total_fees
+           FROM card_receivables
+          WHERE status <> 'estornado' AND sale_date BETWEEN $1 AND $2`,
+        [from, to],
+      ),
+    ]);
 
     const costByProduct = new Map<string, number>();
     for (const p of products) costByProduct.set(p.id, Number(p.cost_cents ?? 0));
@@ -994,8 +1005,10 @@ export class ReportService {
     }
 
     const adjustmentsCents = Number(adjRows[0]?.total_adj ?? 0);
+    const cardFeesCents = Number(cardFeeRows[0]?.total_fees ?? 0);
     const netRevenueCents = grossGoodsCents - discountsCents - reversalsCents;
     const grossProfitCents = netRevenueCents - cmvCents;
+    const resultAfterCardFeesCents = grossProfitCents - cardFeesCents;
     const grossMarginPct = roundPct(grossProfitCents, netRevenueCents);
     const purchasesTotalCents = purchaseLines.reduce(
       (sum, row) => sum + parsePurchaseLineCents(row.evidence ?? {}),
@@ -1044,6 +1057,20 @@ export class ReportService {
         label: "(=) Lucro Bruto / Margem de Contribuição",
         amountCents: grossProfitCents,
         pctOfGross: pct(grossProfitCents),
+        kind: "subtotal",
+      },
+      {
+        code: "5.1",
+        label: "(-) Taxas de Cartão / Adquirentes (MDR e Antecipação)",
+        amountCents: -cardFeesCents,
+        pctOfGross: pct(-cardFeesCents),
+        kind: "cost",
+      },
+      {
+        code: "6.0",
+        label: "(=) Resultado Operacional após Taxas de Cartão",
+        amountCents: resultAfterCardFeesCents,
+        pctOfGross: pct(resultAfterCardFeesCents),
         kind: "result",
       },
       {
@@ -1084,6 +1111,8 @@ export class ReportService {
         cmvCents,
         grossProfitCents,
         grossMarginPct,
+        cardFeesCents,
+        resultAfterCardFeesCents,
         serviceCents,
         purchasesTotalCents,
       },

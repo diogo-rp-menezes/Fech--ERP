@@ -112,6 +112,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         keywords: ["bancos", "contas", "cofre", "c6", "extrato", "tesouraria", "transferencia", "saldo"],
         roles: ["Gerente", "Caixa", "Contador"],
       },
+      {
+        id: "recebiveis",
+        label: "Recebíveis de Cartão",
+        title: "Agenda de recebíveis de cartão e liquidação",
+        keywords: ["recebiveis", "cartao", "mdr", "antecipacao", "liquidacao", "adquirente", "c6 pay"],
+        roles: ["Gerente", "Caixa", "Contador"],
+      },
     ],
   },
   {

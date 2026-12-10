@@ -36,6 +36,7 @@ import { ShiftConferenceWorkspace } from "./ShiftConferenceWorkspace.js";
 import { ReportsWorkspace } from "./ReportsWorkspace.js";
 import { PayablesWorkspace } from "./PayablesWorkspace.js";
 import { BankingWorkspace } from "./BankingWorkspace.js";
+import { CardReceivablesWorkspace } from "./CardReceivablesWorkspace.js";
 import { PaymentMethodsWorkspace } from "./PaymentMethodsWorkspace.js";
 import { ProductionWorkspace } from "./ProductionWorkspace.js";
 import { CatalogManagement } from "./CatalogManagement.js";
@@ -1115,6 +1116,17 @@ function App() {
               <ModuleView name="bancos" active={page === "bancos"}>
                 <BankingWorkspace
                   active={page === "bancos"}
+                  role={state.actor.role}
+                  revision={state.revision}
+                  locked={locked}
+                  submit={submit}
+                />
+              </ModuleView>
+            )}
+            {opened.includes("recebiveis") && (
+              <ModuleView name="recebiveis" active={page === "recebiveis"}>
+                <CardReceivablesWorkspace
+                  active={page === "recebiveis"}
                   role={state.actor.role}
                   revision={state.revision}
                   locked={locked}

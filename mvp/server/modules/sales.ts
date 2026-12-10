@@ -9,6 +9,10 @@ import {
 import type { Command } from "../../shared/commands.js";
 import { enrichSalePayments } from "../services/paymentMethods.js";
 import { recordBankTransaction } from "../services/banking.js";
+import {
+  createCardReceivablesForSale,
+  reverseCardReceivablesForSale,
+} from "../services/cardReceivables.js";
 export async function handleSales(
   repo: OperationRepository,
   actor: Actor,
@@ -183,6 +187,13 @@ export async function handleSales(
           }
         }
       }
+      // Gera recebíveis de cartão (1 ou N parcelas) automaticamente
+      await createCardReceivablesForSale(
+        c,
+        id,
+        String(shift.business_date).slice(0, 10),
+        enrichedPayments,
+      );
       await c.query(
         "UPDATE orders SET status='paga',discount_cents=$2,service=$3,customer_id=$4,version=version+1 WHERE id=$1",
         [order.id, command.discountCents, command.service, customerId],
@@ -262,6 +273,7 @@ export async function handleSales(
           "UPDATE customers SET debt_cents=debt_cents-$2,version=version+1 WHERE id=$1",
           [sale.customer_id, sale.credit_remaining_cents],
         );
+      await reverseCardReceivablesForSale(c, sale.id);
       await c.query(
         "UPDATE sales SET reversed_at=now(),reversal_reason=$2,credit_remaining_cents=0,external_refund_reference=$3 WHERE id=$1",
         [sale.id, command.reason, command.externalRefundReference ?? null],

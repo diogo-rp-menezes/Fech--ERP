@@ -642,6 +642,15 @@ export const commandSchema = z.discriminatedUnion("type", [
       )
       .max(60),
   }),
+  z.object({
+    type: z.literal("receivable.settleBatch"),
+    receivableIds: z.array(id).min(1).max(200),
+    accountId: id,
+    settledDate: z.iso.date(),
+    anticipationFeeCents: cents.optional(),
+    reference: z.string().trim().max(120).optional(),
+    notes: z.string().trim().max(240).optional(),
+  }),
 ]);
 export const envelopeSchema = z
   .object({ commandId: id, command: commandSchema })

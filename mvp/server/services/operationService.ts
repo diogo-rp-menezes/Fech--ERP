@@ -19,6 +19,7 @@ import { handlePayables } from "./payables.js";
 import { handleProduction } from "./production.js";
 import { handleBanking } from "./banking.js";
 import { handlePaymentMethods } from "./paymentMethods.js";
+import { handleCardReceivables } from "./cardReceivables.js";
 const trainingCommands = [
   "catalog.seedDemo",
   "fiscal.classificationTrial",
@@ -232,6 +233,8 @@ export class OperationService {
       case "paymentMethod.update":
       case "paymentMethod.setRates":
         return handlePaymentMethods(repo, actor, command);
+      case "receivable.settleBatch":
+        return handleCardReceivables(repo, actor, command);
     }
   }
 }
