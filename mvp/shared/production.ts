@@ -21,11 +21,17 @@ export interface ProductionOrderRow {
   product_unit: "UN" | "KG" | "L";
   product_ncm: string;
   production_date: string;
+  planned_quantity_milli: number;
   quantity_milli: number;
+  loss_quantity_milli: number;
+  yield_pct: number;
   batch_code: string;
   expires_at: string | null;
   total_cost_cents: number;
+  good_cost_cents: number;
+  loss_cost_cents: number;
   unit_cost_cents: number;
+  loss_reason: string;
   notes: string;
   stock_movement_id: string;
   actor_id: string;
@@ -43,6 +49,9 @@ export interface ProductionOrderDetailResponse {
   consumptions: ProductionConsumptionRow[];
   accounting: {
     debitAccount: string;
+    goodAmountCents: number;
+    lossDebitAccount: string;
+    lossAmountCents: number;
     creditAccount: string;
     amountCents: number;
     description: string;
@@ -53,8 +62,12 @@ export interface ProductionSummary {
   ordersCount: number;
   activeOrdersCount: number;
   reversedOrdersCount: number;
+  totalPlannedUnitsMilli: number;
   totalProducedUnitsMilli: number;
+  totalLossUnitsMilli: number;
   totalProductionCostCents: number;
+  totalGoodCostCents: number;
+  totalLossCostCents: number;
 }
 
 export interface ProductionListResponse {

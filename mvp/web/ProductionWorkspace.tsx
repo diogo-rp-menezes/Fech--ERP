@@ -173,21 +173,27 @@ export function ProductionWorkspace({
           </span>
         </div>
         <div className="bento-card payables-kpi-card">
-          <span className="bento-eyebrow">QTD. PRODUZIDA</span>
+          <span className="bento-eyebrow">ENTREGUE / PERDAS</span>
           <strong className="payables-kpi-val">
             {((summary?.totalProducedUnitsMilli ?? 0) / 1000).toLocaleString(
               "pt-BR",
               { maximumFractionDigits: 3 },
             )}
           </strong>
-          <span className="muted">Unidades acabadas produzidas</span>
+          <span className="muted">
+            {(summary?.totalLossUnitsMilli ?? 0) > 0
+              ? `Perda: ${((summary?.totalLossUnitsMilli ?? 0) / 1000).toLocaleString("pt-BR")} (${brl(summary?.totalLossCostCents ?? 0)})`
+              : "Sem perdas registradas"}
+          </span>
         </div>
         <div className="bento-card payables-kpi-card">
-          <span className="bento-eyebrow">CUSTO TOTAL PRODUZIDO</span>
+          <span className="bento-eyebrow">CUSTO ACABADO</span>
           <strong className="payables-kpi-val">
-            {brl(summary?.totalProductionCostCents ?? 0)}
+            {brl(summary?.totalGoodCostCents ?? 0)}
           </strong>
-          <span className="muted">Reclassificado de Insumos → Acabados</span>
+          <span className="muted">
+            Total insumos: {brl(summary?.totalProductionCostCents ?? 0)}
+          </span>
         </div>
         <div className="bento-card payables-kpi-card">
           <span className="bento-eyebrow">PRODUTOS COM FICHA + ESTOQUE</span>
@@ -338,10 +344,20 @@ export function ProductionWorkspace({
                   </td>
                   <td className="num">
                     <strong>{fmtQty(r.quantity_milli, r.product_unit)}</strong>
+                    {r.loss_quantity_milli > 0 && (
+                      <div>
+                        <span className="payable-badge-danger">
+                          Perda: {fmtQty(r.loss_quantity_milli, r.product_unit)}
+                        </span>
+                      </div>
+                    )}
                   </td>
                   <td className="num">{brl(r.unit_cost_cents)}</td>
                   <td className="num">
-                    <strong>{brl(r.total_cost_cents)}</strong>
+                    <strong>{brl(r.good_cost_cents)}</strong>
+                    {r.loss_cost_cents > 0 && (
+                      <div className="muted">Perda: {brl(r.loss_cost_cents)}</div>
+                    )}
                   </td>
                   <td>{r.actor_name}</td>
                   <td>
@@ -428,7 +444,9 @@ function CreateProductionModal({
 }) {
   const [productId, setProductId] = useState("");
   const [productionDate, setProductionDate] = useState(today);
-  const [qtyRaw, setQtyRaw] = useState("1");
+  const [plannedRaw, setPlannedRaw] = useState("1");
+  const [lossRaw, setLossRaw] = useState("0");
+  const [lossReason, setLossReason] = useState("");
   const [batchCode, setBatchCode] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
   const [notes, setNotes] = useState("");
@@ -442,7 +460,9 @@ function CreateProductionModal({
     if (!open) return;
     setProductId(products[0]?.id ?? "");
     setProductionDate(today);
-    setQtyRaw("1");
+    setPlannedRaw("1");
+    setLossRaw("0");
+    setLossReason("");
     setBatchCode("");
     setExpiresAt("");
     setNotes("");
@@ -451,24 +471,33 @@ function CreateProductionModal({
   }, [open, products, today]);
 
   const selectedProduct = productById.get(productId);
-  const qtyMilli = useMemo(() => {
+  const plannedMilli = useMemo(() => {
     try {
-      const n = decimal(qtyRaw || "0", 3);
+      const n = decimal(plannedRaw || "0", 3);
       return n > 0 ? n : 0;
     } catch {
       return 0;
     }
-  }, [qtyRaw]);
+  }, [plannedRaw]);
+  const lossMilli = useMemo(() => {
+    try {
+      const n = decimal(lossRaw || "0", 3);
+      return n >= 0 ? n : 0;
+    } catch {
+      return 0;
+    }
+  }, [lossRaw]);
+  const qtyMilli = Math.max(0, plannedMilli - lossMilli);
 
   const explosion = useMemo(() => {
-    if (!selectedProduct || qtyMilli <= 0) return [];
+    if (!selectedProduct || plannedMilli <= 0) return [];
     const parts = recipeByProduct.get(selectedProduct.id) ?? [];
     return parts.map((part) => {
       const comp = productById.get(part.component_id);
       const recipeMilli = Math.round(Number(part.quantity) * 1000);
-      const plannedMilli = calcPlannedMilli(recipeMilli, qtyMilli);
+      const plannedCompMilli = calcPlannedMilli(recipeMilli, plannedMilli);
       const overrideRaw = customConsumptions[part.component_id];
-      let actualMilli = plannedMilli;
+      let actualMilli = plannedCompMilli;
       if (overrideRaw !== undefined && overrideRaw.trim() !== "") {
         try {
           const parsed = decimal(overrideRaw, 3);
@@ -484,7 +513,7 @@ function CreateProductionModal({
         componentId: part.component_id,
         name: comp?.name ?? "Insumo",
         unit: comp?.unit ?? "UN",
-        plannedMilli,
+        plannedMilli: plannedCompMilli,
         actualMilli,
         stockMilli,
         insufficient: actualMilli > stockMilli,
@@ -492,19 +521,40 @@ function CreateProductionModal({
         totalCostCents,
       };
     });
-  }, [selectedProduct, qtyMilli, recipeByProduct, productById, customConsumptions]);
+  }, [
+    selectedProduct,
+    plannedMilli,
+    recipeByProduct,
+    productById,
+    customConsumptions,
+  ]);
 
   const totalCostCents = explosion.reduce((s, e) => s + e.totalCostCents, 0);
+  const goodCostCents =
+    plannedMilli > 0 && qtyMilli > 0
+      ? Math.round((totalCostCents * qtyMilli) / plannedMilli)
+      : 0;
+  const lossCostCents = Math.max(0, totalCostCents - goodCostCents);
   const unitCostCents =
-    qtyMilli > 0 ? Math.round((totalCostCents * 1000) / qtyMilli) : 0;
+    qtyMilli > 0 ? Math.round((goodCostCents * 1000) / qtyMilli) : 0;
+  const yieldPct =
+    plannedMilli > 0 ? Math.round((qtyMilli / plannedMilli) * 10000) / 100 : 0;
   const hasInsufficient = explosion.some((e) => e.insufficient);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setFormError("");
     if (!selectedProduct) return;
-    if (qtyMilli <= 0) {
-      setFormError("Informe uma quantidade válida para produção.");
+    if (plannedMilli <= 0 || qtyMilli <= 0) {
+      setFormError(
+        "A quantidade boa entregue ao estoque deve ser maior que zero (Planejado > Perda).",
+      );
+      return;
+    }
+    if (lossMilli > 0 && lossReason.trim().length < 5) {
+      setFormError(
+        "Informe o motivo da perda na produção (mínimo 5 caracteres).",
+      );
       return;
     }
     if (hasInsufficient) {
@@ -520,6 +570,9 @@ function CreateProductionModal({
         productId: selectedProduct.id,
         productionDate,
         quantityMilli: qtyMilli,
+        ...(lossMilli > 0
+          ? { lossQuantityMilli: lossMilli, lossReason: lossReason.trim() }
+          : {}),
         batchCode: batchCode.trim() || undefined,
         expiresAt: expiresAt || null,
         notes: notes.trim() || undefined,
@@ -529,7 +582,7 @@ function CreateProductionModal({
         })),
       });
       onCreated(
-        `Ordem de produção confirmada: +${fmtQty(qtyMilli, selectedProduct.unit)} de ${selectedProduct.name} (custo unit. ${brl(unitCostCents)}).`,
+        `Ordem de produção confirmada: +${fmtQty(qtyMilli, selectedProduct.unit)} boas${lossMilli > 0 ? ` (${fmtQty(lossMilli, selectedProduct.unit)} perda)` : ""} de ${selectedProduct.name}.`,
       );
     } catch (err) {
       setFormError(
@@ -575,17 +628,43 @@ function CreateProductionModal({
               </select>
             </label>
             <label>
-              <span>Quantidade a produzir ({selectedProduct?.unit ?? "UN"}) *</span>
+              <span>
+                Qtd. planejada / ordem ({selectedProduct?.unit ?? "UN"}) *
+              </span>
               <input
                 required
                 inputMode="decimal"
-                value={qtyRaw}
+                value={plannedRaw}
                 onChange={(e) => {
-                  setQtyRaw(e.target.value);
+                  setPlannedRaw(e.target.value);
                   setCustomConsumptions({});
                 }}
               />
             </label>
+            <label>
+              <span>
+                Qtd. perdida / refugo ({selectedProduct?.unit ?? "UN"})
+              </span>
+              <input
+                inputMode="decimal"
+                value={lossRaw}
+                onChange={(e) => setLossRaw(e.target.value)}
+                placeholder="0"
+              />
+            </label>
+            {lossMilli > 0 && (
+              <label className="payables-full-col">
+                <span>Motivo da perda na produção (mín. 5 caracteres) *</span>
+                <input
+                  required
+                  minLength={5}
+                  maxLength={500}
+                  value={lossReason}
+                  onChange={(e) => setLossReason(e.target.value)}
+                  placeholder="Ex.: 1 unidade queimou no forno / caiu no chão"
+                />
+              </label>
+            )}
             <label>
               <span>Data de produção *</span>
               <input
@@ -687,8 +766,11 @@ function CreateProductionModal({
             <strong>Resumo Gerencial & Contábil do Lote</strong>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <span>
-                Custo total dos insumos:{" "}
-                <strong>{brl(totalCostCents)}</strong>
+                Entregue ao estoque:{" "}
+                <strong>
+                  {fmtQty(qtyMilli, selectedProduct?.unit ?? "UN")}
+                </strong>{" "}
+                (Rendimento: <strong>{yieldPct.toLocaleString("pt-BR")}%</strong>)
               </span>
               <span>
                 Custo unitário do acabado:{" "}
@@ -698,9 +780,17 @@ function CreateProductionModal({
               </span>
             </div>
             <span className="muted">
-              Partida contábil: <strong>D</strong> 1.1.04.03 Estoque de Produtos
-              Acabados ({brl(totalCostCents)}) · <strong>C</strong> 1.1.04.02
-              Estoque de Insumos ({brl(totalCostCents)})
+              Partidas contábeis: <strong>D</strong> 1.1.04.03 Produtos Acabados (
+              {brl(goodCostCents)})
+              {lossCostCents > 0 && (
+                <>
+                  {" · "}
+                  <strong>D</strong> 3.2.02 Perdas na Produção (
+                  {brl(lossCostCents)})
+                </>
+              )}
+              {" · "}
+              <strong>C</strong> 1.1.04.02 Insumos ({brl(totalCostCents)})
             </span>
           </div>
         </div>
@@ -800,8 +890,11 @@ function ProductionDetailModal({
                 <strong>{op.product_name}</strong>
               </div>
               <div className="muted mono">
-                NCM {op.product_ncm || "—"} ·{" "}
+                NCM {op.product_ncm || "—"} · Entregue:{" "}
                 {fmtQty(op.quantity_milli, op.product_unit)}
+                {op.loss_quantity_milli > 0
+                  ? ` · Perda: ${fmtQty(op.loss_quantity_milli, op.product_unit)} (${op.yield_pct.toLocaleString("pt-BR")}%)`
+                  : ""}
               </div>
             </div>
             <div>
@@ -834,6 +927,12 @@ function ProductionDetailModal({
             </div>
           </div>
 
+          {op.loss_quantity_milli > 0 && (
+            <p className="error">
+              Perda registrada: {fmtQty(op.loss_quantity_milli, op.product_unit)}{" "}
+              ({brl(op.loss_cost_cents)}) — {op.loss_reason}
+            </p>
+          )}
           {op.notes && <p className="muted">Obs.: {op.notes}</p>}
           {op.reversed_at && (
             <p className="error">
@@ -846,8 +945,14 @@ function ProductionDetailModal({
             <strong>Espelho Contábil (Reclassificação de Estoque)</strong>
             <div>
               <strong>D</strong> {detail.accounting.debitAccount} ·{" "}
-              <strong>{brl(detail.accounting.amountCents)}</strong>
+              <strong>{brl(detail.accounting.goodAmountCents)}</strong>
             </div>
+            {detail.accounting.lossAmountCents > 0 && (
+              <div>
+                <strong>D</strong> {detail.accounting.lossDebitAccount} ·{" "}
+                <strong>{brl(detail.accounting.lossAmountCents)}</strong>
+              </div>
+            )}
             <div>
               <strong>C</strong> {detail.accounting.creditAccount} ·{" "}
               <strong>{brl(detail.accounting.amountCents)}</strong>

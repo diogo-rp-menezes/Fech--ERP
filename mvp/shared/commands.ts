@@ -462,6 +462,8 @@ export const commandSchema = z.discriminatedUnion("type", [
     productId: id,
     productionDate: z.iso.date(),
     quantityMilli: quantity,
+    lossQuantityMilli: z.number().int().min(0).max(1_000_000_000).optional(),
+    lossReason: z.string().trim().max(500).optional(),
     batchCode: z.string().trim().max(60).optional(),
     expiresAt: z.iso.date().nullable().optional(),
     notes: z.string().trim().max(500).optional(),

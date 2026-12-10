@@ -168,16 +168,42 @@ test("ciclo completo de produção em lote: baixa insumos, entra acabado, calcul
   assert.equal(Number((await getProduct(batata.id)).quantity), 5);
   assert.equal(Number((await getProduct(oleo.id)).quantity), 2);
 
-  // 7. Lança nova OP válida (5 UN) e verifica consultas + relatório Bloco K / Contábil
+  // 7. Lança nova OP com perda: planejado 10, entregue 9 boas, 1 perdida (rendimento 90%)
+  // Insumos para 10 UN = R$ 82,00 -> Acabado (9 UN) = R$ 73,80 (R$ 8,20/UN) · Perda (1 UN) = R$ 8,20
+  await assert.rejects(
+    () =>
+      run(f.actors.Gerente, {
+        type: "production.create",
+        productId: porcao.id,
+        productionDate: today,
+        quantityMilli: 9000,
+        lossQuantityMilli: 1000,
+        lossReason: "abc", // muito curto
+      }),
+    /motivo da perda/,
+  );
+
   const op2 = await run(f.actors.Gerente, {
     type: "production.create",
     productId: porcao.id,
     productionDate: today,
-    quantityMilli: 5000,
+    quantityMilli: 9000,
+    lossQuantityMilli: 1000,
+    lossReason: "1 unidade queimou na fritadeira",
     batchCode: "LOTE-BAT-02",
   });
-  assert.equal(op2.totalCostCents, 4100);
-  assert.equal(op2.unitCostCents, 820);
+  assert.equal(op2.plannedQuantityMilli, 10000);
+  assert.equal(op2.quantityMilli, 9000);
+  assert.equal(op2.lossQuantityMilli, 1000);
+  assert.equal(op2.totalCostCents, 8200);
+  assert.equal(op2.goodCostCents, 7380);
+  assert.equal(op2.lossCostCents, 820);
+  assert.equal(op2.unitCostCents, 820); // não distorceu o custo unitário!
+
+  // Entrou apenas 9 UN boas no estoque, mas baixou insumo de 10 UN (4 KG batata, 0,5 L óleo)
+  assert.equal(Number((await getProduct(porcao.id)).quantity), 9);
+  assert.equal(Number((await getProduct(batata.id)).quantity), 1);
+  assert.equal(Number((await getProduct(oleo.id)).quantity), 1.5);
 
   const list = await listProductionOrders(f.db.pool, {
     from: today,
@@ -186,11 +212,15 @@ test("ciclo completo de produção em lote: baixa insumos, entra acabado, calcul
   });
   assert.equal(list.summary.activeOrdersCount, 1);
   assert.equal(list.summary.reversedOrdersCount, 1);
-  assert.equal(list.summary.totalProductionCostCents, 4100);
+  assert.equal(list.summary.totalProductionCostCents, 8200);
+  assert.equal(list.summary.totalGoodCostCents, 7380);
+  assert.equal(list.summary.totalLossCostCents, 820);
 
   const detail = await getProductionOrderDetail(f.db.pool, op2.id);
   assert.equal(detail.consumptions.length, 2);
-  assert.equal(detail.accounting.amountCents, 4100);
+  assert.equal(detail.accounting.goodAmountCents, 7380);
+  assert.equal(detail.accounting.lossAmountCents, 820);
+  assert.equal(detail.accounting.amountCents, 8200);
 
   const reportService = new ReportPhase2Service(f.db);
   const report = await reportService.productionOrdersReport(
@@ -199,10 +229,14 @@ test("ciclo completo de produção em lote: baixa insumos, entra acabado, calcul
     today,
   );
   assert.equal(report.summary.activeOrdersCount, 1);
+  assert.equal(report.summary.totalGoodCostCents, 7380);
+  assert.equal(report.summary.totalLossCostCents, 820);
   assert.equal(report.orders.length, 2); // 1 estornada + 1 confirmada
   assert.equal(report.consumptions.length, 2); // só da OP confirmada
-  assert.equal(report.accounting.length, 1);
-  assert.equal(report.accounting[0].amountCents, 4100);
+  assert.equal(report.accounting.length, 2); // D Acabados (7380) + D Perdas 3.2.02 (820)
+  assert.equal(report.accounting[0].amountCents, 7380);
+  assert.equal(report.accounting[1].amountCents, 820);
+  assert.match(report.accounting[1].debitAccount, /3\.2\.02/);
 
   const spec = reportService.productionOrdersToSpec(report);
   assert.equal(spec.sheets.length, 3); // K230, K235, Partidas Contábeis

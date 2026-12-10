@@ -1378,21 +1378,32 @@ export class ReportPhase2Service {
       [from, to],
     );
 
-    const orders: ProductionOrderReportRow[] = opRows.map((r) => ({
-      id: String(r.id),
-      opNumber: formatOpNumber(Number(r.order_number)),
-      productionDate: toIsoDate(r.production_date),
-      batchCode: String(r.batch_code ?? ""),
-      expiresAt: r.expires_at ? toIsoDate(r.expires_at) : "",
-      productName: String(r.product_name),
-      productUnit: String(r.product_unit),
-      productNcm: String(r.product_ncm ?? ""),
-      quantityMilli: Number(r.quantity_milli),
-      unitCostCents: Number(r.unit_cost_cents),
-      totalCostCents: Number(r.total_cost_cents),
-      actorName: String(r.actor_name),
-      status: r.reversed_at ? "Estornada" : "Confirmada",
-    }));
+    const orders: ProductionOrderReportRow[] = opRows.map((r) => {
+      const planned = Number(r.planned_quantity_milli ?? r.quantity_milli);
+      const qty = Number(r.quantity_milli);
+      const loss = Number(r.loss_quantity_milli ?? 0);
+      return {
+        id: String(r.id),
+        opNumber: formatOpNumber(Number(r.order_number)),
+        productionDate: toIsoDate(r.production_date),
+        batchCode: String(r.batch_code ?? ""),
+        expiresAt: r.expires_at ? toIsoDate(r.expires_at) : "",
+        productName: String(r.product_name),
+        productUnit: String(r.product_unit),
+        productNcm: String(r.product_ncm ?? ""),
+        plannedQuantityMilli: planned,
+        quantityMilli: qty,
+        lossQuantityMilli: loss,
+        yieldPct: planned > 0 ? Math.round((qty / planned) * 10000) / 100 : 100,
+        unitCostCents: Number(r.unit_cost_cents),
+        goodCostCents: Number(r.good_cost_cents ?? r.total_cost_cents),
+        lossCostCents: Number(r.loss_cost_cents ?? 0),
+        totalCostCents: Number(r.total_cost_cents),
+        lossReason: String(r.loss_reason ?? ""),
+        actorName: String(r.actor_name),
+        status: r.reversed_at ? "Estornada" : "Confirmada",
+      };
+    });
 
     const consumptions: ProductionConsumptionReportRow[] = consRows.map((c) => ({
       opNumber: formatOpNumber(Number(c.order_number)),
@@ -1408,14 +1419,27 @@ export class ReportPhase2Service {
     }));
 
     const active = orders.filter((o) => o.status === "Confirmada");
-    const accounting: ProductionAccountingRow[] = active.map((o) => ({
-      opNumber: o.opNumber,
-      productionDate: o.productionDate,
-      debitAccount: "1.1.04.03 Estoque de Produtos Acabados",
-      creditAccount: "1.1.04.02 Estoque de Insumos / Matéria-Prima",
-      amountCents: o.totalCostCents,
-      history: `${o.opNumber} · Produção de ${(o.quantityMilli / 1000).toLocaleString("pt-BR")} ${o.productUnit} de ${o.productName} (${o.batchCode})`,
-    }));
+    const accounting: ProductionAccountingRow[] = [];
+    for (const o of active) {
+      accounting.push({
+        opNumber: o.opNumber,
+        productionDate: o.productionDate,
+        debitAccount: "1.1.04.03 Estoque de Produtos Acabados",
+        creditAccount: "1.1.04.02 Estoque de Insumos / Matéria-Prima",
+        amountCents: o.goodCostCents,
+        history: `${o.opNumber} · Produção boa de ${(o.quantityMilli / 1000).toLocaleString("pt-BR")} ${o.productUnit} de ${o.productName} (${o.batchCode})`,
+      });
+      if (o.lossCostCents > 0) {
+        accounting.push({
+          opNumber: o.opNumber,
+          productionDate: o.productionDate,
+          debitAccount: "3.2.02 Perdas na Produção",
+          creditAccount: "1.1.04.02 Estoque de Insumos / Matéria-Prima",
+          amountCents: o.lossCostCents,
+          history: `${o.opNumber} · Perda de ${(o.lossQuantityMilli / 1000).toLocaleString("pt-BR")} ${o.productUnit} de ${o.productName} (${o.lossReason})`,
+        });
+      }
+    }
 
     return {
       reportId: "production-orders",
@@ -1426,8 +1450,12 @@ export class ReportPhase2Service {
       summary: {
         activeOrdersCount: active.length,
         reversedOrdersCount: orders.length - active.length,
+        totalPlannedUnitsMilli: active.reduce((s, o) => s + o.plannedQuantityMilli, 0),
         totalProducedUnitsMilli: active.reduce((s, o) => s + o.quantityMilli, 0),
+        totalLossUnitsMilli: active.reduce((s, o) => s + o.lossQuantityMilli, 0),
         totalCostCents: active.reduce((s, o) => s + o.totalCostCents, 0),
+        totalGoodCostCents: active.reduce((s, o) => s + o.goodCostCents, 0),
+        totalLossCostCents: active.reduce((s, o) => s + o.lossCostCents, 0),
         distinctProductsCount: new Set(active.map((o) => o.productName)).size,
       },
       orders,
@@ -1446,8 +1474,8 @@ export class ReportPhase2Service {
       summary: [
         { label: "OPs Confirmadas", value: String(data.summary.activeOrdersCount) },
         { label: "OPs Estornadas", value: String(data.summary.reversedOrdersCount) },
-        { label: "Produtos Distintos", value: String(data.summary.distinctProductsCount) },
-        { label: "Custo Total Produzido", value: formatMoneyBr(data.summary.totalCostCents) },
+        { label: "Custo Estoque Acabado", value: formatMoneyBr(data.summary.totalGoodCostCents) },
+        { label: "Perdas na Produção", value: formatMoneyBr(data.summary.totalLossCostCents) },
       ],
       sheets: [
         {
@@ -1459,9 +1487,13 @@ export class ReportPhase2Service {
             { key: "productName", label: "Produto Acabado", width: 26 },
             { key: "productNcm", label: "NCM", width: 10 },
             { key: "productUnit", label: "UN", width: 6 },
-            { key: "quantityMilli", label: "Qtd. Prod.", format: "milli", width: 12, total: true },
+            { key: "plannedQuantityMilli", label: "Planejado", format: "milli", width: 11, total: true },
+            { key: "quantityMilli", label: "Entregue", format: "milli", width: 11, total: true },
+            { key: "lossQuantityMilli", label: "Perda", format: "milli", width: 10, total: true },
+            { key: "yieldPct", label: "Rend. %", format: "percent", width: 9 },
             { key: "unitCostCents", label: "Custo Unit.", format: "money", width: 13 },
-            { key: "totalCostCents", label: "Custo Total", format: "money", width: 14, total: true },
+            { key: "goodCostCents", label: "Valor Acabado", format: "money", width: 14, total: true },
+            { key: "lossCostCents", label: "Valor Perda", format: "money", width: 13, total: true },
             { key: "status", label: "Situação", width: 12 },
           ],
           rows: data.orders,

@@ -1009,9 +1009,15 @@ export type ProductionOrderReportRow = {
   productName: string;
   productUnit: string;
   productNcm: string;
+  plannedQuantityMilli: number;
   quantityMilli: number;
+  lossQuantityMilli: number;
+  yieldPct: number;
   unitCostCents: number;
+  goodCostCents: number;
+  lossCostCents: number;
   totalCostCents: number;
+  lossReason: string;
   actorName: string;
   status: string;
 };
@@ -1047,8 +1053,12 @@ export type ProductionOrdersReportResponse = {
   summary: {
     activeOrdersCount: number;
     reversedOrdersCount: number;
+    totalPlannedUnitsMilli: number;
     totalProducedUnitsMilli: number;
+    totalLossUnitsMilli: number;
     totalCostCents: number;
+    totalGoodCostCents: number;
+    totalLossCostCents: number;
     distinctProductsCount: number;
   };
   orders: ProductionOrderReportRow[];

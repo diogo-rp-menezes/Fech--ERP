@@ -58,9 +58,24 @@ export async function handleProduction(
       product.kind === "preparado" && product.stock_control,
       "Somente produtos do tipo Preparado com controle de estoque próprio podem gerar Ordem de Produção.",
     );
+    const lossQuantityMilli = command.lossQuantityMilli ?? 0;
+    const lossReason = (command.lossReason ?? "").trim();
     ensure(
       product.unit !== "UN" || command.quantityMilli % 1000 === 0,
       "Produto em UN exige quantidade inteira na produção.",
+    );
+    ensure(
+      product.unit !== "UN" || lossQuantityMilli % 1000 === 0,
+      "Produto em UN exige quantidade inteira de perda.",
+    );
+    if (lossQuantityMilli > 0) {
+      ensure(
+        lossReason.length >= 5,
+        "Informe o motivo da perda na produção (mínimo 5 caracteres).",
+      );
+    }
+    const plannedQuantityMilli = safeInt(
+      command.quantityMilli + lossQuantityMilli,
     );
 
     const parts = (
@@ -108,7 +123,7 @@ export async function handleProduction(
         `Insumo inválido ou sem controle de estoque: ${component.name}`,
       );
       const recipeMilli = Math.round(Number(part.quantity) * 1000);
-      const plannedMilli = calcPlannedMilli(recipeMilli, command.quantityMilli);
+      const plannedMilli = calcPlannedMilli(recipeMilli, plannedQuantityMilli);
       ensure(plannedMilli > 0, `Quantidade prevista inválida para ${component.name}.`);
       const actualMilli = overrides.get(component.id) ?? plannedMilli;
       ensure(actualMilli > 0, `Quantidade consumida inválida para ${component.name}.`);
@@ -145,10 +160,24 @@ export async function handleProduction(
       });
     }
 
-    // Custo unitário do lote produzido (arredondamento exato em centavos por 1.000 milli)
+    // Rateio exato de custo (CPC 16): perdas/refugos vão para 3.2.02 sem inflar o custo do estoque bom
+    const goodCostCents =
+      lossQuantityMilli === 0
+        ? totalCostCents
+        : safeInt(
+            Number(
+              (BigInt(totalCostCents) * BigInt(command.quantityMilli) +
+                BigInt(Math.floor(plannedQuantityMilli / 2))) /
+                BigInt(plannedQuantityMilli),
+            ),
+          );
+    const lossCostCents = safeInt(totalCostCents - goodCostCents);
+
+    // Custo unitário das unidades boas produzidas
     const unitCostCents = safeInt(
       Number(
-        (BigInt(totalCostCents) * 1000n + BigInt(Math.floor(command.quantityMilli / 2))) /
+        (BigInt(goodCostCents) * 1000n +
+          BigInt(Math.floor(command.quantityMilli / 2))) /
           BigInt(command.quantityMilli),
       ),
     );
@@ -181,11 +210,13 @@ export async function handleProduction(
       await c.query<{ order_number: string }>(
         `INSERT INTO production_orders(
            id, product_id, product_name, product_unit, product_ncm,
-           production_date, quantity_milli, batch_code, expires_at,
-           total_cost_cents, unit_cost_cents, notes,
+           production_date, planned_quantity_milli, quantity_milli, loss_quantity_milli,
+           batch_code, expires_at,
+           total_cost_cents, good_cost_cents, loss_cost_cents, unit_cost_cents,
+           loss_reason, notes,
            stock_movement_id, actor_id, command_id
          ) VALUES(
-           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,
+           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,
            NULLIF(current_setting('fecho.command_id',true),'')::uuid
          )
          RETURNING order_number`,
@@ -196,11 +227,16 @@ export async function handleProduction(
           product.unit,
           productNcm,
           command.productionDate,
+          plannedQuantityMilli,
           command.quantityMilli,
+          lossQuantityMilli,
           batchCode,
           command.expiresAt ?? null,
           totalCostCents,
+          goodCostCents,
+          lossCostCents,
           unitCostCents,
+          lossReason,
           command.notes ?? "",
           entryMovementId,
           actor.id,
@@ -235,8 +271,12 @@ export async function handleProduction(
       id: opId,
       orderNumber: Number(inserted.order_number),
       batchCode,
+      plannedQuantityMilli,
       quantityMilli: command.quantityMilli,
+      lossQuantityMilli,
       totalCostCents,
+      goodCostCents,
+      lossCostCents,
       unitCostCents,
       weightedCostCents,
     };
@@ -345,30 +385,45 @@ export async function listProductionOrders(
     params,
   );
 
-  const mapped: ProductionOrderRow[] = rows.map((r) => ({
-    id: String(r.id),
-    order_number: Number(r.order_number),
-    product_id: String(r.product_id),
-    product_name: String(r.product_name),
-    product_unit: String(r.product_unit) as "UN" | "KG" | "L",
-    product_ncm: String(r.product_ncm ?? ""),
-    production_date: toIsoDate(r.production_date),
-    quantity_milli: Number(r.quantity_milli),
-    batch_code: String(r.batch_code ?? ""),
-    expires_at: r.expires_at ? toIsoDate(r.expires_at) : null,
-    total_cost_cents: Number(r.total_cost_cents),
-    unit_cost_cents: Number(r.unit_cost_cents),
-    notes: String(r.notes ?? ""),
-    stock_movement_id: String(r.stock_movement_id),
-    actor_id: String(r.actor_id),
-    actor_name: String(r.actor_name),
-    created_at: new Date(String(r.created_at)).toISOString(),
-    reversed_at: r.reversed_at ? new Date(String(r.reversed_at)).toISOString() : null,
-    reversal_reason: r.reversal_reason ? String(r.reversal_reason) : null,
-    reversed_by: r.reversed_by ? String(r.reversed_by) : null,
-    reversed_by_name: r.reversed_by_name ? String(r.reversed_by_name) : null,
-    consumptions_count: Number(r.consumptions_count ?? 0),
-  }));
+  const mapped: ProductionOrderRow[] = rows.map((r) => {
+    const planned = Number(r.planned_quantity_milli ?? r.quantity_milli);
+    const qty = Number(r.quantity_milli);
+    const loss = Number(r.loss_quantity_milli ?? 0);
+    const yieldPct =
+      planned > 0 ? Math.round((qty / planned) * 10000) / 100 : 100;
+    return {
+      id: String(r.id),
+      order_number: Number(r.order_number),
+      product_id: String(r.product_id),
+      product_name: String(r.product_name),
+      product_unit: String(r.product_unit) as "UN" | "KG" | "L",
+      product_ncm: String(r.product_ncm ?? ""),
+      production_date: toIsoDate(r.production_date),
+      planned_quantity_milli: planned,
+      quantity_milli: qty,
+      loss_quantity_milli: loss,
+      yield_pct: yieldPct,
+      batch_code: String(r.batch_code ?? ""),
+      expires_at: r.expires_at ? toIsoDate(r.expires_at) : null,
+      total_cost_cents: Number(r.total_cost_cents),
+      good_cost_cents: Number(r.good_cost_cents ?? r.total_cost_cents),
+      loss_cost_cents: Number(r.loss_cost_cents ?? 0),
+      unit_cost_cents: Number(r.unit_cost_cents),
+      loss_reason: String(r.loss_reason ?? ""),
+      notes: String(r.notes ?? ""),
+      stock_movement_id: String(r.stock_movement_id),
+      actor_id: String(r.actor_id),
+      actor_name: String(r.actor_name),
+      created_at: new Date(String(r.created_at)).toISOString(),
+      reversed_at: r.reversed_at
+        ? new Date(String(r.reversed_at)).toISOString()
+        : null,
+      reversal_reason: r.reversal_reason ? String(r.reversal_reason) : null,
+      reversed_by: r.reversed_by ? String(r.reversed_by) : null,
+      reversed_by_name: r.reversed_by_name ? String(r.reversed_by_name) : null,
+      consumptions_count: Number(r.consumptions_count ?? 0),
+    };
+  });
 
   const active = mapped.filter((r) => !r.reversed_at);
   return {
@@ -378,11 +433,21 @@ export async function listProductionOrders(
       ordersCount: mapped.length,
       activeOrdersCount: active.length,
       reversedOrdersCount: mapped.length - active.length,
+      totalPlannedUnitsMilli: active.reduce(
+        (s, r) => s + r.planned_quantity_milli,
+        0,
+      ),
       totalProducedUnitsMilli: active.reduce((s, r) => s + r.quantity_milli, 0),
+      totalLossUnitsMilli: active.reduce(
+        (s, r) => s + r.loss_quantity_milli,
+        0,
+      ),
       totalProductionCostCents: active.reduce(
         (s, r) => s + r.total_cost_cents,
         0,
       ),
+      totalGoodCostCents: active.reduce((s, r) => s + r.good_cost_cents, 0),
+      totalLossCostCents: active.reduce((s, r) => s + r.loss_cost_cents, 0),
     },
     rows: mapped,
   };
@@ -430,6 +495,9 @@ export async function getProductionOrderDetail(
     }),
   );
 
+  const planned = Number(row.planned_quantity_milli ?? row.quantity_milli);
+  const qty = Number(row.quantity_milli);
+  const loss = Number(row.loss_quantity_milli ?? 0);
   const order: ProductionOrderRow = {
     id: String(row.id),
     order_number: Number(row.order_number),
@@ -438,11 +506,17 @@ export async function getProductionOrderDetail(
     product_unit: String(row.product_unit) as "UN" | "KG" | "L",
     product_ncm: String(row.product_ncm ?? ""),
     production_date: toIsoDate(row.production_date),
-    quantity_milli: Number(row.quantity_milli),
+    planned_quantity_milli: planned,
+    quantity_milli: qty,
+    loss_quantity_milli: loss,
+    yield_pct: planned > 0 ? Math.round((qty / planned) * 10000) / 100 : 100,
     batch_code: String(row.batch_code ?? ""),
     expires_at: row.expires_at ? toIsoDate(row.expires_at) : null,
     total_cost_cents: Number(row.total_cost_cents),
+    good_cost_cents: Number(row.good_cost_cents ?? row.total_cost_cents),
+    loss_cost_cents: Number(row.loss_cost_cents ?? 0),
     unit_cost_cents: Number(row.unit_cost_cents),
+    loss_reason: String(row.loss_reason ?? ""),
     notes: String(row.notes ?? ""),
     stock_movement_id: String(row.stock_movement_id),
     actor_id: String(row.actor_id),
@@ -464,9 +538,12 @@ export async function getProductionOrderDetail(
     consumptions,
     accounting: {
       debitAccount: "1.1.04.03 · Estoque de Produtos Acabados",
+      goodAmountCents: order.good_cost_cents,
+      lossDebitAccount: "3.2.02 · Perdas na Produção",
+      lossAmountCents: order.loss_cost_cents,
       creditAccount: "1.1.04.02 · Estoque de Insumos / Matéria-Prima",
       amountCents: order.total_cost_cents,
-      description: `${formatOpNumber(order.order_number)} · Produção de ${(order.quantity_milli / 1000).toLocaleString("pt-BR")} ${order.product_unit} de ${order.product_name} (${order.batch_code})`,
+      description: `${formatOpNumber(order.order_number)} · Produção de ${(order.quantity_milli / 1000).toLocaleString("pt-BR")} ${order.product_unit} boas${order.loss_quantity_milli > 0 ? ` + ${(order.loss_quantity_milli / 1000).toLocaleString("pt-BR")} ${order.product_unit} perda` : ""} de ${order.product_name} (${order.batch_code})`,
     },
   };
 }

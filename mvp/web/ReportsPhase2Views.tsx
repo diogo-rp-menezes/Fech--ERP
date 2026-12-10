@@ -843,16 +843,20 @@ export function ReportPhase2Content({ data }: { data: Phase2ReportPayload }) {
                     : undefined,
               },
               {
-                label: "Produtos Distintos",
-                value: String(data.summary.distinctProductsCount),
-              },
-              {
-                label: "Quantidade Produzida",
+                label: "Entregue / Perda",
                 value: fmtMilli(data.summary.totalProducedUnitsMilli),
+                note:
+                  data.summary.totalLossUnitsMilli > 0
+                    ? `Perda: ${fmtMilli(data.summary.totalLossUnitsMilli)}`
+                    : "100% de rendimento",
               },
               {
-                label: "Custo Total Produzido",
-                value: brl(data.summary.totalCostCents),
+                label: "Estoque Acabado",
+                value: brl(data.summary.totalGoodCostCents),
+              },
+              {
+                label: "Perdas na Produção",
+                value: brl(data.summary.totalLossCostCents),
               },
             ]}
           />
@@ -869,9 +873,10 @@ export function ReportPhase2Content({ data }: { data: Phase2ReportPayload }) {
                     <th>Lote</th>
                     <th>Produto Acabado</th>
                     <th>NCM</th>
-                    <th className="num">Qtd.</th>
+                    <th className="num">Plan. / Entr.</th>
+                    <th className="num">Perda</th>
                     <th className="num">Custo Unit.</th>
-                    <th className="num">Custo Total</th>
+                    <th className="num">Acabado / Perda</th>
                     <th>Situação</th>
                   </tr>
                 </thead>
@@ -886,11 +891,25 @@ export function ReportPhase2Content({ data }: { data: Phase2ReportPayload }) {
                       </td>
                       <td className="mono">{o.productNcm || "—"}</td>
                       <td className="num">
-                        {fmtMilli(o.quantityMilli)} {o.productUnit}
+                        {fmtMilli(o.plannedQuantityMilli)} →{" "}
+                        <strong>{fmtMilli(o.quantityMilli)}</strong>{" "}
+                        {o.productUnit}
+                      </td>
+                      <td className="num">
+                        {o.lossQuantityMilli > 0 ? (
+                          <span className="payable-badge-danger">
+                            {fmtMilli(o.lossQuantityMilli)} ({fmtPct(100 - o.yieldPct)})
+                          </span>
+                        ) : (
+                          "—"
+                        )}
                       </td>
                       <td className="num">{brl(o.unitCostCents)}</td>
                       <td className="num">
-                        <strong>{brl(o.totalCostCents)}</strong>
+                        <strong>{brl(o.goodCostCents)}</strong>
+                        {o.lossCostCents > 0 && (
+                          <div className="muted">Perda: {brl(o.lossCostCents)}</div>
+                        )}
                       </td>
                       <td>
                         <span
@@ -976,8 +995,8 @@ export function ReportPhase2Content({ data }: { data: Phase2ReportPayload }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {data.accounting.map((a) => (
-                      <tr key={a.opNumber}>
+                    {data.accounting.map((a, idx) => (
+                      <tr key={`${a.opNumber}-${idx}`}>
                         <td className="mono">{a.opNumber}</td>
                         <td>{formatDateBr(a.productionDate)}</td>
                         <td>{a.debitAccount}</td>
