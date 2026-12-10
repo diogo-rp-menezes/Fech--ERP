@@ -28,13 +28,28 @@ export function parseQuickEntry(
   text: string,
   products: Product[],
 ): { product: Product; item: DraftItem } {
-  const match = /^\s*(?:(\d{1,9}(?:[.,]\d{1,3})?)\s*\*\s*)?(\d{1,18})\s*$/.exec(
-    text,
+  const match =
+    /^\s*(?:(\d{1,9}(?:[.,]\d{1,3})?)\s*\*\s*)?([A-Za-z0-9][A-Za-z0-9._-]{0,63})\s*$/.exec(
+      text,
+    );
+  if (!match)
+    throw Error(
+      "Use quantidade * código ou código de barras. Exemplo: 2 * 0001.",
+    );
+  const rawToken = match[2];
+  const lowerToken = rawToken.toLowerCase();
+  const byBarcode = products.find((p) =>
+    (p.barcodes ?? []).some((b) => b.barcode.toLowerCase() === lowerToken),
   );
-  if (!match) throw Error("Use quantidade * código. Exemplo: 2 * 0001.");
-  const code = BigInt(match[2]).toString().padStart(4, "0");
-  const product = products.find((p) => p.code === code);
-  if (!product)
-    throw Error(`Produto ${code} não encontrado. Use F2 para buscar.`);
-  return { product, item: draftItem(product, match[1] ?? "1") };
+  if (byBarcode) {
+    return { product: byBarcode, item: draftItem(byBarcode, match[1] ?? "1") };
+  }
+  if (/^\d{1,18}$/.test(rawToken)) {
+    const code = BigInt(rawToken).toString().padStart(4, "0");
+    const product = products.find((p) => p.code === code);
+    if (!product)
+      throw Error(`Produto ${code} não encontrado. Use F2 para buscar.`);
+    return { product, item: draftItem(product, match[1] ?? "1") };
+  }
+  throw Error(`Código ${rawToken} não encontrado. Use F2 para buscar.`);
 }

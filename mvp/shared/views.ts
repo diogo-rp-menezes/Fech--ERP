@@ -1,5 +1,9 @@
 import type { DayReconciliation } from "./reconciliation.js";
 import type { Actor, OrderItem, Payment } from "./domain.js";
+export type ProductBarcode = {
+  barcode: string;
+  label: string;
+};
 export type Product = {
   id: string;
   code: string;
@@ -14,6 +18,7 @@ export type Product = {
   kind: "revenda" | "preparado" | "insumo" | "servico";
   route: "cozinha" | "balcao" | "nenhum";
   minimum_quantity: string;
+  barcodes?: ProductBarcode[];
 };
 export type Order = {
   id: string;

@@ -178,13 +178,14 @@ export function InventoryWorkspace({
       <LookupModal
         open={lookupOpen}
         title="Consultar produto do estoque (F2)"
-        placeholder="Buscar por código ou nome…"
+        placeholder="Buscar por código, barras ou nome…"
         selectedValue={product?.id ?? ""}
         items={selectable.map((p) => ({
           value: p.id,
           code: p.code,
           label: p.active ? p.name : `${p.name} (Inativo)`,
           meta: `${formatQty(Math.round(Number(p.quantity) * 1000), p.unit)} ${p.unit}`,
+          searchText: `${p.code} ${p.name} ${(p.barcodes ?? []).map((b) => `${b.barcode} ${b.label}`).join(" ")}`,
         }))}
         onSelect={(val) => setProductId(val)}
         onClose={() => {

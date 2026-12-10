@@ -46,6 +46,18 @@ const customerFields = {
     .optional(),
   notes: z.string().trim().max(1000).optional(),
 };
+const barcodeEntry = z
+  .object({
+    barcode: z
+      .string()
+      .trim()
+      .regex(
+        /^[A-Za-z0-9._-]{3,64}$/,
+        "Código de barras deve ter entre 3 e 64 caracteres (letras, números, ponto, traço ou sublinhado).",
+      ),
+    label: z.string().trim().max(60).optional(),
+  })
+  .strict();
 const productFields = {
   name: z.string().trim().min(1).max(120),
   priceCents: cents,
@@ -55,6 +67,7 @@ const productFields = {
   kind: z.enum(["revenda", "preparado", "insumo", "servico"]).optional(),
   route: z.enum(["cozinha", "balcao", "nenhum"]).optional(),
   minimumMilli: z.number().int().min(0).max(1_000_000_000).optional(),
+  barcodes: z.array(barcodeEntry).max(50).optional(),
 };
 export const commandSchema = z.discriminatedUnion("type", [
   z.object({

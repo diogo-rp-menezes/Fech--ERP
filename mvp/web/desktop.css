@@ -1865,6 +1865,107 @@ button.window-close {
   }
 }
 
+/* Product Multi-Barcode Editor */
+.barcode-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.barcode-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  margin: 4px 0 8px;
+}
+.barcode-editor-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.barcode-editor-title {
+  font-size: var(--font-label);
+  font-weight: 700;
+  color: var(--ink);
+}
+.barcode-editor-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.barcode-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.barcode-input-row input {
+  margin: 0;
+  background: #fff;
+}
+.barcode-error {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b42318;
+}
+.barcode-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.barcode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 10px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink);
+}
+.barcode-chip-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+}
+.barcode-chip-label {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.barcode-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.barcode-chip-remove:hover {
+  background: #fde4e4;
+  color: #a61e1e;
+}
+@media (max-width: 640px) {
+  .barcode-input-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .task-body > .ncm-search-row {
   flex-shrink: 0;
 }

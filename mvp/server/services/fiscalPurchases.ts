@@ -61,6 +61,7 @@ type Candidate = {
   profileId: string | null;
   identity: { name: string; kind: string; unit: string } | null;
   data: FiscalProductData | null;
+  barcodes: string[];
 };
 
 async function candidates(
@@ -69,7 +70,8 @@ async function candidates(
   id: string | null = null,
 ) {
   const { rows } = await c.query<Candidate>(
-    `SELECT p.id,p.name,p.unit,p.kind,p.stock_control AS "stockControl",f.id AS "profileId", f.product_identity AS identity,f.data
+    `SELECT p.id,p.name,p.unit,p.kind,p.stock_control AS "stockControl",f.id AS "profileId", f.product_identity AS identity,f.data,
+       COALESCE((SELECT array_agg(pb.barcode ORDER BY pb.created_at) FROM product_barcodes pb WHERE pb.product_id=p.id), ARRAY[]::text[]) AS barcodes
      FROM products p LEFT JOIN LATERAL (
        SELECT id,product_identity,data FROM fiscal_product_profiles
        WHERE product_id=p.id AND status='approved' AND effective_from<=$1
@@ -158,9 +160,14 @@ export async function fiscalPurchaseDetail(c: PoolClient, id: string) {
   const catalog = await ncmSnapshotAt(c, purchase.issuedDate);
   const codes = new Set(catalog?.entries.map(({ code }) => code));
   const byGtin = new Map<string, Candidate[]>();
+  const byBarcode = new Map<string, Candidate[]>();
   for (const product of products) {
     const gtin = product.data?.gtin;
     if (gtin) byGtin.set(gtin, [...(byGtin.get(gtin) ?? []), product]);
+    for (const bc of product.barcodes ?? []) {
+      const key = bc.toLowerCase();
+      byBarcode.set(key, [...(byBarcode.get(key) ?? []), product]);
+    }
   }
   const { rows } = await c.query<{
     evidence: Evidence;
@@ -198,6 +205,15 @@ export async function fiscalPurchaseDetail(c: PoolClient, id: string) {
       const matches = (byGtin.get(evidence.gtin ?? "") ?? []).filter(
         (product) => !differences(evidence, product, codes).length,
       );
+      const barcodeMatches = evidence.gtin
+        ? (byBarcode.get(evidence.gtin.toLowerCase()) ?? [])
+        : [];
+      const suggestedProductId =
+        matches.length === 1
+          ? matches[0].id
+          : matches.length === 0 && barcodeMatches.length === 1
+            ? barcodeMatches[0].id
+            : null;
       const invoiceScaled = scaleDecimal(evidence.quantity, 4);
       const receivedScaled = receipts.reduce(
         (sum, item) => sum + scaleDecimal(item.commercialQuantity, 4),
@@ -211,7 +227,7 @@ export async function fiscalPurchaseDetail(c: PoolClient, id: string) {
         receivedCommercial: formatScaled(receivedScaled, 4),
         remainingCommercial: formatScaled(remainingScaled, 4),
         receipts,
-        suggestedProductId: matches.length === 1 ? matches[0].id : null,
+        suggestedProductId,
       };
     },
   );

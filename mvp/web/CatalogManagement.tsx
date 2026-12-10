@@ -1,6 +1,6 @@
 import { WorkspaceForm, TaskLauncher } from "./Workspace.js";
 import { useEffect, useRef, useState } from "react";
-import type { Product, State } from "../shared/views.js";
+import type { Product, ProductBarcode, State } from "../shared/views.js";
 import type { FiscalProductSummary } from "../shared/fiscalCatalog.js";
 import { api, decimal, brl, formatDateBr } from "./api.js";
 import { Panel, field, type Submit, type FormHandler } from "./components.js";
@@ -119,7 +119,15 @@ export function CatalogManagement({
       return false;
     const q = query.trim().toLocaleLowerCase();
     if (!q) return true;
-    return p.name.toLocaleLowerCase().includes(q) || p.code.includes(q);
+    return (
+      p.name.toLocaleLowerCase().includes(q) ||
+      p.code.includes(q) ||
+      (p.barcodes ?? []).some(
+        (b) =>
+          b.barcode.toLocaleLowerCase().includes(q) ||
+          b.label.toLocaleLowerCase().includes(q),
+      )
+    );
   });
 
   return (
@@ -235,40 +243,13 @@ export function CatalogManagement({
               className="primary catalog-btn-full"
               disabled={locked}
             >
-              <WorkspaceForm
-                onSubmit={form(async (d, f) => {
-                  if (
-                    await submit({
-                      type: "product.create",
-                      name: String(d.get("name")),
-                      priceCents: decimal(d.get("price")),
-                      costCents: decimal(d.get("cost")),
-                      unit: d.get("unit") as "UN" | "KG" | "L",
-                      stockControl: d.get("stock") === "on",
-                      ...operation(d),
-                    })
-                  )
-                    f.reset();
-                })}
-              >
-                {field("Nome", "name")}
-                {field("Preço em reais", "price")}
-                {field("Custo por unidade em reais", "cost")}
-                <OperationFields />
-                <label>
-                  Unidade do produto
-                  <select name="unit" defaultValue="UN">
-                    <option>UN</option>
-                    <option>KG</option>
-                    <option>L</option>
-                  </select>
-                </label>
-                <label className="check">
-                  <input type="checkbox" name="stock" defaultChecked /> Controlar
-                  saldo direto
-                </label>
-                <button disabled={locked}>Salvar produto</button>
-              </WorkspaceForm>
+              <CreateProductForm
+                allProducts={state.products}
+                locked={locked}
+                submit={submit}
+                form={form}
+                operation={operation}
+              />
             </TaskLauncher>
             <TaskLauncher
               title="Estoque e inventário"
@@ -318,7 +299,7 @@ export function CatalogManagement({
                     ref={queryInputRef}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Código ou nome (F2)"
+                    placeholder="Código, barras ou nome (F2)"
                   />
                 </LookupControl>
               </label>
@@ -383,6 +364,20 @@ export function CatalogManagement({
                   <span className="product-code">{p.code}</span>
                   <strong>{p.name}</strong>
                   {!p.active && <span className="badge-muted">Inativo</span>}
+                  {p.barcodes && p.barcodes.length > 0 && (
+                    <span
+                      className="barcode-count-pill"
+                      title={p.barcodes
+                        .map((b) =>
+                          b.label ? `${b.barcode} (${b.label})` : b.barcode,
+                        )
+                        .join(", ")}
+                    >
+                      {p.barcodes.length === 1
+                        ? p.barcodes[0].barcode
+                        : `${p.barcodes.length} códigos`}
+                    </span>
+                  )}
                 </div>
                 <span className="catalog-mobile-meta muted">
                   {kindLabels[p.kind]} · {routeLabels[p.route]}
@@ -447,6 +442,7 @@ export function CatalogManagement({
                 >
                   <EditProductModal
                     product={p}
+                    allProducts={state.products}
                     revision={state.revision}
                     locked={locked}
                     submit={submit}
@@ -507,9 +503,9 @@ export function CatalogManagement({
           value: p.code,
           code: p.code,
           label: p.name,
-          detail: `${kindLabels[p.kind]} · ${p.unit}${p.stock_control ? ` · Saldo ${p.quantity}` : ""}`,
+          detail: `${kindLabels[p.kind]} · ${p.unit}${p.stock_control ? ` · Saldo ${p.quantity}` : ""}${p.barcodes && p.barcodes.length > 0 ? ` · ${p.barcodes.length} cód. barras` : ""}`,
           meta: brl(p.price_cents),
-          searchText: `${p.code} ${p.name}`,
+          searchText: `${p.code} ${p.name} ${(p.barcodes ?? []).map((b) => `${b.barcode} ${b.label}`).join(" ")}`,
         }))}
         onSelect={(val) => setQuery(val)}
         onClose={() => {
@@ -521,8 +517,210 @@ export function CatalogManagement({
   );
 }
 
+const BARCODE_RE = /^[A-Za-z0-9._-]{3,64}$/;
+
+function BarcodeListEditor({
+  value,
+  onChange,
+  allProducts,
+  currentProductId,
+}: {
+  value: ProductBarcode[];
+  onChange: (next: ProductBarcode[]) => void;
+  allProducts: Product[];
+  currentProductId?: string;
+}) {
+  const [codeInput, setCodeInput] = useState("");
+  const [labelInput, setLabelInput] = useState("");
+  const [error, setError] = useState("");
+  const codeInputRef = useRef<HTMLInputElement>(null);
+
+  function addBarcode() {
+    const barcode = codeInput.trim();
+    const label = labelInput.trim();
+    if (!barcode) return;
+    if (!BARCODE_RE.test(barcode)) {
+      setError(
+        "Use entre 3 e 64 caracteres (números, letras, ponto, traço ou sublinhado).",
+      );
+      return;
+    }
+    const lower = barcode.toLowerCase();
+    if (value.some((b) => b.barcode.toLowerCase() === lower)) {
+      setError(`Código ${barcode} já está na lista deste produto.`);
+      return;
+    }
+    const conflict = allProducts.find(
+      (p) =>
+        p.id !== currentProductId &&
+        (p.barcodes ?? []).some((b) => b.barcode.toLowerCase() === lower),
+    );
+    if (conflict) {
+      setError(
+        `Código ${barcode} já está vinculado a ${conflict.code} · ${conflict.name}.`,
+      );
+      return;
+    }
+    onChange([...value, { barcode, label }]);
+    setCodeInput("");
+    setLabelInput("");
+    setError("");
+    requestAnimationFrame(() => codeInputRef.current?.focus());
+  }
+
+  return (
+    <div className="barcode-editor">
+      <div className="barcode-editor-head">
+        <span className="barcode-editor-title">
+          Códigos de barras ({value.length})
+        </span>
+        <span className="barcode-editor-hint">
+          Bipe com o leitor ou digite e pressione Enter (aceita vários sabores/EANs)
+        </span>
+      </div>
+      <div className="barcode-input-row">
+        <input
+          ref={codeInputRef}
+          type="text"
+          value={codeInput}
+          placeholder="Ex.: 78938858 (bipe ou digite)"
+          aria-label="Novo código de barras"
+          onChange={(e) => {
+            setCodeInput(e.target.value);
+            if (error) setError("");
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              addBarcode();
+            }
+          }}
+        />
+        <input
+          type="text"
+          value={labelInput}
+          maxLength={60}
+          placeholder="Rótulo opcional (ex.: Cereja, Menta)"
+          aria-label="Rótulo do código de barras"
+          onChange={(e) => setLabelInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              addBarcode();
+            }
+          }}
+        />
+        <button
+          type="button"
+          className="secondary"
+          onClick={addBarcode}
+          disabled={!codeInput.trim()}
+        >
+          Adicionar
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="barcode-error">
+          {error}
+        </p>
+      )}
+      {value.length > 0 && (
+        <div className="barcode-chip-list" role="list">
+          {value.map((item) => (
+            <span
+              key={item.barcode}
+              className="barcode-chip"
+              role="listitem"
+            >
+              <span className="barcode-chip-code">{item.barcode}</span>
+              {item.label && (
+                <span className="barcode-chip-label">· {item.label}</span>
+              )}
+              <button
+                type="button"
+                className="barcode-chip-remove"
+                aria-label={`Remover código ${item.barcode}`}
+                onClick={() =>
+                  onChange(value.filter((b) => b.barcode !== item.barcode))
+                }
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CreateProductForm({
+  allProducts,
+  locked,
+  submit,
+  form,
+  operation,
+}: {
+  allProducts: Product[];
+  locked: boolean;
+  submit: Submit;
+  form: FormHandler;
+  operation: (d: FormData) => {
+    kind: Product["kind"];
+    route: Product["route"];
+    minimumMilli: number;
+  };
+}) {
+  const [barcodes, setBarcodes] = useState<ProductBarcode[]>([]);
+  return (
+    <WorkspaceForm
+      onSubmit={form(async (d, f) => {
+        if (
+          await submit({
+            type: "product.create",
+            name: String(d.get("name")),
+            priceCents: decimal(d.get("price")),
+            costCents: decimal(d.get("cost")),
+            unit: d.get("unit") as "UN" | "KG" | "L",
+            stockControl: d.get("stock") === "on",
+            ...operation(d),
+            barcodes,
+          })
+        ) {
+          f.reset();
+          setBarcodes([]);
+        }
+      })}
+    >
+      {field("Nome", "name")}
+      {field("Preço em reais", "price")}
+      {field("Custo por unidade em reais", "cost")}
+      <OperationFields />
+      <label>
+        Unidade do produto
+        <select name="unit" defaultValue="UN">
+          <option>UN</option>
+          <option>KG</option>
+          <option>L</option>
+        </select>
+      </label>
+      <label className="check">
+        <input type="checkbox" name="stock" defaultChecked /> Controlar saldo
+        direto
+      </label>
+      <BarcodeListEditor
+        value={barcodes}
+        onChange={setBarcodes}
+        allProducts={allProducts}
+      />
+      <button disabled={locked}>Salvar produto</button>
+    </WorkspaceForm>
+  );
+}
+
 function EditProductModal({
   product,
+  allProducts,
   revision,
   locked,
   submit,
@@ -531,6 +729,7 @@ function EditProductModal({
   canEditFiscal,
 }: {
   product: Product;
+  allProducts: Product[];
   revision: number;
   locked: boolean;
   submit: Submit;
@@ -543,6 +742,9 @@ function EditProductModal({
   canEditFiscal: boolean;
 }) {
   const [expectedVersion] = useState(product.version);
+  const [barcodes, setBarcodes] = useState<ProductBarcode[]>(
+    () => product.barcodes ?? [],
+  );
   const [tab, setTab] = useState<"general" | "fiscal">("general");
   const [fiscalData, setFiscalData] = useState<{
     date: string;
@@ -661,10 +863,17 @@ function EditProductModal({
               stockControl: d.get("stock") === "on",
               ...operation(d),
               active: d.get("active") === "on",
+              barcodes,
             });
           })}
         >
           {field("Nome", "name", "text", product.name)}
+          <BarcodeListEditor
+            value={barcodes}
+            onChange={setBarcodes}
+            allProducts={allProducts}
+            currentProductId={product.id}
+          />
           <OperationFields product={product} />
           <label>
             Unidade do produto

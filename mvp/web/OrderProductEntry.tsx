@@ -139,7 +139,7 @@ export function OrderProductEntry({
             ref={quick}
             value={text}
             disabled={locked}
-            placeholder="2 * 0001"
+            placeholder="2 * 0001 ou código de barras"
             autoComplete="off"
             spellCheck={false}
             aria-describedby={`${id}-help`}
@@ -168,7 +168,7 @@ export function OrderProductEntry({
               {draft.length === 1 ? "lançamento" : "lançamentos"}).
             </strong>
           ) : (
-            "Quantidade * código + Enter adiciona ao rascunho."
+            "Quantidade * código ou bipe o código de barras + Enter."
           )}
         </p>
         {error && (
@@ -213,22 +213,29 @@ function ProductPicker({
   const [error, setError] = useState("");
   const quantityField = useRef<HTMLInputElement>(null);
   const selected = products.find((p) => p.id === selectedId);
-  const matches = products.filter(
-    (p) =>
-      p.active &&
-      p.kind !== "insumo" &&
-      (p.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()) ||
-        p.code.includes(query.trim())),
-  );
+  const matches = products.filter((p) => {
+    if (!p.active || p.kind === "insumo") return false;
+    const q = query.trim().toLocaleLowerCase();
+    if (!q) return true;
+    return (
+      p.name.toLocaleLowerCase().includes(q) ||
+      p.code.includes(q) ||
+      (p.barcodes ?? []).some(
+        (b) =>
+          b.barcode.toLocaleLowerCase().includes(q) ||
+          b.label.toLocaleLowerCase().includes(q),
+      )
+    );
+  });
   return (
     <div className="product-picker">
       <label>
-        Buscar produto por código ou nome
+        Buscar produto por código, barras ou nome
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Código ou nome do produto"
+          placeholder="Código, barras ou nome do produto"
           autoComplete="off"
         />
       </label>

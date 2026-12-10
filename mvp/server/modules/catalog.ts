@@ -1,7 +1,61 @@
 import { randomUUID } from "node:crypto";
+import type { PoolClient } from "pg";
 import { OperationRepository } from "../repositories/OperationRepository.js";
 import { ensure, type Actor } from "../../shared/domain.js";
 import type { Command } from "../../shared/commands.js";
+
+async function syncProductBarcodes(
+  c: PoolClient,
+  productId: string,
+  barcodes?: { barcode: string; label?: string }[],
+) {
+  if (barcodes === undefined) return;
+  const normalized: { barcode: string; lower: string; label: string }[] = [];
+  const seen = new Set<string>();
+  for (const item of barcodes) {
+    const barcode = item.barcode.trim();
+    const lower = barcode.toLowerCase();
+    ensure(
+      !seen.has(lower),
+      `Código de barras repetido neste produto: ${barcode}.`,
+    );
+    seen.add(lower);
+    normalized.push({
+      barcode,
+      lower,
+      label: (item.label ?? "").trim(),
+    });
+  }
+  if (normalized.length > 0) {
+    const conflicts = (
+      await c.query<{ barcode: string; name: string }>(
+        `SELECT pb.barcode, p.name
+           FROM product_barcodes pb
+           JOIN products p ON p.id = pb.product_id
+          WHERE lower(pb.barcode) = ANY($1::text[])
+            AND pb.product_id <> $2
+          LIMIT 1`,
+        [normalized.map((b) => b.lower), productId],
+      )
+    ).rows;
+    ensure(
+      conflicts.length === 0,
+      conflicts.length > 0
+        ? `Código de barras ${conflicts[0].barcode} já está vinculado ao produto ${conflicts[0].name}.`
+        : "",
+      409,
+    );
+  }
+  await c.query("DELETE FROM product_barcodes WHERE product_id=$1", [
+    productId,
+  ]);
+  for (const item of normalized) {
+    await c.query(
+      "INSERT INTO product_barcodes(id, product_id, barcode, label) VALUES($1, $2, $3, $4)",
+      [randomUUID(), productId, item.barcode, item.label],
+    );
+  }
+}
 function configuration(
   fields: {
     kind?: string;
@@ -216,6 +270,7 @@ export async function handleCatalog(
           config.minimum,
         ],
       );
+      await syncProductBarcodes(c, id, command.barcodes);
       return { id };
     }
 
@@ -312,6 +367,7 @@ export async function handleCatalog(
           config.minimum,
         ],
       );
+      await syncProductBarcodes(c, p.id, command.barcodes);
       return { id: p.id };
     }
 
@@ -462,6 +518,12 @@ export async function handleCatalog(
           mergeInReason,
         );
       }
+
+      // Transfere códigos de barras do produto duplicado para o destino
+      await c.query(
+        "UPDATE product_barcodes SET product_id=$2 WHERE product_id=$1",
+        [source.id, target.id],
+      );
 
       // Inativa o produto duplicado (preservando 100% do histórico)
       await c.query(

@@ -13,7 +13,13 @@ export class QueryService {
         operational || actor.role === "Gerente"
           ? (
               await c.query(
-                `SELECT id,CASE WHEN product_number<10000 THEN lpad(product_number::text,4,'0') ELSE product_number::text END AS code,name,price_cents,unit,stock_control,active,version,quantity,kind,route,minimum_quantity${actor.role === "Gerente" ? ",cost_cents" : ""} FROM products ORDER BY name`,
+                `SELECT p.id,CASE WHEN p.product_number<10000 THEN lpad(p.product_number::text,4,'0') ELSE p.product_number::text END AS code,p.name,p.price_cents,p.unit,p.stock_control,p.active,p.version,p.quantity,p.kind,p.route,p.minimum_quantity${actor.role === "Gerente" ? ",p.cost_cents" : ""},
+                  COALESCE((
+                    SELECT jsonb_agg(jsonb_build_object('barcode', pb.barcode, 'label', pb.label) ORDER BY pb.created_at, pb.barcode)
+                    FROM product_barcodes pb
+                    WHERE pb.product_id = p.id
+                  ), '[]'::jsonb) AS barcodes
+                 FROM products p ORDER BY p.name`,
               )
             ).rows
           : [];
