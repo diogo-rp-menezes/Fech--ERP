@@ -23,6 +23,7 @@ import { DanfeNfceModal } from "./SaleNfceActions.js";
 import { CashMovementForm, ShiftCloseForm } from "./FinancialForms.js";
 import { SalesWorkspace } from "./SalesWorkspace.js";
 import { ShiftConferenceWorkspace } from "./ShiftConferenceWorkspace.js";
+import { ReportsWorkspace } from "./ReportsWorkspace.js";
 import { CatalogManagement } from "./CatalogManagement.js";
 import { EntriesWorkspace } from "./FiscalPurchaseWorkspace.js";
 import { FiscalManagement } from "./FiscalManagement.js";
@@ -354,7 +355,7 @@ function App() {
     ...(operating ? ["salão"] : []),
     ...(state.actor.role !== "Contador" ? ["cozinha"] : []),
     ...(cashier ? ["caixa"] : []),
-    ...(finance ? ["conferência", "vendas", "gestão", "fiado"] : []),
+    ...(finance ? ["conferência", "vendas", "gestão", "relatórios", "fiado"] : []),
     ...(manager ? ["entradas", "cadastros", "equipe"] : []),
     // TODO(remocao-futura): aba "fiscal" oculta temporariamente; edição fiscal integrada ao cadastro do produto.
     ...(training && manager ? ["laboratório"] : []),
@@ -944,6 +945,11 @@ function App() {
                   submit={submit}
                   form={form}
                 />
+              </ModuleView>
+            )}
+            {opened.includes("relatórios") && (
+              <ModuleView name="relatórios" active={page === "relatórios"}>
+                <ReportsWorkspace role={state.actor.role} />
               </ModuleView>
             )}
             {opened.includes("gestão") && (
