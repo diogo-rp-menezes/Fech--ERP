@@ -119,6 +119,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         keywords: ["recebiveis", "cartao", "mdr", "antecipacao", "liquidacao", "adquirente", "c6 pay"],
         roles: ["Gerente", "Caixa", "Contador"],
       },
+      {
+        id: "conciliacao",
+        label: "Conciliação Bancária",
+        title: "Conciliação bancária (OFX e CSV)",
+        keywords: ["conciliacao", "ofx", "csv", "extrato", "banco", "c6", "pareamento"],
+        roles: ["Gerente", "Contador"],
+      },
     ],
   },
   {

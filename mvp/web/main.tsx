@@ -37,6 +37,7 @@ import { ReportsWorkspace } from "./ReportsWorkspace.js";
 import { PayablesWorkspace } from "./PayablesWorkspace.js";
 import { BankingWorkspace } from "./BankingWorkspace.js";
 import { CardReceivablesWorkspace } from "./CardReceivablesWorkspace.js";
+import { BankReconciliationWorkspace } from "./BankReconciliationWorkspace.js";
 import { PaymentMethodsWorkspace } from "./PaymentMethodsWorkspace.js";
 import { ProductionWorkspace } from "./ProductionWorkspace.js";
 import { CatalogManagement } from "./CatalogManagement.js";
@@ -1127,6 +1128,17 @@ function App() {
               <ModuleView name="recebiveis" active={page === "recebiveis"}>
                 <CardReceivablesWorkspace
                   active={page === "recebiveis"}
+                  role={state.actor.role}
+                  revision={state.revision}
+                  locked={locked}
+                  submit={submit}
+                />
+              </ModuleView>
+            )}
+            {opened.includes("conciliacao") && (
+              <ModuleView name="conciliacao" active={page === "conciliacao"}>
+                <BankReconciliationWorkspace
+                  active={page === "conciliacao"}
                   role={state.actor.role}
                   revision={state.revision}
                   locked={locked}

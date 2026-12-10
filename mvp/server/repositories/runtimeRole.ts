@@ -181,6 +181,18 @@ export async function provisionRuntimeRole(
         "GRANT SELECT,INSERT,UPDATE ON card_receivables TO " + role,
       );
     }
+    if (
+      (
+        await c.query(
+          "SELECT to_regclass('public.bank_statements') AS name",
+        )
+      ).rows[0].name
+    ) {
+      await c.query(
+        "GRANT SELECT,INSERT,UPDATE ON bank_statements,bank_statement_lines TO " +
+          role,
+      );
+    }
     await c.query(
       "GRANT UPDATE ON site,users,terminals,login_attempts,products,customers,shifts,orders,tickets,sales,fiscal_documents TO " +
         role,

@@ -20,6 +20,7 @@ import { handleProduction } from "./production.js";
 import { handleBanking } from "./banking.js";
 import { handlePaymentMethods } from "./paymentMethods.js";
 import { handleCardReceivables } from "./cardReceivables.js";
+import { handleBankReconciliation } from "./bankReconciliation.js";
 const trainingCommands = [
   "catalog.seedDemo",
   "fiscal.classificationTrial",
@@ -235,6 +236,12 @@ export class OperationService {
         return handlePaymentMethods(repo, actor, command);
       case "receivable.settleBatch":
         return handleCardReceivables(repo, actor, command);
+      case "reconciliation.matchTransaction":
+      case "reconciliation.createTransaction":
+      case "reconciliation.settlePayable":
+      case "reconciliation.settleReceivables":
+      case "reconciliation.ignoreLine":
+        return handleBankReconciliation(repo, actor, command);
     }
   }
 }

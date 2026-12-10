@@ -2523,6 +2523,92 @@ button.window-close {
   margin: 0;
 }
 
+/* Bank Reconciliation Workspace */
+.recon-lines-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.recon-line-card {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.3fr);
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  align-items: center;
+}
+.recon-line-card.recon-status-conciliado {
+  background: #f7fbf8;
+  border-color: #c8e3d2;
+}
+.recon-line-card.recon-status-ignorado {
+  background: var(--paper);
+  opacity: 0.75;
+}
+.recon-line-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.recon-line-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.recon-line-memo {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.recon-line-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.recon-line-amount {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.recon-line-right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.recon-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.recon-suggestion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+.recon-fallback-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.recon-matched-info {
+  font-size: 12.5px;
+  color: var(--ink);
+}
+@media (max-width: 820px) {
+  .recon-line-card {
+    grid-template-columns: 1fr;
+  }
+}
+
 .task-body > .ncm-search-row {
   flex-shrink: 0;
 }

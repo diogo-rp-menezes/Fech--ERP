@@ -651,6 +651,36 @@ export const commandSchema = z.discriminatedUnion("type", [
     reference: z.string().trim().max(120).optional(),
     notes: z.string().trim().max(240).optional(),
   }),
+  z.object({
+    type: z.literal("reconciliation.matchTransaction"),
+    statementLineId: id,
+    transactionId: id,
+  }),
+  z.object({
+    type: z.literal("reconciliation.createTransaction"),
+    statementLineId: id,
+    kind: manualTransactionKindSchema,
+    description: z.string().trim().min(2).max(240),
+    reference: z.string().trim().max(120).optional(),
+  }),
+  z.object({
+    type: z.literal("reconciliation.settlePayable"),
+    statementLineId: id,
+    payableId: id,
+    expectedVersion: version,
+    method: payableMethodSchema,
+  }),
+  z.object({
+    type: z.literal("reconciliation.settleReceivables"),
+    statementLineId: id,
+    receivableIds: z.array(id).min(1).max(200),
+    anticipationFeeCents: cents.optional(),
+  }),
+  z.object({
+    type: z.literal("reconciliation.ignoreLine"),
+    statementLineId: id,
+    reason,
+  }),
 ]);
 export const envelopeSchema = z
   .object({ commandId: id, command: commandSchema })
