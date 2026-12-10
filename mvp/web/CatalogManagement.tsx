@@ -767,9 +767,28 @@ function RecipeEditor({
       .map((r) => ({ productId: r.component_id, quantity: r.quantity })),
   );
   const [lookupIndex, setLookupIndex] = useState<number | null>(null);
-  const stockProducts = state.products.filter(
-    (p) => p.stock_control && p.active && p.id !== product.id,
+  const existingHasRevenda = parts.some((part) => {
+    const prod = state.products.find((p) => p.id === part.productId);
+    return prod?.kind === "revenda";
+  });
+  const [includeRevenda, setIncludeRevenda] = useState(existingHasRevenda);
+  const insumoProducts = state.products.filter(
+    (p) =>
+      p.stock_control &&
+      p.active &&
+      p.id !== product.id &&
+      p.kind === "insumo",
   );
+  const revendaProducts = state.products.filter(
+    (p) =>
+      p.stock_control &&
+      p.active &&
+      p.id !== product.id &&
+      p.kind === "revenda",
+  );
+  const stockProducts = includeRevenda
+    ? [...insumoProducts, ...revendaProducts]
+    : insumoProducts;
   return (
     <>
       <WorkspaceForm
@@ -785,6 +804,16 @@ function RecipeEditor({
           });
         })}
       >
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={includeRevenda}
+            onChange={(e) => setIncludeRevenda(e.target.checked)}
+          />
+          <span>
+            Incluir também produtos de revenda (para combos e drinks)
+          </span>
+        </label>
         {parts.map((part, index) => (
           <div className="recipe-row" key={index}>
             <label>
@@ -806,11 +835,30 @@ function RecipeEditor({
                   required
                 >
                   <option value="">Selecione</option>
-                  {stockProducts.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({p.unit})
-                    </option>
-                  ))}
+                  {includeRevenda ? (
+                    <>
+                      <optgroup label="Insumos">
+                        {insumoProducts.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} ({p.unit})
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Revenda">
+                        {revendaProducts.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} ({p.unit})
+                          </option>
+                        ))}
+                      </optgroup>
+                    </>
+                  ) : (
+                    insumoProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.unit})
+                      </option>
+                    ))
+                  )}
                 </select>
               </LookupControl>
             </label>
