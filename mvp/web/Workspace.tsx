@@ -79,6 +79,7 @@ export function TaskWindow({
   autoClose = false,
   compact = false,
   wide = false,
+  confirmDiscard = true,
 }: {
   open: boolean;
   title: string;
@@ -87,6 +88,7 @@ export function TaskWindow({
   autoClose?: boolean;
   compact?: boolean;
   wide?: boolean;
+  confirmDiscard?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     opener = useRef<HTMLElement | null>(null),
@@ -129,7 +131,7 @@ export function TaskWindow({
   }, [status.completion, open, autoClose, onClose]);
   const requestClose = () => {
     if (discard) return;
-    if (dirty) {
+    if (confirmDiscard && dirty) {
       editedField.current = document.activeElement as HTMLElement;
       setDiscard(true);
     } else onClose();

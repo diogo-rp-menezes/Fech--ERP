@@ -28,6 +28,7 @@ import {
   buildAccountantZip,
   buildCsv,
   buildXlsx,
+  formatDateBrIso,
   formatMoneyBr,
   formatPercentBr,
   type TabularReportSpec,
@@ -495,7 +496,7 @@ export class ReportService {
     return {
       filenameBase: `fecho-vendas-periodo-${data.from}-a-${data.to}`,
       title: "Vendas por Período",
-      subtitle: `Período de ${data.from} até ${data.to}`,
+      subtitle: `Período de ${formatDateBrIso(data.from)} até ${formatDateBrIso(data.to)}`,
       site: data.site,
       generatedAt: data.generatedAt,
       summary: [
@@ -666,7 +667,7 @@ export class ReportService {
     return {
       filenameBase: `fecho-curva-abc-${data.from}-a-${data.to}`,
       title: "Curva ABC e Ranking de Produtos",
-      subtitle: `Período de ${data.from} até ${data.to}`,
+      subtitle: `Período de ${formatDateBrIso(data.from)} até ${formatDateBrIso(data.to)}`,
       site: data.site,
       generatedAt: data.generatedAt,
       summary: [
@@ -891,7 +892,7 @@ export class ReportService {
     return {
       filenameBase: `fecho-fiado-aging-${data.referenceDate}`,
       title: "Fiado — Contas a Receber e Inadimplência (Aging)",
-      subtitle: `Data-base: ${data.referenceDate}`,
+      subtitle: `Data-base: ${formatDateBrIso(data.referenceDate)}`,
       site: data.site,
       generatedAt: data.generatedAt,
       summary: [
@@ -1094,7 +1095,7 @@ export class ReportService {
     return {
       filenameBase: `fecho-dre-simplificado-${data.from}-a-${data.to}`,
       title: "DRE Simplificado (Receita, CMV e Margem Bruta)",
-      subtitle: `Competência de ${data.from} até ${data.to}`,
+      subtitle: `Competência de ${formatDateBrIso(data.from)} até ${formatDateBrIso(data.to)}`,
       site: data.site,
       generatedAt: data.generatedAt,
       summary: [
@@ -1313,7 +1314,7 @@ export class ReportService {
     return {
       filenameBase: `fecho-livros-fiscais-${data.from}-a-${data.to}`,
       title: "Livros Fiscais — Saídas (NFC-e) e Entradas (NF-e)",
-      subtitle: `Período de ${data.from} até ${data.to}`,
+      subtitle: `Período de ${formatDateBrIso(data.from)} até ${formatDateBrIso(data.to)}`,
       site: data.site,
       generatedAt: data.generatedAt,
       summary: [

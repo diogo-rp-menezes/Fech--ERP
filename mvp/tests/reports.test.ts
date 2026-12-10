@@ -12,6 +12,7 @@ import {
   type TabularReportSpec,
 } from "../server/services/reportExporters.js";
 import { ReportService } from "../server/services/reportService.js";
+import { ReportPhase2Service } from "../server/services/reportPhase2Service.js";
 
 const gerente: Actor = { id: "u-gerente", name: "Gerente", role: "Gerente" };
 const caixa: Actor = { id: "u-caixa", name: "Caixa", role: "Caixa" };
@@ -226,4 +227,140 @@ test("Curva ABC, DRE Simplificado e Fiado Aging calculam métricas corretamente"
   assert.equal(aging.rows[0].bucket31to60Cents, 0);
   assert.equal(aging.rows[0].bucket60PlusCents, 5000);
   assert.equal(aging.rows[0].maxDaysOpen, 100);
+});
+
+test("Fase 2: Fichas Técnicas, Conciliação Multi-período, Inventário Data de Corte e Faixa Horária", async () => {
+  const db = mockDb((sql) => {
+    if (sql.includes("FROM site")) {
+      return { rows: [{ name: "Fechô Bar", issuer_cnpj: "06290773000138" }] };
+    }
+    if (sql.includes("FROM recipe_components")) {
+      return {
+        rows: [
+          {
+            product_id: "prep-1",
+            product_number: 10,
+            product_name: "Caipirinha",
+            product_price_cents: 2500,
+            component_number: 101,
+            component_name: "Cachaça",
+            component_unit: "L",
+            component_active: true,
+            component_cost_cents: 4000,
+            quantity_milli: 100, // 0,1 L -> R$ 4,00
+          },
+          {
+            product_id: "prep-1",
+            product_number: 10,
+            product_name: "Caipirinha",
+            product_price_cents: 2500,
+            component_number: 102,
+            component_name: "Limão",
+            component_unit: "UN",
+            component_active: false,
+            component_cost_cents: 100,
+            quantity_milli: 1000, // 1 UN -> R$ 1,00
+          },
+        ],
+      };
+    }
+    if (sql.includes("FROM credit_receipts")) {
+      return {
+        rows: [
+          { business_date: "2026-12-05", method: "dinheiro", amount_cents: 1500 },
+          { business_date: "2026-12-05", method: "pix", amount_cents: 2500 },
+        ],
+      };
+    }
+    if (sql.includes("FROM sale_adjustments")) {
+      return { rows: [{ business_date: "2026-12-05", cash_refund_cents: 500 }] };
+    }
+    if (sql.includes("JOIN shifts sh") && sql.includes("JOIN users u")) {
+      return {
+        rows: [
+          {
+            created_at: "2026-12-05T22:15:00Z", // 19h em São Paulo
+            total_cents: 8000,
+            snapshot: { serviceCents: 800 },
+            reversed_at: null,
+            operator_id: "op1",
+            operator_name: "Maria",
+          },
+          {
+            created_at: "2026-12-05T22:45:00Z", // 19h em São Paulo
+            total_cents: 4000,
+            snapshot: { serviceCents: 400 },
+            reversed_at: null,
+            operator_id: "op1",
+            operator_name: "Maria",
+          },
+        ],
+      };
+    }
+    if (sql.includes("FROM sales")) {
+      return {
+        rows: [
+          {
+            business_date: "2026-12-05",
+            cash_cents: 3000,
+            credit_cents: 1000,
+            payments: [
+              { method: "cartao", amountCents: 2000 },
+              { method: "pix", amountCents: 1000 },
+            ],
+          },
+        ],
+      };
+    }
+    if (sql.includes("after_mov")) {
+      return {
+        rows: [
+          {
+            id: "prod-1",
+            product_number: 5,
+            name: "Cerveja Lata",
+            kind: "revenda",
+            unit: "UN",
+            cost_cents: 350,
+            current_milli: 20000, // 20 UN hoje
+            after_delta_milli: -5000, // vendeu 5 UN depois da data de corte -> tinha 25 UN na data de corte
+            ncm: "22030000",
+          },
+        ],
+      };
+    }
+    return { rows: [] };
+  });
+
+  const phase2 = new ReportPhase2Service(db);
+
+  // Controle de acesso: team-terminals só Gerente
+  await assert.rejects(() => phase2.teamTerminalsReport(contador), /Sem permissão/);
+
+  // Fichas Técnicas
+  const recipes = await phase2.recipesReport(gerente, {});
+  assert.equal(recipes.summary.preparedProductsCount, 1);
+  assert.equal(recipes.summary.inactiveComponentsCount, 1);
+  assert.equal(recipes.rows[0].recipeTotalCostCents, 500); // R$ 4,00 + R$ 1,00
+  assert.equal(recipes.rows[0].marginPct, 80); // (2500 - 500) / 2500
+
+  // Conciliação Multi-período
+  const rec = await phase2.paymentReconciliationReport(caixa, "2026-12-01", "2026-12-10");
+  assert.equal(rec.summary.totalCashInCents, 4000); // 3000 + 1500 - 500
+  assert.equal(rec.summary.totalCardCents, 2000);
+  assert.equal(rec.summary.totalPixCents, 3500); // 1000 + 2500
+  assert.equal(rec.summary.totalReceivedCents, 9500);
+
+  // Inventário na Data de Corte (Bloco H)
+  const cutoff = await phase2.inventoryCutoffReport(contador, "2026-12-01", "true");
+  assert.equal(cutoff.rows.length, 1);
+  assert.equal(cutoff.rows[0].quantityMilliAtCutoff, 25000); // 20 - (-5) = 25 UN
+  assert.equal(cutoff.rows[0].totalValueCents, 8750); // 25 * R$ 3,50
+
+  // Vendas por Faixa Horária e Operador
+  const hourly = await phase2.salesHourlyOperatorReport(gerente, "2026-12-01", "2026-12-10");
+  assert.equal(hourly.summary.peakHourLabel, "19h");
+  assert.equal(hourly.summary.peakHourCents, 12000);
+  assert.equal(hourly.operators[0].operatorName, "Maria");
+  assert.equal(hourly.operators[0].avgTicketCents, 6000);
 });

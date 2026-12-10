@@ -73,6 +73,26 @@ export function formatPercentBr(pct: number): string {
   })}%`;
 }
 
+export function formatDateBrIso(iso: string): string {
+  if (!iso) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    const [y, m, d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  if (/^\d{4}-\d{2}$/.test(iso)) {
+    const [y, m] = iso.split("-");
+    return `${m}/${y}`;
+  }
+  return iso;
+}
+
+export function formatCnpjBr(cnpj: string | null | undefined): string {
+  if (!cnpj) return "";
+  const digits = cnpj.replace(/\D/g, "");
+  if (digits.length !== 14) return cnpj;
+  return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12)}`;
+}
+
 function formatDateDisplay(value: unknown): string {
   if (!value) return "";
   const raw = value instanceof Date ? value.toISOString() : String(value);
@@ -137,6 +157,9 @@ export function buildCsv(spec: TabularReportSpec): ExportArtifact {
         if (col.format === "boolean") {
           return sanitizeCsvCell(raw ? "Sim" : "Não");
         }
+        if (col.format === "date") {
+          return sanitizeCsvCell(formatDateDisplay(raw));
+        }
         return sanitizeCsvCell(raw ?? "");
       })
       .join(";"),
@@ -167,7 +190,8 @@ export async function buildXlsx(spec: TabularReportSpec): Promise<ExportArtifact
     });
 
     const colCount = Math.max(sheetSpec.columns.length, 1);
-    const titleRow = ws.addRow([`${spec.site.name}${spec.site.issuer_cnpj ? ` · CNPJ ${spec.site.issuer_cnpj}` : ""}`]);
+    const formattedCnpj = formatCnpjBr(spec.site.issuer_cnpj);
+    const titleRow = ws.addRow([`${spec.site.name}${formattedCnpj ? ` · CNPJ ${formattedCnpj}` : ""}`]);
     titleRow.font = { bold: true, size: 12, color: { argb: "FF1F2937" } };
     ws.mergeCells(1, 1, 1, colCount);
 
@@ -306,7 +330,8 @@ export async function buildPdf(spec: TabularReportSpec): Promise<ExportArtifact>
         .font("Helvetica-Bold")
         .fontSize(13)
         .text(spec.site.name, left, doc.y);
-      const cnpjText = spec.site.issuer_cnpj ? `CNPJ: ${spec.site.issuer_cnpj}  ·  ` : "";
+      const formattedCnpj = formatCnpjBr(spec.site.issuer_cnpj);
+      const cnpjText = formattedCnpj ? `CNPJ: ${formattedCnpj}  ·  ` : "";
       doc
         .fillColor("#475569")
         .font("Helvetica")
@@ -460,7 +485,7 @@ export async function buildPdf(spec: TabularReportSpec): Promise<ExportArtifact>
     const pages = doc.bufferedPageRange();
     for (let i = 0; i < pages.count; i++) {
       doc.switchToPage(i);
-      const footerY = doc.page.height - doc.page.margins.bottom + 8;
+      const footerY = doc.page.height - doc.page.margins.bottom - 10;
       doc
         .fillColor("#64748b")
         .font("Helvetica")
@@ -469,7 +494,7 @@ export async function buildPdf(spec: TabularReportSpec): Promise<ExportArtifact>
           `Fechô ERP · ${spec.title} · Página ${i + 1} de ${pages.count}`,
           left,
           footerY,
-          { width: pageWidth, align: "right" },
+          { width: pageWidth, align: "right", lineBreak: false },
         );
     }
 

@@ -1,15 +1,21 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import {
   accountantPackageQuerySchema,
+  auditTrailQuerySchema,
   catalogQuerySchema,
   customersQuerySchema,
   fiadoAgingQuerySchema,
   fiscalBooksQuerySchema,
   fiscalProductsQuerySchema,
+  formatSchema,
+  inventoryCutoffQuerySchema,
   periodQuerySchema,
+  simpleSearchQuerySchema,
+  stockMovementsQuerySchema,
   stockPositionQuerySchema,
   type ReportFormat,
 } from "../../shared/reports.js";
+import { z } from "zod";
 import type { Database } from "../repositories/Database.js";
 import type { AuthService } from "../services/authService.js";
 import {
@@ -20,6 +26,7 @@ import {
   type TabularReportSpec,
 } from "../services/reportExporters.js";
 import { ReportService } from "../services/reportService.js";
+import { ReportPhase2Service } from "../services/reportPhase2Service.js";
 
 function sendArtifact(reply: FastifyReply, artifact: ExportArtifact) {
   reply
@@ -51,6 +58,7 @@ export function registerReports(
   auth: AuthService,
 ) {
   const service = new ReportService(db);
+  const phase2 = new ReportPhase2Service(db);
   const schema = { security: [{ session: [] }] };
 
   app.get("/v1/reports/catalog", { schema }, async (req, reply) => {
@@ -145,5 +153,112 @@ export function registerReports(
       return sendArtifact(reply, artifact);
     }
     return service.accountantPackagePreview(actor, query.month);
+  });
+
+  // === Fase 2 ===
+  app.get("/v1/reports/recipes", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const query = simpleSearchQuerySchema.parse(req.query);
+    const data = await phase2.recipesReport(actor, query);
+    return sendReport(reply, query.format, data, () =>
+      phase2.recipesToSpec(data),
+    );
+  });
+
+  app.get("/v1/reports/team-terminals", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const query = z.object({ format: formatSchema }).parse(req.query);
+    const data = await phase2.teamTerminalsReport(actor);
+    return sendReport(reply, query.format, data, () =>
+      phase2.teamTerminalsToSpec(data),
+    );
+  });
+
+  app.get("/v1/reports/suppliers", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const query = simpleSearchQuerySchema.parse(req.query);
+    const data = await phase2.suppliersReport(actor, query);
+    return sendReport(reply, query.format, data, () =>
+      phase2.suppliersToSpec(data),
+    );
+  });
+
+  app.get("/v1/reports/payment-reconciliation", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const query = periodQuerySchema.parse(req.query);
+    const data = await phase2.paymentReconciliationReport(
+      actor,
+      query.from,
+      query.to,
+    );
+    return sendReport(reply, query.format, data, () =>
+      phase2.paymentReconciliationToSpec(data),
+    );
+  });
+
+  app.get("/v1/reports/shift-performance", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const query = periodQuerySchema.parse(req.query);
+    const data = await phase2.shiftPerformanceReport(
+      actor,
+      query.from,
+      query.to,
+    );
+    return sendReport(reply, query.format, data, () =>
+      phase2.shiftPerformanceToSpec(data),
+    );
+  });
+
+  app.get("/v1/reports/stock-movements", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const query = stockMovementsQuerySchema.parse(req.query);
+    const data = await phase2.stockMovementsReport(actor, query);
+    return sendReport(reply, query.format, data, () =>
+      phase2.stockMovementsToSpec(data),
+    );
+  });
+
+  app.get("/v1/reports/purchases-cost", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const query = periodQuerySchema.parse(req.query);
+    const data = await phase2.purchasesCostReport(actor, query.from, query.to);
+    return sendReport(reply, query.format, data, () =>
+      phase2.purchasesCostToSpec(data),
+    );
+  });
+
+  app.get("/v1/reports/sales-hourly-operator", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const query = periodQuerySchema.parse(req.query);
+    const data = await phase2.salesHourlyOperatorReport(
+      actor,
+      query.from,
+      query.to,
+    );
+    return sendReport(reply, query.format, data, () =>
+      phase2.salesHourlyOperatorToSpec(data),
+    );
+  });
+
+  app.get("/v1/reports/inventory-cutoff", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const query = inventoryCutoffQuerySchema.parse(req.query);
+    const data = await phase2.inventoryCutoffReport(
+      actor,
+      query.cutoffDate,
+      query.onlyPositive,
+    );
+    return sendReport(reply, query.format, data, () =>
+      phase2.inventoryCutoffToSpec(data),
+    );
+  });
+
+  app.get("/v1/reports/audit-trail", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const query = auditTrailQuerySchema.parse(req.query);
+    const data = await phase2.auditTrailReport(actor, query);
+    return sendReport(reply, query.format, data, () =>
+      phase2.auditTrailToSpec(data),
+    );
   });
 }

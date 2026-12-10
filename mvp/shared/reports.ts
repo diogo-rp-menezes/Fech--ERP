@@ -15,13 +15,23 @@ export const reportIds = [
   "catalog",
   "customers",
   "fiscal-products",
+  "recipes",
+  "team-terminals",
+  "suppliers",
   "sales-period",
   "abc-products",
   "stock-position",
   "fiado-aging",
+  "payment-reconciliation",
+  "shift-performance",
+  "stock-movements",
+  "purchases-cost",
+  "sales-hourly-operator",
   "dre",
   "fiscal-books",
   "accountant-package",
+  "inventory-cutoff",
+  "audit-trail",
 ] as const;
 export type ReportId = (typeof reportIds)[number];
 
@@ -95,6 +105,43 @@ export const accountantPackageQuerySchema = z.object({
   format: z.enum(["json", "zip"]).default("json"),
 });
 
+export const simpleSearchQuerySchema = z.object({
+  format: formatSchema,
+  q: z.string().trim().max(120).optional(),
+});
+
+export const stockMovementsQuerySchema = z
+  .object({
+    format: formatSchema,
+    from: isoDateSchema,
+    to: isoDateSchema,
+    kind: z.string().trim().max(40).default("all"),
+    q: z.string().trim().max(120).optional(),
+  })
+  .refine((v) => v.from <= v.to, {
+    message: "A data inicial não pode ser posterior à data final.",
+    path: ["from"],
+  });
+
+export const inventoryCutoffQuerySchema = z.object({
+  format: formatSchema,
+  cutoffDate: isoDateSchema,
+  onlyPositive: z.enum(["true", "false"]).default("true"),
+});
+
+export const auditTrailQuerySchema = z
+  .object({
+    format: formatSchema,
+    from: isoDateSchema,
+    to: isoDateSchema,
+    action: z.string().trim().max(60).optional(),
+    q: z.string().trim().max(120).optional(),
+  })
+  .refine((v) => v.from <= v.to, {
+    message: "A data inicial não pode ser posterior à data final.",
+    path: ["from"],
+  });
+
 export type ReportMeta = {
   id: ReportId;
   category: ReportCategory;
@@ -127,6 +174,27 @@ export const REPORT_CATALOG: readonly ReportMeta[] = [
     allowedRoles: ["Gerente", "Contador"],
   },
   {
+    id: "recipes",
+    category: "cadastrais",
+    title: "Fichas Técnicas e Explosão de Insumos",
+    subtitle: "Composição de preparados, custo real dos ingredientes e margem estimada.",
+    allowedRoles: ["Gerente", "Contador"],
+  },
+  {
+    id: "team-terminals",
+    category: "cadastrais",
+    title: "Usuários, Perfis e Terminais",
+    subtitle: "Equipe cadastrada por perfil de acesso e terminais autorizados na loja.",
+    allowedRoles: ["Gerente"],
+  },
+  {
+    id: "suppliers",
+    category: "cadastrais",
+    title: "Fornecedores (Emitentes de NF-e)",
+    subtitle: "Relação de fornecedores das notas de entrada, volume comprado e última entrada.",
+    allowedRoles: ["Gerente", "Contador"],
+  },
+  {
     id: "sales-period",
     category: "gerenciais",
     title: "Vendas por Período",
@@ -155,6 +223,41 @@ export const REPORT_CATALOG: readonly ReportMeta[] = [
     allowedRoles: ["Gerente", "Caixa", "Contador"],
   },
   {
+    id: "payment-reconciliation",
+    category: "gerenciais",
+    title: "Meios de Pagamento e Conciliação",
+    subtitle: "Consolidado multi-período de Dinheiro, Cartão, Pix, Fiado, recebimentos e ajustes.",
+    allowedRoles: ["Gerente", "Caixa", "Contador"],
+  },
+  {
+    id: "shift-performance",
+    category: "gerenciais",
+    title: "Desempenho de Turnos e Quebras de Caixa",
+    subtitle: "Fechamentos cegos, sobras/faltas por operador, sangrias e status de conferência.",
+    allowedRoles: ["Gerente", "Contador"],
+  },
+  {
+    id: "stock-movements",
+    category: "gerenciais",
+    title: "Movimentação de Estoque, Perdas e Ajustes",
+    subtitle: "Entradas, baixas de venda, ajustes manuais e quebras valorizadas no período.",
+    allowedRoles: ["Gerente", "Contador"],
+  },
+  {
+    id: "purchases-cost",
+    category: "gerenciais",
+    title: "Compras e Evolução de Custo de Insumos",
+    subtitle: "Notas de entrada no período e variação de custo unitário dos itens comprados.",
+    allowedRoles: ["Gerente", "Contador"],
+  },
+  {
+    id: "sales-hourly-operator",
+    category: "gerenciais",
+    title: "Vendas por Faixa Horária e Operador",
+    subtitle: "Picos de movimento por hora do dia e faturamento/ticket por operador de caixa.",
+    allowedRoles: ["Gerente", "Contador"],
+  },
+  {
     id: "dre",
     category: "contabeis",
     title: "DRE Simplificado (Receita, CMV e Margem Bruta)",
@@ -175,6 +278,20 @@ export const REPORT_CATALOG: readonly ReportMeta[] = [
     subtitle: "XMLs de NFC-e e NF-e de entrada, planilhas de fechamento e manifesto SHA-256.",
     allowedRoles: ["Gerente", "Contador"],
     supportsZip: true,
+  },
+  {
+    id: "inventory-cutoff",
+    category: "contabeis",
+    title: "Inventário Valorizado na Data de Corte (Bloco H)",
+    subtitle: "Posição histórica reconstruída na data de corte valorizada a custo para fechamento.",
+    allowedRoles: ["Gerente", "Contador"],
+  },
+  {
+    id: "audit-trail",
+    category: "contabeis",
+    title: "Trilha de Auditoria Exportável",
+    subtitle: "Log imutável de ações críticas por período e usuário para rastreabilidade contábil.",
+    allowedRoles: ["Gerente", "Contador"],
   },
 ];
 
@@ -522,4 +639,309 @@ export type AccountantPackagePreviewResponse = {
     auditEventsCount: number;
   };
   warnings: string[];
+};
+
+// === Fase 2 — Tipos dos 10 Relatórios Complementares ===
+
+export type RecipeReportRow = {
+  productId: string;
+  productCode: string;
+  productName: string;
+  productPriceCents: number;
+  componentCode: string;
+  componentName: string;
+  componentUnit: string;
+  componentActive: boolean;
+  quantityMilli: number;
+  componentCostCents: number;
+  lineCostCents: number;
+  recipeTotalCostCents: number;
+  marginPct: number;
+};
+
+export type RecipesReportResponse = {
+  reportId: "recipes";
+  generatedAt: string;
+  site: ReportSiteInfo;
+  summary: {
+    preparedProductsCount: number;
+    recipeLinesCount: number;
+    zeroCostComponentsCount: number;
+    inactiveComponentsCount: number;
+  };
+  rows: RecipeReportRow[];
+};
+
+export type TeamUserRow = {
+  id: string;
+  username: string;
+  name: string;
+  role: string;
+  active: boolean;
+};
+
+export type TerminalRow = {
+  id: string;
+  name: string;
+  active: boolean;
+};
+
+export type TeamTerminalsReportResponse = {
+  reportId: "team-terminals";
+  generatedAt: string;
+  site: ReportSiteInfo;
+  summary: {
+    totalUsers: number;
+    activeUsers: number;
+    totalTerminals: number;
+    activeTerminals: number;
+  };
+  users: TeamUserRow[];
+  terminals: TerminalRow[];
+};
+
+export type SupplierReportRow = {
+  issuerCnpj: string;
+  supplierName: string;
+  notesCount: number;
+  linesCount: number;
+  totalPurchasedCents: number;
+  firstIssuedDate: string;
+  lastIssuedDate: string;
+};
+
+export type SuppliersReportResponse = {
+  reportId: "suppliers";
+  generatedAt: string;
+  site: ReportSiteInfo;
+  summary: {
+    totalSuppliers: number;
+    totalNotes: number;
+    totalPurchasedCents: number;
+  };
+  rows: SupplierReportRow[];
+};
+
+export type PaymentReconciliationDayRow = {
+  date: string;
+  salesCashCents: number;
+  salesCardCents: number;
+  salesPixCents: number;
+  salesCreditCents: number;
+  receiptsCashCents: number;
+  receiptsCardCents: number;
+  receiptsPixCents: number;
+  adjustmentsCashCents: number;
+  totalCashInCents: number;
+  totalCardCents: number;
+  totalPixCents: number;
+  totalReceivedCents: number;
+};
+
+export type PaymentReconciliationReportResponse = {
+  reportId: "payment-reconciliation";
+  generatedAt: string;
+  site: ReportSiteInfo;
+  from: string;
+  to: string;
+  summary: {
+    totalCashInCents: number;
+    totalCardCents: number;
+    totalPixCents: number;
+    totalNewCreditCents: number;
+    totalCreditReceiptsCents: number;
+    totalAdjustmentsCashCents: number;
+    totalReceivedCents: number;
+  };
+  days: PaymentReconciliationDayRow[];
+};
+
+export type ShiftPerformanceRow = {
+  shiftId: string;
+  businessDate: string;
+  operatorName: string;
+  openedAt: string;
+  closedAt: string;
+  openingCents: number;
+  expectedCents: number;
+  countedCents: number;
+  differenceCents: number;
+  supplyCents: number;
+  withdrawalCents: number;
+  retainedCents: number;
+  remittedCents: number;
+  conferenceStatus: string;
+  reason: string;
+};
+
+export type ShiftPerformanceReportResponse = {
+  reportId: "shift-performance";
+  generatedAt: string;
+  site: ReportSiteInfo;
+  from: string;
+  to: string;
+  summary: {
+    closedShiftsCount: number;
+    exactShiftsCount: number;
+    shortageShiftsCount: number;
+    surplusShiftsCount: number;
+    netDifferenceCents: number;
+    totalRemittedCents: number;
+    conferredShiftsCount: number;
+  };
+  rows: ShiftPerformanceRow[];
+};
+
+export type StockMovementRow = {
+  id: string;
+  ledgerNumber: number;
+  recordedAt: string;
+  productCode: string;
+  productName: string;
+  unit: string;
+  kind: string;
+  quantityMilli: number;
+  costCents: number;
+  valueCents: number;
+  actorName: string;
+  reason: string;
+};
+
+export type StockMovementKindSummary = {
+  kind: string;
+  count: number;
+  totalQuantityMilli: number;
+  totalValueCents: number;
+};
+
+export type StockMovementsReportResponse = {
+  reportId: "stock-movements";
+  generatedAt: string;
+  site: ReportSiteInfo;
+  from: string;
+  to: string;
+  summary: {
+    totalMovements: number;
+    inValueCents: number;
+    outValueCents: number;
+    adjustmentsCount: number;
+  };
+  byKind: StockMovementKindSummary[];
+  rows: StockMovementRow[];
+};
+
+export type PurchaseCostEvolutionRow = {
+  itemKey: string;
+  description: string;
+  ncm: string;
+  unit: string;
+  occurrences: number;
+  totalQuantityMilli: number;
+  totalSpentCents: number;
+  firstUnitCents: number;
+  lastUnitCents: number;
+  minUnitCents: number;
+  maxUnitCents: number;
+  variationPct: number;
+  lastIssuedDate: string;
+  lastSupplier: string;
+};
+
+export type PurchasesCostReportResponse = {
+  reportId: "purchases-cost";
+  generatedAt: string;
+  site: ReportSiteInfo;
+  from: string;
+  to: string;
+  summary: {
+    notesCount: number;
+    distinctItemsCount: number;
+    totalSpentCents: number;
+    itemsWithIncreaseCount: number;
+  };
+  rows: PurchaseCostEvolutionRow[];
+};
+
+export type HourlySalesRow = {
+  hour: number;
+  hourLabel: string;
+  salesCount: number;
+  totalCents: number;
+  avgTicketCents: number;
+};
+
+export type OperatorSalesRow = {
+  operatorId: string;
+  operatorName: string;
+  salesCount: number;
+  reversedCount: number;
+  totalCents: number;
+  serviceCents: number;
+  avgTicketCents: number;
+};
+
+export type SalesHourlyOperatorReportResponse = {
+  reportId: "sales-hourly-operator";
+  generatedAt: string;
+  site: ReportSiteInfo;
+  from: string;
+  to: string;
+  summary: {
+    totalSalesCount: number;
+    totalCents: number;
+    peakHourLabel: string;
+    peakHourCents: number;
+    activeOperatorsCount: number;
+  };
+  hours: HourlySalesRow[];
+  operators: OperatorSalesRow[];
+};
+
+export type InventoryCutoffRow = {
+  productId: string;
+  code: string;
+  name: string;
+  kind: string;
+  unit: string;
+  ncm: string;
+  quantityMilliAtCutoff: number;
+  costCents: number;
+  totalValueCents: number;
+};
+
+export type InventoryCutoffReportResponse = {
+  reportId: "inventory-cutoff";
+  generatedAt: string;
+  site: ReportSiteInfo;
+  cutoffDate: string;
+  summary: {
+    itemsCount: number;
+    totalQuantityItems: number;
+    totalInventoryValueCents: number;
+  };
+  rows: InventoryCutoffRow[];
+};
+
+export type AuditTrailRow = {
+  id: number;
+  createdAt: string;
+  actorName: string;
+  actorRole: string;
+  action: string;
+  entityId: string;
+  detailSummary: string;
+};
+
+export type AuditTrailReportResponse = {
+  reportId: "audit-trail";
+  generatedAt: string;
+  site: ReportSiteInfo;
+  from: string;
+  to: string;
+  summary: {
+    totalEvents: number;
+    distinctActors: number;
+    distinctActions: number;
+  };
+  rows: AuditTrailRow[];
 };

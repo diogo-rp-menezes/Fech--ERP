@@ -22,6 +22,10 @@ import {
   HorizontalDistributionChart,
   ParetoAbcChart,
 } from "./ReportCharts.js";
+import {
+  ReportPhase2Content,
+  type Phase2ReportPayload,
+} from "./ReportsPhase2Views.js";
 
 type ReportPayload =
   | CatalogReportResponse
@@ -33,7 +37,8 @@ type ReportPayload =
   | FiadoAgingReportResponse
   | DreReportResponse
   | FiscalBooksReportResponse
-  | AccountantPackagePreviewResponse;
+  | AccountantPackagePreviewResponse
+  | Phase2ReportPayload;
 
 const CATEGORY_LABELS: Record<ReportCategory, string> = {
   cadastrais: "Cadastrais",
@@ -66,6 +71,13 @@ function monthStart(isoDate: string): string {
   return `${isoDate.slice(0, 7)}-01`;
 }
 
+function fmtCnpj(cnpj: string | null | undefined): string {
+  if (!cnpj) return "";
+  const d = cnpj.replace(/\D/g, "");
+  if (d.length !== 14) return cnpj;
+  return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`;
+}
+
 export function ReportsWorkspace({ role }: { role: Role }) {
   const today = businessDate(new Date());
   const availableReports = useMemo(
@@ -93,6 +105,10 @@ export function ReportsWorkspace({ role }: { role: Role }) {
   const [onlyControlled, setOnlyControlled] = useState("true");
   const [referenceDate, setReferenceDate] = useState(today);
   const [booksKind, setBooksKind] = useState<"all" | "saidas" | "entradas">("all");
+  const [movementKind, setMovementKind] = useState("all");
+  const [cutoffDate, setCutoffDate] = useState(today);
+  const [onlyPositive, setOnlyPositive] = useState("true");
+  const [auditAction, setAuditAction] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -158,6 +174,35 @@ export function ReportsWorkspace({ role }: { role: Role }) {
         break;
       case "accountant-package":
         p.set("month", month);
+        break;
+      case "recipes":
+      case "suppliers":
+        if (q.trim()) p.set("q", q.trim());
+        break;
+      case "team-terminals":
+        break;
+      case "payment-reconciliation":
+      case "shift-performance":
+      case "purchases-cost":
+      case "sales-hourly-operator":
+        p.set("from", from);
+        p.set("to", to);
+        break;
+      case "stock-movements":
+        p.set("from", from);
+        p.set("to", to);
+        p.set("kind", movementKind);
+        if (q.trim()) p.set("q", q.trim());
+        break;
+      case "inventory-cutoff":
+        p.set("cutoffDate", cutoffDate);
+        p.set("onlyPositive", onlyPositive);
+        break;
+      case "audit-trail":
+        p.set("from", from);
+        p.set("to", to);
+        if (auditAction.trim()) p.set("action", auditAction.trim());
+        if (q.trim()) p.set("q", q.trim());
         break;
     }
     return p.toString();
@@ -284,7 +329,7 @@ export function ReportsWorkspace({ role }: { role: Role }) {
           <div className="reports-print-header">
             <div>
               <strong>{data.site.name}</strong>
-              {data.site.issuer_cnpj && <span> · CNPJ {data.site.issuer_cnpj}</span>}
+              {data.site.issuer_cnpj && <span> · CNPJ {fmtCnpj(data.site.issuer_cnpj)}</span>}
             </div>
             <h1>{currentMeta.title}</h1>
             <p>
@@ -363,9 +408,18 @@ export function ReportsWorkspace({ role }: { role: Role }) {
               void loadReport();
             }}
           >
-            {["sales-period", "abc-products", "dre", "fiscal-books"].includes(
-              selectedId,
-            ) && (
+            {[
+              "sales-period",
+              "abc-products",
+              "dre",
+              "fiscal-books",
+              "payment-reconciliation",
+              "shift-performance",
+              "stock-movements",
+              "purchases-cost",
+              "sales-hourly-operator",
+              "audit-trail",
+            ].includes(selectedId) && (
               <>
                 <label>
                   <span>De</span>
@@ -424,9 +478,16 @@ export function ReportsWorkspace({ role }: { role: Role }) {
               </label>
             )}
 
-            {["catalog", "customers", "fiscal-products", "stock-position"].includes(
-              selectedId,
-            ) && (
+            {[
+              "catalog",
+              "customers",
+              "fiscal-products",
+              "stock-position",
+              "recipes",
+              "suppliers",
+              "stock-movements",
+              "audit-trail",
+            ].includes(selectedId) && (
               <label>
                 <span>Busca</span>
                 <input
@@ -535,6 +596,59 @@ export function ReportsWorkspace({ role }: { role: Role }) {
               </>
             )}
 
+            {selectedId === "stock-movements" && (
+              <label>
+                <span>Tipo de movimento</span>
+                <select
+                  value={movementKind}
+                  onChange={(e) => setMovementKind(e.target.value)}
+                >
+                  <option value="all">Todos</option>
+                  <option value="venda">Venda</option>
+                  <option value="entrada">Entrada</option>
+                  <option value="ajuste">Ajuste</option>
+                  <option value="inventario">Inventário</option>
+                  <option value="perda">Perda</option>
+                  <option value="estorno">Estorno</option>
+                </select>
+              </label>
+            )}
+
+            {selectedId === "inventory-cutoff" && (
+              <>
+                <label>
+                  <span>Data de corte</span>
+                  <input
+                    type="date"
+                    value={cutoffDate}
+                    onChange={(e) => setCutoffDate(e.target.value)}
+                  />
+                </label>
+                <label>
+                  <span>Saldo</span>
+                  <select
+                    value={onlyPositive}
+                    onChange={(e) => setOnlyPositive(e.target.value)}
+                  >
+                    <option value="true">Somente saldo positivo</option>
+                    <option value="false">Incluir zerados</option>
+                  </select>
+                </label>
+              </>
+            )}
+
+            {selectedId === "audit-trail" && (
+              <label>
+                <span>Ação</span>
+                <input
+                  type="text"
+                  placeholder="Ex.: sale.reverse, stock..."
+                  value={auditAction}
+                  onChange={(e) => setAuditAction(e.target.value)}
+                />
+              </label>
+            )}
+
             <button type="submit" disabled={loading}>
               {loading ? "Atualizando..." : "Atualizar"}
             </button>
@@ -552,6 +666,8 @@ export function ReportsWorkspace({ role }: { role: Role }) {
         {previewOpen && data && (
           <TaskWindow
             open
+            wide
+            confirmDiscard={false}
             title={`Pré-visualização A4 — ${currentMeta.title}`}
             onClose={() => setPreviewOpen(false)}
           >
@@ -585,7 +701,7 @@ export function ReportsWorkspace({ role }: { role: Role }) {
                   <div>
                     <strong>{data.site.name}</strong>
                     {data.site.issuer_cnpj && (
-                      <span> · CNPJ {data.site.issuer_cnpj}</span>
+                      <span> · CNPJ {fmtCnpj(data.site.issuer_cnpj)}</span>
                     )}
                   </div>
                   <h2>{currentMeta.title}</h2>
@@ -1334,5 +1450,8 @@ function ReportContent({ data }: { data: ReportPayload }) {
           </div>
         </>
       );
+
+    default:
+      return <ReportPhase2Content data={data} />;
   }
 }
