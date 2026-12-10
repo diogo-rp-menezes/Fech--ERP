@@ -1,0 +1,183 @@
+import type { Role } from "../shared/domain.js";
+
+export type NavItem = {
+  id: string;
+  label: string;
+  title: string;
+  keywords: string[];
+  roles: readonly Role[];
+  trainingOnly?: boolean;
+};
+
+export type NavGroup = {
+  id: string;
+  label: string;
+  items: readonly NavItem[];
+};
+
+/**
+ * Registro declarativo de navegação (pronto para evoluir de roles para permissões RBAC).
+ * Ordem: frente de loja (1 clique) -> operação -> retaguarda.
+ */
+export const NAV_GROUPS: readonly NavGroup[] = [
+  {
+    id: "salao",
+    label: "Salão",
+    items: [
+      {
+        id: "salão",
+        label: "Atendimento",
+        title: "Atendimento da casa",
+        keywords: ["salao", "mesas", "comandas", "pdv", "pedidos", "atendimento"],
+        roles: ["Gerente", "Caixa", "Garçom"],
+      },
+    ],
+  },
+  {
+    id: "cozinha",
+    label: "Cozinha",
+    items: [
+      {
+        id: "cozinha",
+        label: "Fila KDS",
+        title: "Fila da cozinha",
+        keywords: ["cozinha", "kds", "preparo", "tickets", "fila"],
+        roles: ["Gerente", "Cozinha", "Garçom", "Caixa"],
+      },
+      {
+        id: "produção",
+        label: "Produção (OP)",
+        title: "Produção em lote (OP)",
+        keywords: ["producao", "op", "ordem", "lote", "bloco k", "perdas", "ficha"],
+        roles: ["Gerente", "Cozinha", "Contador"],
+      },
+    ],
+  },
+  {
+    id: "caixa",
+    label: "Caixa",
+    items: [
+      {
+        id: "caixa",
+        label: "Caixa Atual",
+        title: "Caixa atual",
+        keywords: ["caixa", "turno", "sangria", "suprimento", "abertura", "fechamento"],
+        roles: ["Gerente", "Caixa"],
+      },
+      {
+        id: "vendas",
+        label: "Vendas & NFC-e",
+        title: "Vendas e documentos fiscais",
+        keywords: ["vendas", "nfce", "nota", "cupom", "estorno", "danfe", "fiscal"],
+        roles: ["Gerente", "Caixa", "Contador"],
+      },
+      {
+        id: "conferência",
+        label: "Conferência de Caixas",
+        title: "Conferência de caixas",
+        keywords: ["conferencia", "turnos", "fechados", "auditoria", "quebra"],
+        roles: ["Gerente", "Caixa", "Contador"],
+      },
+      {
+        id: "gestão",
+        label: "Resumo do Dia",
+        title: "Conferência do dia",
+        keywords: ["gestao", "resumo", "dia", "conciliacao", "diario"],
+        roles: ["Gerente", "Caixa", "Contador"],
+      },
+    ],
+  },
+  {
+    id: "financeiro",
+    label: "Financeiro",
+    items: [
+      {
+        id: "pagar",
+        label: "Contas a Pagar",
+        title: "Contas a pagar",
+        keywords: ["pagar", "despesas", "fornecedores", "boletos", "vencimentos", "financeiro"],
+        roles: ["Gerente", "Caixa", "Contador"],
+      },
+      {
+        id: "fiado",
+        label: "Fiado & Clientes",
+        title: "Clientes e recebimentos",
+        keywords: ["fiado", "clientes", "receber", "credito", "debito", "recebimentos"],
+        roles: ["Gerente", "Caixa", "Contador"],
+      },
+    ],
+  },
+  {
+    id: "relatorios",
+    label: "Relatórios",
+    items: [
+      {
+        id: "relatórios",
+        label: "Relatórios",
+        title: "Relatórios gerenciais e contábeis",
+        keywords: ["relatorios", "dre", "abc", "contador", "zip", "pdf", "excel", "bloco h", "bloco k"],
+        roles: ["Gerente", "Caixa", "Contador"],
+      },
+    ],
+  },
+  {
+    id: "cadastros",
+    label: "Cadastros",
+    items: [
+      {
+        id: "cadastros",
+        label: "Produtos & Estoque",
+        title: "Produtos, estoque e estabelecimento",
+        keywords: ["produtos", "estoque", "fichas", "inventario", "ncm", "estabelecimento", "empresa", "cadastros"],
+        roles: ["Gerente"],
+      },
+      {
+        id: "entradas",
+        label: "Entradas NF-e",
+        title: "Entrada de mercadorias",
+        keywords: ["entradas", "nfe", "xml", "compras", "mercadorias", "estoque"],
+        roles: ["Gerente"],
+      },
+      {
+        id: "equipe",
+        label: "Equipe & Acessos",
+        title: "Pessoas e acessos",
+        keywords: ["equipe", "usuarios", "perfis", "terminais", "auditoria", "senhas"],
+        roles: ["Gerente"],
+      },
+      {
+        id: "laboratório",
+        label: "Laboratório Fiscal",
+        title: "Laboratório de treinamento",
+        keywords: ["laboratorio", "treinamento", "classificacao", "fiscal"],
+        roles: ["Gerente"],
+        trainingOnly: true,
+      },
+    ],
+  },
+];
+
+export function visibleNavGroups(role: Role, training: boolean): NavGroup[] {
+  const result: NavGroup[] = [];
+  for (const group of NAV_GROUPS) {
+    const items = group.items.filter(
+      (item) =>
+        item.roles.includes(role) && (!item.trainingOnly || training),
+    );
+    if (items.length > 0) {
+      result.push({ ...group, items });
+    }
+  }
+  return result;
+}
+
+export function findNavContext(
+  groups: readonly NavGroup[],
+  pageId: string,
+): { group: NavGroup; item: NavItem } | null {
+  for (const group of groups) {
+    const item = group.items.find((i) => i.id === pageId);
+    if (item) return { group, item };
+  }
+  return null;
+}

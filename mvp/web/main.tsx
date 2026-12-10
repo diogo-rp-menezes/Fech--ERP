@@ -1,11 +1,20 @@
 import {
   TaskStatus,
-  WorkspaceTabs,
   ModuleView,
   WorkspaceForm,
   TaskLauncher,
   TaskDetails,
 } from "./Workspace.js";
+import {
+  CommandPalette,
+  DomainTabs,
+  SubmoduleTabs,
+} from "./NavigationBar.js";
+import {
+  findNavContext,
+  visibleNavGroups,
+  type NavGroup,
+} from "./navigation.js";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { api, ApiError, envelope, decimal, brl, formatDateBr } from "./api.js";
@@ -78,11 +87,45 @@ function App() {
   const [entryFocus, setEntryFocus] = useState({ id: "", request: 0 });
   const [opened, setOpened] = useState<string[]>([]),
     [completion, setCompletion] = useState(0);
+  const [lastPageByGroup, setLastPageByGroup] = useState<
+    Record<string, string>
+  >({});
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   function selectPage(next: string) {
     setOpened((prev) => (prev.includes(next) ? prev : [...prev, next]));
     setPage(next);
+    if (state) {
+      const ctx = findNavContext(
+        visibleNavGroups(state.actor.role, training),
+        next,
+      );
+      if (ctx) {
+        setLastPageByGroup((prev) => ({ ...prev, [ctx.group.id]: next }));
+      }
+    }
     setError("");
     setMessage("");
+  }
+
+  function selectGroup(group: NavGroup) {
+    const remembered = lastPageByGroup[group.id];
+    const target =
+      remembered && group.items.some((i) => i.id === remembered)
+        ? remembered
+        : group.items[0].id;
+    selectPage(target);
   }
   const [users, setUsers] = useState<
       {
@@ -106,7 +149,6 @@ function App() {
   const manager = state?.actor.role === "Gerente",
     cashier = manager || state?.actor.role === "Caixa",
     finance = cashier || state?.actor.role === "Contador";
-  const operating = cashier || state?.actor.role === "Garçom";
   async function refresh() {
     try {
       const next = await api<State>("state");
@@ -353,18 +395,13 @@ function App() {
   const shift = state.shifts.find((s) => !s.closed_at);
   const previousShift = state.shifts.find((s) => !!s.closed_at);
   const order = state.orders.find((o) => o.id === selected);
-  const pages = [
-    ...(operating ? ["salão"] : []),
-    ...(state.actor.role !== "Contador" ? ["cozinha"] : []),
-    ...(manager || state.actor.role === "Cozinha" || state.actor.role === "Contador"
-      ? ["produção"]
-      : []),
-    ...(cashier ? ["caixa"] : []),
-    ...(finance ? ["conferência", "vendas", "gestão", "relatórios", "fiado", "pagar"] : []),
-    ...(manager ? ["entradas", "cadastros", "equipe"] : []),
-    // TODO(remocao-futura): aba "fiscal" oculta temporariamente; edição fiscal integrada ao cadastro do produto.
-    ...(training && manager ? ["laboratório"] : []),
-  ];
+  const navGroups = visibleNavGroups(state.actor.role, training);
+  const navContext =
+    findNavContext(navGroups, page) ??
+    (navGroups[0]
+      ? { group: navGroups[0], item: navGroups[0].items[0] }
+      : null);
+  const firstPageId = navGroups[0]?.items[0]?.id ?? "salão";
   return (
     <TaskStatus.Provider
       value={{
@@ -387,7 +424,7 @@ function App() {
           <button
             className="brand"
             type="button"
-            onClick={() => selectPage(pages[0])}
+            onClick={() => selectPage(firstPageId)}
           >
             fechô<span>OPERAÇÃO LOCAL</span>
           </button>
@@ -417,34 +454,24 @@ function App() {
             </button>
           </div>
         </header>
-        <WorkspaceTabs pages={pages} current={page} onSelect={selectPage} />
+        <DomainTabs
+          groups={navGroups}
+          activeGroupId={navContext?.group.id ?? ""}
+          onSelectGroup={selectGroup}
+          onOpenPalette={() => setPaletteOpen(true)}
+        />
         <main className="application-main">
           <div className="page-title">
-            <div>
+            <div className="page-title-left">
               <p className="eyebrow">UMA LOJA · UMA OPERAÇÃO</p>
-              <h1>
-                {
-                  (
-                    {
-                      salão: "Atendimento da casa",
-                      cozinha: "Fila da cozinha",
-                      produção: "Produção em lote (OP)",
-                      caixa: "Caixa atual",
-                      conferência: "Conferência de caixas",
-                      vendas: "Vendas e documentos fiscais",
-                      gestão: "Conferência do dia",
-                      relatórios: "Relatórios gerenciais e contábeis",
-                      fiado: "Clientes e recebimentos",
-                      pagar: "Contas a pagar",
-                      entradas: "Entrada de mercadorias",
-                      cadastros: "Produtos e estoque",
-                      equipe: "Pessoas e acessos",
-                      fiscal: "Cadastro e compras fiscais",
-                      laboratório: "Laboratório de treinamento",
-                    } as Record<string, string>
-                  )[page]
-                }
-              </h1>
+              <h1>{navContext?.item.title ?? "Fechô ERP"}</h1>
+              {navContext && navContext.group.items.length > 1 && (
+                <SubmoduleTabs
+                  group={navContext.group}
+                  currentPage={page}
+                  onSelectPage={selectPage}
+                />
+              )}
             </div>
             <span className="muted">
               {new Date().toLocaleDateString("pt-BR")}
@@ -1345,6 +1372,13 @@ function App() {
           Fechô · piloto assistido · emissão fiscal e aprovação de pagamentos
           nos sistemas externos
         </footer>
+        <CommandPalette
+          open={paletteOpen}
+          groups={navGroups}
+          currentPage={page}
+          onSelect={selectPage}
+          onClose={() => setPaletteOpen(false)}
+        />
         {autoDanfe && (
           <DanfeNfceModal
             saleId={autoDanfe.saleId}
