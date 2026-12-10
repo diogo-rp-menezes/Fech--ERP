@@ -3923,7 +3923,8 @@ button.customer-choice[aria-pressed="true"] {
 
 .payables-nfe-inst-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.3fr;
+  grid-template-columns: 1fr 1fr 1.3fr auto;
+  align-items: end;
   gap: 10px;
 }
 

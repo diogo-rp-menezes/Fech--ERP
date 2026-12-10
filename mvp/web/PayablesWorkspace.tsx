@@ -1958,6 +1958,20 @@ function ImportFromNfeModal({
                     }
                   />
                 </label>
+                {installments.length > 1 && (
+                  <button
+                    type="button"
+                    className="danger small"
+                    aria-label={`Remover parcela ${idx + 1}`}
+                    onClick={() =>
+                      setInstallments((prev) =>
+                        prev.filter((_, i) => i !== idx),
+                      )
+                    }
+                  >
+                    Remover
+                  </button>
+                )}
               </div>
             ))}
             <div className="row">
