@@ -127,12 +127,15 @@ export async function handleCash(
         const vaultId = await findActiveVaultAccountId(c);
         if (vaultId) {
           const shiftDate = String(shift.business_date).slice(0, 10);
+          const [yyyy, mm, dd] = shiftDate.split("-");
+          const shiftDateBr =
+            yyyy && mm && dd ? `${dd}/${mm}/${yyyy}` : shiftDate;
           await recordBankTransaction(c, {
             accountId: vaultId,
             transactionDate: shiftDate,
             amountCents: remittedCents,
             kind: "deposito_caixa",
-            description: `Recolhimento no fechamento de caixa (${shiftDate})`,
+            description: `Recolhimento no fechamento de caixa (${shiftDateBr})`,
             shiftId: shift.id,
             actorId: actor.id,
           });

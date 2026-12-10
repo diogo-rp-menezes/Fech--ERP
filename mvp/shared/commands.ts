@@ -191,6 +191,9 @@ export const commandSchema = z.discriminatedUnion("type", [
     amountCents: cents.refine((n) => n > 0),
     method: z.enum(["dinheiro", "cartao", "pix"]),
     reference: note,
+    financialAccountId: id.optional(),
+    toCashDrawer: z.boolean().optional(),
+    receivedDate: z.iso.date().optional(),
   }),
   z.object({
     type: z.literal("order.open"),

@@ -6,7 +6,8 @@ import {
   useCashReview,
   reviewedShiftFields,
 } from "./CashReview.js";
-import { brl, decimal } from "./api.js";
+import { api, brl, decimal } from "./api.js";
+import type { FinancialAccountRow } from "../shared/banking.js";
 import {
   formatCustomerPhone,
   matchesCustomerPhone,
@@ -62,8 +63,7 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
     totalLimitCents = activeCustomers.reduce(
       (sum, c) => sum + c.credit_limit_cents,
       0,
-    ),
-    openShift = state.shifts.some((s) => !s.closed_at);
+    );
   const currentEditor =
     editor?.mode === "edit"
       ? state.customers.find((c) => c.id === editor.customer.id)
@@ -444,17 +444,11 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
                     key={receipt.id}
                     customer={receipt}
                     shift={state.shifts.find((s) => !s.closed_at)}
-                    disabled={locked || receiptStale || !openShift}
+                    disabled={locked || receiptStale}
                     form={form}
                     submit={submit}
                     cancel={() => setReceipt(null)}
                   />
-                  {!openShift && (
-                    <p role="status" className="customer-warning">
-                      Abra um turno na seção Caixa antes de registrar o
-                      recebimento.
-                    </p>
-                  )}
                   {receiptStale && (
                     <div role="alert" className="customer-warning">
                       <p>
@@ -598,18 +592,59 @@ function ReceiptForm({
   cancel: () => void;
 }) {
   const cash = useCashReview(shift);
-  const [method, setMethod] = useState<"dinheiro" | "cartao" | "pix">(
-    "dinheiro",
+  const [method, setMethod] = useState<"dinheiro" | "cartao" | "pix">("pix");
+  const [accounts, setAccounts] = useState<FinancialAccountRow[]>([]);
+  const [destination, setDestination] = useState<string>(""); // "account:<id>" | "drawer"
+  const [receivedDate, setReceivedDate] = useState(() =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date()),
   );
+
+  useEffect(() => {
+    let active = true;
+    api<{ accounts: FinancialAccountRow[] }>("banking/accounts")
+      .then((res) => {
+        if (!active) return;
+        setAccounts(res.accounts);
+        const bank =
+          res.accounts.find((a) => a.type === "conta_corrente") ??
+          res.accounts.find((a) => a.is_default) ??
+          res.accounts[0];
+        setDestination(bank ? `account:${bank.id}` : shift ? "drawer" : "");
+      })
+      .catch(() => {
+        if (active) setDestination(shift ? "drawer" : "");
+      });
+    return () => {
+      active = false;
+    };
+  }, [shift]);
+
+  const useDrawer = method === "dinheiro" && destination === "drawer";
+  const financialAccountId = destination.startsWith("account:")
+    ? destination.slice("account:".length)
+    : undefined;
+
   return (
     <WorkspaceForm
       onSubmit={form(async (d) => {
-        if (disabled || cash.stale)
+        if (disabled || (useDrawer && cash.stale))
           throw Error("Confira o saldo e o caixa antes de receber.");
+        if (useDrawer && !shift)
+          throw Error("Abra um turno de caixa para receber na gaveta.");
+        if (method === "dinheiro" && !useDrawer && !financialAccountId)
+          throw Error("Selecione a conta/cofre de destino.");
         if (
           await submit({
             type: "credit.receive",
-            ...reviewedShiftFields(cash.review),
+            ...(useDrawer ? reviewedShiftFields(cash.review) : {}),
+            toCashDrawer: useDrawer,
+            ...(financialAccountId ? { financialAccountId } : {}),
+            receivedDate,
             customerId: customer.id,
             expectedVersion: customer.version,
             amountCents: decimal(d.get("amount")),
@@ -620,12 +655,14 @@ function ReceiptForm({
           cancel();
       })}
     >
-      <CashReview
-        review={cash.review}
-        current={shift}
-        onReview={cash.confirmCurrent}
-        disabled={disabled}
-      />
+      {useDrawer && (
+        <CashReview
+          review={cash.review}
+          current={shift}
+          onReview={cash.confirmCurrent}
+          disabled={disabled}
+        />
+      )}
       {field(
         "Valor recebido",
         "amount",
@@ -636,28 +673,78 @@ function ReceiptForm({
         Pode informar um valor parcial. O restante continuará em aberto.
       </p>
       <label>
-        Forma
+        Forma de pagamento
         <select
           value={method}
-          onChange={(e) => setMethod(e.target.value as typeof method)}
+          onChange={(e) => {
+            const next = e.target.value as typeof method;
+            setMethod(next);
+            if (next !== "dinheiro" && destination === "drawer") {
+              const bank =
+                accounts.find((a) => a.type === "conta_corrente") ??
+                accounts[0];
+              setDestination(bank ? `account:${bank.id}` : "");
+            } else if (next === "dinheiro" && !destination) {
+              const vault =
+                accounts.find((a) => a.type === "cofre") ?? accounts[0];
+              setDestination(
+                vault ? `account:${vault.id}` : shift ? "drawer" : "",
+              );
+            }
+          }}
         >
-          <option value="dinheiro">Dinheiro</option>
-          <option value="cartao">Cartão externo</option>
-          <option value="pix">PIX externo</option>
+          <option value="pix">PIX (Retaguarda / Banco)</option>
+          <option value="dinheiro">Dinheiro (Cofre ou Gaveta)</option>
+          <option value="cartao">Cartão (Gera recebível)</option>
         </select>
       </label>
+      <label>
+        Destino do recurso (Retaguarda ou PDV)
+        <select
+          value={destination}
+          onChange={(e) => setDestination(e.target.value)}
+          required
+        >
+          {accounts.map((acc) => (
+            <option key={acc.id} value={`account:${acc.id}`}>
+              {acc.name} — Saldo {brl(acc.current_balance_cents)}
+            </option>
+          ))}
+          {method === "dinheiro" && (
+            <option value="drawer" disabled={!shift}>
+              Gaveta do caixa atual
+              {shift
+                ? ` (Turno de ${shift.operator_name})`
+                : " — sem turno aberto"}
+            </option>
+          )}
+        </select>
+      </label>
+      {!useDrawer && (
+        <label>
+          Data do recebimento
+          <input
+            type="date"
+            required
+            value={receivedDate}
+            onChange={(e) => setReceivedDate(e.target.value)}
+          />
+        </label>
+      )}
       {method !== "dinheiro" && (
         <>
           {field("Referência externa (cartão/PIX)", "reference")}
           <label className="check">
             <input type="checkbox" required /> Confirmei o pagamento no
-            equipamento externo
+            banco/maquininha
           </label>
         </>
       )}
       <div className="customer-actions">
         <WindowCancel>Cancelar recebimento</WindowCancel>
-        <button disabled={disabled || cash.stale}>Confirmar recebimento</button>
+        <button disabled={disabled || (useDrawer && cash.stale)}>
+          Confirmar recebimento
+        </button>
       </div>
     </WorkspaceForm>
   );

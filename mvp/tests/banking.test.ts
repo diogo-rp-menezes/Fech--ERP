@@ -324,4 +324,81 @@ test("Integração completa: sangria, suprimento, fechamento de caixa, recebimen
     finalAccounts.find((a) => a.id === cofre.id)!.current_balance_cents,
     initialCofre + 2_500 + 5_500, // +25 sangria/suprimento +55 recolhimento = +80,00
   );
+
+  // 7. Recebimento de fiado pela Retaguarda COM O CAIXA FECHADO (sem turno aberto!)
+  // Cria dívida em turno rápido e fecha o turno
+  const shift2 = await run(f.actors.Gerente, {
+    type: "shift.open",
+    previousShiftId: shift.id,
+    openingCents: 5_000,
+  });
+  const o3 = await run(f.actors.Gerente, {
+    type: "order.open",
+    tableNumber: 5,
+    guestName: "Fiado Retaguarda",
+  });
+  await run(f.actors.Gerente, {
+    type: "order.send",
+    orderId: o3.id,
+    expectedVersion: 1,
+    items: [{ productId: prod.id, quantityMilli: 1000, note: "" }],
+  });
+  await run(f.actors.Gerente, {
+    type: "sale.pay",
+    shiftId: shift2.id,
+    expectedShiftVersion: 1,
+    orderId: o3.id,
+    expectedVersion: 2,
+    discountCents: 0,
+    service: false,
+    customerId: customer.id,
+    payments: [{ method: "fiado", amountCents: 10_000, reference: "" }],
+  });
+  await run(f.actors.Gerente, {
+    type: "shift.close",
+    shiftId: shift2.id,
+    expectedVersion: 2,
+    countedCents: 5_000,
+    retainedCents: 5_000,
+    reason: "",
+    handover: "",
+  });
+
+  // Agora o caixa está FECHADO -> recebe R$ 60,00 em dinheiro direto no Cofre e R$ 40,00 em PIX direto no C6
+  const beforeBackoffice = await listFinancialAccounts(f.db.pool);
+  const cofreBefore = beforeBackoffice.find((a) => a.id === cofre.id)!.current_balance_cents;
+  const c6Before = beforeBackoffice.find((a) => a.id === c6.id)!.current_balance_cents;
+
+  await run(f.actors.Gerente, {
+    type: "credit.receive",
+    customerId: customer.id,
+    expectedVersion: 6,
+    amountCents: 6_000,
+    method: "dinheiro",
+    reference: "",
+    toCashDrawer: false,
+    financialAccountId: cofre.id,
+    receivedDate: "2026-12-10",
+  });
+  await run(f.actors.Gerente, {
+    type: "credit.receive",
+    customerId: customer.id,
+    expectedVersion: 7,
+    amountCents: 4_000,
+    method: "pix",
+    reference: "PIX-RETAGUARDA-77",
+    toCashDrawer: false,
+    financialAccountId: c6.id,
+    receivedDate: "2026-12-10",
+  });
+
+  const afterBackoffice = await listFinancialAccounts(f.db.pool);
+  assert.equal(
+    afterBackoffice.find((a) => a.id === cofre.id)!.current_balance_cents,
+    cofreBefore + 6_000,
+  );
+  assert.equal(
+    afterBackoffice.find((a) => a.id === c6.id)!.current_balance_cents,
+    c6Before + 4_000,
+  );
 });

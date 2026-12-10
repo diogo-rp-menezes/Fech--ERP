@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { OperationRepository } from "../repositories/OperationRepository.js";
 import {
+  businessDate,
   ensure,
   totals,
   paymentTotals,
@@ -359,7 +360,24 @@ export async function handleSales(
         command.amountCents <= customer.debt_cents,
         "Recebimento excede a dívida.",
       );
-      const shift = await repo.shift(command);
+      ensure(
+        !(command.toCashDrawer && command.financialAccountId),
+        "Escolha apenas um destino: gaveta do caixa ou conta financeira.",
+      );
+
+      // Retaguarda: quando há financialAccountId (ou cartão sem turno), não exige caixa aberto
+      const useDrawer =
+        command.toCashDrawer === true ||
+        (!command.financialAccountId &&
+          (Boolean(command.shiftId) || command.method === "dinheiro"));
+
+      const shift = useDrawer ? await repo.shift(command) : null;
+      const receiveDate =
+        command.receivedDate ??
+        (shift
+          ? String(shift.business_date).slice(0, 10)
+          : businessDate(new Date()));
+
       paymentTotals(command.amountCents, [
         {
           method: command.method,
@@ -367,16 +385,63 @@ export async function handleSales(
           reference: command.reference,
         },
       ]);
+
+      let bankAccountId: string | null = command.financialAccountId ?? null;
+      let bankTransactionId: string | null = null;
+
+      if (command.method === "dinheiro" && !useDrawer) {
+        ensure(
+          bankAccountId,
+          "Selecione a conta/cofre de destino ou a gaveta do caixa aberto.",
+        );
+        const res = await recordBankTransaction(c, {
+          accountId: bankAccountId,
+          transactionDate: receiveDate,
+          amountCents: command.amountCents,
+          kind: "deposito_caixa",
+          description: `Recebimento de fiado em dinheiro — ${customer.name}`,
+          reference: command.reference ?? "",
+          actorId: actor.id,
+        });
+        bankTransactionId = res.transactionId;
+      } else if (command.method === "pix") {
+        if (!bankAccountId) {
+          const pms = await listPaymentMethods(c, false);
+          bankAccountId =
+            pms.find((m) => m.payment_type === "pix" && m.destination_account_id)
+              ?.destination_account_id ?? null;
+        }
+        if (bankAccountId) {
+          const res = await recordBankTransaction(c, {
+            accountId: bankAccountId,
+            transactionDate: receiveDate,
+            amountCents: command.amountCents,
+            kind: "venda_pix",
+            description: `Recebimento de fiado via PIX — ${customer.name}`,
+            reference: command.reference ?? "",
+            shiftId: shift?.id ?? null,
+            actorId: actor.id,
+          });
+          bankTransactionId = res.transactionId;
+        }
+      }
+
       let remaining = command.amountCents;
       await c.query(
-        "INSERT INTO credit_receipts(id,customer_id,shift_id,amount_cents,method,reference) VALUES($1,$2,$3,$4,$5,$6)",
+        `INSERT INTO credit_receipts(
+           id, customer_id, shift_id, business_date, amount_cents, method,
+           reference, financial_account_id, bank_transaction_id
+         ) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
         [
           id,
           customer.id,
-          shift.id,
+          shift?.id ?? null,
+          receiveDate,
           command.amountCents,
           command.method,
           command.reference,
+          bankAccountId,
+          bankTransactionId,
         ],
       );
       const sales = (
@@ -408,51 +473,37 @@ export async function handleSales(
         "UPDATE customers SET debt_cents=debt_cents-$2,version=version+1 WHERE id=$1",
         [customer.id, command.amountCents],
       );
-      const shiftDate = String(shift.business_date).slice(0, 10);
-      if (command.method === "dinheiro") {
+      if (command.method === "dinheiro" && shift) {
         await repo.cash(
           shift.id,
           command.amountCents,
           "recebimento_fiado",
           "Recebimento de fiado",
         );
-      } else if (command.method === "pix") {
-        const pms = await listPaymentMethods(c, false);
-        const pixPm = pms.find(
-          (m) => m.payment_type === "pix" && m.destination_account_id,
-        );
-        if (pixPm?.destination_account_id) {
-          await recordBankTransaction(c, {
-            accountId: pixPm.destination_account_id,
-            transactionDate: shiftDate,
-            amountCents: command.amountCents,
-            kind: "venda_pix",
-            description: `Recebimento de fiado via PIX — ${customer.name}`,
-            reference: command.reference ?? "",
-            shiftId: shift.id,
-            actorId: actor.id,
-          });
-        }
       } else if (command.method === "cartao" && firstAllocatedSaleId) {
         const pms = await listPaymentMethods(c, false);
         const cardPm = pms.find((m) => m.base_method === "cartao");
-        const enriched = await enrichSalePayments(c, shiftDate, [
+        const enriched = await enrichSalePayments(c, receiveDate, [
           {
             method: "cartao",
             amountCents: command.amountCents,
             reference: command.reference,
             ...(cardPm ? { paymentMethodId: cardPm.id } : {}),
+            ...(bankAccountId ? { destinationAccountId: bankAccountId } : {}),
           },
         ]);
+        if (bankAccountId && enriched[0]) {
+          enriched[0].destinationAccountId = bankAccountId;
+        }
         await createCardReceivablesForSale(
           c,
           firstAllocatedSaleId,
-          shiftDate,
+          receiveDate,
           enriched,
         );
       }
-      await repo.touchShift(shift.id);
-      return { id };
+      if (shift) await repo.touchShift(shift.id);
+      return { id, bankTransactionId };
     }
   }
 }

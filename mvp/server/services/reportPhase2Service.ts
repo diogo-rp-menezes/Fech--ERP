@@ -394,10 +394,10 @@ export class ReportPhase2Service {
         [from, to],
       ),
       this.db.pool.query(
-        `SELECT sh.business_date, r.method, r.amount_cents
+        `SELECT COALESCE(sh.business_date, r.business_date) AS business_date, r.method, r.amount_cents
            FROM credit_receipts r
-           JOIN shifts sh ON sh.id = r.shift_id
-          WHERE sh.business_date BETWEEN $1 AND $2`,
+           LEFT JOIN shifts sh ON sh.id = r.shift_id
+          WHERE COALESCE(sh.business_date, r.business_date) BETWEEN $1 AND $2`,
         [from, to],
       ),
       this.db.pool.query(

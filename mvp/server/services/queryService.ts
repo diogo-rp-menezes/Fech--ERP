@@ -345,7 +345,7 @@ export class QueryService {
       ).rows;
       const receipts = (
         await c.query(
-          "SELECT r.*,COALESCE((SELECT jsonb_agg(jsonb_build_object('saleId',a.sale_id,'amountCents',a.amount_cents)) FROM credit_allocations a WHERE a.receipt_id=r.id),'[]') AS allocations,c.name AS customer_name FROM credit_receipts r JOIN customers c ON c.id=r.customer_id JOIN shifts s ON s.id=r.shift_id WHERE s.business_date=$1 ORDER BY r.created_at",
+          "SELECT r.*,COALESCE((SELECT jsonb_agg(jsonb_build_object('saleId',a.sale_id,'amountCents',a.amount_cents)) FROM credit_allocations a WHERE a.receipt_id=r.id),'[]') AS allocations,c.name AS customer_name FROM credit_receipts r JOIN customers c ON c.id=r.customer_id LEFT JOIN shifts s ON s.id=r.shift_id WHERE COALESCE(s.business_date, r.business_date)=$1 ORDER BY r.created_at",
           [date],
         )
       ).rows;
