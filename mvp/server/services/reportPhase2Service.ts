@@ -1365,6 +1365,7 @@ export class ReportPhase2Service {
          FROM production_orders po
          JOIN users u ON u.id = po.actor_id
         WHERE po.production_date BETWEEN $1 AND $2
+          AND po.status IN ('concluida', 'estornada')
         ORDER BY po.production_date ASC, po.order_number ASC`,
       [from, to],
     );
@@ -1373,7 +1374,7 @@ export class ReportPhase2Service {
       `SELECT pc.*, po.order_number, po.production_date, po.product_name
          FROM production_consumptions pc
          JOIN production_orders po ON po.id = pc.production_order_id
-        WHERE po.production_date BETWEEN $1 AND $2 AND po.reversed_at IS NULL
+        WHERE po.production_date BETWEEN $1 AND $2 AND po.status = 'concluida'
         ORDER BY po.production_date ASC, po.order_number ASC, pc.component_name ASC`,
       [from, to],
     );

@@ -15,12 +15,19 @@ import {
   type ProductionListResponse,
   type ProductionOrderDetailResponse,
   type ProductionOrderRow,
+  type ProductionStatus,
 } from "../../shared/production.js";
 import type { OperationRepository } from "../repositories/OperationRepository.js";
 
 type ProductionCommand = Extract<
   Command,
-  { type: "production.create" | "production.reverse" }
+  {
+    type:
+      | "production.create"
+      | "production.complete"
+      | "production.cancel"
+      | "production.reverse";
+  }
 >;
 
 function toIsoDate(value: unknown): string {
@@ -44,6 +51,63 @@ async function latestNcm(c: PoolClient, productId: string): Promise<string> {
   return row?.ncm ?? "";
 }
 
+function hydrateOrder(r: Record<string, unknown>): ProductionOrderRow {
+  const status = String(r.status ?? "concluida") as ProductionStatus;
+  const planned = Number(r.planned_quantity_milli ?? r.quantity_milli ?? 0);
+  const qty = Number(r.quantity_milli ?? 0);
+  const loss = Number(r.loss_quantity_milli ?? 0);
+  const yieldPct =
+    status === "concluida" || status === "estornada"
+      ? planned > 0
+        ? Math.round((qty / planned) * 10000) / 100
+        : 100
+      : 0;
+  return {
+    id: String(r.id),
+    order_number: Number(r.order_number),
+    status,
+    product_id: String(r.product_id),
+    product_name: String(r.product_name),
+    product_unit: String(r.product_unit) as "UN" | "KG" | "L",
+    product_ncm: String(r.product_ncm ?? ""),
+    production_date: toIsoDate(r.production_date),
+    planned_quantity_milli: planned,
+    quantity_milli: qty,
+    loss_quantity_milli: loss,
+    yield_pct: yieldPct,
+    batch_code: String(r.batch_code ?? ""),
+    expires_at: r.expires_at ? toIsoDate(r.expires_at) : null,
+    total_cost_cents: Number(r.total_cost_cents ?? 0),
+    good_cost_cents: Number(r.good_cost_cents ?? 0),
+    loss_cost_cents: Number(r.loss_cost_cents ?? 0),
+    unit_cost_cents: Number(r.unit_cost_cents ?? 0),
+    loss_reason: String(r.loss_reason ?? ""),
+    notes: String(r.notes ?? ""),
+    stock_movement_id: r.stock_movement_id ? String(r.stock_movement_id) : null,
+    actor_id: String(r.actor_id),
+    actor_name: String(r.actor_name),
+    created_at: new Date(String(r.created_at)).toISOString(),
+    completed_at: r.completed_at
+      ? new Date(String(r.completed_at)).toISOString()
+      : null,
+    completed_by: r.completed_by ? String(r.completed_by) : null,
+    completed_by_name: r.completed_by_name ? String(r.completed_by_name) : null,
+    cancelled_at: r.cancelled_at
+      ? new Date(String(r.cancelled_at)).toISOString()
+      : null,
+    cancel_reason: String(r.cancel_reason ?? ""),
+    cancelled_by: r.cancelled_by ? String(r.cancelled_by) : null,
+    cancelled_by_name: r.cancelled_by_name ? String(r.cancelled_by_name) : null,
+    reversed_at: r.reversed_at
+      ? new Date(String(r.reversed_at)).toISOString()
+      : null,
+    reversal_reason: r.reversal_reason ? String(r.reversal_reason) : null,
+    reversed_by: r.reversed_by ? String(r.reversed_by) : null,
+    reversed_by_name: r.reversed_by_name ? String(r.reversed_by_name) : null,
+    consumptions_count: Number(r.consumptions_count ?? 0),
+  };
+}
+
 export async function handleProduction(
   repo: OperationRepository,
   actor: Actor,
@@ -51,6 +115,7 @@ export async function handleProduction(
 ): Promise<{ id: string; [key: string]: unknown }> {
   const c = repo.client;
 
+  // 1. Abertura de OP (status = 'em_producao' — sem baixar estoque ainda)
   if (command.type === "production.create") {
     const product = await repo.one("products", command.productId);
     ensure(product.active, "Produto inativo não pode ser produzido.");
@@ -58,25 +123,117 @@ export async function handleProduction(
       product.kind === "preparado" && product.stock_control,
       "Somente produtos do tipo Preparado com controle de estoque próprio podem gerar Ordem de Produção.",
     );
-    const lossQuantityMilli = command.lossQuantityMilli ?? 0;
+    ensure(
+      product.unit !== "UN" || command.plannedQuantityMilli % 1000 === 0,
+      "Produto em UN exige quantidade prevista inteira.",
+    );
+
+    const parts = (
+      await c.query<{ component_id: string }>(
+        "SELECT component_id FROM recipe_components WHERE product_id=$1",
+        [product.id],
+      )
+    ).rows;
+    ensure(
+      parts.length > 0,
+      "Configure a ficha técnica deste produto antes de abrir uma ordem de produção.",
+    );
+
+    const opId = randomUUID();
+    const batchCode =
+      command.batchCode?.trim() ||
+      `LOTE-${command.productionDate.replaceAll("-", "")}`;
+    const productNcm = await latestNcm(c, product.id);
+
+    const inserted = (
+      await c.query<{ order_number: string }>(
+        `INSERT INTO production_orders(
+           id, status, product_id, product_name, product_unit, product_ncm,
+           production_date, planned_quantity_milli, quantity_milli, loss_quantity_milli,
+           batch_code, expires_at,
+           total_cost_cents, good_cost_cents, loss_cost_cents, unit_cost_cents,
+           loss_reason, notes,
+           stock_movement_id, actor_id, command_id
+         ) VALUES(
+           $1,'em_producao',$2,$3,$4,$5,$6,$7,0,0,$8,$9,0,0,0,0,'',$10,NULL,$11,
+           NULLIF(current_setting('fecho.command_id',true),'')::uuid
+         )
+         RETURNING order_number`,
+        [
+          opId,
+          product.id,
+          product.name,
+          product.unit,
+          productNcm,
+          command.productionDate,
+          command.plannedQuantityMilli,
+          batchCode,
+          command.expiresAt ?? null,
+          command.notes ?? "",
+          actor.id,
+        ],
+      )
+    ).rows[0];
+
+    return {
+      id: opId,
+      orderNumber: Number(inserted.order_number),
+      status: "em_producao",
+      batchCode,
+      plannedQuantityMilli: command.plannedQuantityMilli,
+    };
+  }
+
+  // 2. Finalização / Apontamento de Entrega (baixa insumos + entra boas + registra perda 3.2.02)
+  if (command.type === "production.complete") {
+    const op = (
+      await c.query<{
+        id: string;
+        order_number: string;
+        status: string;
+        product_id: string;
+        product_name: string;
+        product_unit: string;
+        planned_quantity_milli: string;
+        batch_code: string;
+        expires_at: string | null;
+        notes: string;
+      }>(
+        `SELECT id, order_number, status, product_id, product_name, product_unit,
+                planned_quantity_milli, batch_code, expires_at, notes
+           FROM production_orders
+          WHERE id=$1 FOR UPDATE`,
+        [command.productionOrderId],
+      )
+    ).rows[0];
+    ensure(op, "Ordem de produção não encontrada.", 404);
+    ensure(
+      op.status === "em_producao",
+      "Somente ordens em produção podem ser finalizadas.",
+      409,
+    );
+
+    const product = await repo.one("products", op.product_id);
+    ensure(product.active, "Produto inativo não pode receber produção.");
+
+    const plannedQuantityMilli = safeInt(Number(op.planned_quantity_milli));
+    const deliveredMilli = command.deliveredQuantityMilli;
+    ensure(
+      product.unit !== "UN" || deliveredMilli % 1000 === 0,
+      "Produto em UN exige quantidade entregue inteira.",
+    );
+    ensure(
+      deliveredMilli <= plannedQuantityMilli,
+      "A quantidade entregue não pode ultrapassar a quantidade prevista da ordem.",
+    );
+    const lossQuantityMilli = safeInt(plannedQuantityMilli - deliveredMilli);
     const lossReason = (command.lossReason ?? "").trim();
-    ensure(
-      product.unit !== "UN" || command.quantityMilli % 1000 === 0,
-      "Produto em UN exige quantidade inteira na produção.",
-    );
-    ensure(
-      product.unit !== "UN" || lossQuantityMilli % 1000 === 0,
-      "Produto em UN exige quantidade inteira de perda.",
-    );
     if (lossQuantityMilli > 0) {
       ensure(
         lossReason.length >= 5,
         "Informe o motivo da perda na produção (mínimo 5 caracteres).",
       );
     }
-    const plannedQuantityMilli = safeInt(
-      command.quantityMilli + lossQuantityMilli,
-    );
 
     const parts = (
       await c.query<{ component_id: string; quantity: string }>(
@@ -86,7 +243,7 @@ export async function handleProduction(
     ).rows;
     ensure(
       parts.length > 0,
-      "Configure a ficha técnica deste produto antes de lançar uma ordem de produção.",
+      "Ficha técnica não encontrada para este produto.",
     );
 
     const overrides = new Map<string, number>();
@@ -95,12 +252,7 @@ export async function handleProduction(
       overrides.set(ov.componentId, ov.actualQuantityMilli);
     }
 
-    const opId = randomUUID();
-    const batchCode =
-      command.batchCode?.trim() ||
-      `LOTE-${command.productionDate.replaceAll("-", "")}`;
-    const productNcm = await latestNcm(c, product.id);
-
+    const opLabel = formatOpNumber(Number(op.order_number));
     const consumedItems: Array<{
       id: string;
       componentId: string;
@@ -123,10 +275,19 @@ export async function handleProduction(
         `Insumo inválido ou sem controle de estoque: ${component.name}`,
       );
       const recipeMilli = Math.round(Number(part.quantity) * 1000);
-      const plannedMilli = calcPlannedMilli(recipeMilli, plannedQuantityMilli);
-      ensure(plannedMilli > 0, `Quantidade prevista inválida para ${component.name}.`);
-      const actualMilli = overrides.get(component.id) ?? plannedMilli;
-      ensure(actualMilli > 0, `Quantidade consumida inválida para ${component.name}.`);
+      const plannedCompMilli = calcPlannedMilli(
+        recipeMilli,
+        plannedQuantityMilli,
+      );
+      ensure(
+        plannedCompMilli > 0,
+        `Quantidade prevista inválida para ${component.name}.`,
+      );
+      const actualMilli = overrides.get(component.id) ?? plannedCompMilli;
+      ensure(
+        actualMilli > 0,
+        `Quantidade consumida inválida para ${component.name}.`,
+      );
       ensure(
         component.unit !== "UN" || actualMilli % 1000 === 0,
         `Insumo em UN exige quantidade inteira: ${component.name}`,
@@ -138,7 +299,7 @@ export async function handleProduction(
 
       const compNcm = await latestNcm(c, component.id);
       const consumeReason =
-        `Consumo OP (${batchCode}): ${product.name}`.slice(0, 240);
+        `Consumo ${opLabel} (${op.batch_code}): ${product.name}`.slice(0, 240);
       const stockMovementId = await repo.stock(
         component.id,
         -actualMilli,
@@ -152,7 +313,7 @@ export async function handleProduction(
         componentName: component.name,
         componentUnit: component.unit,
         componentNcm: compNcm,
-        plannedMilli,
+        plannedMilli: plannedCompMilli,
         actualMilli,
         unitCostCents: compUnitCost,
         totalCostCents: compTotalCost,
@@ -160,37 +321,34 @@ export async function handleProduction(
       });
     }
 
-    // Rateio exato de custo (CPC 16): perdas/refugos vão para 3.2.02 sem inflar o custo do estoque bom
+    // Rateio exato de custo (CPC 16): perdas/refugos vão para 3.2.02 sem inflar custo do acabado
     const goodCostCents =
       lossQuantityMilli === 0
         ? totalCostCents
         : safeInt(
             Number(
-              (BigInt(totalCostCents) * BigInt(command.quantityMilli) +
+              (BigInt(totalCostCents) * BigInt(deliveredMilli) +
                 BigInt(Math.floor(plannedQuantityMilli / 2))) /
                 BigInt(plannedQuantityMilli),
             ),
           );
     const lossCostCents = safeInt(totalCostCents - goodCostCents);
-
-    // Custo unitário das unidades boas produzidas
     const unitCostCents = safeInt(
       Number(
         (BigInt(goodCostCents) * 1000n +
-          BigInt(Math.floor(command.quantityMilli / 2))) /
-          BigInt(command.quantityMilli),
+          BigInt(Math.floor(deliveredMilli / 2))) /
+          BigInt(deliveredMilli),
       ),
     );
 
-    // Recalcula custo médio ponderado do produto acabado antes de registrar a entrada
     const currentMilli = Math.round(Number(product.quantity) * 1000);
     const prevCostCents = safeInt(Number(product.cost_cents));
     const weightedCostCents = safeInt(
       Number(
         (BigInt(currentMilli) * BigInt(prevCostCents) +
-          BigInt(command.quantityMilli) * BigInt(unitCostCents) +
-          BigInt(Math.floor((currentMilli + command.quantityMilli) / 2))) /
-          BigInt(currentMilli + command.quantityMilli),
+          BigInt(deliveredMilli) * BigInt(unitCostCents) +
+          BigInt(Math.floor((currentMilli + deliveredMilli) / 2))) /
+          BigInt(currentMilli + deliveredMilli),
       ),
     );
     await c.query("UPDATE products SET cost_cents=$2 WHERE id=$1", [
@@ -198,51 +356,46 @@ export async function handleProduction(
       weightedCostCents,
     ]);
 
-    const entryReason = `Entrada OP (${batchCode}): ${product.name}`.slice(0, 240);
+    const entryReason =
+      `Entrada ${opLabel} (${op.batch_code}): ${product.name}`.slice(0, 240);
     const entryMovementId = await repo.stock(
       product.id,
-      command.quantityMilli,
+      deliveredMilli,
       "producao_entrada",
       entryReason,
     );
 
-    const inserted = (
-      await c.query<{ order_number: string }>(
-        `INSERT INTO production_orders(
-           id, product_id, product_name, product_unit, product_ncm,
-           production_date, planned_quantity_milli, quantity_milli, loss_quantity_milli,
-           batch_code, expires_at,
-           total_cost_cents, good_cost_cents, loss_cost_cents, unit_cost_cents,
-           loss_reason, notes,
-           stock_movement_id, actor_id, command_id
-         ) VALUES(
-           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,
-           NULLIF(current_setting('fecho.command_id',true),'')::uuid
-         )
-         RETURNING order_number`,
-        [
-          opId,
-          product.id,
-          product.name,
-          product.unit,
-          productNcm,
-          command.productionDate,
-          plannedQuantityMilli,
-          command.quantityMilli,
-          lossQuantityMilli,
-          batchCode,
-          command.expiresAt ?? null,
-          totalCostCents,
-          goodCostCents,
-          lossCostCents,
-          unitCostCents,
-          lossReason,
-          command.notes ?? "",
-          entryMovementId,
-          actor.id,
-        ],
-      )
-    ).rows[0];
+    await c.query(
+      `UPDATE production_orders
+          SET status='concluida',
+              quantity_milli=$2,
+              loss_quantity_milli=$3,
+              total_cost_cents=$4,
+              good_cost_cents=$5,
+              loss_cost_cents=$6,
+              unit_cost_cents=$7,
+              loss_reason=$8,
+              expires_at=$9,
+              notes=$10,
+              stock_movement_id=$11,
+              completed_at=now(),
+              completed_by=$12
+        WHERE id=$1`,
+      [
+        op.id,
+        deliveredMilli,
+        lossQuantityMilli,
+        totalCostCents,
+        goodCostCents,
+        lossCostCents,
+        unitCostCents,
+        lossReason,
+        command.expiresAt !== undefined ? command.expiresAt : op.expires_at,
+        command.notes !== undefined ? command.notes : op.notes,
+        entryMovementId,
+        actor.id,
+      ],
+    );
 
     for (const item of consumedItems) {
       await c.query(
@@ -253,7 +406,7 @@ export async function handleProduction(
          ) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
         [
           item.id,
-          opId,
+          op.id,
           item.componentId,
           item.componentName,
           item.componentUnit,
@@ -268,11 +421,11 @@ export async function handleProduction(
     }
 
     return {
-      id: opId,
-      orderNumber: Number(inserted.order_number),
-      batchCode,
+      id: op.id,
+      orderNumber: Number(op.order_number),
+      status: "concluida",
       plannedQuantityMilli,
-      quantityMilli: command.quantityMilli,
+      quantityMilli: deliveredMilli,
       lossQuantityMilli,
       totalCostCents,
       goodCostCents,
@@ -282,33 +435,62 @@ export async function handleProduction(
     };
   }
 
-  // production.reverse
+  // 3. Cancelamento de OP ainda em produção (sem movimento de estoque)
+  if (command.type === "production.cancel") {
+    const op = (
+      await c.query<{ id: string; order_number: string; status: string }>(
+        "SELECT id, order_number, status FROM production_orders WHERE id=$1 FOR UPDATE",
+        [command.productionOrderId],
+      )
+    ).rows[0];
+    ensure(op, "Ordem de produção não encontrada.", 404);
+    ensure(
+      op.status === "em_producao",
+      "Somente ordens em produção podem ser canceladas. Para ordens concluídas, utilize Estornar.",
+      409,
+    );
+    await c.query(
+      `UPDATE production_orders
+          SET status='cancelada', cancelled_at=now(), cancel_reason=$2, cancelled_by=$3
+        WHERE id=$1`,
+      [op.id, command.reason, actor.id],
+    );
+    return {
+      id: op.id,
+      orderNumber: Number(op.order_number),
+      status: "cancelada",
+    };
+  }
+
+  // 4. Estorno de OP já concluída (reverte acabado + devolve insumos)
   const op = (
     await c.query<{
       id: string;
       order_number: string;
+      status: string;
       product_id: string;
-      product_name: string;
       quantity_milli: string;
       batch_code: string;
-      reversed_at: string | null;
     }>(
-      "SELECT id, order_number, product_id, product_name, quantity_milli, batch_code, reversed_at FROM production_orders WHERE id=$1 FOR UPDATE",
+      "SELECT id, order_number, status, product_id, quantity_milli, batch_code FROM production_orders WHERE id=$1 FOR UPDATE",
       [command.productionOrderId],
     )
   ).rows[0];
   ensure(op, "Ordem de produção não encontrada.", 404);
-  ensure(!op.reversed_at, "Esta ordem de produção já foi estornada.", 409);
+  ensure(
+    op.status === "concluida",
+    "Somente ordens concluídas podem ser estornadas.",
+    409,
+  );
 
   const opLabel = formatOpNumber(Number(op.order_number));
-  const revFinishedReason =
+  const revReason =
     `Estorno ${opLabel} (${op.batch_code}): ${command.reason}`.slice(0, 240);
-  // Retira do estoque de produto acabado (bloqueia se já foi vendido!)
   const revFinishedMovId = await repo.stock(
     op.product_id,
     -Number(op.quantity_milli),
     "estorno_producao_entrada",
-    revFinishedReason,
+    revReason,
   );
 
   const consumptions = (
@@ -327,7 +509,7 @@ export async function handleProduction(
       comp.component_id,
       Number(comp.actual_quantity_milli),
       "estorno_producao_consumo",
-      revFinishedReason,
+      revReason,
     );
     await c.query(
       "UPDATE production_consumptions SET reversal_stock_movement_id=$2 WHERE id=$1",
@@ -337,7 +519,7 @@ export async function handleProduction(
 
   await c.query(
     `UPDATE production_orders
-        SET reversed_at=now(), reversal_reason=$2, reversed_by=$3, reversal_stock_movement_id=$4
+        SET status='estornada', reversed_at=now(), reversal_reason=$2, reversed_by=$3, reversal_stock_movement_id=$4
       WHERE id=$1`,
     [op.id, command.reason, actor.id, revFinishedMovId],
   );
@@ -345,6 +527,7 @@ export async function handleProduction(
   return {
     id: op.id,
     orderNumber: Number(op.order_number),
+    status: "estornada",
   };
 }
 
@@ -365,89 +548,69 @@ export async function listProductionOrders(
   if (filters.productId) {
     conditions.push(`po.product_id = ${addParam(filters.productId)}`);
   }
-  if (filters.status === "ativas") {
-    conditions.push("po.reversed_at IS NULL");
-  } else if (filters.status === "estornadas") {
-    conditions.push("po.reversed_at IS NOT NULL");
+  if (
+    filters.status === "em_producao" ||
+    filters.status === "concluida" ||
+    filters.status === "cancelada" ||
+    filters.status === "estornada"
+  ) {
+    conditions.push(`po.status = ${addParam(filters.status)}`);
   }
 
   const { rows } = await pool.query(
     `SELECT po.*,
             u.name AS actor_name,
+            cu.name AS completed_by_name,
+            xu.name AS cancelled_by_name,
             ru.name AS reversed_by_name,
             (SELECT count(*)::int FROM production_consumptions pc WHERE pc.production_order_id = po.id) AS consumptions_count
        FROM production_orders po
        JOIN users u ON u.id = po.actor_id
+       LEFT JOIN users cu ON cu.id = po.completed_by
+       LEFT JOIN users xu ON xu.id = po.cancelled_by
        LEFT JOIN users ru ON ru.id = po.reversed_by
       WHERE ${conditions.join(" AND ")}
-      ORDER BY po.production_date DESC, po.order_number DESC
+      ORDER BY
+        CASE WHEN po.status = 'em_producao' THEN 0 ELSE 1 END ASC,
+        po.production_date DESC,
+        po.order_number DESC
       LIMIT 300`,
     params,
   );
 
-  const mapped: ProductionOrderRow[] = rows.map((r) => {
-    const planned = Number(r.planned_quantity_milli ?? r.quantity_milli);
-    const qty = Number(r.quantity_milli);
-    const loss = Number(r.loss_quantity_milli ?? 0);
-    const yieldPct =
-      planned > 0 ? Math.round((qty / planned) * 10000) / 100 : 100;
-    return {
-      id: String(r.id),
-      order_number: Number(r.order_number),
-      product_id: String(r.product_id),
-      product_name: String(r.product_name),
-      product_unit: String(r.product_unit) as "UN" | "KG" | "L",
-      product_ncm: String(r.product_ncm ?? ""),
-      production_date: toIsoDate(r.production_date),
-      planned_quantity_milli: planned,
-      quantity_milli: qty,
-      loss_quantity_milli: loss,
-      yield_pct: yieldPct,
-      batch_code: String(r.batch_code ?? ""),
-      expires_at: r.expires_at ? toIsoDate(r.expires_at) : null,
-      total_cost_cents: Number(r.total_cost_cents),
-      good_cost_cents: Number(r.good_cost_cents ?? r.total_cost_cents),
-      loss_cost_cents: Number(r.loss_cost_cents ?? 0),
-      unit_cost_cents: Number(r.unit_cost_cents),
-      loss_reason: String(r.loss_reason ?? ""),
-      notes: String(r.notes ?? ""),
-      stock_movement_id: String(r.stock_movement_id),
-      actor_id: String(r.actor_id),
-      actor_name: String(r.actor_name),
-      created_at: new Date(String(r.created_at)).toISOString(),
-      reversed_at: r.reversed_at
-        ? new Date(String(r.reversed_at)).toISOString()
-        : null,
-      reversal_reason: r.reversal_reason ? String(r.reversal_reason) : null,
-      reversed_by: r.reversed_by ? String(r.reversed_by) : null,
-      reversed_by_name: r.reversed_by_name ? String(r.reversed_by_name) : null,
-      consumptions_count: Number(r.consumptions_count ?? 0),
-    };
-  });
+  const mapped = rows.map(hydrateOrder);
+  const inProgress = mapped.filter((r) => r.status === "em_producao");
+  const completed = mapped.filter((r) => r.status === "concluida");
+  const cancelled = mapped.filter((r) => r.status === "cancelada");
+  const reversed = mapped.filter((r) => r.status === "estornada");
 
-  const active = mapped.filter((r) => !r.reversed_at);
   return {
     from,
     to,
     summary: {
       ordersCount: mapped.length,
-      activeOrdersCount: active.length,
-      reversedOrdersCount: mapped.length - active.length,
-      totalPlannedUnitsMilli: active.reduce(
+      inProgressOrdersCount: inProgress.length,
+      activeOrdersCount: completed.length,
+      cancelledOrdersCount: cancelled.length,
+      reversedOrdersCount: reversed.length,
+      totalPlannedUnitsMilli: completed.reduce(
         (s, r) => s + r.planned_quantity_milli,
         0,
       ),
-      totalProducedUnitsMilli: active.reduce((s, r) => s + r.quantity_milli, 0),
-      totalLossUnitsMilli: active.reduce(
+      totalProducedUnitsMilli: completed.reduce(
+        (s, r) => s + r.quantity_milli,
+        0,
+      ),
+      totalLossUnitsMilli: completed.reduce(
         (s, r) => s + r.loss_quantity_milli,
         0,
       ),
-      totalProductionCostCents: active.reduce(
+      totalProductionCostCents: completed.reduce(
         (s, r) => s + r.total_cost_cents,
         0,
       ),
-      totalGoodCostCents: active.reduce((s, r) => s + r.good_cost_cents, 0),
-      totalLossCostCents: active.reduce((s, r) => s + r.loss_cost_cents, 0),
+      totalGoodCostCents: completed.reduce((s, r) => s + r.good_cost_cents, 0),
+      totalLossCostCents: completed.reduce((s, r) => s + r.loss_cost_cents, 0),
     },
     rows: mapped,
   };
@@ -459,9 +622,15 @@ export async function getProductionOrderDetail(
 ): Promise<ProductionOrderDetailResponse> {
   const row = (
     await pool.query(
-      `SELECT po.*, u.name AS actor_name, ru.name AS reversed_by_name
+      `SELECT po.*,
+              u.name AS actor_name,
+              cu.name AS completed_by_name,
+              xu.name AS cancelled_by_name,
+              ru.name AS reversed_by_name
          FROM production_orders po
          JOIN users u ON u.id = po.actor_id
+         LEFT JOIN users cu ON cu.id = po.completed_by
+         LEFT JOIN users xu ON xu.id = po.cancelled_by
          LEFT JOIN users ru ON ru.id = po.reversed_by
         WHERE po.id=$1`,
       [id],
@@ -495,43 +664,7 @@ export async function getProductionOrderDetail(
     }),
   );
 
-  const planned = Number(row.planned_quantity_milli ?? row.quantity_milli);
-  const qty = Number(row.quantity_milli);
-  const loss = Number(row.loss_quantity_milli ?? 0);
-  const order: ProductionOrderRow = {
-    id: String(row.id),
-    order_number: Number(row.order_number),
-    product_id: String(row.product_id),
-    product_name: String(row.product_name),
-    product_unit: String(row.product_unit) as "UN" | "KG" | "L",
-    product_ncm: String(row.product_ncm ?? ""),
-    production_date: toIsoDate(row.production_date),
-    planned_quantity_milli: planned,
-    quantity_milli: qty,
-    loss_quantity_milli: loss,
-    yield_pct: planned > 0 ? Math.round((qty / planned) * 10000) / 100 : 100,
-    batch_code: String(row.batch_code ?? ""),
-    expires_at: row.expires_at ? toIsoDate(row.expires_at) : null,
-    total_cost_cents: Number(row.total_cost_cents),
-    good_cost_cents: Number(row.good_cost_cents ?? row.total_cost_cents),
-    loss_cost_cents: Number(row.loss_cost_cents ?? 0),
-    unit_cost_cents: Number(row.unit_cost_cents),
-    loss_reason: String(row.loss_reason ?? ""),
-    notes: String(row.notes ?? ""),
-    stock_movement_id: String(row.stock_movement_id),
-    actor_id: String(row.actor_id),
-    actor_name: String(row.actor_name),
-    created_at: new Date(String(row.created_at)).toISOString(),
-    reversed_at: row.reversed_at
-      ? new Date(String(row.reversed_at)).toISOString()
-      : null,
-    reversal_reason: row.reversal_reason ? String(row.reversal_reason) : null,
-    reversed_by: row.reversed_by ? String(row.reversed_by) : null,
-    reversed_by_name: row.reversed_by_name
-      ? String(row.reversed_by_name)
-      : null,
-    consumptions_count: consumptions.length,
-  };
+  const order = hydrateOrder({ ...row, consumptions_count: consumptions.length });
 
   return {
     order,

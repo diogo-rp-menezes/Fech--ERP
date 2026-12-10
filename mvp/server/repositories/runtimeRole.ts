@@ -132,10 +132,7 @@ export async function provisionRuntimeRole(
       await c.query(
         "GRANT INSERT ON production_orders,production_consumptions TO " + role,
       );
-      await c.query(
-        "GRANT UPDATE (reversed_at, reversal_reason, reversed_by, reversal_stock_movement_id) ON production_orders TO " +
-          role,
-      );
+      await c.query("GRANT UPDATE ON production_orders TO " + role);
       await c.query(
         "GRANT UPDATE (reversal_stock_movement_id) ON production_consumptions TO " +
           role,

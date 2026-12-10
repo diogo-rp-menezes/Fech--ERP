@@ -1,3 +1,16 @@
+export type ProductionStatus =
+  | "em_producao"
+  | "concluida"
+  | "cancelada"
+  | "estornada";
+
+export const PRODUCTION_STATUS_LABELS: Record<ProductionStatus, string> = {
+  em_producao: "Em produção",
+  concluida: "Concluída",
+  cancelada: "Cancelada",
+  estornada: "Estornada",
+};
+
 export interface ProductionConsumptionRow {
   id: string;
   production_order_id: string;
@@ -16,6 +29,7 @@ export interface ProductionConsumptionRow {
 export interface ProductionOrderRow {
   id: string;
   order_number: number;
+  status: ProductionStatus;
   product_id: string;
   product_name: string;
   product_unit: "UN" | "KG" | "L";
@@ -33,10 +47,17 @@ export interface ProductionOrderRow {
   unit_cost_cents: number;
   loss_reason: string;
   notes: string;
-  stock_movement_id: string;
+  stock_movement_id: string | null;
   actor_id: string;
   actor_name: string;
   created_at: string;
+  completed_at: string | null;
+  completed_by: string | null;
+  completed_by_name: string | null;
+  cancelled_at: string | null;
+  cancel_reason: string;
+  cancelled_by: string | null;
+  cancelled_by_name: string | null;
   reversed_at: string | null;
   reversal_reason: string | null;
   reversed_by: string | null;
@@ -60,7 +81,9 @@ export interface ProductionOrderDetailResponse {
 
 export interface ProductionSummary {
   ordersCount: number;
+  inProgressOrdersCount: number;
   activeOrdersCount: number;
+  cancelledOrdersCount: number;
   reversedOrdersCount: number;
   totalPlannedUnitsMilli: number;
   totalProducedUnitsMilli: number;

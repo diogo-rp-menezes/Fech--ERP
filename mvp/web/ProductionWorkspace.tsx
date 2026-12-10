@@ -5,8 +5,11 @@ import type { Product, State } from "../shared/views.js";
 import {
   calcPlannedMilli,
   formatOpNumber,
+  PRODUCTION_STATUS_LABELS,
   type ProductionListResponse,
   type ProductionOrderDetailResponse,
+  type ProductionOrderRow,
+  type ProductionStatus,
 } from "../shared/production.js";
 import { api, brl, decimal, formatDateBr } from "./api.js";
 import { TaskWindow } from "./Workspace.js";
@@ -24,6 +27,13 @@ function milliToInput(milli: number, unit: string): string {
   return (milli / 1000).toFixed(3).replace(".", ",");
 }
 
+function statusBadgeClass(status: ProductionStatus): string {
+  if (status === "em_producao") return "stock-warn-badge";
+  if (status === "concluida") return "nfce-badge-ok";
+  if (status === "estornada") return "payable-badge-danger";
+  return "payable-badge-muted";
+}
+
 export function ProductionWorkspace({
   state,
   active,
@@ -37,15 +47,15 @@ export function ProductionWorkspace({
 }) {
   const role = state.actor.role;
   const isManager = role === "Gerente";
-  const canCreate = role === "Gerente" || role === "Cozinha";
+  const canOperate = role === "Gerente" || role === "Cozinha";
   const today = businessDate(new Date());
 
   const [fromDate, setFromDate] = useState(`${today.slice(0, 7)}-01`);
   const [toDate, setToDate] = useState(today);
   const [productFilter, setProductFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "ativas" | "estornadas"
-  >("ativas");
+  const [statusFilter, setStatusFilter] = useState<"all" | ProductionStatus>(
+    "all",
+  );
 
   const [listData, setListData] = useState<ProductionListResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -54,12 +64,14 @@ export function ProductionWorkspace({
   const [reloadTick, setReloadTick] = useState(0);
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [completingOp, setCompletingOp] = useState<ProductionOrderRow | null>(
+    null,
+  );
   const [detailId, setDetailId] = useState<string | null>(null);
   const [detailData, setDetailData] =
     useState<ProductionOrderDetailResponse | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
-  // Produtos elegíveis para OP: Preparado + controla estoque próprio + possui ficha técnica
   const recipeByProduct = useMemo(() => {
     const map = new Map<
       string,
@@ -163,15 +175,33 @@ export function ProductionWorkspace({
     <div className="payables-workspace">
       {/* KPIs */}
       <div className="payables-kpi-grid">
-        <div className="bento-card payables-kpi-card">
-          <span className="bento-eyebrow">OPs CONFIRMADAS</span>
+        <button
+          type="button"
+          className={`bento-card payables-kpi-card${(summary?.inProgressOrdersCount ?? 0) > 0 ? " payables-kpi-warn" : ""}${statusFilter === "em_producao" ? " is-selected" : ""}`}
+          onClick={() => setStatusFilter("em_producao")}
+        >
+          <span className="bento-eyebrow">EM PRODUÇÃO</span>
+          <strong className="payables-kpi-val">
+            {summary?.inProgressOrdersCount ?? 0}
+          </strong>
+          <span className="muted">Aguardando confirmação de entrega</span>
+        </button>
+
+        <button
+          type="button"
+          className={`bento-card payables-kpi-card${statusFilter === "concluida" ? " is-selected" : ""}`}
+          onClick={() => setStatusFilter("concluida")}
+        >
+          <span className="bento-eyebrow">CONCLUÍDAS</span>
           <strong className="payables-kpi-val">
             {summary?.activeOrdersCount ?? 0}
           </strong>
           <span className="muted">
-            {summary?.reversedOrdersCount ?? 0} estornada(s) no período
+            {summary?.reversedOrdersCount ?? 0} estornada(s) ·{" "}
+            {summary?.cancelledOrdersCount ?? 0} cancelada(s)
           </span>
-        </div>
+        </button>
+
         <div className="bento-card payables-kpi-card">
           <span className="bento-eyebrow">ENTREGUE / PERDAS</span>
           <strong className="payables-kpi-val">
@@ -186,6 +216,7 @@ export function ProductionWorkspace({
               : "Sem perdas registradas"}
           </span>
         </div>
+
         <div className="bento-card payables-kpi-card">
           <span className="bento-eyebrow">CUSTO ACABADO</span>
           <strong className="payables-kpi-val">
@@ -194,11 +225,6 @@ export function ProductionWorkspace({
           <span className="muted">
             Total insumos: {brl(summary?.totalProductionCostCents ?? 0)}
           </span>
-        </div>
-        <div className="bento-card payables-kpi-card">
-          <span className="bento-eyebrow">PRODUTOS COM FICHA + ESTOQUE</span>
-          <strong className="payables-kpi-val">{producibleProducts.length}</strong>
-          <span className="muted">Aptos para produção em lote</span>
         </div>
       </div>
 
@@ -211,7 +237,7 @@ export function ProductionWorkspace({
             </p>
             <h2>Ordens de Produção (OP)</h2>
           </div>
-          {canCreate && (
+          {canOperate && (
             <button
               type="button"
               disabled={locked || producibleProducts.length === 0}
@@ -234,9 +260,11 @@ export function ProductionWorkspace({
         <div className="payables-filter-chips">
           {(
             [
-              ["ativas", "Confirmadas"],
-              ["estornadas", "Estornadas"],
               ["all", "Todas"],
+              ["em_producao", "Em produção"],
+              ["concluida", "Concluídas"],
+              ["cancelada", "Canceladas"],
+              ["estornada", "Estornadas"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -304,10 +332,9 @@ export function ProductionWorkspace({
                 <th>OP</th>
                 <th>Data</th>
                 <th>Produto Acabado / Lote</th>
-                <th className="num">Produzido</th>
-                <th className="num">Custo Unit.</th>
-                <th className="num">Custo Total</th>
-                <th>Responsável</th>
+                <th className="num">Previsto</th>
+                <th className="num">Entregue / Perda</th>
+                <th className="num">Custo Acabado</th>
                 <th>Situação</th>
                 <th>Ações</th>
               </tr>
@@ -315,14 +342,14 @@ export function ProductionWorkspace({
             <tbody>
               {loading && !rows.length && (
                 <tr>
-                  <td colSpan={9} className="empty">
+                  <td colSpan={8} className="empty">
                     Carregando ordens de produção…
                   </td>
                 </tr>
               )}
               {!loading && !rows.length && (
                 <tr>
-                  <td colSpan={9} className="empty">
+                  <td colSpan={8} className="empty">
                     Nenhuma ordem de produção registrada neste período.
                   </td>
                 </tr>
@@ -343,38 +370,66 @@ export function ProductionWorkspace({
                     </div>
                   </td>
                   <td className="num">
-                    <strong>{fmtQty(r.quantity_milli, r.product_unit)}</strong>
-                    {r.loss_quantity_milli > 0 && (
-                      <div>
-                        <span className="payable-badge-danger">
-                          Perda: {fmtQty(r.loss_quantity_milli, r.product_unit)}
-                        </span>
-                      </div>
-                    )}
+                    {fmtQty(r.planned_quantity_milli, r.product_unit)}
                   </td>
-                  <td className="num">{brl(r.unit_cost_cents)}</td>
                   <td className="num">
-                    <strong>{brl(r.good_cost_cents)}</strong>
-                    {r.loss_cost_cents > 0 && (
-                      <div className="muted">Perda: {brl(r.loss_cost_cents)}</div>
-                    )}
-                  </td>
-                  <td>{r.actor_name}</td>
-                  <td>
-                    {r.reversed_at ? (
-                      <span className="payable-badge-danger">Estornada</span>
+                    {r.status === "em_producao" || r.status === "cancelada" ? (
+                      <span className="muted">—</span>
                     ) : (
-                      <span className="nfce-badge-ok">Confirmada</span>
+                      <>
+                        <strong>
+                          {fmtQty(r.quantity_milli, r.product_unit)}
+                        </strong>
+                        {r.loss_quantity_milli > 0 && (
+                          <div>
+                            <span className="payable-badge-danger">
+                              Perda:{" "}
+                              {fmtQty(r.loss_quantity_milli, r.product_unit)}
+                            </span>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </td>
+                  <td className="num">
+                    {r.status === "em_producao" || r.status === "cancelada" ? (
+                      <span className="muted">—</span>
+                    ) : (
+                      <>
+                        <strong>{brl(r.good_cost_cents)}</strong>
+                        {r.loss_cost_cents > 0 && (
+                          <div className="muted">
+                            Perda: {brl(r.loss_cost_cents)}
+                          </div>
+                        )}
+                      </>
                     )}
                   </td>
                   <td>
-                    <button
-                      type="button"
-                      className="secondary small"
-                      onClick={() => setDetailId(r.id)}
-                    >
-                      Detalhes
-                    </button>
+                    <span className={statusBadgeClass(r.status)}>
+                      {PRODUCTION_STATUS_LABELS[r.status]}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="row">
+                      {canOperate && r.status === "em_producao" && (
+                        <button
+                          type="button"
+                          className="small"
+                          disabled={locked}
+                          onClick={() => setCompletingOp(r)}
+                        >
+                          Finalizar entrega
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="secondary small"
+                        onClick={() => setDetailId(r.id)}
+                      >
+                        Detalhes
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -383,7 +438,7 @@ export function ProductionWorkspace({
         </div>
       </section>
 
-      {/* Modal: Nova OP */}
+      {/* Modal 1: Abrir OP (em_producao) */}
       <CreateProductionModal
         open={createOpen}
         products={producibleProducts}
@@ -400,16 +455,36 @@ export function ProductionWorkspace({
         }}
       />
 
-      {/* Modal: Detalhes / Estorno */}
+      {/* Modal 2: Finalizar entrega / Apontar perda */}
+      <CompleteProductionModal
+        op={completingOp}
+        productById={productById}
+        recipeByProduct={recipeByProduct}
+        locked={locked}
+        onClose={() => setCompletingOp(null)}
+        submit={submit}
+        onCompleted={(msg) => {
+          setCompletingOp(null);
+          setNotice(msg);
+          setReloadTick((n) => n + 1);
+        }}
+      />
+
+      {/* Modal 3: Detalhes, Cancelamento e Estorno */}
       <ProductionDetailModal
         open={!!detailId}
         loading={detailLoading}
         detail={detailData}
         isManager={isManager}
+        canOperate={canOperate}
         locked={locked}
         onClose={() => setDetailId(null)}
+        onOpenComplete={(op) => {
+          setDetailId(null);
+          setCompletingOp(op);
+        }}
         submit={submit}
-        onReversed={(msg) => {
+        onChanged={(msg) => {
           setNotice(msg);
           setReloadTick((n) => n + 1);
         }}
@@ -444,15 +519,10 @@ function CreateProductionModal({
 }) {
   const [productId, setProductId] = useState("");
   const [productionDate, setProductionDate] = useState(today);
-  const [plannedRaw, setPlannedRaw] = useState("1");
-  const [lossRaw, setLossRaw] = useState("0");
-  const [lossReason, setLossReason] = useState("");
+  const [plannedRaw, setPlannedRaw] = useState("10");
   const [batchCode, setBatchCode] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
   const [notes, setNotes] = useState("");
-  const [customConsumptions, setCustomConsumptions] = useState<
-    Record<string, string>
-  >({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -460,13 +530,10 @@ function CreateProductionModal({
     if (!open) return;
     setProductId(products[0]?.id ?? "");
     setProductionDate(today);
-    setPlannedRaw("1");
-    setLossRaw("0");
-    setLossReason("");
+    setPlannedRaw("10");
     setBatchCode("");
     setExpiresAt("");
     setNotes("");
-    setCustomConsumptions({});
     setFormError("");
   }, [open, products, today]);
 
@@ -479,19 +546,257 @@ function CreateProductionModal({
       return 0;
     }
   }, [plannedRaw]);
-  const lossMilli = useMemo(() => {
+
+  const previewIngredients = useMemo(() => {
+    if (!selectedProduct || plannedMilli <= 0) return [];
+    const parts = recipeByProduct.get(selectedProduct.id) ?? [];
+    return parts.map((part) => {
+      const comp = productById.get(part.component_id);
+      const recipeMilli = Math.round(Number(part.quantity) * 1000);
+      const neededMilli = calcPlannedMilli(recipeMilli, plannedMilli);
+      const stockMilli = comp ? Math.round(Number(comp.quantity) * 1000) : 0;
+      return {
+        componentId: part.component_id,
+        name: comp?.name ?? "Insumo",
+        unit: comp?.unit ?? "UN",
+        neededMilli,
+        stockMilli,
+        insufficient: neededMilli > stockMilli,
+      };
+    });
+  }, [selectedProduct, plannedMilli, recipeByProduct, productById]);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setFormError("");
+    if (!selectedProduct || plannedMilli <= 0) {
+      setFormError("Informe uma quantidade prevista válida.");
+      return;
+    }
     try {
-      const n = decimal(lossRaw || "0", 3);
-      return n >= 0 ? n : 0;
+      setSubmitting(true);
+      await submit({
+        type: "production.create",
+        productId: selectedProduct.id,
+        productionDate,
+        plannedQuantityMilli: plannedMilli,
+        batchCode: batchCode.trim() || undefined,
+        expiresAt: expiresAt || null,
+        notes: notes.trim() || undefined,
+      });
+      onCreated(
+        `Ordem de produção aberta (${fmtQty(plannedMilli, selectedProduct.unit)} previsto de ${selectedProduct.name}). Clique em "Finalizar entrega" ao concluir o preparo.`,
+      );
+    } catch (err) {
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : "Falha ao abrir ordem de produção.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <TaskWindow
+      open={open}
+      title="Abrir Ordem de Produção"
+      onClose={onClose}
+      wide
+    >
+      <form className="window-form" onSubmit={(e) => void handleSubmit(e)}>
+        <div className="window-form-body stack">
+          {formError && (
+            <p className="error" role="alert">
+              {formError}
+            </p>
+          )}
+          <div className="payables-form-grid">
+            <label className="payables-full-col">
+              <span>Produto acabado *</span>
+              <select
+                required
+                value={productId}
+                onChange={(e) => setProductId(e.target.value)}
+              >
+                {products.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.code} · {p.name} (Saldo atual: {p.quantity} {p.unit})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>
+                Quantidade prevista ({selectedProduct?.unit ?? "UN"}) *
+              </span>
+              <input
+                required
+                inputMode="decimal"
+                value={plannedRaw}
+                onChange={(e) => setPlannedRaw(e.target.value)}
+              />
+            </label>
+            <label>
+              <span>Data de produção *</span>
+              <input
+                type="date"
+                required
+                value={productionDate}
+                onChange={(e) => setProductionDate(e.target.value)}
+              />
+            </label>
+            <label>
+              <span>Código do lote (opcional)</span>
+              <input
+                maxLength={60}
+                value={batchCode}
+                onChange={(e) => setBatchCode(e.target.value)}
+                placeholder={`LOTE-${productionDate.replaceAll("-", "")}`}
+              />
+            </label>
+            <label>
+              <span>Validade estimada (opcional)</span>
+              <input
+                type="date"
+                value={expiresAt}
+                onChange={(e) => setExpiresAt(e.target.value)}
+              />
+            </label>
+            <label className="payables-full-col">
+              <span>Observações para a cozinha</span>
+              <input
+                maxLength={500}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Ex.: Produção turno da manhã"
+              />
+            </label>
+          </div>
+
+          {previewIngredients.length > 0 && (
+            <div>
+              <strong>Previsão de insumos necessários</strong>
+              <p className="muted">
+                O estoque só será baixado ao clicar em{" "}
+                <strong>Finalizar entrega</strong>, quando a quantidade real
+                entregue e eventuais perdas forem confirmadas.
+              </p>
+              <table className="reports-table" style={{ marginTop: 6 }}>
+                <thead>
+                  <tr>
+                    <th>Insumo</th>
+                    <th className="num">Necessário</th>
+                    <th className="num">Saldo Atual</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {previewIngredients.map((item) => (
+                    <tr
+                      key={item.componentId}
+                      className={item.insufficient ? "payable-row-overdue" : ""}
+                    >
+                      <td>
+                        <strong>{item.name}</strong>
+                      </td>
+                      <td className="num">
+                        {fmtQty(item.neededMilli, item.unit)}
+                      </td>
+                      <td className="num">
+                        {fmtQty(item.stockMilli, item.unit)}
+                        {item.insufficient && (
+                          <div>
+                            <span className="payable-badge-danger">
+                              Saldo abaixo do previsto
+                            </span>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+        <div className="window-form-actions">
+          <button type="button" className="secondary" onClick={onClose}>
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            disabled={locked || submitting || plannedMilli <= 0}
+          >
+            {submitting ? "Abrindo OP…" : "Abrir Ordem de Produção"}
+          </button>
+        </div>
+      </form>
+    </TaskWindow>
+  );
+}
+
+function CompleteProductionModal({
+  op,
+  productById,
+  recipeByProduct,
+  locked,
+  onClose,
+  submit,
+  onCompleted,
+}: {
+  op: ProductionOrderRow | null;
+  productById: Map<string, Product>;
+  recipeByProduct: Map<
+    string,
+    Array<{ component_id: string; quantity: string }>
+  >;
+  locked: boolean;
+  onClose: () => void;
+  submit: (command: Command) => Promise<boolean>;
+  onCompleted: (msg: string) => void;
+}) {
+  const [deliveredRaw, setDeliveredRaw] = useState("");
+  const [lossReason, setLossReason] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
+  const [notes, setNotes] = useState("");
+  const [customConsumptions, setCustomConsumptions] = useState<
+    Record<string, string>
+  >({});
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!op) return;
+    setDeliveredRaw(milliToInput(op.planned_quantity_milli, op.product_unit));
+    setLossReason("");
+    setExpiresAt(op.expires_at ?? "");
+    setNotes(op.notes);
+    setCustomConsumptions({});
+    setFormError("");
+  }, [op]);
+
+  const plannedMilli = op?.planned_quantity_milli ?? 0;
+  const deliveredMilli = useMemo(() => {
+    try {
+      const n = decimal(deliveredRaw || "0", 3);
+      return n > 0 ? n : 0;
     } catch {
       return 0;
     }
-  }, [lossRaw]);
-  const qtyMilli = Math.max(0, plannedMilli - lossMilli);
+  }, [deliveredRaw]);
+  const exceedsPlanned = deliveredMilli > plannedMilli;
+  const lossMilli = exceedsPlanned
+    ? 0
+    : Math.max(0, plannedMilli - deliveredMilli);
+  const yieldPct =
+    plannedMilli > 0 && !exceedsPlanned
+      ? Math.round((deliveredMilli / plannedMilli) * 10000) / 100
+      : 0;
 
   const explosion = useMemo(() => {
-    if (!selectedProduct || plannedMilli <= 0) return [];
-    const parts = recipeByProduct.get(selectedProduct.id) ?? [];
+    if (!op || plannedMilli <= 0) return [];
+    const parts = recipeByProduct.get(op.product_id) ?? [];
     return parts.map((part) => {
       const comp = productById.get(part.component_id);
       const recipeMilli = Math.round(Number(part.quantity) * 1000);
@@ -521,33 +826,29 @@ function CreateProductionModal({
         totalCostCents,
       };
     });
-  }, [
-    selectedProduct,
-    plannedMilli,
-    recipeByProduct,
-    productById,
-    customConsumptions,
-  ]);
+  }, [op, plannedMilli, recipeByProduct, productById, customConsumptions]);
 
   const totalCostCents = explosion.reduce((s, e) => s + e.totalCostCents, 0);
   const goodCostCents =
-    plannedMilli > 0 && qtyMilli > 0
-      ? Math.round((totalCostCents * qtyMilli) / plannedMilli)
+    plannedMilli > 0 && deliveredMilli > 0 && !exceedsPlanned
+      ? Math.round((totalCostCents * deliveredMilli) / plannedMilli)
       : 0;
   const lossCostCents = Math.max(0, totalCostCents - goodCostCents);
   const unitCostCents =
-    qtyMilli > 0 ? Math.round((goodCostCents * 1000) / qtyMilli) : 0;
-  const yieldPct =
-    plannedMilli > 0 ? Math.round((qtyMilli / plannedMilli) * 10000) / 100 : 0;
+    deliveredMilli > 0 ? Math.round((goodCostCents * 1000) / deliveredMilli) : 0;
   const hasInsufficient = explosion.some((e) => e.insufficient);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!op) return;
     setFormError("");
-    if (!selectedProduct) return;
-    if (plannedMilli <= 0 || qtyMilli <= 0) {
+    if (deliveredMilli <= 0) {
+      setFormError("Informe uma quantidade entregue maior que zero.");
+      return;
+    }
+    if (exceedsPlanned) {
       setFormError(
-        "A quantidade boa entregue ao estoque deve ser maior que zero (Planejado > Perda).",
+        "A quantidade entregue não pode ultrapassar a quantidade prevista da OP.",
       );
       return;
     }
@@ -558,37 +859,31 @@ function CreateProductionModal({
       return;
     }
     if (hasInsufficient) {
-      setFormError(
-        "Há insumos com saldo insuficiente em estoque para esta ordem de produção.",
-      );
+      setFormError("Há insumos com saldo insuficiente em estoque.");
       return;
     }
     try {
       setSubmitting(true);
       await submit({
-        type: "production.create",
-        productId: selectedProduct.id,
-        productionDate,
-        quantityMilli: qtyMilli,
-        ...(lossMilli > 0
-          ? { lossQuantityMilli: lossMilli, lossReason: lossReason.trim() }
-          : {}),
-        batchCode: batchCode.trim() || undefined,
+        type: "production.complete",
+        productionOrderId: op.id,
+        deliveredQuantityMilli: deliveredMilli,
+        ...(lossMilli > 0 ? { lossReason: lossReason.trim() } : {}),
         expiresAt: expiresAt || null,
-        notes: notes.trim() || undefined,
+        notes: notes.trim(),
         consumptions: explosion.map((item) => ({
           componentId: item.componentId,
           actualQuantityMilli: item.actualMilli,
         })),
       });
-      onCreated(
-        `Ordem de produção confirmada: +${fmtQty(qtyMilli, selectedProduct.unit)} boas${lossMilli > 0 ? ` (${fmtQty(lossMilli, selectedProduct.unit)} perda)` : ""} de ${selectedProduct.name}.`,
+      onCompleted(
+        `${formatOpNumber(op.order_number)} finalizada: +${fmtQty(deliveredMilli, op.product_unit)} boas${lossMilli > 0 ? ` (${fmtQty(lossMilli, op.product_unit)} perda)` : ""} no estoque.`,
       );
     } catch (err) {
       setFormError(
         err instanceof Error
           ? err.message
-          : "Falha ao registrar ordem de produção.",
+          : "Falha ao finalizar ordem de produção.",
       );
     } finally {
       setSubmitting(false);
@@ -597,215 +892,207 @@ function CreateProductionModal({
 
   return (
     <TaskWindow
-      open={open}
-      title="Nova Ordem de Produção"
+      open={!!op}
+      title={
+        op
+          ? `Finalizar entrega · ${formatOpNumber(op.order_number)}`
+          : "Finalizar entrega"
+      }
       onClose={onClose}
       wide
     >
-      <form className="window-form" onSubmit={(e) => void handleSubmit(e)}>
-        <div className="window-form-body stack">
-          {formError && (
-            <p className="error" role="alert">
-              {formError}
-            </p>
-          )}
-          <div className="payables-form-grid">
-            <label className="payables-full-col">
-              <span>Produto acabado *</span>
-              <select
-                required
-                value={productId}
-                onChange={(e) => {
-                  setProductId(e.target.value);
-                  setCustomConsumptions({});
-                }}
-              >
-                {products.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.code} · {p.name} (Saldo atual: {p.quantity} {p.unit})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span>
-                Qtd. planejada / ordem ({selectedProduct?.unit ?? "UN"}) *
-              </span>
-              <input
-                required
-                inputMode="decimal"
-                value={plannedRaw}
-                onChange={(e) => {
-                  setPlannedRaw(e.target.value);
-                  setCustomConsumptions({});
-                }}
-              />
-            </label>
-            <label>
-              <span>
-                Qtd. perdida / refugo ({selectedProduct?.unit ?? "UN"})
-              </span>
-              <input
-                inputMode="decimal"
-                value={lossRaw}
-                onChange={(e) => setLossRaw(e.target.value)}
-                placeholder="0"
-              />
-            </label>
-            {lossMilli > 0 && (
-              <label className="payables-full-col">
-                <span>Motivo da perda na produção (mín. 5 caracteres) *</span>
+      {op && (
+        <form className="window-form" onSubmit={(e) => void handleSubmit(e)}>
+          <div className="window-form-body stack">
+            <div className="payables-summary-strip">
+              <div>
+                <strong>{op.product_name}</strong>
+                <div className="muted mono">
+                  {op.batch_code} · Aberta por {op.actor_name} em{" "}
+                  {formatDateBr(op.production_date)}
+                </div>
+              </div>
+              <div className="num">
+                <span className="muted">Previsto na ordem</span>
+                <div>
+                  <strong>
+                    {fmtQty(op.planned_quantity_milli, op.product_unit)}
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            {formError && (
+              <p className="error" role="alert">
+                {formError}
+              </p>
+            )}
+
+            <div className="payables-form-grid">
+              <label>
+                <span>
+                  Quantidade boa entregue ({op.product_unit}) *
+                </span>
                 <input
                   required
-                  minLength={5}
-                  maxLength={500}
-                  value={lossReason}
-                  onChange={(e) => setLossReason(e.target.value)}
-                  placeholder="Ex.: 1 unidade queimou no forno / caiu no chão"
+                  inputMode="decimal"
+                  value={deliveredRaw}
+                  onChange={(e) => setDeliveredRaw(e.target.value)}
                 />
               </label>
-            )}
-            <label>
-              <span>Data de produção *</span>
-              <input
-                type="date"
-                required
-                value={productionDate}
-                onChange={(e) => setProductionDate(e.target.value)}
-              />
-            </label>
-            <label>
-              <span>Código do lote (opcional)</span>
-              <input
-                maxLength={60}
-                value={batchCode}
-                onChange={(e) => setBatchCode(e.target.value)}
-                placeholder={`LOTE-${productionDate.replaceAll("-", "")}`}
-              />
-            </label>
-            <label>
-              <span>Data de validade (opcional)</span>
-              <input
-                type="date"
-                value={expiresAt}
-                onChange={(e) => setExpiresAt(e.target.value)}
-              />
-            </label>
-            <label className="payables-full-col">
-              <span>Observações</span>
-              <input
-                maxLength={500}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Ex.: Produção manhã · rendimento padrão"
-              />
-            </label>
-          </div>
+              <label>
+                <span>Validade final (opcional)</span>
+                <input
+                  type="date"
+                  value={expiresAt}
+                  onChange={(e) => setExpiresAt(e.target.value)}
+                />
+              </label>
 
-          {explosion.length > 0 && (
-            <div>
-              <strong>Explosão de insumos pela ficha técnica (K235)</strong>
-              <table className="reports-table" style={{ marginTop: 8 }}>
-                <thead>
-                  <tr>
-                    <th>Insumo</th>
-                    <th className="num">Previsto</th>
-                    <th>Consumo Real</th>
-                    <th className="num">Saldo Atual</th>
-                    <th className="num">Custo Est.</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {explosion.map((item) => (
-                    <tr
-                      key={item.componentId}
-                      className={item.insufficient ? "payable-row-overdue" : ""}
-                    >
-                      <td>
-                        <strong>{item.name}</strong>
-                      </td>
-                      <td className="num">
-                        {fmtQty(item.plannedMilli, item.unit)}
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          style={{ width: 96 }}
-                          value={
-                            customConsumptions[item.componentId] ??
-                            milliToInput(item.plannedMilli, item.unit)
-                          }
-                          onChange={(e) =>
-                            setCustomConsumptions((prev) => ({
-                              ...prev,
-                              [item.componentId]: e.target.value,
-                            }))
-                          }
-                        />{" "}
-                        <span className="muted">{item.unit}</span>
-                      </td>
-                      <td className="num">
-                        {fmtQty(item.stockMilli, item.unit)}
-                        {item.insufficient && (
-                          <div>
-                            <span className="payable-badge-danger">
-                              Insuficiente
-                            </span>
-                          </div>
-                        )}
-                      </td>
-                      <td className="num">{brl(item.totalCostCents)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          <div className="payables-preview-box">
-            <strong>Resumo Gerencial & Contábil do Lote</strong>
-            <div className="row" style={{ justifyContent: "space-between" }}>
-              <span>
-                Entregue ao estoque:{" "}
-                <strong>
-                  {fmtQty(qtyMilli, selectedProduct?.unit ?? "UN")}
-                </strong>{" "}
-                (Rendimento: <strong>{yieldPct.toLocaleString("pt-BR")}%</strong>)
-              </span>
-              <span>
-                Custo unitário do acabado:{" "}
-                <strong>
-                  {brl(unitCostCents)} / {selectedProduct?.unit ?? "UN"}
-                </strong>
-              </span>
-            </div>
-            <span className="muted">
-              Partidas contábeis: <strong>D</strong> 1.1.04.03 Produtos Acabados (
-              {brl(goodCostCents)})
-              {lossCostCents > 0 && (
-                <>
-                  {" · "}
-                  <strong>D</strong> 3.2.02 Perdas na Produção (
-                  {brl(lossCostCents)})
-                </>
+              {lossMilli > 0 && (
+                <div className="payables-full-col payables-inline-box">
+                  <strong>
+                    Perda / refugo detectado:{" "}
+                    {fmtQty(lossMilli, op.product_unit)} (Rendimento:{" "}
+                    {yieldPct.toLocaleString("pt-BR")}%)
+                  </strong>
+                  <label>
+                    <span>Motivo da perda (mín. 5 caracteres) *</span>
+                    <input
+                      required
+                      minLength={5}
+                      maxLength={500}
+                      value={lossReason}
+                      onChange={(e) => setLossReason(e.target.value)}
+                      placeholder="Ex.: 1 unidade queimou no forno / caiu no chão"
+                    />
+                  </label>
+                </div>
               )}
-              {" · "}
-              <strong>C</strong> 1.1.04.02 Insumos ({brl(totalCostCents)})
-            </span>
+
+              <label className="payables-full-col">
+                <span>Observações da entrega</span>
+                <input
+                  maxLength={500}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </label>
+            </div>
+
+            {explosion.length > 0 && (
+              <div>
+                <strong>Consumo real de insumos a baixar (K235)</strong>
+                <table className="reports-table" style={{ marginTop: 8 }}>
+                  <thead>
+                    <tr>
+                      <th>Insumo</th>
+                      <th className="num">Previsto</th>
+                      <th>Consumo Real</th>
+                      <th className="num">Saldo Atual</th>
+                      <th className="num">Custo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {explosion.map((item) => (
+                      <tr
+                        key={item.componentId}
+                        className={
+                          item.insufficient ? "payable-row-overdue" : ""
+                        }
+                      >
+                        <td>
+                          <strong>{item.name}</strong>
+                        </td>
+                        <td className="num">
+                          {fmtQty(item.plannedMilli, item.unit)}
+                        </td>
+                        <td>
+                          <input
+                            type="text"
+                            style={{ width: 96 }}
+                            value={
+                              customConsumptions[item.componentId] ??
+                              milliToInput(item.plannedMilli, item.unit)
+                            }
+                            onChange={(e) =>
+                              setCustomConsumptions((prev) => ({
+                                ...prev,
+                                [item.componentId]: e.target.value,
+                              }))
+                            }
+                          />{" "}
+                          <span className="muted">{item.unit}</span>
+                        </td>
+                        <td className="num">
+                          {fmtQty(item.stockMilli, item.unit)}
+                          {item.insufficient && (
+                            <div>
+                              <span className="payable-badge-danger">
+                                Insuficiente
+                              </span>
+                            </div>
+                          )}
+                        </td>
+                        <td className="num">{brl(item.totalCostCents)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            <div className="payables-preview-box">
+              <strong>Resumo Gerencial & Contábil</strong>
+              <div className="row" style={{ justifyContent: "space-between" }}>
+                <span>
+                  Entrada no acabado:{" "}
+                  <strong>{fmtQty(deliveredMilli, op.product_unit)}</strong>{" "}
+                  (Rendimento: <strong>{yieldPct.toLocaleString("pt-BR")}%</strong>)
+                </span>
+                <span>
+                  Custo unitário:{" "}
+                  <strong>
+                    {brl(unitCostCents)} / {op.product_unit}
+                  </strong>
+                </span>
+              </div>
+              <span className="muted">
+                Partidas: <strong>D</strong> 1.1.04.03 Produtos Acabados (
+                {brl(goodCostCents)})
+                {lossCostCents > 0 && (
+                  <>
+                    {" · "}
+                    <strong>D</strong> 3.2.02 Perdas na Produção (
+                    {brl(lossCostCents)})
+                  </>
+                )}
+                {" · "}
+                <strong>C</strong> 1.1.04.02 Insumos ({brl(totalCostCents)})
+              </span>
+            </div>
           </div>
-        </div>
-        <div className="window-form-actions">
-          <button type="button" className="secondary" onClick={onClose}>
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={locked || submitting || hasInsufficient || qtyMilli <= 0}
-          >
-            {submitting ? "Registrando OP…" : "Confirmar Ordem de Produção"}
-          </button>
-        </div>
-      </form>
+          <div className="window-form-actions">
+            <button type="button" className="secondary" onClick={onClose}>
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={
+                locked ||
+                submitting ||
+                hasInsufficient ||
+                deliveredMilli <= 0 ||
+                exceedsPlanned
+              }
+            >
+              {submitting
+                ? "Finalizando…"
+                : "Confirmar entrega e baixar estoque"}
+            </button>
+          </div>
+        </form>
+      )}
     </TaskWindow>
   );
 }
@@ -815,52 +1102,67 @@ function ProductionDetailModal({
   loading,
   detail,
   isManager,
+  canOperate,
   locked,
   onClose,
+  onOpenComplete,
   submit,
-  onReversed,
+  onChanged,
 }: {
   open: boolean;
   loading: boolean;
   detail: ProductionOrderDetailResponse | null;
   isManager: boolean;
+  canOperate: boolean;
   locked: boolean;
   onClose: () => void;
+  onOpenComplete: (op: ProductionOrderRow) => void;
   submit: (command: Command) => Promise<boolean>;
-  onReversed: (msg: string) => void;
+  onChanged: (msg: string) => void;
 }) {
-  const [reversing, setReversing] = useState(false);
+  const [actionMode, setActionMode] = useState<"none" | "cancel" | "reverse">(
+    "none",
+  );
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    setReversing(false);
+    setActionMode("none");
     setReason("");
     setError("");
   }, [detail?.order.id, open]);
 
   const op = detail?.order;
 
-  async function confirmReverse(e: FormEvent) {
+  async function confirmAction(e: FormEvent) {
     e.preventDefault();
     if (!op) return;
     setError("");
     try {
       setBusy(true);
-      await submit({
-        type: "production.reverse",
-        productionOrderId: op.id,
-        reason: reason.trim(),
-      });
-      setReversing(false);
+      if (actionMode === "cancel") {
+        await submit({
+          type: "production.cancel",
+          productionOrderId: op.id,
+          reason: reason.trim(),
+        });
+        onChanged(`${formatOpNumber(op.order_number)} cancelada.`);
+      } else if (actionMode === "reverse") {
+        await submit({
+          type: "production.reverse",
+          productionOrderId: op.id,
+          reason: reason.trim(),
+        });
+        onChanged(`${formatOpNumber(op.order_number)} estornada com sucesso.`);
+      }
+      setActionMode("none");
       setReason("");
-      onReversed(`${formatOpNumber(op.order_number)} estornada com sucesso.`);
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Falha ao estornar ordem de produção.",
+          : "Falha ao executar ação na ordem de produção.",
       );
     } finally {
       setBusy(false);
@@ -870,7 +1172,9 @@ function ProductionDetailModal({
   return (
     <TaskWindow
       open={open}
-      title={op ? `Detalhes · ${formatOpNumber(op.order_number)}` : "Detalhes da OP"}
+      title={
+        op ? `Detalhes · ${formatOpNumber(op.order_number)}` : "Detalhes da OP"
+      }
       onClose={onClose}
       wide
       confirmDiscard={false}
@@ -890,12 +1194,17 @@ function ProductionDetailModal({
                 <strong>{op.product_name}</strong>
               </div>
               <div className="muted mono">
-                NCM {op.product_ncm || "—"} · Entregue:{" "}
-                {fmtQty(op.quantity_milli, op.product_unit)}
-                {op.loss_quantity_milli > 0
-                  ? ` · Perda: ${fmtQty(op.loss_quantity_milli, op.product_unit)} (${op.yield_pct.toLocaleString("pt-BR")}%)`
-                  : ""}
+                NCM {op.product_ncm || "—"} · Previsto:{" "}
+                {fmtQty(op.planned_quantity_milli, op.product_unit)}
               </div>
+              {(op.status === "concluida" || op.status === "estornada") && (
+                <div className="muted mono">
+                  Entregue: {fmtQty(op.quantity_milli, op.product_unit)}
+                  {op.loss_quantity_milli > 0
+                    ? ` · Perda: ${fmtQty(op.loss_quantity_milli, op.product_unit)} (${op.yield_pct.toLocaleString("pt-BR")}%)`
+                    : ""}
+                </div>
+              )}
             </div>
             <div>
               <span className="bento-eyebrow">LOTE / DATAS</span>
@@ -907,23 +1216,32 @@ function ProductionDetailModal({
             </div>
             <div>
               <span className="bento-eyebrow">CUSTOS</span>
-              <div>
-                Total: <strong>{brl(op.total_cost_cents)}</strong>
-              </div>
-              <div className="muted">
-                Unitário: {brl(op.unit_cost_cents)} / {op.product_unit}
-              </div>
+              {op.status === "em_producao" || op.status === "cancelada" ? (
+                <div className="muted">Apurado ao finalizar</div>
+              ) : (
+                <>
+                  <div>
+                    Acabado: <strong>{brl(op.good_cost_cents)}</strong>
+                  </div>
+                  <div className="muted">
+                    Unitário: {brl(op.unit_cost_cents)} / {op.product_unit}
+                  </div>
+                </>
+              )}
             </div>
             <div>
               <span className="bento-eyebrow">SITUAÇÃO</span>
               <div>
-                {op.reversed_at ? (
-                  <span className="payable-badge-danger">Estornada</span>
-                ) : (
-                  <span className="nfce-badge-ok">Confirmada</span>
-                )}
+                <span className={statusBadgeClass(op.status)}>
+                  {PRODUCTION_STATUS_LABELS[op.status]}
+                </span>
               </div>
-              <div className="muted">Resp.: {op.actor_name}</div>
+              <div className="muted">Aberta por: {op.actor_name}</div>
+              {op.completed_by_name && (
+                <div className="muted">
+                  Finalizada por: {op.completed_by_name}
+                </div>
+              )}
             </div>
           </div>
 
@@ -934,114 +1252,156 @@ function ProductionDetailModal({
             </p>
           )}
           {op.notes && <p className="muted">Obs.: {op.notes}</p>}
+          {op.status === "cancelada" && (
+            <p className="error">
+              Cancelada em{" "}
+              {op.cancelled_at
+                ? new Date(op.cancelled_at).toLocaleString("pt-BR")
+                : ""}{" "}
+              por {op.cancelled_by_name} — {op.cancel_reason}
+            </p>
+          )}
           {op.reversed_at && (
             <p className="error">
-              Estornada em {new Date(op.reversed_at).toLocaleString("pt-BR")} por{" "}
-              {op.reversed_by_name} — {op.reversal_reason}
+              Estornada em {new Date(op.reversed_at).toLocaleString("pt-BR")}{" "}
+              por {op.reversed_by_name} — {op.reversal_reason}
             </p>
           )}
 
-          <div className="payables-preview-box">
-            <strong>Espelho Contábil (Reclassificação de Estoque)</strong>
-            <div>
-              <strong>D</strong> {detail.accounting.debitAccount} ·{" "}
-              <strong>{brl(detail.accounting.goodAmountCents)}</strong>
-            </div>
-            {detail.accounting.lossAmountCents > 0 && (
-              <div>
-                <strong>D</strong> {detail.accounting.lossDebitAccount} ·{" "}
-                <strong>{brl(detail.accounting.lossAmountCents)}</strong>
+          {(op.status === "concluida" || op.status === "estornada") && (
+            <>
+              <div className="payables-preview-box">
+                <strong>Espelho Contábil (Reclassificação de Estoque)</strong>
+                <div>
+                  <strong>D</strong> {detail.accounting.debitAccount} ·{" "}
+                  <strong>{brl(detail.accounting.goodAmountCents)}</strong>
+                </div>
+                {detail.accounting.lossAmountCents > 0 && (
+                  <div>
+                    <strong>D</strong> {detail.accounting.lossDebitAccount} ·{" "}
+                    <strong>{brl(detail.accounting.lossAmountCents)}</strong>
+                  </div>
+                )}
+                <div>
+                  <strong>C</strong> {detail.accounting.creditAccount} ·{" "}
+                  <strong>{brl(detail.accounting.amountCents)}</strong>
+                </div>
+                <span className="muted">{detail.accounting.description}</span>
               </div>
-            )}
-            <div>
-              <strong>C</strong> {detail.accounting.creditAccount} ·{" "}
-              <strong>{brl(detail.accounting.amountCents)}</strong>
-            </div>
-            <span className="muted">{detail.accounting.description}</span>
-          </div>
 
-          <div>
-            <h3>Insumos Consumidos (K235)</h3>
-            <table className="reports-table">
-              <thead>
-                <tr>
-                  <th>Insumo</th>
-                  <th>NCM</th>
-                  <th className="num">Previsto</th>
-                  <th className="num">Consumido Real</th>
-                  <th className="num">Custo Unit.</th>
-                  <th className="num">Custo Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {detail.consumptions.map((c) => (
-                  <tr key={c.id}>
-                    <td>
-                      <strong>{c.component_name}</strong>
-                    </td>
-                    <td className="mono">{c.component_ncm || "—"}</td>
-                    <td className="num">
-                      {fmtQty(c.planned_quantity_milli, c.component_unit)}
-                    </td>
-                    <td className="num">
-                      <strong>
-                        {fmtQty(c.actual_quantity_milli, c.component_unit)}
-                      </strong>
-                    </td>
-                    <td className="num">{brl(c.unit_cost_cents)}</td>
-                    <td className="num">
-                      <strong>{brl(c.total_cost_cents)}</strong>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              <div>
+                <h3>Insumos Consumidos (K235)</h3>
+                <table className="reports-table">
+                  <thead>
+                    <tr>
+                      <th>Insumo</th>
+                      <th>NCM</th>
+                      <th className="num">Previsto</th>
+                      <th className="num">Consumido Real</th>
+                      <th className="num">Custo Unit.</th>
+                      <th className="num">Custo Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {detail.consumptions.map((c) => (
+                      <tr key={c.id}>
+                        <td>
+                          <strong>{c.component_name}</strong>
+                        </td>
+                        <td className="mono">{c.component_ncm || "—"}</td>
+                        <td className="num">
+                          {fmtQty(c.planned_quantity_milli, c.component_unit)}
+                        </td>
+                        <td className="num">
+                          <strong>
+                            {fmtQty(c.actual_quantity_milli, c.component_unit)}
+                          </strong>
+                        </td>
+                        <td className="num">{brl(c.unit_cost_cents)}</td>
+                        <td className="num">
+                          <strong>{brl(c.total_cost_cents)}</strong>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
 
-          {isManager && !op.reversed_at && !reversing && (
+          {actionMode === "none" && (
             <div className="row">
-              <button
-                type="button"
-                className="danger"
-                disabled={locked}
-                onClick={() => setReversing(true)}
-              >
-                Estornar Ordem de Produção
-              </button>
+              {canOperate && op.status === "em_producao" && (
+                <>
+                  <button
+                    type="button"
+                    disabled={locked}
+                    onClick={() => onOpenComplete(op)}
+                  >
+                    Finalizar entrega
+                  </button>
+                  <button
+                    type="button"
+                    className="danger"
+                    disabled={locked}
+                    onClick={() => setActionMode("cancel")}
+                  >
+                    Cancelar OP
+                  </button>
+                </>
+              )}
+              {isManager && op.status === "concluida" && (
+                <button
+                  type="button"
+                  className="danger"
+                  disabled={locked}
+                  onClick={() => setActionMode("reverse")}
+                >
+                  Estornar Ordem de Produção
+                </button>
+              )}
             </div>
           )}
 
-          {reversing && (
+          {actionMode !== "none" && (
             <form
               className="payables-inline-box"
-              onSubmit={(e) => void confirmReverse(e)}
+              onSubmit={(e) => void confirmAction(e)}
             >
-              <strong>Confirmar estorno da {formatOpNumber(op.order_number)}</strong>
+              <strong>
+                {actionMode === "cancel"
+                  ? `Confirmar cancelamento da ${formatOpNumber(op.order_number)}`
+                  : `Confirmar estorno da ${formatOpNumber(op.order_number)}`}
+              </strong>
               <p className="muted">
-                Retira {fmtQty(op.quantity_milli, op.product_unit)} do estoque de{" "}
-                {op.product_name} e devolve todos os insumos consumidos ao
-                estoque.
+                {actionMode === "cancel"
+                  ? "A ordem será cancelada sem movimentar estoque."
+                  : `Retira ${fmtQty(op.quantity_milli, op.product_unit)} do estoque de ${op.product_name} e devolve todos os insumos consumidos ao estoque.`}
               </p>
               <label>
-                <span>Motivo do estorno (mín. 5 caracteres)</span>
+                <span>Motivo (mín. 5 caracteres)</span>
                 <input
                   required
                   minLength={5}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="Ex.: Quantidade lançada em duplicidade"
+                  placeholder="Ex.: Ordem aberta por engano"
                 />
               </label>
               <div className="row">
                 <button
                   type="button"
                   className="secondary small"
-                  onClick={() => setReversing(false)}
+                  onClick={() => setActionMode("none")}
                 >
                   Voltar
                 </button>
                 <button type="submit" className="danger small" disabled={busy}>
-                  {busy ? "Estornando…" : "Confirmar estorno"}
+                  {busy
+                    ? "Processando…"
+                    : actionMode === "cancel"
+                      ? "Confirmar cancelamento"
+                      : "Confirmar estorno"}
                 </button>
               </div>
             </form>

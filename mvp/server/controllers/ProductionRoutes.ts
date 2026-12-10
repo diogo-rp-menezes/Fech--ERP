@@ -12,7 +12,9 @@ const listQuerySchema = z.object({
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
   productId: z.uuid().optional(),
-  status: z.enum(["all", "ativas", "estornadas"]).optional(),
+  status: z
+    .enum(["all", "em_producao", "concluida", "cancelada", "estornada"])
+    .optional(),
 });
 
 export function registerProduction(

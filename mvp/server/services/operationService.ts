@@ -47,6 +47,8 @@ const permissions: Record<string, Role[]> = {
   "order.customer": ["Gerente", "Caixa"],
   "payable.pay": ["Gerente", "Caixa"],
   "production.create": ["Gerente", "Cozinha"],
+  "production.complete": ["Gerente", "Cozinha"],
+  "production.cancel": ["Gerente", "Cozinha"],
 };
 export class OperationService {
   constructor(
@@ -214,6 +216,8 @@ export class OperationService {
       case "payable.importFromPurchase":
         return handlePayables(repo, actor, command);
       case "production.create":
+      case "production.complete":
+      case "production.cancel":
       case "production.reverse":
         return handleProduction(repo, actor, command);
     }

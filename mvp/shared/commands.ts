@@ -461,10 +461,16 @@ export const commandSchema = z.discriminatedUnion("type", [
     type: z.literal("production.create"),
     productId: id,
     productionDate: z.iso.date(),
-    quantityMilli: quantity,
-    lossQuantityMilli: z.number().int().min(0).max(1_000_000_000).optional(),
-    lossReason: z.string().trim().max(500).optional(),
+    plannedQuantityMilli: quantity,
     batchCode: z.string().trim().max(60).optional(),
+    expiresAt: z.iso.date().nullable().optional(),
+    notes: z.string().trim().max(500).optional(),
+  }),
+  z.object({
+    type: z.literal("production.complete"),
+    productionOrderId: id,
+    deliveredQuantityMilli: quantity,
+    lossReason: z.string().trim().max(500).optional(),
     expiresAt: z.iso.date().nullable().optional(),
     notes: z.string().trim().max(500).optional(),
     consumptions: z
@@ -478,6 +484,11 @@ export const commandSchema = z.discriminatedUnion("type", [
       )
       .max(50)
       .optional(),
+  }),
+  z.object({
+    type: z.literal("production.cancel"),
+    productionOrderId: id,
+    reason,
   }),
   z.object({
     type: z.literal("production.reverse"),

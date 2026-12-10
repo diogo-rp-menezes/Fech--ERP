@@ -42,8 +42,10 @@ const actions: Record<string, string> = {
   "payable.reversePayment": "Estorno de pagamento a fornecedor",
   "payable.cancel": "Cancelamento de conta a pagar",
   "payable.importFromPurchase": "Geração de contas a pagar por NF-e",
-  "production.create": "Ordem de produção (baixa de insumos e entrada de acabado)",
-  "production.reverse": "Estorno de ordem de produção",
+  "production.create": "Abertura de ordem de produção",
+  "production.complete": "Finalização de ordem de produção (baixa de insumos e entrada de acabado)",
+  "production.cancel": "Cancelamento de ordem de produção em aberto",
+  "production.reverse": "Estorno de ordem de produção concluída",
 };
 export const actionLabel = (action: string) =>
   actions[action] ?? "Operação registrada";
