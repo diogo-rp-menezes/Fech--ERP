@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import type { Pool } from "pg";
 import { ensure, lineTotal, type OrderItem, type Payment } from "../../shared/domain.js";
+import { CARD_BRAND_LABELS, type CardBrand } from "../../shared/paymentMethods.js";
 
 const esc = (v: unknown) =>
   String(v ?? "")
@@ -89,10 +90,20 @@ export async function getDanfeNfceData(pool: Pool, saleId: string) {
     serviceCents: Number(emission.snapshot.serviceCents ?? 0),
     totalCents: Number(emission.total_cents),
     changeCents: Number(emission.change_cents ?? 0),
-    payments: payments.map((p) => ({
-      label: paymentLabel[p.method] ?? p.method,
-      amountCents: p.amountCents,
-    })),
+    payments: payments.map((p) => {
+      const base = p.paymentMethodName ?? paymentLabel[p.method] ?? p.method;
+      const extras: string[] = [];
+      if (p.brand) {
+        extras.push(CARD_BRAND_LABELS[p.brand as CardBrand] ?? p.brand);
+      }
+      if (p.installments && p.installments > 1) {
+        extras.push(`${p.installments}x`);
+      }
+      return {
+        label: extras.length ? `${base} (${extras.join(" ")})` : base,
+        amountCents: p.amountCents,
+      };
+    }),
     customerEmail: emission.customer_email ? String(emission.customer_email) : "",
   };
 }

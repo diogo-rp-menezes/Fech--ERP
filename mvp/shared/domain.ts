@@ -78,13 +78,36 @@ export type Payment = {
   method: "dinheiro" | "cartao" | "pix" | "fiado";
   amountCents: number;
   reference?: string;
+  paymentMethodId?: string;
+  paymentMethodName?: string;
+  paymentType?:
+    | "dinheiro"
+    | "pix"
+    | "debito"
+    | "credito"
+    | "vale_alimentacao"
+    | "vale_refeicao"
+    | "fiado"
+    | "outros";
+  sefazTpag?: string;
+  brand?: string;
+  sefazTband?: string;
+  installments?: number;
+  feeBps?: number;
+  feeCents?: number;
+  netCents?: number;
+  settlementDate?: string;
+  destinationAccountId?: string;
+  acquirer?: string;
+  acquirerCnpj?: string;
+  tpIntegra?: "1" | "2";
+  authCode?: string;
 };
 export function paymentTotals(totalCents: number, payments: Payment[]) {
   ensure(payments.length > 0, "Informe os recebimentos.");
-  ensure(
-    new Set(payments.map((p) => p.method)).size === payments.length,
-    "Forma de pagamento repetida.",
-  );
+  const cashCount = payments.filter((p) => p.method === "dinheiro").length;
+  const fiadoCount = payments.filter((p) => p.method === "fiado").length;
+  ensure(cashCount <= 1 && fiadoCount <= 1, "Forma de pagamento repetida.");
   const paid = payments.reduce(
     (s, p) => safeInt(s + safeInt(p.amountCents)),
     0,

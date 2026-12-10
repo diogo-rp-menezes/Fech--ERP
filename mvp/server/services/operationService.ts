@@ -18,6 +18,7 @@ import { handleInventory } from "./inventory.js";
 import { handlePayables } from "./payables.js";
 import { handleProduction } from "./production.js";
 import { handleBanking } from "./banking.js";
+import { handlePaymentMethods } from "./paymentMethods.js";
 const trainingCommands = [
   "catalog.seedDemo",
   "fiscal.classificationTrial",
@@ -227,6 +228,10 @@ export class OperationService {
       case "account.transaction":
       case "account.transfer":
         return handleBanking(repo, actor, command);
+      case "paymentMethod.create":
+      case "paymentMethod.update":
+      case "paymentMethod.setRates":
+        return handlePaymentMethods(repo, actor, command);
     }
   }
 }

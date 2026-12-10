@@ -7,6 +7,8 @@ import {
   type Actor,
 } from "../../shared/domain.js";
 import type { Command } from "../../shared/commands.js";
+import { enrichSalePayments } from "../services/paymentMethods.js";
+import { recordBankTransaction } from "../services/banking.js";
 export async function handleSales(
   repo: OperationRepository,
   actor: Actor,
@@ -107,9 +109,14 @@ export async function handleSales(
         command.discountCents,
         command.service,
       );
-      const payment = paymentTotals(amounts.totalCents, command.payments);
+      const enrichedPayments = await enrichSalePayments(
+        c,
+        String(shift.business_date).slice(0, 10),
+        command.payments,
+      );
+      const payment = paymentTotals(amounts.totalCents, enrichedPayments);
       const credit =
-        command.payments.find((p) => p.method === "fiado")?.amountCents ?? 0;
+        enrichedPayments.find((p) => p.method === "fiado")?.amountCents ?? 0;
       if (credit) {
         ensure(customerId, "Identifique o cliente para fiado.");
         const customer = await repo.one("customers", customerId);
@@ -139,7 +146,7 @@ export async function handleSales(
             customerId,
             ...amounts,
           }),
-          JSON.stringify(command.payments),
+          JSON.stringify(enrichedPayments),
           amounts.totalCents,
           payment.cashCents,
           payment.changeCents,
@@ -154,6 +161,28 @@ export async function handleSales(
           "Recebimento líquido de troco",
           id,
         );
+      // Crédito automático em conta bancária para PIX D+0 vinculado a uma conta
+      for (const p of enrichedPayments) {
+        if (
+          p.method === "pix" &&
+          p.destinationAccountId &&
+          p.settlementDate === String(shift.business_date).slice(0, 10)
+        ) {
+          const creditAmount = p.netCents ?? p.amountCents;
+          if (creditAmount > 0) {
+            await recordBankTransaction(c, {
+              accountId: p.destinationAccountId,
+              transactionDate: String(shift.business_date).slice(0, 10),
+              amountCents: creditAmount,
+              kind: "venda_pix",
+              description: `Venda PIX · Comanda #${order.order_number}`,
+              reference: p.reference ?? "",
+              shiftId: shift.id,
+              actorId: actor.id,
+            });
+          }
+        }
+      }
       await c.query(
         "UPDATE orders SET status='paga',discount_cents=$2,service=$3,customer_id=$4,version=version+1 WHERE id=$1",
         [order.id, command.discountCents, command.service, customerId],

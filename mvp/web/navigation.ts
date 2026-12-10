@@ -146,6 +146,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         roles: ["Gerente"],
       },
       {
+        id: "pagamentos",
+        label: "Formas de Pagamento",
+        title: "Formas de pagamento, bandeiras e taxas",
+        keywords: ["pagamentos", "cartao", "bandeira", "taxa", "mdr", "tef", "pix", "debito", "credito", "adquirente"],
+        roles: ["Gerente", "Contador"],
+      },
+      {
         id: "equipe",
         label: "Equipe & Acessos",
         title: "Pessoas e acessos",

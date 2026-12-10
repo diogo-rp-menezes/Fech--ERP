@@ -340,10 +340,23 @@ export function buildNfceXml(input: NfceBuildInput): {
 
   const totalNfCents = totalProdCents - input.discountCents + input.serviceCents;
   const detPagXml = input.payments
-    .map(
-      (p) =>
-        `<detPag><tPag>${paymentCode[p.method]}</tPag><vPag>${moneyStr(p.amountCents)}</vPag></detPag>`,
-    )
+    .map((p) => {
+      const tPag = p.sefazTpag ?? paymentCode[p.method];
+      const isCardGroup = ["03", "04", "10", "11"].includes(tPag);
+      let cardXml = "";
+      if (isCardGroup && (p.tpIntegra || p.sefazTband || p.authCode || p.acquirerCnpj)) {
+        const tpIntegra = p.tpIntegra ?? "2";
+        const cnpjXml = p.acquirerCnpj
+          ? `<CNPJ>${xmlEscape(p.acquirerCnpj)}</CNPJ>`
+          : "";
+        const tBandXml = p.sefazTband
+          ? `<tBand>${xmlEscape(p.sefazTband)}</tBand>`
+          : "";
+        const cAutXml = p.authCode ? `<cAut>${xmlEscape(p.authCode)}</cAut>` : "";
+        cardXml = `<card><tpIntegra>${tpIntegra}</tpIntegra>${cnpjXml}${tBandXml}${cAutXml}</card>`;
+      }
+      return `<detPag><tPag>${tPag}</tPag><vPag>${moneyStr(p.amountCents)}</vPag>${cardXml}</detPag>`;
+    })
     .join("");
   const trocoXml =
     input.changeCents > 0 ? `<vTroco>${moneyStr(input.changeCents)}</vTroco>` : "";

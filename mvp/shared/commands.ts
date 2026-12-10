@@ -7,6 +7,12 @@ import {
   financialAccountTypeSchema,
   manualTransactionKindSchema,
 } from "./banking.js";
+import {
+  cardBrandSchema,
+  integrationModeSchema,
+  paymentTypeSchema,
+  sefazTpagSchema,
+} from "./paymentMethods.js";
 const id = z.uuid();
 const cents = z.number().int().min(0).max(1_000_000_000);
 const quantity = z.number().int().positive().max(1_000_000_000);
@@ -252,11 +258,16 @@ export const commandSchema = z.discriminatedUnion("type", [
             method: z.enum(["dinheiro", "cartao", "pix", "fiado"]),
             amountCents: cents.refine((n) => n > 0),
             reference: note,
+            paymentMethodId: id.optional(),
+            brand: cardBrandSchema.optional(),
+            installments: z.number().int().min(1).max(24).optional(),
+            authCode: z.string().trim().max(40).optional(),
+            tpIntegra: z.enum(["1", "2"]).optional(),
           })
           .strict(),
       )
       .min(1)
-      .max(4),
+      .max(10),
   }),
   z.object({
     type: z.literal("sale.reverse"),
@@ -566,6 +577,70 @@ export const commandSchema = z.discriminatedUnion("type", [
     amountCents: z.number().int().positive().max(1_000_000_000),
     description: z.string().trim().min(2).max(240),
     reference: z.string().trim().max(120).optional(),
+  }),
+  z.object({
+    type: z.literal("paymentMethod.create"),
+    name: z.string().trim().min(2).max(80),
+    paymentType: paymentTypeSchema,
+    sefazTpag: sefazTpagSchema.optional(),
+    acquirer: z.string().trim().max(60).optional(),
+    acquirerCnpj: z
+      .string()
+      .trim()
+      .refine((v) => !v || cnpjPattern.test(v), "Informe um CNPJ com 14 dígitos.")
+      .optional(),
+    destinationAccountId: id.nullable().optional(),
+    integrationMode: integrationModeSchema.optional(),
+    requiresReference: z.boolean().optional(),
+    allowsInstallments: z.boolean().optional(),
+    maxInstallments: z.number().int().min(1).max(24).optional(),
+    defaultFeeBps: z.number().int().min(0).max(5000).optional(),
+    defaultFixedFeeCents: z.number().int().min(0).max(100_000).optional(),
+    defaultSettlementDays: z.number().int().min(0).max(365).optional(),
+    sortOrder: z.number().int().min(0).max(9999).optional(),
+  }),
+  z.object({
+    type: z.literal("paymentMethod.update"),
+    paymentMethodId: id,
+    expectedVersion: version,
+    name: z.string().trim().min(2).max(80),
+    paymentType: paymentTypeSchema,
+    sefazTpag: sefazTpagSchema,
+    acquirer: z.string().trim().max(60).optional(),
+    acquirerCnpj: z
+      .string()
+      .trim()
+      .refine((v) => !v || cnpjPattern.test(v), "Informe um CNPJ com 14 dígitos.")
+      .optional(),
+    destinationAccountId: id.nullable().optional(),
+    integrationMode: integrationModeSchema,
+    requiresReference: z.boolean(),
+    allowsInstallments: z.boolean(),
+    maxInstallments: z.number().int().min(1).max(24),
+    defaultFeeBps: z.number().int().min(0).max(5000),
+    defaultFixedFeeCents: z.number().int().min(0).max(100_000),
+    defaultSettlementDays: z.number().int().min(0).max(365),
+    sortOrder: z.number().int().min(0).max(9999),
+    active: z.boolean(),
+  }),
+  z.object({
+    type: z.literal("paymentMethod.setRates"),
+    paymentMethodId: id,
+    expectedVersion: version,
+    rates: z
+      .array(
+        z
+          .object({
+            brand: cardBrandSchema,
+            minInstallments: z.number().int().min(1).max(24),
+            maxInstallments: z.number().int().min(1).max(24),
+            feeBps: z.number().int().min(0).max(5000),
+            fixedFeeCents: z.number().int().min(0).max(100_000).optional(),
+            settlementDays: z.number().int().min(0).max(365),
+          })
+          .strict(),
+      )
+      .max(60),
   }),
 ]);
 export const envelopeSchema = z

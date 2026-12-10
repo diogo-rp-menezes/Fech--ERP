@@ -158,6 +158,18 @@ export async function provisionRuntimeRole(
           role,
       );
     }
+    if (
+      (
+        await c.query(
+          "SELECT to_regclass('public.payment_methods') AS name",
+        )
+      ).rows[0].name
+    ) {
+      await c.query(
+        "GRANT SELECT,INSERT,UPDATE,DELETE ON payment_methods,payment_method_rates TO " +
+          role,
+      );
+    }
     await c.query(
       "GRANT UPDATE ON site,users,terminals,login_attempts,products,customers,shifts,orders,tickets,sales,fiscal_documents TO " +
         role,

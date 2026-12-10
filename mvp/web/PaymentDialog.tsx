@@ -1,21 +1,136 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Order, State } from "../shared/views.js";
-import { totals, paymentTotals } from "../shared/domain.js";
-import { brl, decimal } from "./api.js";
-import { field, type Submit, type FormHandler } from "./components.js";
+import { totals, paymentTotals, type Payment } from "../shared/domain.js";
+import {
+  CARD_BRANDS,
+  CARD_BRAND_LABELS,
+  isCardPaymentType,
+  type CardBrand,
+  type PaymentMethodRow,
+} from "../shared/paymentMethods.js";
+import { api, brl, decimal } from "./api.js";
+import { type Submit, type FormHandler } from "./components.js";
 import {
   CashReview,
   useCashReview,
   reviewedShiftFields,
 } from "./CashReview.js";
 import { LookupControl, LookupModal } from "./LookupModal.js";
-const methods = ["dinheiro", "cartao", "pix", "fiado"] as const;
-const labels = {
-  dinheiro: "Dinheiro recebido (R$)",
-  cartao: "Cartão externo (R$)",
-  pix: "PIX externo (R$)",
-  fiado: "Fiado (R$)",
+
+type PaymentLine = {
+  uid: string;
+  paymentMethodId?: string;
+  method: Payment["method"];
+  label: string;
+  isCard: boolean;
+  allowsInstallments: boolean;
+  maxInstallments: number;
+  requiresReference: boolean;
+  amount: string;
+  reference: string;
+  brand: CardBrand | "";
+  installments: number;
 };
+
+function centsToInput(cents: number): string {
+  return (Math.max(0, cents) / 100).toFixed(2).replace(".", ",");
+}
+
+function decimalSafe(raw: string): number {
+  try {
+    return decimal(raw || "0");
+  } catch {
+    return 0;
+  }
+}
+
+const FALLBACK_METHODS: PaymentMethodRow[] = [
+  {
+    id: "",
+    name: "Dinheiro",
+    base_method: "dinheiro",
+    payment_type: "dinheiro",
+    sefaz_tpag: "01",
+    acquirer: "",
+    acquirer_cnpj: "",
+    destination_account_id: null,
+    integration_mode: "nenhum",
+    requires_reference: false,
+    allows_installments: false,
+    max_installments: 1,
+    default_fee_bps: 0,
+    default_fixed_fee_cents: 0,
+    default_settlement_days: 0,
+    sort_order: 10,
+    active: true,
+    version: 1,
+    rates: [],
+  },
+  {
+    id: "",
+    name: "PIX",
+    base_method: "pix",
+    payment_type: "pix",
+    sefaz_tpag: "17",
+    acquirer: "",
+    acquirer_cnpj: "",
+    destination_account_id: null,
+    integration_mode: "pos",
+    requires_reference: true,
+    allows_installments: false,
+    max_installments: 1,
+    default_fee_bps: 0,
+    default_fixed_fee_cents: 0,
+    default_settlement_days: 0,
+    sort_order: 20,
+    active: true,
+    version: 1,
+    rates: [],
+  },
+  {
+    id: "",
+    name: "Cartão",
+    base_method: "cartao",
+    payment_type: "credito",
+    sefaz_tpag: "03",
+    acquirer: "",
+    acquirer_cnpj: "",
+    destination_account_id: null,
+    integration_mode: "pos",
+    requires_reference: true,
+    allows_installments: true,
+    max_installments: 6,
+    default_fee_bps: 0,
+    default_fixed_fee_cents: 0,
+    default_settlement_days: 30,
+    sort_order: 30,
+    active: true,
+    version: 1,
+    rates: [],
+  },
+  {
+    id: "",
+    name: "Fiado",
+    base_method: "fiado",
+    payment_type: "fiado",
+    sefaz_tpag: "05",
+    acquirer: "",
+    acquirer_cnpj: "",
+    destination_account_id: null,
+    integration_mode: "nenhum",
+    requires_reference: false,
+    allows_installments: false,
+    max_installments: 1,
+    default_fee_bps: 0,
+    default_fixed_fee_cents: 0,
+    default_settlement_days: 0,
+    sort_order: 50,
+    active: true,
+    version: 1,
+    rates: [],
+  },
+];
+
 export function PaymentDialog({
   quote,
   currentVersion,
@@ -40,52 +155,198 @@ export function PaymentDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const customerSelectRef = useRef<HTMLSelectElement>(null);
   const [customerLookupOpen, setCustomerLookupOpen] = useState(false);
-  const [edited, setEdited] = useState(false),
-    [discard, setDiscard] = useState(false);
+  const [edited, setEdited] = useState(false);
+  const [discard, setDiscard] = useState(false);
+  const [availableMethods, setAvailableMethods] =
+    useState<PaymentMethodRow[]>(FALLBACK_METHODS);
+  const [discountRaw, setDiscountRaw] = useState("0,00");
+  const [service, setService] = useState(false);
+  const [customerId, setCustomerId] = useState(quote.customer_id ?? "");
+  const [externalConfirmed, setExternalConfirmed] = useState(false);
+  const [lines, setLines] = useState<PaymentLine[]>(() => [
+    {
+      uid: "init-cash",
+      method: "dinheiro",
+      label: "Dinheiro",
+      isCard: false,
+      allowsInstallments: false,
+      maxInstallments: 1,
+      requiresReference: false,
+      amount: centsToInput(totals(quote.items).totalCents),
+      reference: "",
+      brand: "",
+      installments: 1,
+    },
+  ]);
+
   const requestClose = () => {
     if (edited) setDiscard(true);
     else close();
   };
-  const currentShift = state.shifts.find((s) => !s.closed_at),
-    cash = useCashReview(currentShift);
-  const [values, setValues] = useState<Record<string, string>>({
-      discount: "0,00",
-      dinheiro: "0,00",
-      cartao: "0,00",
-      pix: "0,00",
-      fiado: "0,00",
-      customer: quote.customer_id ?? "",
-    }),
-    [service, setService] = useState(false);
+  const currentShift = state.shifts.find((s) => !s.closed_at);
+  const cash = useCashReview(currentShift);
+
   useEffect(() => {
     dialog.current?.showModal();
+    let mounted = true;
+    api<{ paymentMethods: PaymentMethodRow[] }>("payment-methods")
+      .then((res) => {
+        if (!mounted || !res.paymentMethods.length) return;
+        setAvailableMethods(res.paymentMethods);
+        const cashMethod = res.paymentMethods.find(
+          (m) => m.base_method === "dinheiro",
+        );
+        if (cashMethod) {
+          setLines((prev) =>
+            prev.map((l) =>
+              l.uid === "init-cash"
+                ? { ...l, paymentMethodId: cashMethod.id, label: cashMethod.name }
+                : l,
+            ),
+          );
+        }
+      })
+      .catch(() => {
+        // Fallback padrão já está ativo
+      });
+    return () => {
+      mounted = false;
+    };
   }, []);
+
   const stale = currentVersion !== quote.version;
-  let amounts = totals(quote.items),
-    paid = 0,
-    change = 0,
-    issue = "";
-  try {
-    amounts = totals(quote.items, decimal(values.discount || "0"), service);
-    const payments = methods
-      .map((method) => ({
-        method,
-        amountCents: decimal(values[method] || "0"),
-        reference: values["ref_" + method] ?? "",
-      }))
-      .filter((p) => p.amountCents > 0);
-    paid = payments.reduce((sum, p) => sum + p.amountCents, 0);
-    change = paymentTotals(amounts.totalCents, payments).changeCents;
-    const debt = payments.find((p) => p.method === "fiado")?.amountCents ?? 0;
-    if (debt) {
-      const customer = state.customers.find((c) => c.id === values.customer);
-      if (!customer) issue = "Identifique o cliente para fiado.";
-      else if (customer.debt_cents + debt > customer.credit_limit_cents)
-        issue = "Limite de fiado excedido.";
+
+  const computed = useMemo(() => {
+    let amounts = totals(quote.items);
+    let paid = 0;
+    let change = 0;
+    let issue = "";
+    let validPayments: Payment[] = [];
+    try {
+      amounts = totals(quote.items, decimal(discountRaw || "0"), service);
+      validPayments = lines
+        .map((l) => {
+          const amountCents = decimal(l.amount || "0");
+          const p: Payment = {
+            method: l.method,
+            amountCents,
+            ...(l.reference.trim() ? { reference: l.reference.trim() } : {}),
+            ...(l.paymentMethodId
+              ? { paymentMethodId: l.paymentMethodId }
+              : {}),
+            ...(l.isCard && l.brand ? { brand: l.brand } : {}),
+            ...(l.allowsInstallments && l.installments > 1
+              ? { installments: l.installments }
+              : {}),
+          };
+          return p;
+        })
+        .filter((p) => p.amountCents > 0);
+      paid = validPayments.reduce((sum, p) => sum + p.amountCents, 0);
+      change = paymentTotals(amounts.totalCents, validPayments).changeCents;
+      const debt =
+        validPayments.find((p) => p.method === "fiado")?.amountCents ?? 0;
+      if (debt) {
+        const customer = state.customers.find((c) => c.id === customerId);
+        if (!customer) issue = "Identifique o cliente para fiado.";
+        else if (customer.debt_cents + debt > customer.credit_limit_cents)
+          issue = "Limite de fiado excedido.";
+      }
+    } catch (e) {
+      issue = (e as Error).message;
     }
-  } catch (e) {
-    issue = (e as Error).message;
+    return { amounts, paid, change, issue, validPayments };
+  }, [quote.items, discountRaw, service, lines, customerId, state.customers]);
+
+  const remainingCents = Math.max(0, computed.amounts.totalCents - computed.paid);
+  const hasExternal = lines.some(
+    (l) =>
+      (l.method === "cartao" || l.method === "pix") &&
+      decimalSafe(l.amount) > 0,
+  );
+  const hasFiado = lines.some(
+    (l) => l.method === "fiado" && decimalSafe(l.amount) > 0,
+  );
+
+  function addPaymentMethod(pm: PaymentMethodRow) {
+    setEdited(true);
+    // Se só existe a linha inicial sem edição manual do usuário, substitui por esta modalidade
+    if (
+      lines.length === 1 &&
+      lines[0].uid === "init-cash" &&
+      !edited &&
+      pm.base_method !== "dinheiro"
+    ) {
+      setLines([
+        {
+          uid: crypto.randomUUID(),
+          paymentMethodId: pm.id || undefined,
+          method: pm.base_method,
+          label: pm.name,
+          isCard: isCardPaymentType(pm.payment_type),
+          allowsInstallments: pm.allows_installments,
+          maxInstallments: pm.max_installments,
+          requiresReference: pm.requires_reference,
+          amount: centsToInput(computed.amounts.totalCents),
+          reference: "",
+          brand: "",
+          installments: 1,
+        },
+      ]);
+      return;
+    }
+    // Dinheiro e Fiado são únicos: foca/atualiza se já existe
+    if (pm.base_method === "dinheiro" || pm.base_method === "fiado") {
+      const existing = lines.find((l) => l.method === pm.base_method);
+      if (existing) {
+        if (remainingCents > 0) {
+          setLines((prev) =>
+            prev.map((l) =>
+              l.uid === existing.uid
+                ? {
+                    ...l,
+                    amount: centsToInput(
+                      decimalSafe(l.amount) + remainingCents,
+                    ),
+                  }
+                : l,
+            ),
+          );
+        }
+        return;
+      }
+    }
+    setLines((prev) => [
+      ...prev,
+      {
+        uid: crypto.randomUUID(),
+        paymentMethodId: pm.id || undefined,
+        method: pm.base_method,
+        label: pm.name,
+        isCard: isCardPaymentType(pm.payment_type),
+        allowsInstallments: pm.allows_installments,
+        maxInstallments: pm.max_installments,
+        requiresReference: pm.requires_reference,
+        amount: centsToInput(remainingCents),
+        reference: "",
+        brand: "",
+        installments: 1,
+      },
+    ]);
   }
+
+  function updateLine(uid: string, patch: Partial<PaymentLine>) {
+    setEdited(true);
+    setLines((prev) =>
+      prev.map((l) => (l.uid === uid ? { ...l, ...patch } : l)),
+    );
+  }
+
+  function removeLine(uid: string) {
+    setEdited(true);
+    setLines((prev) => prev.filter((l) => l.uid !== uid));
+  }
+
   return (
     <dialog
       ref={dialog}
@@ -142,27 +403,20 @@ export function PaymentDialog({
         )}
         <div className="payment-summary" role="status" aria-live="polite">
           <p>
-            Subtotal {brl(amounts.grossCents)} · Desconto{" "}
-            {brl(amounts.discountCents)} · Serviço {brl(amounts.serviceCents)}
+            Subtotal {brl(computed.amounts.grossCents)} · Desconto{" "}
+            {brl(computed.amounts.discountCents)} · Serviço{" "}
+            {brl(computed.amounts.serviceCents)}
           </p>
-          <strong>Total {brl(amounts.totalCents)}</strong>
+          <strong>Total {brl(computed.amounts.totalCents)}</strong>
           <p>
-            Informado {brl(paid)} · Falta{" "}
-            {brl(Math.max(0, amounts.totalCents - paid))} · Troco {brl(change)}
+            Informado {brl(computed.paid)} · Falta {brl(remainingCents)} · Troco{" "}
+            {brl(computed.change)}
           </p>
         </div>
       </div>
       <form
         inert={discard}
-        onInput={(e) => {
-          setEdited(true);
-          const data = new FormData(e.currentTarget);
-          setValues(
-            Object.fromEntries([...data].map(([k, v]) => [k, String(v)])),
-          );
-          setService(data.get("service") === "on");
-        }}
-        onSubmit={form(async (d) => {
+        onSubmit={form(async () => {
           if (discard || locked || stale || cash.stale)
             throw Error(
               "A conta mudou ou há confirmação pendente. Volte e confira antes de receber.",
@@ -171,26 +425,30 @@ export function PaymentDialog({
             throw Error(
               "Envie ou descarte explicitamente o rascunho antes de receber.",
             );
-          if (issue) throw Error(issue);
-          const payments = methods
-            .map((method) => ({
-              method,
-              amountCents: decimal(d.get(method) || "0"),
-              reference: String(d.get("ref_" + method) ?? ""),
-            }))
-            .filter((p) => p.amountCents > 0);
+          if (computed.issue) throw Error(computed.issue);
+          if (hasExternal && !externalConfirmed)
+            throw Error(
+              "Confirme que o pagamento foi aprovado no equipamento externo.",
+            );
           if (
             await submit({
               type: "sale.pay",
               ...reviewedShiftFields(cash.review),
               orderId: quote.id,
               expectedVersion: quote.version,
-              discountCents: decimal(d.get("discount") || "0"),
-              service: d.get("service") === "on",
-              ...(d.get("customer")
-                ? { customerId: String(d.get("customer")) }
-                : {}),
-              payments,
+              discountCents: decimal(discountRaw || "0"),
+              service,
+              ...(customerId ? { customerId } : {}),
+              payments: computed.validPayments.map((p) => ({
+                method: p.method,
+                amountCents: p.amountCents,
+                reference: p.reference ?? "",
+                ...(p.paymentMethodId
+                  ? { paymentMethodId: p.paymentMethodId }
+                  : {}),
+                ...(p.brand ? { brand: p.brand as CardBrand } : {}),
+                ...(p.installments ? { installments: p.installments } : {}),
+              })),
             })
           )
             close();
@@ -210,34 +468,174 @@ export function PaymentDialog({
               </p>
             ))}
           </div>
-          <div className="payment-grid">
-            {field("Desconto em reais", "discount", "text", "0,00")}
-            <label className="check">
-              <input name="service" type="checkbox" /> Incluir serviço de 10%
-              sobre subtotal
+
+          {/* Desconto e Serviço */}
+          <div className="pm-dialog-adjust">
+            <label>
+              <span>Desconto (R$)</span>
+              <input
+                name="discount"
+                inputMode="decimal"
+                value={discountRaw}
+                onChange={(e) => {
+                  setEdited(true);
+                  setDiscountRaw(e.target.value);
+                }}
+              />
             </label>
-            {methods.map((method) => (
-              <label key={method}>
-                {labels[method]}
-                <input
-                  autoFocus={method === "dinheiro"}
-                  name={method}
-                  defaultValue="0,00"
-                  inputMode="decimal"
-                  required
-                />
-              </label>
+            <label className="check">
+              <input
+                name="service"
+                type="checkbox"
+                checked={service}
+                onChange={(e) => {
+                  setEdited(true);
+                  setService(e.target.checked);
+                }}
+              />
+              Incluir serviço de 10%
+            </label>
+          </div>
+
+          {/* Botões rápidos de formas de pagamento */}
+          <div className="pm-quick-bar">
+            <span className="pm-quick-label">Adicionar forma de pagamento:</span>
+            <div className="pm-quick-buttons">
+              {availableMethods.map((pm) => (
+                <button
+                  key={pm.id || pm.name}
+                  type="button"
+                  className="secondary small"
+                  disabled={locked}
+                  onClick={() => addPaymentMethod(pm)}
+                >
+                  + {pm.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Linhas de recebimento (suporta múltiplos cartões) */}
+          <div className="pm-lines-list">
+            {lines.length === 0 && (
+              <p className="muted">
+                Clique em uma forma de pagamento acima para informar o valor.
+              </p>
+            )}
+            {lines.map((line, idx) => (
+              <div className="pm-line-card" key={line.uid}>
+                <div className="pm-line-head">
+                  <strong>{line.label}</strong>
+                  <div className="pm-line-head-actions">
+                    {remainingCents > 0 && (
+                      <button
+                        type="button"
+                        className="ncm-link-btn"
+                        onClick={() =>
+                          updateLine(line.uid, {
+                            amount: centsToInput(
+                              decimalSafe(line.amount) + remainingCents,
+                            ),
+                          })
+                        }
+                      >
+                        Completar {brl(remainingCents)}
+                      </button>
+                    )}
+                    {lines.length > 1 && (
+                      <button
+                        type="button"
+                        className="secondary small"
+                        onClick={() => removeLine(line.uid)}
+                      >
+                        Remover
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="pm-line-fields">
+                  <label>
+                    <span>Valor (R$)</span>
+                    <input
+                      autoFocus={idx === 0}
+                      inputMode="decimal"
+                      value={line.amount}
+                      onChange={(e) =>
+                        updateLine(line.uid, { amount: e.target.value })
+                      }
+                      required
+                    />
+                  </label>
+                  {(line.method === "cartao" || line.method === "pix") && (
+                    <label>
+                      <span>
+                        {line.method === "pix"
+                          ? "Referência / ID PIX *"
+                          : "NSU / Autorização *"}
+                      </span>
+                      <input
+                        value={line.reference}
+                        placeholder={
+                          line.method === "pix"
+                            ? "Ex.: comprovante PIX"
+                            : "Ex.: NSU ou nº autorização"
+                        }
+                        required={decimalSafe(line.amount) > 0}
+                        onChange={(e) =>
+                          updateLine(line.uid, { reference: e.target.value })
+                        }
+                      />
+                    </label>
+                  )}
+                  {line.isCard && (
+                    <label>
+                      <span>Bandeira (opcional)</span>
+                      <select
+                        value={line.brand}
+                        onChange={(e) =>
+                          updateLine(line.uid, {
+                            brand: e.target.value as CardBrand | "",
+                          })
+                        }
+                      >
+                        <option value="">Padrão (taxa geral)</option>
+                        {CARD_BRANDS.map((b) => (
+                          <option key={b} value={b}>
+                            {CARD_BRAND_LABELS[b]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {line.allowsInstallments && (
+                    <label>
+                      <span>Parcelas</span>
+                      <select
+                        value={line.installments}
+                        onChange={(e) =>
+                          updateLine(line.uid, {
+                            installments: Number(e.target.value) || 1,
+                          })
+                        }
+                      >
+                        {Array.from(
+                          { length: line.maxInstallments },
+                          (_, i) => i + 1,
+                        ).map((n) => (
+                          <option key={n} value={n}>
+                            {n}x
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </div>
+              </div>
             ))}
-            {(["cartao", "pix"] as const).map((method) => (
-              <label key={method}>
-                Referência externa{" "}
-                {method === "cartao" ? "do cartão" : "do PIX"}
-                <input
-                  name={"ref_" + method}
-                  required={decimalSafe(values[method]) > 0}
-                />
-              </label>
-            ))}
+          </div>
+
+          {/* Cliente para fiado */}
+          {(hasFiado || customerId) && (
             <label>
               Cliente para fiado
               <LookupControl
@@ -248,15 +646,12 @@ export function PaymentDialog({
                 <select
                   ref={customerSelectRef}
                   name="customer"
-                  value={values.customer ?? quote.customer_id ?? ""}
+                  value={customerId}
                   onChange={(e) => {
                     setEdited(true);
-                    setValues((prev) => ({
-                      ...prev,
-                      customer: e.target.value,
-                    }));
+                    setCustomerId(e.target.value);
                   }}
-                  required={decimalSafe(values.fiado) > 0}
+                  required={hasFiado}
                 >
                   <option value="">Sem fiado</option>
                   {state.customers
@@ -270,48 +665,50 @@ export function PaymentDialog({
                 </select>
               </LookupControl>
             </label>
-            <LookupModal
-              open={customerLookupOpen}
-              title="Consultar cliente para fiado (F2)"
-              placeholder="Buscar por nome ou telefone…"
-              selectedValue={values.customer ?? quote.customer_id ?? ""}
-              allowClear
-              clearLabel="Sem fiado"
-              items={state.customers
-                .filter((c) => c.active)
-                .map((c) => ({
-                  value: c.id,
-                  label: c.name,
-                  meta: `Disponível ${brl(c.credit_limit_cents - c.debt_cents)}${c.phone ? ` · ${c.phone}` : ""}`,
-                  searchText: `${c.phone} ${c.email}`,
-                }))}
-              onSelect={(val) => {
-                setEdited(true);
-                setValues((prev) => ({ ...prev, customer: val }));
-              }}
-              onClose={() => {
-                setCustomerLookupOpen(false);
-                requestAnimationFrame(() => customerSelectRef.current?.focus());
-              }}
-            />
-          </div>
-          {(decimalSafe(values.cartao) > 0 || decimalSafe(values.pix) > 0) && (
+          )}
+          <LookupModal
+            open={customerLookupOpen}
+            title="Consultar cliente para fiado (F2)"
+            placeholder="Buscar por nome ou telefone…"
+            selectedValue={customerId}
+            allowClear
+            clearLabel="Sem fiado"
+            items={state.customers
+              .filter((c) => c.active)
+              .map((c) => ({
+                value: c.id,
+                label: c.name,
+                meta: `Disponível ${brl(c.credit_limit_cents - c.debt_cents)}${c.phone ? ` · ${c.phone}` : ""}`,
+                searchText: `${c.phone} ${c.email}`,
+              }))}
+            onSelect={(val) => {
+              setEdited(true);
+              setCustomerId(val);
+            }}
+            onClose={() => {
+              setCustomerLookupOpen(false);
+              requestAnimationFrame(() => customerSelectRef.current?.focus());
+            }}
+          />
+
+          {hasExternal && (
             <label className="check">
-              <input type="checkbox" required /> Confirmei o pagamento no
-              equipamento externo
+              <input
+                type="checkbox"
+                checked={externalConfirmed}
+                onChange={(e) => setExternalConfirmed(e.target.checked)}
+                required
+              />{" "}
+              Confirmei o pagamento no equipamento externo
             </label>
           )}
-          <p>
-            Cartão e PIX são confirmados externamente. Dinheiro informado inclui
-            o troco.
-          </p>
           {stale && (
             <p role="alert">
               A conta mudou em outro terminal. Volte à comanda e confira
               novamente.
             </p>
           )}
-          {issue && <p className="error">{issue}</p>}
+          {computed.issue && <p className="error">{computed.issue}</p>}
           {error && (
             <p role="alert" className="error">
               {error}
@@ -329,7 +726,8 @@ export function PaymentDialog({
             Voltar à comanda
           </button>
           <button
-            disabled={discard || locked || stale || cash.stale || !!issue}
+            type="submit"
+            disabled={locked || stale || cash.stale || !!computed.issue}
           >
             Confirmar recebimento
           </button>
@@ -337,11 +735,4 @@ export function PaymentDialog({
       </form>
     </dialog>
   );
-}
-function decimalSafe(value: string | undefined) {
-  try {
-    return decimal(value || "0");
-  } catch {
-    return 0;
-  }
 }
