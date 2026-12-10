@@ -12,6 +12,7 @@ import {
 } from "./FiscalProductForm.js";
 import { EstablishmentModal } from "./EstablishmentModal.js";
 import { LookupControl, LookupModal } from "./LookupModal.js";
+import { NcmBrowser } from "./NcmBrowserModal.js";
 
 type Props = {
   state: State;
@@ -170,42 +171,14 @@ export function CatalogManagement({
             </TaskLauncher>
             {canEditFiscal && (
               <TaskLauncher
-                title="Carregar tabela NCM"
+                title="Tabela NCM · Classif (Siscomex)"
                 label="Tabela NCM"
                 className="secondary small"
                 disabled={locked}
+                autoClose={false}
+                wide
               >
-                <WorkspaceForm
-                  onSubmit={form(async (data) => {
-                    const file = data.get("ncm");
-                    if (
-                      !(file instanceof File) ||
-                      !file.size ||
-                      file.size > 12_000_000
-                    )
-                      throw Error(
-                        "Selecione o JSON do Classif de até 12 MB.",
-                      );
-                    await api("fiscal/ncm/import", {
-                      raw: await file.text(),
-                    });
-                  })}
-                >
-                  <p>
-                    Selecione o arquivo JSON de nomenclaturas baixado do Classif
-                    da Receita Federal.
-                  </p>
-                  <label>
-                    JSON do Classif
-                    <input
-                      type="file"
-                      name="ncm"
-                      accept=".json,application/json"
-                      required
-                    />
-                  </label>
-                  <button disabled={locked}>Carregar referência NCM</button>
-                </WorkspaceForm>
+                <NcmTableModal locked={locked} form={form} />
               </TaskLauncher>
             )}
           </div>
@@ -518,6 +491,84 @@ export function CatalogManagement({
 }
 
 const BARCODE_RE = /^[A-Za-z0-9._-]{3,64}$/;
+
+function NcmTableModal({
+  locked,
+  form,
+}: {
+  locked: boolean;
+  form: FormHandler;
+}) {
+  const [tab, setTab] = useState<"browse" | "import">("browse");
+  const [importKey, setImportKey] = useState(0);
+  const [importedMsg, setImportedMsg] = useState("");
+  return (
+    <div className="ncm-table-modal">
+      <div className="modal-tabs" role="tablist" aria-label="Tabela NCM">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "browse"}
+          className={tab === "browse" ? "" : "secondary"}
+          onClick={() => setTab("browse")}
+        >
+          Consultar NCM (Sumário e Busca)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "import"}
+          className={tab === "import" ? "" : "secondary"}
+          onClick={() => setTab("import")}
+        >
+          Atualizar JSON do Classif
+        </button>
+      </div>
+      {importedMsg && (
+        <p role="status" className="inv-success-banner">
+          {importedMsg}
+        </p>
+      )}
+      {tab === "browse" ? (
+        <NcmBrowser key={importKey} />
+      ) : (
+        <WorkspaceForm
+          onSubmit={form(async (data, f) => {
+            const file = data.get("ncm");
+            if (
+              !(file instanceof File) ||
+              !file.size ||
+              file.size > 12_000_000
+            )
+              throw Error("Selecione o JSON do Classif de até 12 MB.");
+            await api("fiscal/ncm/import", {
+              raw: await file.text(),
+            });
+            f.reset();
+            setImportKey((k) => k + 1);
+            setImportedMsg("Tabela NCM atualizada com sucesso.");
+            setTab("browse");
+          })}
+        >
+          <p>
+            Selecione o arquivo JSON de nomenclaturas baixado do Portal Único
+            Siscomex (Classif) da Receita Federal.
+          </p>
+          <label>
+            JSON do Classif
+            <input
+              type="file"
+              name="ncm"
+              accept=".json,application/json"
+              required
+            />
+          </label>
+          <button disabled={locked}>Carregar referência NCM</button>
+        </WorkspaceForm>
+      )}
+    </div>
+  );
+}
 
 function BarcodeListEditor({
   value,

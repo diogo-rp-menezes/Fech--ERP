@@ -4,11 +4,11 @@ import type {
   FiscalProductSummary,
   FiscalProfile,
 } from "../shared/fiscalCatalog.js";
-import type { FiscalCode } from "../shared/fiscalClassification.js";
 import { api, formatDateBr } from "./api.js";
 import { field, type Submit, type FormHandler } from "./components.js";
 import { WorkspaceForm, TaskWindow, useWindowEditState } from "./Workspace.js";
 import { LookupControl } from "./LookupModal.js";
+import { NcmBrowser } from "./NcmBrowserModal.js";
 
 export function FiscalProductForm({
   product,
@@ -36,31 +36,7 @@ export function FiscalProductForm({
   );
   const [ncm, setNcm] = useState(current?.ncm ?? "");
   const [search, setSearch] = useState(product.name);
-  const [candidates, setCandidates] = useState<FiscalCode[]>();
   const [ncmModalOpen, setNcmModalOpen] = useState(false);
-  const [expandedCode, setExpandedCode] = useState<string | null>(null);
-  const [searching, setSearching] = useState(false);
-  const [error, setError] = useState("");
-
-  async function find() {
-    setNcmModalOpen(true);
-    setExpandedCode(null);
-    setSearching(true);
-    setError("");
-    try {
-      setCandidates(
-        await api<FiscalCode[]>(
-          `fiscal/ncm?q=${encodeURIComponent(search.trim())}`,
-        ),
-      );
-    } catch (error) {
-      setError(
-        error instanceof Error ? error.message : "Consulta indisponível.",
-      );
-    } finally {
-      setSearching(false);
-    }
-  }
 
   return (
     <WorkspaceForm
@@ -105,8 +81,7 @@ export function FiscalProductForm({
         <button
           type="button"
           className="secondary"
-          disabled={searching || search.trim().length < 2}
-          onClick={() => void find()}
+          onClick={() => setNcmModalOpen(true)}
         >
           Consultar NCM
         </button>
@@ -114,102 +89,27 @@ export function FiscalProductForm({
       {ncmModalOpen && (
         <TaskWindow
           open
+          wide
           title="Consultar NCM no Classif"
           onClose={() => setNcmModalOpen(false)}
         >
-          <div className="row ncm-search-row">
-            <label>
-              Termo ou código NCM
-              <input
-                type="search"
-                value={search}
-                maxLength={100}
-                onChange={(event) => setSearch(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && search.trim().length >= 2) {
-                    event.preventDefault();
-                    void find();
-                  }
-                }}
-                placeholder="Código ou descrição"
-              />
-            </label>
-            <button
-              type="button"
-              className="secondary"
-              disabled={searching || search.trim().length < 2}
-              onClick={() => void find()}
-            >
-              {searching ? "Buscando…" : "Buscar"}
-            </button>
-          </div>
-          {error && <p role="alert">{error}</p>}
-          {candidates && candidates.length === 0 && (
-            <p className="muted">Nenhum NCM encontrado na tabela carregada.</p>
-          )}
-          {candidates && candidates.length > 0 && (
-            <div className="ncm-modal-list">
-              {candidates.map((item) => {
-                const clean = item.description.replace(/<[^>]+>/g, "").trim();
-                const isLong = clean.length > 95;
-                const isExpanded = expandedCode === item.code;
-                return (
-                  <article className="ncm-card" key={item.code}>
-                    <div className="ncm-card-head">
-                      <strong className="product-code">{item.code}</strong>
-                      <div className="ncm-card-actions">
-                        {isLong && (
-                          <button
-                            type="button"
-                            className="secondary"
-                            aria-expanded={isExpanded}
-                            onClick={() =>
-                              setExpandedCode(isExpanded ? null : item.code)
-                            }
-                          >
-                            {isExpanded ? "Recolher" : "Ver completo"}
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          aria-label={`${item.code} · ${clean}`}
-                          onClick={() => {
-                            setNcm(item.code);
-                            setNcmModalOpen(false);
-                            setEdited?.(true);
-                          }}
-                        >
-                          Selecionar
-                        </button>
-                      </div>
-                    </div>
-                    <p
-                      className={
-                        isExpanded || !isLong
-                          ? "ncm-desc"
-                          : "ncm-desc ncm-desc-clamped"
-                      }
-                    >
-                      {clean}
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
-          )}
+          <NcmBrowser
+            initialQuery={search}
+            autoSearch={search.trim().length >= 2}
+            onSelect={(code) => {
+              setNcm(code);
+              setNcmModalOpen(false);
+              setEdited?.(true);
+            }}
+          />
         </TaskWindow>
       )}
-      {error && !ncmModalOpen && <p role="alert">{error}</p>}
       <div className="row">
         <label>
           NCM
           <LookupControl
             title="NCM no Classif"
-            disabled={searching}
-            onOpen={() => {
-              if (search.trim().length >= 2) void find();
-              else setNcmModalOpen(true);
-            }}
+            onOpen={() => setNcmModalOpen(true)}
           >
             <input
               inputMode="numeric"

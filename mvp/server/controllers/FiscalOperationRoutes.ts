@@ -2,6 +2,10 @@ import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { businessDate, ensure } from "../../shared/domain.js";
+import {
+  chapterOfNcm,
+  searchNcmEntries,
+} from "../../shared/ncmHierarchy.js";
 import type { AuthService } from "../services/authService.js";
 import type { Database } from "../repositories/Database.js";
 import {
@@ -56,26 +60,58 @@ export function registerFiscalOperation(
     const { productId } = z.object({ productId: z.uuid() }).parse(req.params);
     return fiscalProductHistory(db.pool, productId);
   });
-  app.get("/v1/fiscal/ncm", { schema }, async (req) => {
+  app.get("/v1/fiscal/ncm/summary", { schema }, async (req) => {
     await fiscalActor(req);
-    const { q } = z
-      .object({ q: z.string().trim().min(2).max(100) })
-      .parse(req.query);
-    const normalize = (value: string) =>
-      value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-    const terms = normalize(q).split(/\s+/);
     return db.transaction(async (c) => {
       const catalog = await ncmSnapshotAt(c, businessDate(new Date()));
       const entries = catalog?.entries ?? [];
-      if (/^[\d.]+$/.test(q))
-        return entries
-          .filter(({ code }) => code.startsWith(q.replaceAll(".", "")))
-          .slice(0, 20);
-      return entries
-        .filter(({ description }) =>
-          terms.every((term) => normalize(description).includes(term)),
-        )
-        .slice(0, 20);
+      const chapterCounts: Record<string, number> = {};
+      for (const entry of entries) {
+        const ch = chapterOfNcm(entry.code);
+        chapterCounts[ch] = (chapterCounts[ch] ?? 0) + 1;
+      }
+      return {
+        referenceDate: catalog?.reference_date ?? null,
+        legalAct: catalog?.legal_act ?? null,
+        totalEntries: entries.length,
+        chapterCounts,
+      };
+    });
+  });
+  app.get("/v1/fiscal/ncm", { schema }, async (req) => {
+    await fiscalActor(req);
+    const params = z
+      .object({
+        q: z.string().trim().max(100).optional(),
+        section: z
+          .string()
+          .trim()
+          .regex(/^[IVX]{1,4}$/i)
+          .optional(),
+        chapter: z
+          .string()
+          .trim()
+          .regex(/^\d{1,2}$/)
+          .optional(),
+        exact: z.enum(["true", "false", "1", "0"]).optional(),
+        limit: z.coerce.number().int().min(1).max(200).optional(),
+      })
+      .parse(req.query);
+    const hasQuery = Boolean(params.q && params.q.length >= 2);
+    ensure(
+      hasQuery || Boolean(params.section) || Boolean(params.chapter),
+      "Informe ao menos 2 caracteres na busca ou selecione uma Seção/Capítulo.",
+    );
+    return db.transaction(async (c) => {
+      const catalog = await ncmSnapshotAt(c, businessDate(new Date()));
+      const entries = catalog?.entries ?? [];
+      return searchNcmEntries(entries, {
+        q: params.q,
+        section: params.section,
+        chapter: params.chapter,
+        exact: params.exact === "true" || params.exact === "1",
+        limit: params.limit ?? (params.chapter && !hasQuery ? 200 : 50),
+      });
     });
   });
   app.post(
