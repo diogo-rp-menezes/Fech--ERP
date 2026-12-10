@@ -36,11 +36,17 @@ export function OrderProductEntry({
   const id = useId();
   const fingerprint = JSON.stringify(draft);
   const canSend = armed === fingerprint && draft.length > 0;
+  const hasBlockingDialog = () => {
+    const ownDialog = root.current?.closest("dialog");
+    return Array.from(document.querySelectorAll("dialog[open]")).some(
+      (d) => d !== ownDialog,
+    );
+  };
   useLayoutEffect(() => {
     if (
       focusRequest &&
       root.current?.closest(".module-screen:not([hidden])") &&
-      !document.querySelector("dialog[open]")
+      !hasBlockingDialog()
     ) {
       setArmed(null);
       quick.current?.focus({ preventScroll: true });
@@ -58,7 +64,7 @@ export function OrderProductEntry({
         event.altKey ||
         event.metaKey ||
         !root.current?.closest(".module-screen:not([hidden])") ||
-        document.querySelector("dialog[open]")
+        hasBlockingDialog()
       )
         return;
       if (event.key === "F2") {

@@ -1,6 +1,7 @@
 import {
   TaskStatus,
   ModuleView,
+  TaskWindow,
   WorkspaceForm,
   TaskLauncher,
   TaskDetails,
@@ -24,7 +25,7 @@ import type { State, Order, Report } from "../shared/views.js";
 import "./style.css";
 import "./desktop.css";
 import { actionLabel } from "./labels.js";
-import { Panel, field } from "./components.js";
+import { field } from "./components.js";
 import { CustomerManagement } from "./CustomerManagement.js";
 import { PaymentDialog } from "./PaymentDialog.js";
 import { DailyReconciliation } from "./DailyReconciliation.js";
@@ -618,41 +619,32 @@ function App() {
                       {shift ? "Caixa aberto" : "Caixa fechado"}
                     </span>
                   </section>
-                  {order ? (
-                    <OrderPanel
-                      key={order.id}
-                      order={order}
-                      focusRequest={
-                        entryFocus.id === order.id ? entryFocus.request : 0
-                      }
-                      state={state}
-                      error={error}
-                      draftRevision={draftRevision}
-                      locked={locked}
-                      cashier={!!cashier}
-                      manager={!!manager}
-                      submit={submit}
-                      run={run}
-                      form={form}
+                  {order && (
+                    <TaskWindow
+                      open
+                      wide
+                      confirmDiscard={false}
+                      title={`Mesa ${order.table_number} · Comanda #${order.order_number}`}
                       onClose={() => setSelected("")}
-                    />
-                  ) : (
-                    <Panel title="Selecione uma mesa">
-                      <div className="salon-empty-state">
-                        <p className="empty">
-                          Os itens enviados e os próximos pedidos ficam juntos
-                          na comanda.
-                        </p>
-                        <div className="salon-shortcuts-box">
-                          <p className="bento-eyebrow">ATALHOS DE OPERAÇÃO</p>
-                          <p className="muted">
-                            <kbd>F4</kbd> Buscar comanda · <kbd>F2</kbd>{" "}
-                            Consultar produto/cliente · <kbd>F3</kbd> Lançamento
-                            rápido
-                          </p>
-                        </div>
-                      </div>
-                    </Panel>
+                    >
+                      <OrderPanel
+                        key={order.id}
+                        order={order}
+                        focusRequest={
+                          entryFocus.id === order.id ? entryFocus.request : 0
+                        }
+                        state={state}
+                        error={error}
+                        draftRevision={draftRevision}
+                        locked={locked}
+                        cashier={!!cashier}
+                        manager={!!manager}
+                        submit={submit}
+                        run={run}
+                        form={form}
+                        onClose={() => setSelected("")}
+                      />
+                    </TaskWindow>
                   )}
                 </div>
               </ModuleView>
@@ -1418,7 +1410,6 @@ function OrderPanel({
   submit,
   run,
   form,
-  onClose,
 }: OrderProps) {
   const [quote, setQuote] = useState<Order | null>(null);
   const sending = useRef(false);
@@ -1486,97 +1477,94 @@ function OrderPanel({
     }
   }
   return (
-    <Panel
-      title={`Mesa ${order.table_number} · Comanda #${order.order_number}`}
-      onClose={onClose}
-      closeLabel="Fechar comanda"
-      toolbar={
-        <OrderProductEntry
-          order={order}
-          products={state.products}
-          focusRequest={focusRequest}
-          draft={draft}
-          locked={locked}
-          onAdd={addDraft}
-          onSend={() => run(sendDraft)}
-        />
-      }
-    >
-      <div className="salon-order-layout">
-        <div className="salon-order-scroll">
-          {!!draft.length && (
-            <div className="draft" ref={draftPreview}>
-              <strong>Rascunho · ainda não enviado</strong>
-              {draft.map((i, n) => (
-                <p key={n} className="draft-row">
-                  <span>
-                    {i.quantityMilli / 1000} ×{" "}
-                    {state.products.find((p) => p.id === i.productId)?.name}{" "}
-                    {i.note && <small>{i.note}</small>}
-                  </span>
-                  <button
-                    className="link"
-                    disabled={locked}
-                    onClick={() => save(draft.filter((_, j) => j !== n))}
-                  >
-                    Remover
-                  </button>
-                </p>
-              ))}
-              <WorkspaceForm onSubmit={form(sendDraft)}>
-                <button disabled={locked}>Enviar pedido à cozinha</button>
-              </WorkspaceForm>
-            </div>
-          )}
+    <div className="salon-order-modal-grid">
+      <div className="salon-order-modal-left">
+        <div className="salon-order-entry-box">
+          <OrderProductEntry
+            order={order}
+            products={state.products}
+            focusRequest={focusRequest}
+            draft={draft}
+            locked={locked}
+            onAdd={addDraft}
+            onSend={() => run(sendDraft)}
+          />
+        </div>
 
-          <div className="salon-order-meta">
-            <OrderIdentity
-              order={order}
-              locked={locked}
-              form={form}
-              submit={submit}
-            />
-            {cashier && (
-              <OrderCustomerSelect
-                order={order}
-                customers={state.customers}
-                locked={locked}
-                onChange={(customerId) => {
-                  void run(() =>
-                    submit({
-                      type: "order.customer",
-                      orderId: order.id,
-                      expectedVersion: order.version,
-                      customerId,
-                    }),
-                  );
-                }}
-              />
-            )}
-          </div>
-
-          <div className="salon-order-items">
-            <div className="salon-items-head">
-              <span>Itens enviados ({order.items.length})</span>
-              <span className="muted">
-                Comanda {order.id.slice(0, 8)} · v{order.version}
-              </span>
-            </div>
-            {!order.items.length && (
-              <p className="muted salon-no-items">
-                Nenhum item enviado ainda. Use F2 ou F3 acima para lançar.
-              </p>
-            )}
-            {order.items.map((i, n) => (
-              <div className="item" key={n}>
+        {!!draft.length && (
+          <div className="draft" ref={draftPreview}>
+            <strong>Rascunho · ainda não enviado</strong>
+            {draft.map((i, n) => (
+              <p key={n} className="draft-row">
                 <span>
-                  {i.quantityMilli / 1000} × {i.name}
+                  {i.quantityMilli / 1000} ×{" "}
+                  {state.products.find((p) => p.id === i.productId)?.name}{" "}
                   {i.note && <small>{i.note}</small>}
                 </span>
-                <b>{brl(Math.round((i.unitCents * i.quantityMilli) / 1000))}</b>
-              </div>
+                <button
+                  className="link"
+                  disabled={locked}
+                  onClick={() => save(draft.filter((_, j) => j !== n))}
+                >
+                  Remover
+                </button>
+              </p>
             ))}
+            <WorkspaceForm onSubmit={form(sendDraft)}>
+              <button disabled={locked}>Enviar pedido à cozinha</button>
+            </WorkspaceForm>
           </div>
+        )}
+
+        <div className="salon-order-meta">
+          <OrderIdentity
+            order={order}
+            locked={locked}
+            form={form}
+            submit={submit}
+          />
+          {cashier && (
+            <OrderCustomerSelect
+              order={order}
+              customers={state.customers}
+              locked={locked}
+              onChange={(customerId) => {
+                void run(() =>
+                  submit({
+                    type: "order.customer",
+                    orderId: order.id,
+                    expectedVersion: order.version,
+                    customerId,
+                  }),
+                );
+              }}
+            />
+          )}
+        </div>
+      </div>
+
+      <div className="salon-order-modal-right">
+        <div className="salon-order-items salon-order-items-scroll">
+          <div className="salon-items-head">
+            <span>Itens enviados ({order.items.length})</span>
+            <span className="muted">
+              Comanda {order.id.slice(0, 8)} · v{order.version}
+            </span>
+          </div>
+          {!order.items.length && (
+            <p className="muted salon-no-items">
+              Nenhum item enviado ainda. Use F2 ou F3 ao lado para lançar.
+            </p>
+          )}
+          {order.items.map((i, n) => (
+            <div className="item" key={n}>
+              <span>
+                {i.quantityMilli / 1000} × {i.name}
+                {i.note && <small>{i.note}</small>}
+              </span>
+              <b>{brl(Math.round((i.unitCents * i.quantityMilli) / 1000))}</b>
+            </div>
+          ))}
         </div>
 
         <div className="salon-order-footer">
@@ -1631,24 +1619,24 @@ function OrderPanel({
             </TaskDetails>
           )}
         </div>
-
-        {quote && (
-          <PaymentDialog
-            quote={quote}
-            currentVersion={order.version}
-            state={state}
-            locked={locked}
-            error={error}
-            submit={submit}
-            form={form}
-            close={() => setQuote(null)}
-            hasDraft={() =>
-              JSON.parse(localStorage.getItem(key) ?? "[]").length > 0
-            }
-          />
-        )}
       </div>
-    </Panel>
+
+      {quote && (
+        <PaymentDialog
+          quote={quote}
+          currentVersion={order.version}
+          state={state}
+          locked={locked}
+          error={error}
+          submit={submit}
+          form={form}
+          close={() => setQuote(null)}
+          hasDraft={() =>
+            JSON.parse(localStorage.getItem(key) ?? "[]").length > 0
+          }
+        />
+      )}
+    </div>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

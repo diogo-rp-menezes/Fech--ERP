@@ -684,7 +684,7 @@ kbd {
   text-overflow: ellipsis;
 }
 .desktop-shell .module-salão > .workspace.salon-bento {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   gap: 14px;
 }
@@ -695,7 +695,7 @@ kbd {
 @media (max-width: 960px) {
   .desktop-shell .module-salão > .workspace.salon-bento {
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 0.42fr) minmax(0, 0.58fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
 }
 .desktop-shell .module-caixa {
