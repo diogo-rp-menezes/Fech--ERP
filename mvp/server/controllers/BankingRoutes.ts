@@ -30,11 +30,28 @@ export function registerBanking(
     const { includeInactive } = z
       .object({ includeInactive: z.enum(["true", "false"]).optional() })
       .parse(req.query);
-    return {
-      accounts: await listFinancialAccounts(
-        db.pool,
-        includeInactive === "true",
+    const [accounts, drawerRes] = await Promise.all([
+      listFinancialAccounts(db.pool, includeInactive === "true"),
+      db.pool.query(
+        `SELECT s.id AS shift_id, u.name AS operator_name,
+                (s.opening_cents + COALESCE((SELECT SUM(cm.amount_cents) FROM cash_movements cm WHERE cm.shift_id = s.id), 0))::bigint AS balance_cents
+           FROM shifts s
+           JOIN users u ON u.id = s.operator_id
+          WHERE s.closed_at IS NULL
+          ORDER BY s.opened_at DESC
+          LIMIT 1`,
       ),
+    ]);
+    const d = drawerRes.rows[0];
+    return {
+      accounts,
+      openDrawer: d
+        ? {
+            shiftId: String(d.shift_id),
+            operatorName: String(d.operator_name),
+            balanceCents: Number(d.balance_cents),
+          }
+        : null,
     };
   });
 

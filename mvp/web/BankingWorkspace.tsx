@@ -60,6 +60,11 @@ export function BankingWorkspace({
 }) {
   const isManager = role === "Gerente";
   const [accounts, setAccounts] = useState<FinancialAccountRow[]>([]);
+  const [openDrawer, setOpenDrawer] = useState<{
+    shiftId: string;
+    operatorName: string;
+    balanceCents: number;
+  } | null>(null);
   const [transactions, setTransactions] = useState<BankTransactionRow[]>([]);
   const [summary, setSummary] = useState({
     totalInCents: 0,
@@ -99,7 +104,14 @@ export function BankingWorkspace({
     if (search.trim()) qs.set("q", search.trim());
 
     Promise.all([
-      api<{ accounts: FinancialAccountRow[] }>(
+      api<{
+        accounts: FinancialAccountRow[];
+        openDrawer?: {
+          shiftId: string;
+          operatorName: string;
+          balanceCents: number;
+        } | null;
+      }>(
         `banking/accounts?includeInactive=${showInactive ? "true" : "false"}`,
       ),
       api<{
@@ -115,6 +127,7 @@ export function BankingWorkspace({
       .then(([accRes, txRes]) => {
         if (!mounted) return;
         setAccounts(accRes.accounts);
+        setOpenDrawer(accRes.openDrawer ?? null);
         setTransactions(txRes.transactions);
         setSummary(txRes.summary);
       })
@@ -279,6 +292,27 @@ export function BankingWorkspace({
               Clique em uma conta ao lado para filtrar o extrato
             </span>
           </button>
+
+          {openDrawer && (
+            <div className="banking-account-card" style={{ cursor: "default" }}>
+              <div className="banking-account-top">
+                <span className="banking-account-type">GAVETA DO CAIXA</span>
+                <span className="inv-status-pill inv-status-ok">
+                  Turno aberto
+                </span>
+              </div>
+              <strong className="banking-account-name">
+                Caixa · {openDrawer.operatorName}
+              </strong>
+              <div className="banking-account-balance">
+                {brl(openDrawer.balanceCents)}
+              </div>
+              <span className="muted banking-account-meta">
+                Dinheiro vivo na gaveta · vai para o Cofre via sangria ou
+                fechamento
+              </span>
+            </div>
+          )}
 
           {accounts.map((acc) => {
             const isSelected = selectedAccountId === acc.id;

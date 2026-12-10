@@ -7,7 +7,7 @@ import {
   type Actor,
 } from "../../shared/domain.js";
 import type { Command } from "../../shared/commands.js";
-import { enrichSalePayments } from "../services/paymentMethods.js";
+import { enrichSalePayments, listPaymentMethods } from "../services/paymentMethods.js";
 import { recordBankTransaction } from "../services/banking.js";
 import {
   createCardReceivablesForSale,
@@ -274,6 +274,30 @@ export async function handleSales(
           [sale.customer_id, sale.credit_remaining_cents],
         );
       await reverseCardReceivablesForSale(c, sale.id);
+      // Estorna crédito bancário automático de PIX D+0 da venda estornada
+      for (const p of (sale.payments ?? []) as Array<{
+        method?: string;
+        amountCents?: number;
+        netCents?: number;
+        destinationAccountId?: string;
+      }>) {
+        if (p.method === "pix" && p.destinationAccountId) {
+          const revAmt = Number(p.netCents ?? p.amountCents ?? 0);
+          if (revAmt > 0) {
+            await recordBankTransaction(c, {
+              accountId: p.destinationAccountId,
+              transactionDate: String(shift.business_date).slice(0, 10),
+              amountCents: -revAmt,
+              kind: "estorno_pagamento",
+              description: `Estorno venda PIX: ${command.reason}`,
+              reference: command.externalRefundReference ?? "",
+              shiftId: shift.id,
+              actorId: actor.id,
+              allowInactive: true,
+            });
+          }
+        }
+      }
       await c.query(
         "UPDATE sales SET reversed_at=now(),reversal_reason=$2,credit_remaining_cents=0,external_refund_reference=$3 WHERE id=$1",
         [sale.id, command.reason, command.externalRefundReference ?? null],
@@ -361,9 +385,11 @@ export async function handleSales(
           [customer.id],
         )
       ).rows;
+      let firstAllocatedSaleId: string | null = null;
       for (const sale of sales) {
         const part = Math.min(remaining, sale.credit_remaining_cents);
         if (!part) break;
+        if (!firstAllocatedSaleId) firstAllocatedSaleId = String(sale.id);
         await c.query(
           "UPDATE sales SET credit_remaining_cents=credit_remaining_cents-$2 WHERE id=$1",
           [sale.id, part],
@@ -382,13 +408,49 @@ export async function handleSales(
         "UPDATE customers SET debt_cents=debt_cents-$2,version=version+1 WHERE id=$1",
         [customer.id, command.amountCents],
       );
-      if (command.method === "dinheiro")
+      const shiftDate = String(shift.business_date).slice(0, 10);
+      if (command.method === "dinheiro") {
         await repo.cash(
           shift.id,
           command.amountCents,
           "recebimento_fiado",
           "Recebimento de fiado",
         );
+      } else if (command.method === "pix") {
+        const pms = await listPaymentMethods(c, false);
+        const pixPm = pms.find(
+          (m) => m.payment_type === "pix" && m.destination_account_id,
+        );
+        if (pixPm?.destination_account_id) {
+          await recordBankTransaction(c, {
+            accountId: pixPm.destination_account_id,
+            transactionDate: shiftDate,
+            amountCents: command.amountCents,
+            kind: "venda_pix",
+            description: `Recebimento de fiado via PIX — ${customer.name}`,
+            reference: command.reference ?? "",
+            shiftId: shift.id,
+            actorId: actor.id,
+          });
+        }
+      } else if (command.method === "cartao" && firstAllocatedSaleId) {
+        const pms = await listPaymentMethods(c, false);
+        const cardPm = pms.find((m) => m.base_method === "cartao");
+        const enriched = await enrichSalePayments(c, shiftDate, [
+          {
+            method: "cartao",
+            amountCents: command.amountCents,
+            reference: command.reference,
+            ...(cardPm ? { paymentMethodId: cardPm.id } : {}),
+          },
+        ]);
+        await createCardReceivablesForSale(
+          c,
+          firstAllocatedSaleId,
+          shiftDate,
+          enriched,
+        );
+      }
       await repo.touchShift(shift.id);
       return { id };
     }

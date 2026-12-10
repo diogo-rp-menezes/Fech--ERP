@@ -7,6 +7,8 @@ import {
   listBankTransactions,
   listFinancialAccounts,
 } from "../server/services/banking.js";
+import { listPaymentMethods } from "../server/services/paymentMethods.js";
+import { listCardReceivables } from "../server/services/cardReceivables.js";
 import { getPayableDetail } from "../server/services/payables.js";
 import { fixture } from "./helpers.js";
 
@@ -118,5 +120,208 @@ test("Fase 1: contas bancárias, transferência, baixa e estorno de Contas a Pag
         [txId],
       ),
     /Histórico bancário imutável/,
+  );
+});
+
+test("Integração completa: sangria, suprimento, fechamento de caixa, recebimento de fiado (dinheiro/PIX/cartão) e estorno de venda PIX", async () => {
+  const accounts0 = await listFinancialAccounts(f.db.pool);
+  const cofre = accounts0.find((a) => a.type === "cofre")!;
+  const c6 = accounts0.find((a) => a.name === "C6 Bank PJ")!;
+  const initialCofre = cofre.current_balance_cents;
+  const initialC6 = c6.current_balance_cents;
+
+  // Vincula PIX à conta C6 Bank PJ
+  const methods = await listPaymentMethods(f.db.pool);
+  const pixPm = methods.find((m) => m.payment_type === "pix")!;
+  await run(f.actors.Gerente, {
+    type: "paymentMethod.update",
+    paymentMethodId: pixPm.id,
+    expectedVersion: pixPm.version,
+    name: "PIX",
+    paymentType: "pix",
+    sefazTpag: "17",
+    destinationAccountId: c6.id,
+    integrationMode: "pos",
+    requiresReference: true,
+    allowsInstallments: false,
+    maxInstallments: 1,
+    defaultFeeBps: 0,
+    defaultFixedFeeCents: 0,
+    defaultSettlementDays: 0,
+    sortOrder: 20,
+    active: true,
+  });
+
+  // 1. Abre caixa com R$ 100,00
+  const shift = await run(f.actors.Gerente, {
+    type: "shift.open",
+    openingCents: 10_000,
+  });
+
+  // 2. Sangria R$ 40,00 -> Cofre +R$ 40,00; Suprimento R$ 15,00 -> Cofre -R$ 15,00 (líquido +R$ 25,00; gaveta R$ 75,00)
+  await run(f.actors.Gerente, {
+    type: "cash.move",
+    shiftId: shift.id,
+    expectedShiftVersion: 1,
+    kind: "sangria",
+    amountCents: 4_000,
+    reason: "Retirada de excesso para o cofre",
+  });
+  await run(f.actors.Gerente, {
+    type: "cash.move",
+    shiftId: shift.id,
+    expectedShiftVersion: 2,
+    kind: "suprimento",
+    amountCents: 1_500,
+    reason: "Troco de moedas do cofre",
+  });
+
+  let afterMoves = await listFinancialAccounts(f.db.pool);
+  assert.equal(
+    afterMoves.find((a) => a.id === cofre.id)!.current_balance_cents,
+    initialCofre + 2_500,
+  );
+
+  // 3. Cliente + Produto + Venda no fiado (R$ 100,00)
+  const customer = await run(f.actors.Gerente, {
+    type: "customer.create",
+    name: "Cliente Fiado Teste",
+    creditLimitCents: 50_000,
+  });
+  const prod = await run(f.actors.Gerente, {
+    type: "product.create",
+    name: "PRODUTO INTEGRACAO",
+    priceCents: 10_000,
+    costCents: 5_000,
+    unit: "UN",
+    stockControl: false,
+    kind: "revenda",
+    route: "balcao",
+  });
+  const orderFiado = await run(f.actors.Gerente, {
+    type: "order.open",
+    tableNumber: 3,
+    guestName: "Fiado",
+  });
+  await run(f.actors.Gerente, {
+    type: "order.send",
+    orderId: orderFiado.id,
+    expectedVersion: 1,
+    items: [{ productId: prod.id, quantityMilli: 1000, note: "" }],
+  });
+  await run(f.actors.Gerente, {
+    type: "sale.pay",
+    shiftId: shift.id,
+    expectedShiftVersion: 3,
+    orderId: orderFiado.id,
+    expectedVersion: 2,
+    discountCents: 0,
+    service: false,
+    customerId: customer.id,
+    payments: [{ method: "fiado", amountCents: 10_000, reference: "" }],
+  });
+
+  // 4. Recebimento de fiado: R$ 30 dinheiro (gaveta -> 105,00), R$ 40 PIX (C6 +40,00), R$ 30 cartão (gera recebível)
+  await run(f.actors.Gerente, {
+    type: "credit.receive",
+    shiftId: shift.id,
+    expectedShiftVersion: 4,
+    customerId: customer.id,
+    expectedVersion: 2,
+    amountCents: 3_000,
+    method: "dinheiro",
+    reference: "",
+  });
+  await run(f.actors.Gerente, {
+    type: "credit.receive",
+    shiftId: shift.id,
+    expectedShiftVersion: 5,
+    customerId: customer.id,
+    expectedVersion: 3,
+    amountCents: 4_000,
+    method: "pix",
+    reference: "PIX-FIADO-01",
+  });
+  await run(f.actors.Gerente, {
+    type: "credit.receive",
+    shiftId: shift.id,
+    expectedShiftVersion: 6,
+    customerId: customer.id,
+    expectedVersion: 4,
+    amountCents: 3_000,
+    method: "cartao",
+    reference: "NSU-FIADO-02",
+  });
+
+  let afterFiado = await listFinancialAccounts(f.db.pool);
+  assert.equal(
+    afterFiado.find((a) => a.id === c6.id)!.current_balance_cents,
+    initialC6 + 4_000,
+  );
+  const recs = await listCardReceivables(f.db.pool, { status: "pendente" });
+  assert.ok(
+    recs.receivables.some((r) => r.nsu_reference === "NSU-FIADO-02" && r.gross_cents === 3_000),
+  );
+
+  // 5. Venda PIX R$ 100,00 (C6 +100) seguida de estorno (C6 -100 -> volta a initialC6 + 40)
+  const orderPix = await run(f.actors.Gerente, {
+    type: "order.open",
+    tableNumber: 4,
+    guestName: "Pix Estorno",
+  });
+  await run(f.actors.Gerente, {
+    type: "order.send",
+    orderId: orderPix.id,
+    expectedVersion: 1,
+    items: [{ productId: prod.id, quantityMilli: 1000, note: "" }],
+  });
+  const salePix = await run(f.actors.Gerente, {
+    type: "sale.pay",
+    shiftId: shift.id,
+    expectedShiftVersion: 7,
+    orderId: orderPix.id,
+    expectedVersion: 2,
+    discountCents: 0,
+    service: false,
+    payments: [
+      {
+        method: "pix",
+        amountCents: 10_000,
+        reference: "PIX-SALE-99",
+        paymentMethodId: pixPm.id,
+      },
+    ],
+  });
+  await run(f.actors.Gerente, {
+    type: "sale.reverse",
+    shiftId: shift.id,
+    expectedShiftVersion: 8,
+    saleId: salePix.id,
+    reason: "Devolução PIX ao cliente",
+    returnStock: false,
+    externalRefundReference: "DEV-PIX-99",
+  });
+
+  let afterPixRev = await listFinancialAccounts(f.db.pool);
+  assert.equal(
+    afterPixRev.find((a) => a.id === c6.id)!.current_balance_cents,
+    initialC6 + 4_000,
+  );
+
+  // 6. Fechamento do caixa: gaveta tem R$ 105,00; retém R$ 50,00 -> recolhe R$ 55,00 para o Cofre da Loja
+  await run(f.actors.Gerente, {
+    type: "shift.close",
+    shiftId: shift.id,
+    expectedVersion: 9,
+    countedCents: 10_500,
+    retainedCents: 5_000,
+    reason: "",
+    handover: "Fechamento conferido",
+  });
+
+  const finalAccounts = await listFinancialAccounts(f.db.pool);
+  assert.equal(
+    finalAccounts.find((a) => a.id === cofre.id)!.current_balance_cents,
+    initialCofre + 2_500 + 5_500, // +25 sangria/suprimento +55 recolhimento = +80,00
   );
 });

@@ -2,6 +2,10 @@ import { randomUUID } from "node:crypto";
 import { OperationRepository } from "../repositories/OperationRepository.js";
 import { ensure, businessDate, type Actor } from "../../shared/domain.js";
 import type { Command } from "../../shared/commands.js";
+import {
+  findActiveVaultAccountId,
+  recordBankTransaction,
+} from "../services/banking.js";
 export async function handleCash(
   repo: OperationRepository,
   actor: Actor,
@@ -64,6 +68,27 @@ export async function handleCash(
         "Gaveta insuficiente.",
       );
       await repo.cash(shift.id, value, command.kind, command.reason);
+      // Sangria entra no Cofre da Loja; Suprimento sai do Cofre da Loja
+      const vaultId = await findActiveVaultAccountId(c);
+      if (vaultId) {
+        const vaultDelta =
+          command.kind === "sangria"
+            ? command.amountCents
+            : -command.amountCents;
+        const vaultDesc =
+          command.kind === "sangria"
+            ? `Sangria do caixa: ${command.reason}`
+            : `Suprimento para o caixa: ${command.reason}`;
+        await recordBankTransaction(c, {
+          accountId: vaultId,
+          transactionDate: String(shift.business_date).slice(0, 10),
+          amountCents: vaultDelta,
+          kind: "deposito_caixa",
+          description: vaultDesc,
+          shiftId: shift.id,
+          actorId: actor.id,
+        });
+      }
       await repo.touchShift(shift.id);
       return { id: shift.id };
     }
@@ -83,6 +108,7 @@ export async function handleCash(
         !difference || command.reason.trim().length >= 5,
         "Justifique a diferença de caixa.",
       );
+      const remittedCents = command.countedCents - retained;
       await c.query(
         "UPDATE shifts SET closed_at=now(),counted_cents=$2,expected_cents=$3,difference_cents=$4,reason=$5,handover=$6,retained_cents=$7,remitted_cents=$8,version=version+1 WHERE id=$1",
         [
@@ -93,15 +119,31 @@ export async function handleCash(
           command.reason,
           command.handover,
           retained,
-          command.countedCents - retained,
+          remittedCents,
         ],
       );
+      // Valor recolhido no fechamento entra automaticamente no Cofre da Loja
+      if (remittedCents > 0) {
+        const vaultId = await findActiveVaultAccountId(c);
+        if (vaultId) {
+          const shiftDate = String(shift.business_date).slice(0, 10);
+          await recordBankTransaction(c, {
+            accountId: vaultId,
+            transactionDate: shiftDate,
+            amountCents: remittedCents,
+            kind: "deposito_caixa",
+            description: `Recolhimento no fechamento de caixa (${shiftDate})`,
+            shiftId: shift.id,
+            actorId: actor.id,
+          });
+        }
+      }
       return {
         id: shift.id,
         expectedCents: expected,
         differenceCents: difference,
         retainedCents: retained,
-        remittedCents: command.countedCents - retained,
+        remittedCents,
       };
     }
   }

@@ -81,6 +81,20 @@ function mapTransaction(r: Record<string, unknown>): BankTransactionRow {
   };
 }
 
+export async function findActiveVaultAccountId(
+  c: PoolClient,
+): Promise<string | null> {
+  const row = (
+    await c.query(
+      `SELECT id FROM financial_accounts
+        WHERE type = 'cofre' AND active = true
+        ORDER BY is_default DESC, created_at ASC
+        LIMIT 1`,
+    )
+  ).rows[0];
+  return row ? String(row.id) : null;
+}
+
 /**
  * Helper transacional reutilizável para registrar qualquer movimentação bancária
  * atualizando o saldo da conta com lock FOR UPDATE e mantendo o razão imutável.
