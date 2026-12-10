@@ -179,6 +179,17 @@ export function ReportsWorkspace({ role }: { role: Role }) {
     return `/v1/reports/${selectedId}?${buildQueryParams(format)}`;
   }
 
+  function handlePrint() {
+    document.body.classList.add("printing-report");
+    const cleanup = () => {
+      document.body.classList.remove("printing-report");
+      window.removeEventListener("afterprint", cleanup);
+    };
+    window.addEventListener("afterprint", cleanup);
+    window.print();
+    setTimeout(cleanup, 1500);
+  }
+
   if (!availableReports.length) {
     return (
       <section className="bento-card">
@@ -243,8 +254,21 @@ export function ReportsWorkspace({ role }: { role: Role }) {
         </div>
       </aside>
 
-      <section className="reports-main">
-        <div className="bento-card reports-header-card">
+      <section className="reports-main reports-printable">
+        {data && (
+          <div className="reports-print-header">
+            <div>
+              <strong>{data.site.name}</strong>
+              {data.site.issuer_cnpj && <span> · CNPJ {data.site.issuer_cnpj}</span>}
+            </div>
+            <h1>{currentMeta.title}</h1>
+            <p>
+              {currentMeta.subtitle} · Emitido em{" "}
+              {new Date(data.generatedAt).toLocaleString("pt-BR")}
+            </p>
+          </div>
+        )}
+        <div className="bento-card reports-header-card no-print">
           <div className="bento-card-head">
             <div>
               <p className="bento-eyebrow">
@@ -255,21 +279,38 @@ export function ReportsWorkspace({ role }: { role: Role }) {
             </div>
             <div className="reports-export-actions">
               {currentMeta.supportsZip ? (
-                <a
-                  className="button-link"
-                  href={downloadUrl("zip")}
-                  download
-                >
-                  Baixar Pacote ZIP
-                </a>
-              ) : (
                 <>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={!data || loading}
+                    onClick={handlePrint}
+                  >
+                    Imprimir resumo
+                  </button>
                   <a
-                    className="button-link secondary"
-                    href={downloadUrl("csv")}
+                    className="button-link"
+                    href={downloadUrl("zip")}
                     download
                   >
-                    CSV
+                    Baixar Pacote ZIP
+                  </a>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    disabled={!data || loading}
+                    onClick={handlePrint}
+                  >
+                    Imprimir
+                  </button>
+                  <a
+                    className="button-link secondary"
+                    href={downloadUrl("pdf")}
+                    download
+                  >
+                    Salvar PDF
                   </a>
                   <a
                     className="button-link secondary"
@@ -279,11 +320,11 @@ export function ReportsWorkspace({ role }: { role: Role }) {
                     Excel (.xlsx)
                   </a>
                   <a
-                    className="button-link"
-                    href={downloadUrl("pdf")}
+                    className="button-link secondary"
+                    href={downloadUrl("csv")}
                     download
                   >
-                    PDF A4
+                    CSV
                   </a>
                 </>
               )}
