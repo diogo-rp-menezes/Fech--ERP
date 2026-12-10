@@ -160,6 +160,7 @@ export class OperationService {
       case "catalog.seedDemo":
       case "product.create":
       case "product.update":
+      case "product.merge":
       case "recipe.set":
       case "stock.adjust":
         return handleCatalog(repo, actor, command);

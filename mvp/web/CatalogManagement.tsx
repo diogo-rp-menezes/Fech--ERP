@@ -284,6 +284,20 @@ export function CatalogManagement({
                 revision={state.revision}
               />
             </TaskLauncher>
+            <TaskLauncher
+              title="Unificar produtos duplicados"
+              label="Unificar duplicados"
+              className="secondary catalog-btn-full"
+              disabled={locked || activeList.length < 2}
+              wide
+            >
+              <ProductMergeForm
+                products={activeList}
+                locked={locked}
+                form={form}
+                submit={submit}
+              />
+            </TaskLauncher>
           </div>
         </section>
       </div>
@@ -979,5 +993,206 @@ function OperationFields({ product }: { product?: Product }) {
         product?.minimum_quantity ?? "0",
       )}
     </>
+  );
+}
+
+function normalizeProductName(name: string): string {
+  return name
+    .trim()
+    .toLocaleLowerCase("pt-BR")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ");
+}
+
+function ProductMergeForm({
+  products,
+  locked,
+  form,
+  submit,
+}: {
+  products: Product[];
+  locked: boolean;
+  form: FormHandler;
+  submit: Submit;
+}) {
+  const [sourceId, setSourceId] = useState("");
+  const [targetId, setTargetId] = useState("");
+  const [reason, setReason] = useState("Cadastro duplicado unificado");
+
+  // Detecta pares com o mesmo nome normalizado para 1 clique
+  const duplicateGroups = Array.from(
+    products.reduce((map, p) => {
+      const key = `${normalizeProductName(p.name)}|${p.unit}|${p.stock_control}`;
+      const list = map.get(key) ?? [];
+      list.push(p);
+      map.set(key, list);
+      return map;
+    }, new Map<string, Product[]>()),
+  )
+    .map(([, list]) => list)
+    .filter((list) => list.length > 1);
+
+  const source = products.find((p) => p.id === sourceId);
+  const compatibleTargets = source
+    ? products.filter(
+        (p) =>
+          p.id !== source.id &&
+          p.unit === source.unit &&
+          p.stock_control === source.stock_control,
+      )
+    : products;
+  const target = compatibleTargets.find((p) => p.id === targetId);
+
+  const sourceQtyMilli = source ? Math.round(Number(source.quantity) * 1000) : 0;
+  const targetQtyMilli = target ? Math.round(Number(target.quantity) * 1000) : 0;
+  const totalQtyMilli = sourceQtyMilli + targetQtyMilli;
+  const estimatedWeightedCost =
+    source && target && source.stock_control && totalQtyMilli > 0
+      ? Math.round(
+          (targetQtyMilli * (target.cost_cents ?? 0) +
+            sourceQtyMilli * (source.cost_cents ?? 0)) /
+            totalQtyMilli,
+        )
+      : (target?.cost_cents ?? 0);
+
+  return (
+    <WorkspaceForm
+      onSubmit={form(async () => {
+        if (!source || !target) {
+          throw Error(
+            "Selecione o produto duplicado (origem) e o produto principal (destino).",
+          );
+        }
+        await submit({
+          type: "product.merge",
+          sourceProductId: source.id,
+          sourceExpectedVersion: source.version,
+          targetProductId: target.id,
+          targetExpectedVersion: target.version,
+          reason: reason.trim(),
+        });
+      })}
+    >
+      <p className="muted">
+        Transfere o saldo de estoque, recalcula o custo médio ponderado, migra
+        vínculos de fichas técnicas para o <strong>produto principal</strong> e
+        inativa o <strong>produto duplicado</strong> preservando 100% do
+        histórico fiscal e de vendas.
+      </p>
+
+      {duplicateGroups.length > 0 && (
+        <div className="payables-preview-box">
+          <strong>Possíveis duplicidades detectadas</strong>
+          <div className="payables-preview-list">
+            {duplicateGroups.map((group) => {
+              const sorted = [...group].sort((a, b) =>
+                a.code.localeCompare(b.code),
+              );
+              const keep = sorted[0];
+              const dup = sorted[1];
+              return (
+                <button
+                  key={`${keep.id}-${dup.id}`}
+                  type="button"
+                  className="secondary small"
+                  onClick={() => {
+                    setTargetId(keep.id);
+                    setSourceId(dup.id);
+                  }}
+                >
+                  Unificar {dup.code} → {keep.code} ({keep.name})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="payables-form-grid">
+        <label>
+          <span>Produto duplicado (será inativado) *</span>
+          <select
+            required
+            value={sourceId}
+            onChange={(e) => {
+              const nextSrc = e.target.value;
+              setSourceId(nextSrc);
+              if (nextSrc === targetId) setTargetId("");
+            }}
+          >
+            <option value="">Selecione o duplicado…</option>
+            {products.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.code} · {p.name} ({formatStockQty(p.quantity, p.unit)} ·{" "}
+                {brl(p.cost_cents ?? 0)})
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          <span>Produto principal (receberá o saldo) *</span>
+          <select
+            required
+            value={targetId}
+            disabled={!source}
+            onChange={(e) => setTargetId(e.target.value)}
+          >
+            <option value="">
+              {source
+                ? "Selecione o principal…"
+                : "Escolha primeiro o duplicado"}
+            </option>
+            {compatibleTargets.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.code} · {p.name} ({formatStockQty(p.quantity, p.unit)} ·{" "}
+                {brl(p.cost_cents ?? 0)})
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {source && target && (
+        <div className="payables-preview-box">
+          <strong>Prévia da unificação</strong>
+          <div>
+            <strong>{source.code} {source.name}</strong>:{" "}
+            {source.stock_control
+              ? `${formatStockQty(source.quantity, source.unit)} → 0 ${source.unit}`
+              : "sem estoque"}{" "}
+            · <span className="payable-badge-danger">Será inativado</span>
+          </div>
+          <div>
+            <strong>{target.code} {target.name}</strong>:{" "}
+            {target.stock_control
+              ? `${formatStockQty(target.quantity, target.unit)} → ${formatStockQty(String(totalQtyMilli / 1000), target.unit)} · Custo médio ${brl(estimatedWeightedCost)}`
+              : "mantém cadastro principal"}{" "}
+            · <span className="nfce-badge-ok">Mantido ativo</span>
+          </div>
+        </div>
+      )}
+
+      <label>
+        <span>Justificativa (mín. 5 caracteres) *</span>
+        <input
+          type="text"
+          required
+          minLength={5}
+          maxLength={500}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+        />
+      </label>
+
+      <button
+        type="submit"
+        className="danger"
+        disabled={locked || !source || !target}
+      >
+        Confirmar unificação
+      </button>
+    </WorkspaceForm>
   );
 }

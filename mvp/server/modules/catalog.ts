@@ -50,6 +50,7 @@ export async function handleCatalog(
         | "catalog.seedDemo"
         | "product.create"
         | "product.update"
+        | "product.merge"
         | "recipe.set"
         | "stock.adjust";
     }
@@ -312,6 +313,171 @@ export async function handleCatalog(
         ],
       );
       return { id: p.id };
+    }
+
+    case "product.merge": {
+      ensure(
+        command.sourceProductId !== command.targetProductId,
+        "Selecione dois produtos diferentes para unificar.",
+      );
+      // Bloqueio em ordem determinística de UUID para evitar deadlocks
+      const [firstId, secondId] =
+        command.sourceProductId < command.targetProductId
+          ? [command.sourceProductId, command.targetProductId]
+          : [command.targetProductId, command.sourceProductId];
+      const first = await repo.one("products", firstId);
+      const second = await repo.one("products", secondId);
+      const source =
+        first.id === command.sourceProductId ? first : second;
+      const target =
+        first.id === command.targetProductId ? first : second;
+
+      repo.version(source, command.sourceExpectedVersion);
+      repo.version(target, command.targetExpectedVersion);
+
+      ensure(source.active, "O produto duplicado já está inativo.");
+      ensure(target.active, "O produto principal precisa estar ativo.");
+      ensure(
+        source.unit === target.unit,
+        `Unidades incompatíveis (${source.unit} ≠ ${target.unit}). Só é possível unificar produtos com a mesma unidade.`,
+      );
+      ensure(
+        source.stock_control === target.stock_control,
+        "Os dois produtos precisam ter a mesma configuração de controle de estoque.",
+      );
+
+      // Bloqueia se houver operação aberta usando o produto duplicado
+      const openOrder = await c.query(
+        "SELECT 1 FROM orders WHERE status='aberta' AND items @> $1::jsonb LIMIT 1",
+        [JSON.stringify([{ productId: source.id }])],
+      );
+      ensure(
+        !openOrder.rowCount,
+        "Há comanda aberta contendo o produto duplicado. Encerre ou cancele a comanda antes de unificar.",
+      );
+
+      const openInventory = await c.query(
+        "SELECT 1 FROM inventory_counts WHERE product_id=$1 AND status='open' LIMIT 1",
+        [source.id],
+      );
+      ensure(
+        !openInventory.rowCount,
+        "Há contagem de inventário aberta para o produto duplicado. Conclua ou cancele antes de unificar.",
+      );
+
+      const openProduction = await c.query(
+        "SELECT 1 FROM production_orders WHERE product_id=$1 AND status='em_producao' LIMIT 1",
+        [source.id],
+      );
+      ensure(
+        !openProduction.rowCount,
+        "Há ordem de produção em andamento para o produto duplicado. Finalize ou cancele antes de unificar.",
+      );
+
+      const sourceOwnRecipe = await c.query(
+        "SELECT 1 FROM recipe_components WHERE product_id=$1 LIMIT 1",
+        [source.id],
+      );
+      ensure(
+        !sourceOwnRecipe.rowCount,
+        "O produto duplicado possui ficha técnica própria. Limpe a ficha antes de unificar.",
+      );
+
+      // Migra vínculos de fichas técnicas onde o duplicado era usado como ingrediente
+      const usedInRecipes = (
+        await c.query<{ product_id: string; quantity: string }>(
+          "SELECT product_id, quantity FROM recipe_components WHERE component_id=$1 FOR UPDATE",
+          [source.id],
+        )
+      ).rows;
+      let migratedRecipesCount = 0;
+      for (const rec of usedInRecipes) {
+        ensure(
+          rec.product_id !== target.id,
+          "Não é possível unificar um ingrediente com o próprio produto preparado que o utiliza.",
+        );
+        const existingTargetComp = (
+          await c.query<{ quantity: string }>(
+            "SELECT quantity FROM recipe_components WHERE product_id=$1 AND component_id=$2",
+            [rec.product_id, target.id],
+          )
+        ).rows[0];
+        await c.query(
+          "DELETE FROM recipe_components WHERE product_id=$1 AND component_id=$2",
+          [rec.product_id, source.id],
+        );
+        if (existingTargetComp) {
+          const sumMilli =
+            Math.round(Number(existingTargetComp.quantity) * 1000) +
+            Math.round(Number(rec.quantity) * 1000);
+          await c.query(
+            "DELETE FROM recipe_components WHERE product_id=$1 AND component_id=$2",
+            [rec.product_id, target.id],
+          );
+          await c.query(
+            "INSERT INTO recipe_components(product_id, component_id, quantity) VALUES($1,$2,$3::numeric/1000)",
+            [rec.product_id, target.id, sumMilli],
+          );
+        } else {
+          await c.query(
+            "INSERT INTO recipe_components(product_id, component_id, quantity) VALUES($1,$2,$3::numeric)",
+            [rec.product_id, target.id, rec.quantity],
+          );
+        }
+        migratedRecipesCount += 1;
+      }
+
+      // Transferência de saldo + recálculo de custo médio ponderado
+      const sourceQtyMilli = Math.round(Number(source.quantity) * 1000);
+      const targetQtyMilli = Math.round(Number(target.quantity) * 1000);
+      let weightedCostCents = Number(target.cost_cents);
+
+      if (source.stock_control && sourceQtyMilli > 0) {
+        const totalQtyMilli = targetQtyMilli + sourceQtyMilli;
+        weightedCostCents = Number(
+          (BigInt(targetQtyMilli) * BigInt(target.cost_cents) +
+            BigInt(sourceQtyMilli) * BigInt(source.cost_cents) +
+            BigInt(Math.floor(totalQtyMilli / 2))) /
+            BigInt(totalQtyMilli),
+        );
+        const mergeOutReason =
+          `Unificação para ${target.name}: ${command.reason}`.slice(0, 240);
+        const mergeInReason =
+          `Unificação de ${source.name}: ${command.reason}`.slice(0, 240);
+
+        await repo.stock(
+          source.id,
+          -sourceQtyMilli,
+          "unificacao_saida",
+          mergeOutReason,
+        );
+        await c.query("UPDATE products SET cost_cents=$2 WHERE id=$1", [
+          target.id,
+          weightedCostCents,
+        ]);
+        await repo.stock(
+          target.id,
+          sourceQtyMilli,
+          "unificacao_entrada",
+          mergeInReason,
+        );
+      }
+
+      // Inativa o produto duplicado (preservando 100% do histórico)
+      await c.query(
+        "UPDATE products SET active=false, version=version+1 WHERE id=$1",
+        [source.id],
+      );
+
+      return {
+        id: target.id,
+        sourceId: source.id,
+        targetId: target.id,
+        transferredMilli: sourceQtyMilli,
+        newTargetQuantityMilli: targetQtyMilli + sourceQtyMilli,
+        weightedCostCents,
+        migratedRecipesCount,
+      };
     }
 
     case "recipe.set": {

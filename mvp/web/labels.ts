@@ -17,6 +17,7 @@ const actions: Record<string, string> = {
   "catalog.seedDemo": "Carga de produtos para ensaio",
   "product.create": "Cadastro de produto",
   "product.update": "Alteração de produto",
+  "product.merge": "Unificação de cadastro de produtos",
   "recipe.set": "Ficha técnica",
   "stock.adjust": "Ajuste de estoque",
   "site.configure": "Identificação da loja",

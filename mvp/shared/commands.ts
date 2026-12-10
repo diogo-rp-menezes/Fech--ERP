@@ -113,6 +113,14 @@ export const commandSchema = z.discriminatedUnion("type", [
     active: z.boolean(),
   }),
   z.object({
+    type: z.literal("product.merge"),
+    sourceProductId: id,
+    sourceExpectedVersion: version,
+    targetProductId: id,
+    targetExpectedVersion: version,
+    reason,
+  }),
+  z.object({
     type: z.literal("recipe.set"),
     productId: id,
     expectedVersion: version,
