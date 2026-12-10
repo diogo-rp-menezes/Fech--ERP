@@ -1,4 +1,4 @@
-import {app,BrowserWindow,Menu,ipcMain,session,type Session,type IpcMainInvokeEvent} from 'electron';
+import {app,BrowserWindow,Menu,ipcMain,session,shell,type Session,type IpcMainInvokeEvent} from 'electron';
 import {createRequire} from 'node:module';
 import {mkdir,readFile,writeFile,rename} from 'node:fs/promises';
 import {dirname,join,resolve,basename} from 'node:path';
@@ -90,6 +90,12 @@ async function start(){
     const name=safeDownloadName(item.getFilename());
     if(!name||!item.getURLChain().every(url=>allowedServerRequest(url,origin))){event.preventDefault();return;}
     item.setSaveDialogOptions({title:'Salvar arquivo do Fechô',defaultPath:join(app.getPath('downloads'),name)});
+    if(!testing&&name.toLowerCase().endsWith('.pdf')){
+      item.once('done',(_doneEvent,state)=>{
+        const savedPath=item.getSavePath();
+        if(state==='completed'&&savedPath)void shell.openPath(savedPath);
+      });
+    }
   });
   ipcMain.handle('fecho:setup-state',(event):SetupState=>{guardSetupFrame(event);return {origin,version:app.getVersion(),notice,developmentHttpAllowed};});
   ipcMain.handle('fecho:setup-connect',(event,input:unknown)=>{guardSetupFrame(event);return connect(input);});

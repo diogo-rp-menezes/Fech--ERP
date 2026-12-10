@@ -16,6 +16,7 @@ import {
   type StockPositionReportResponse,
 } from "../shared/reports.js";
 import { api, brl, formatDateBr } from "./api.js";
+import { TaskWindow } from "./Workspace.js";
 import {
   BarTrendChart,
   HorizontalDistributionChart,
@@ -96,6 +97,14 @@ export function ReportsWorkspace({ role }: { role: Role }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState<ReportPayload | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [autoPrint, setAutoPrint] = useState(() => {
+    try {
+      return localStorage.getItem("fecho:reports:autoPrint") === "1";
+    } catch {
+      return false;
+    }
+  });
 
   const categoryReports = useMemo(
     () => availableReports.filter((r) => r.category === category),
@@ -188,6 +197,22 @@ export function ReportsWorkspace({ role }: { role: Role }) {
     window.addEventListener("afterprint", cleanup);
     window.print();
     setTimeout(cleanup, 1500);
+  }
+
+  function openPrintPreview() {
+    setPreviewOpen(true);
+    if (autoPrint) {
+      setTimeout(() => handlePrint(), 180);
+    }
+  }
+
+  function toggleAutoPrint(next: boolean) {
+    setAutoPrint(next);
+    try {
+      localStorage.setItem("fecho:reports:autoPrint", next ? "1" : "0");
+    } catch {
+      // ignore storage errors
+    }
   }
 
   if (!availableReports.length) {
@@ -284,9 +309,9 @@ export function ReportsWorkspace({ role }: { role: Role }) {
                     type="button"
                     className="secondary"
                     disabled={!data || loading}
-                    onClick={handlePrint}
+                    onClick={openPrintPreview}
                   >
-                    Imprimir resumo
+                    Visualizar / Imprimir
                   </button>
                   <a
                     className="button-link"
@@ -301,9 +326,9 @@ export function ReportsWorkspace({ role }: { role: Role }) {
                   <button
                     type="button"
                     disabled={!data || loading}
-                    onClick={handlePrint}
+                    onClick={openPrintPreview}
                   >
-                    Imprimir
+                    Visualizar / Imprimir
                   </button>
                   <a
                     className="button-link secondary"
@@ -523,6 +548,59 @@ export function ReportsWorkspace({ role }: { role: Role }) {
         </div>
 
         {data && <ReportContent data={data} />}
+
+        {previewOpen && data && (
+          <TaskWindow
+            open
+            title={`Pré-visualização A4 — ${currentMeta.title}`}
+            onClose={() => setPreviewOpen(false)}
+          >
+            <div className="report-preview-toolbar no-print">
+              <div className="report-preview-actions">
+                <button type="button" onClick={handlePrint}>
+                  Imprimir agora
+                </button>
+                {!currentMeta.supportsZip && (
+                  <a
+                    className="button-link secondary"
+                    href={downloadUrl("pdf")}
+                    download
+                  >
+                    Salvar PDF
+                  </a>
+                )}
+              </div>
+              <label className="check report-autoprint-check">
+                <input
+                  type="checkbox"
+                  checked={autoPrint}
+                  onChange={(e) => toggleAutoPrint(e.target.checked)}
+                />
+                Abrir impressão automaticamente ao visualizar
+              </label>
+            </div>
+            <div className="report-preview-stage">
+              <article className="report-preview-sheet">
+                <header className="report-preview-sheet-head">
+                  <div>
+                    <strong>{data.site.name}</strong>
+                    {data.site.issuer_cnpj && (
+                      <span> · CNPJ {data.site.issuer_cnpj}</span>
+                    )}
+                  </div>
+                  <h2>{currentMeta.title}</h2>
+                  <p>
+                    {currentMeta.subtitle} · Emitido em{" "}
+                    {new Date(data.generatedAt).toLocaleString("pt-BR")}
+                  </p>
+                </header>
+                <div className="report-preview-body">
+                  <ReportContent data={data} />
+                </div>
+              </article>
+            </div>
+          </TaskWindow>
+        )}
       </section>
     </div>
   );
