@@ -4,6 +4,7 @@ import { XMLParser } from "fast-xml-parser";
 import { businessDate, ensure, safeInt, type Actor } from "../../shared/domain.js";
 import type { Command } from "../../shared/commands.js";
 import { validCnpj } from "../../shared/fiscalIdentity.js";
+import { recordBankTransaction } from "./banking.js";
 import {
   addDaysIso,
   buildInstallments,
@@ -390,8 +391,15 @@ export async function handlePayables(
         "O valor informado excede o saldo em aberto do título.",
       );
 
+      ensure(
+        !(command.fromCashDrawer && command.financialAccountId),
+        "Escolha apenas uma origem do pagamento: gaveta do caixa ou conta bancária.",
+      );
+
       let shiftId: string | null = null;
       let cashMovementId: string | null = null;
+      let financialAccountId: string | null = null;
+      let bankTransactionId: string | null = null;
       if (command.fromCashDrawer) {
         ensure(
           command.method === "dinheiro",
@@ -416,15 +424,30 @@ export async function handlePayables(
           cashReason,
         );
         await repo.touchShift(shift.id);
+      } else if (command.financialAccountId) {
+        financialAccountId = command.financialAccountId;
+        const bankDesc =
+          `Pagamento ${row.supplier_name} — ${row.description}`.slice(0, 240);
+        const bankRes = await recordBankTransaction(c, {
+          accountId: command.financialAccountId,
+          transactionDate: command.paidDate,
+          amountCents: -command.amountCents,
+          kind: "pagamento_fornecedor",
+          description: bankDesc,
+          reference: command.reference ?? "",
+          actorId: actor.id,
+        });
+        bankTransactionId = bankRes.transactionId;
       }
 
       const paymentId = randomUUID();
       await c.query(
         `INSERT INTO payable_payments(
            id, payable_id, amount_cents, method, paid_date, reference, notes,
-           shift_id, cash_movement_id, actor_id, command_id
+           shift_id, cash_movement_id, financial_account_id, bank_transaction_id,
+           actor_id, command_id
          ) VALUES(
-           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,
+           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,
            NULLIF(current_setting('fecho.command_id',true),'')::uuid
          )`,
         [
@@ -437,6 +460,8 @@ export async function handlePayables(
           command.notes ?? "",
           shiftId,
           cashMovementId,
+          financialAccountId,
+          bankTransactionId,
           actor.id,
         ],
       );
@@ -499,6 +524,22 @@ export async function handlePayables(
           cashReason,
         );
         await repo.touchShift(shift.id);
+      } else if (payment.financial_account_id) {
+        const revDesc =
+          `Estorno pagamento ${row.supplier_name} — ${command.reason}`.slice(
+            0,
+            240,
+          );
+        await recordBankTransaction(c, {
+          accountId: String(payment.financial_account_id),
+          transactionDate: businessDate(new Date()),
+          amountCents: payAmount,
+          kind: "estorno_pagamento",
+          description: revDesc,
+          reference: String(payment.reference ?? ""),
+          actorId: actor.id,
+          allowInactive: true,
+        });
       }
 
       await c.query(
@@ -818,10 +859,12 @@ export async function getPayableDetail(
 
   const payments = (
     await pool.query(
-      `SELECT pp.*, u.name AS actor_name, ru.name AS reversed_by_name
+      `SELECT pp.*, u.name AS actor_name, ru.name AS reversed_by_name,
+              fa.name AS financial_account_name
          FROM payable_payments pp
          JOIN users u ON u.id = pp.actor_id
          LEFT JOIN users ru ON ru.id = pp.reversed_by
+         LEFT JOIN financial_accounts fa ON fa.id = pp.financial_account_id
         WHERE pp.payable_id=$1
         ORDER BY pp.created_at DESC`,
       [id],
@@ -837,6 +880,15 @@ export async function getPayableDetail(
       notes: String(p.notes ?? ""),
       shift_id: p.shift_id ? String(p.shift_id) : null,
       cash_movement_id: p.cash_movement_id ? String(p.cash_movement_id) : null,
+      financial_account_id: p.financial_account_id
+        ? String(p.financial_account_id)
+        : null,
+      financial_account_name: p.financial_account_name
+        ? String(p.financial_account_name)
+        : null,
+      bank_transaction_id: p.bank_transaction_id
+        ? String(p.bank_transaction_id)
+        : null,
       actor_id: String(p.actor_id),
       actor_name: String(p.actor_name),
       created_at: new Date(String(p.created_at)).toISOString(),

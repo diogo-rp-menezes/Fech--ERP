@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { businessDate, type Role } from "../shared/domain.js";
 import type { Command } from "../shared/commands.js";
+import type { FinancialAccountRow } from "../shared/banking.js";
 import type { Shift } from "../shared/views.js";
 import {
   addDaysIso,
@@ -932,7 +933,8 @@ function PayablePayModal({
   const [paidDate, setPaidDate] = useState(today);
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");
-  const [fromCashDrawer, setFromCashDrawer] = useState(false);
+  const [source, setSource] = useState<string>("none"); // "drawer" | "account:<uuid>" | "none"
+  const [accounts, setAccounts] = useState<FinancialAccountRow[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [payError, setPayError] = useState("");
 
@@ -943,8 +945,25 @@ function PayablePayModal({
     setPaidDate(today);
     setReference("");
     setNotes("");
-    setFromCashDrawer(false);
     setPayError("");
+    let active = true;
+    api<{ accounts: FinancialAccountRow[] }>("banking/accounts")
+      .then((res) => {
+        if (!active) return;
+        setAccounts(res.accounts);
+        const def =
+          res.accounts.find((a) => a.is_default) ?? res.accounts[0];
+        setSource(def ? `account:${def.id}` : "none");
+      })
+      .catch(() => {
+        if (active) {
+          setAccounts([]);
+          setSource("none");
+        }
+      });
+    return () => {
+      active = false;
+    };
   }, [payable, today]);
 
   async function handleSubmit(e: FormEvent) {
@@ -956,7 +975,10 @@ function PayablePayModal({
       if (amountCents <= 0) throw Error("Informe um valor maior que zero.");
       if (amountCents > payable.remaining_cents)
         throw Error("O valor informado excede o saldo em aberto.");
-      const useDrawer = method === "dinheiro" && fromCashDrawer;
+      const useDrawer = method === "dinheiro" && source === "drawer";
+      const financialAccountId = source.startsWith("account:")
+        ? source.slice("account:".length)
+        : undefined;
       if (useDrawer && !openShift)
         throw Error("Não há turno de caixa aberto para retirar dinheiro da gaveta.");
 
@@ -971,6 +993,7 @@ function PayablePayModal({
         reference: reference.trim() || undefined,
         notes: notes.trim() || undefined,
         fromCashDrawer: useDrawer,
+        ...(financialAccountId ? { financialAccountId } : {}),
         ...(useDrawer && openShift
           ? { shiftId: openShift.id, expectedShiftVersion: openShift.version }
           : {}),
@@ -1032,7 +1055,11 @@ function PayablePayModal({
                 onChange={(e) => {
                   const next = e.target.value as PayableMethod;
                   setMethod(next);
-                  if (next !== "dinheiro") setFromCashDrawer(false);
+                  if (next !== "dinheiro" && source === "drawer") {
+                    const def =
+                      accounts.find((a) => a.is_default) ?? accounts[0];
+                    setSource(def ? `account:${def.id}` : "none");
+                  }
                 }}
               >
                 {PAYABLE_METHODS.map((m) => (
@@ -1042,22 +1069,28 @@ function PayablePayModal({
                 ))}
               </select>
             </label>
-            {method === "dinheiro" && (
-              <label className="checkbox-row">
-                <input
-                  type="checkbox"
-                  checked={fromCashDrawer}
-                  disabled={!openShift}
-                  onChange={(e) => setFromCashDrawer(e.target.checked)}
-                />
-                <span>
-                  Retirar da gaveta do caixa atual
-                  {openShift
-                    ? ` (Turno de ${openShift.operator_name})`
-                    : " — Nenhum turno aberto"}
-                </span>
-              </label>
-            )}
+            <label>
+              <span>Origem do recurso *</span>
+              <select
+                value={source}
+                onChange={(e) => setSource(e.target.value)}
+              >
+                {method === "dinheiro" && (
+                  <option value="drawer" disabled={!openShift}>
+                    Gaveta do caixa atual
+                    {openShift
+                      ? ` (Turno de ${openShift.operator_name})`
+                      : " — sem turno aberto"}
+                  </option>
+                )}
+                {accounts.map((acc) => (
+                  <option key={acc.id} value={`account:${acc.id}`}>
+                    {acc.name} — Saldo {brl(acc.current_balance_cents)}
+                  </option>
+                ))}
+                <option value="none">Sem conta vinculada (externo)</option>
+              </select>
+            </label>
             <label>
               <span>Data do pagamento *</span>
               <input
@@ -1402,6 +1435,11 @@ function PayableDetailModal({
                       {PAYABLE_METHOD_LABELS[pay.method]}
                       {pay.cash_movement_id && (
                         <div className="muted">Saiu da gaveta</div>
+                      )}
+                      {pay.financial_account_name && (
+                        <div className="muted">
+                          Conta: {pay.financial_account_name}
+                        </div>
                       )}
                     </td>
                     <td className="mono">{pay.reference || "—"}</td>

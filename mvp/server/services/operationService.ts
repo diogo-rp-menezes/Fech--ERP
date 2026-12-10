@@ -17,6 +17,7 @@ import type { Config } from "../config.js";
 import { handleInventory } from "./inventory.js";
 import { handlePayables } from "./payables.js";
 import { handleProduction } from "./production.js";
+import { handleBanking } from "./banking.js";
 const trainingCommands = [
   "catalog.seedDemo",
   "fiscal.classificationTrial",
@@ -221,6 +222,11 @@ export class OperationService {
       case "production.cancel":
       case "production.reverse":
         return handleProduction(repo, actor, command);
+      case "account.create":
+      case "account.update":
+      case "account.transaction":
+      case "account.transfer":
+        return handleBanking(repo, actor, command);
     }
   }
 }

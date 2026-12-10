@@ -121,6 +121,9 @@ export interface PayablePaymentRow {
   notes: string;
   shift_id: string | null;
   cash_movement_id: string | null;
+  financial_account_id?: string | null;
+  financial_account_name?: string | null;
+  bank_transaction_id?: string | null;
   actor_id: string;
   actor_name: string;
   created_at: string;

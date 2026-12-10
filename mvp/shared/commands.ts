@@ -3,6 +3,10 @@ import { classificationInput } from "./fiscalClassification.js";
 import { fiscalProductData } from "./fiscalCatalog.js";
 import { cnpjPattern } from "./fiscalIdentity.js";
 import { payableCategorySchema, payableMethodSchema } from "./payables.js";
+import {
+  financialAccountTypeSchema,
+  manualTransactionKindSchema,
+} from "./banking.js";
 const id = z.uuid();
 const cents = z.number().int().min(0).max(1_000_000_000);
 const quantity = z.number().int().positive().max(1_000_000_000);
@@ -443,6 +447,7 @@ export const commandSchema = z.discriminatedUnion("type", [
     reference: z.string().trim().max(120).optional(),
     notes: z.string().trim().max(500).optional(),
     fromCashDrawer: z.boolean().optional(),
+    financialAccountId: id.optional(),
     ...reviewedShift,
   }),
   z.object({
@@ -515,6 +520,52 @@ export const commandSchema = z.discriminatedUnion("type", [
     type: z.literal("production.reverse"),
     productionOrderId: id,
     reason,
+  }),
+  z.object({
+    type: z.literal("account.create"),
+    name: z.string().trim().min(2).max(100),
+    typeAccount: financialAccountTypeSchema,
+    bankCode: z.string().trim().max(10).optional(),
+    agency: z.string().trim().max(20).optional(),
+    accountNumber: z.string().trim().max(30).optional(),
+    pixKey: z.string().trim().max(120).optional(),
+    openingBalanceCents: z.number().int().min(-1_000_000_000).max(1_000_000_000),
+    openingBalanceDate: z.iso.date(),
+    isDefault: z.boolean().optional(),
+    notes: z.string().trim().max(500).optional(),
+  }),
+  z.object({
+    type: z.literal("account.update"),
+    accountId: id,
+    expectedVersion: version,
+    name: z.string().trim().min(2).max(100),
+    typeAccount: financialAccountTypeSchema,
+    bankCode: z.string().trim().max(10).optional(),
+    agency: z.string().trim().max(20).optional(),
+    accountNumber: z.string().trim().max(30).optional(),
+    pixKey: z.string().trim().max(120).optional(),
+    isDefault: z.boolean().optional(),
+    active: z.boolean(),
+    notes: z.string().trim().max(500).optional(),
+  }),
+  z.object({
+    type: z.literal("account.transaction"),
+    accountId: id,
+    transactionDate: z.iso.date(),
+    direction: z.enum(["entrada", "saida"]),
+    amountCents: z.number().int().positive().max(1_000_000_000),
+    kind: manualTransactionKindSchema,
+    description: z.string().trim().min(2).max(240),
+    reference: z.string().trim().max(120).optional(),
+  }),
+  z.object({
+    type: z.literal("account.transfer"),
+    fromAccountId: id,
+    toAccountId: id,
+    transactionDate: z.iso.date(),
+    amountCents: z.number().int().positive().max(1_000_000_000),
+    description: z.string().trim().min(2).max(240),
+    reference: z.string().trim().max(120).optional(),
   }),
 ]);
 export const envelopeSchema = z

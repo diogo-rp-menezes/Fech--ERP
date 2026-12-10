@@ -105,6 +105,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         keywords: ["fiado", "clientes", "receber", "credito", "debito", "recebimentos"],
         roles: ["Gerente", "Caixa", "Contador"],
       },
+      {
+        id: "bancos",
+        label: "Contas & Bancos",
+        title: "Contas bancárias, cofre e extrato",
+        keywords: ["bancos", "contas", "cofre", "c6", "extrato", "tesouraria", "transferencia", "saldo"],
+        roles: ["Gerente", "Caixa", "Contador"],
+      },
     ],
   },
   {

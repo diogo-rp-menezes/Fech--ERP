@@ -35,6 +35,7 @@ import { SalesWorkspace } from "./SalesWorkspace.js";
 import { ShiftConferenceWorkspace } from "./ShiftConferenceWorkspace.js";
 import { ReportsWorkspace } from "./ReportsWorkspace.js";
 import { PayablesWorkspace } from "./PayablesWorkspace.js";
+import { BankingWorkspace } from "./BankingWorkspace.js";
 import { ProductionWorkspace } from "./ProductionWorkspace.js";
 import { CatalogManagement } from "./CatalogManagement.js";
 import { EntriesWorkspace } from "./FiscalPurchaseWorkspace.js";
@@ -1103,6 +1104,17 @@ function App() {
                   active={page === "pagar"}
                   role={state.actor.role}
                   openShift={shift}
+                  revision={state.revision}
+                  locked={locked}
+                  submit={submit}
+                />
+              </ModuleView>
+            )}
+            {opened.includes("bancos") && (
+              <ModuleView name="bancos" active={page === "bancos"}>
+                <BankingWorkspace
+                  active={page === "bancos"}
+                  role={state.actor.role}
                   revision={state.revision}
                   locked={locked}
                   submit={submit}

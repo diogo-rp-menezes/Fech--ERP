@@ -24,6 +24,7 @@ import { registerInventory } from "./controllers/InventoryRoutes.js";
 import { registerPayables } from "./controllers/PayablesRoutes.js";
 import { registerProduction } from "./controllers/ProductionRoutes.js";
 import { registerReports } from "./controllers/ReportRoutes.js";
+import { registerBanking } from "./controllers/BankingRoutes.js";
 import { classifyProduct } from "./services/fiscalClassification.js";
 import { validateEnvironment } from "./trainingEnvironment.js";
 export async function createApp(config: Config, db: Database, logger = true) {
@@ -73,6 +74,7 @@ export async function createApp(config: Config, db: Database, logger = true) {
   registerPayables(app, db, auth);
   registerProduction(app, db, auth);
   registerReports(app, db, auth);
+  registerBanking(app, db, auth);
   const operations = new OperationController(
     auth,
     new OperationService(db, config.FECHO_ENVIRONMENT),

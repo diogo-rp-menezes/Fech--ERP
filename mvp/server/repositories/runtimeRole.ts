@@ -146,6 +146,18 @@ export async function provisionRuntimeRole(
         "GRANT SELECT,INSERT,UPDATE,DELETE ON product_barcodes TO " + role,
       );
     }
+    if (
+      (
+        await c.query(
+          "SELECT to_regclass('public.financial_accounts') AS name",
+        )
+      ).rows[0].name
+    ) {
+      await c.query(
+        "GRANT SELECT,INSERT,UPDATE ON financial_accounts,bank_transactions TO " +
+          role,
+      );
+    }
     await c.query(
       "GRANT UPDATE ON site,users,terminals,login_attempts,products,customers,shifts,orders,tickets,sales,fiscal_documents TO " +
         role,
