@@ -1311,15 +1311,36 @@ button.window-close {
 }
 .inv-selector-bar {
   flex-shrink: 0;
-}
-.inv-selector-label {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin: 0;
+}
+.inv-selector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.inv-selector-title {
   font-size: var(--font-label);
   font-weight: 600;
   color: var(--muted);
+}
+.inv-inactive-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+.inv-inactive-toggle input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  accent-color: var(--green);
 }
 .inventory-body {
   display: flex;

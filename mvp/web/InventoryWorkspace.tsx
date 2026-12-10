@@ -127,7 +127,12 @@ export function InventoryWorkspace({
   submit: Submit;
   revision: number;
 }) {
-  const selectable = products.filter((p) => p.stock_control);
+  const [showInactive, setShowInactive] = useState(false);
+  const allStock = products.filter((p) => p.stock_control);
+  const inactiveCount = allStock.filter((p) => !p.active).length;
+  const selectable = showInactive
+    ? allStock
+    : allStock.filter((p) => p.active);
   const [productId, setProductId] = useState(selectable[0]?.id ?? "");
   const [lookupOpen, setLookupOpen] = useState(false);
   const selectRef = useRef<HTMLSelectElement>(null);
@@ -136,26 +141,38 @@ export function InventoryWorkspace({
   return (
     <div className="inventory-workspace">
       <div className="inv-selector-bar">
-        <label className="inv-selector-label">
-          <span>Produto do estoque</span>
-          <LookupControl
-            title="Produto do estoque"
-            disabled={!selectable.length}
-            onOpen={() => setLookupOpen(true)}
+        <div className="inv-selector-head">
+          <span className="inv-selector-title">Produto do estoque</span>
+          {inactiveCount > 0 && (
+            <label className="inv-inactive-toggle">
+              <input
+                type="checkbox"
+                checked={showInactive}
+                onChange={(e) => setShowInactive(e.target.checked)}
+              />
+              <span>Mostrar inativos ({inactiveCount})</span>
+            </label>
+          )}
+        </div>
+        <LookupControl
+          title="Produto do estoque"
+          disabled={!selectable.length}
+          onOpen={() => setLookupOpen(true)}
+        >
+          <select
+            ref={selectRef}
+            aria-label="Produto do estoque"
+            value={product?.id ?? ""}
+            onChange={(e) => setProductId(e.target.value)}
           >
-            <select
-              ref={selectRef}
-              value={product?.id ?? ""}
-              onChange={(e) => setProductId(e.target.value)}
-            >
-              {selectable.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.code} · {p.name}
-                </option>
-              ))}
-            </select>
-          </LookupControl>
-        </label>
+            {selectable.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.code} · {p.name}
+                {!p.active ? " (Inativo)" : ""}
+              </option>
+            ))}
+          </select>
+        </LookupControl>
       </div>
 
       <LookupModal
@@ -166,7 +183,7 @@ export function InventoryWorkspace({
         items={selectable.map((p) => ({
           value: p.id,
           code: p.code,
-          label: p.name,
+          label: p.active ? p.name : `${p.name} (Inativo)`,
           meta: `${formatQty(Math.round(Number(p.quantity) * 1000), p.unit)} ${p.unit}`,
         }))}
         onSelect={(val) => setProductId(val)}
