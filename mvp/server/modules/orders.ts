@@ -80,7 +80,15 @@ export async function handleOrders(
           p.kind !== "preparado" || parts.length > 0,
           "Configure a ficha do produto preparado antes de enviar.",
         );
-        if (parts.length) {
+        if (p.stock_control)
+          await repo.stock(
+            p.id,
+            -input.quantityMilli,
+            "venda",
+            "Envio de pedido",
+            order.id,
+          );
+        else if (parts.length) {
           for (const part of parts) {
             const amount = Number(
               (BigInt(Math.round(Number(part.quantity) * 1000)) *
@@ -96,14 +104,7 @@ export async function handleOrders(
               order.id,
             );
           }
-        } else if (p.stock_control)
-          await repo.stock(
-            p.id,
-            -input.quantityMilli,
-            "venda",
-            "Envio de pedido",
-            order.id,
-          );
+        }
         items.push({
           productId: p.id,
           name: p.name,

@@ -10,6 +10,10 @@ import type {
   PayablesAgingRow,
   PaymentReconciliationDayRow,
   PaymentReconciliationReportResponse,
+  ProductionAccountingRow,
+  ProductionConsumptionReportRow,
+  ProductionOrderReportRow,
+  ProductionOrdersReportResponse,
   PurchaseCostEvolutionRow,
   PurchasesCostReportResponse,
   RecipeReportRow,
@@ -31,6 +35,7 @@ import {
   PAYABLE_CATEGORY_LABELS,
   type PayableCategory,
 } from "../../shared/payables.js";
+import { formatOpNumber } from "../../shared/production.js";
 import {
   formatDateBrIso,
   formatMoneyBr,
@@ -1341,6 +1346,153 @@ export class ReportPhase2Service {
             { key: "remainingCents", label: "Saldo a Pagar", format: "money", width: 16, total: true },
           ],
           rows: data.byCategory,
+        },
+      ],
+    };
+  }
+
+  // 22. Contábil/Fiscal: Produção e Consumo de Insumos (Bloco K230/K235 + Partidas Contábeis)
+  async productionOrdersReport(
+    actor: Actor,
+    from: string,
+    to: string,
+  ): Promise<ProductionOrdersReportResponse> {
+    this.assertRole(actor, ["Gerente", "Contador"]);
+    const site = await this.getSite();
+
+    const { rows: opRows } = await this.db.pool.query(
+      `SELECT po.*, u.name AS actor_name
+         FROM production_orders po
+         JOIN users u ON u.id = po.actor_id
+        WHERE po.production_date BETWEEN $1 AND $2
+        ORDER BY po.production_date ASC, po.order_number ASC`,
+      [from, to],
+    );
+
+    const { rows: consRows } = await this.db.pool.query(
+      `SELECT pc.*, po.order_number, po.production_date, po.product_name
+         FROM production_consumptions pc
+         JOIN production_orders po ON po.id = pc.production_order_id
+        WHERE po.production_date BETWEEN $1 AND $2 AND po.reversed_at IS NULL
+        ORDER BY po.production_date ASC, po.order_number ASC, pc.component_name ASC`,
+      [from, to],
+    );
+
+    const orders: ProductionOrderReportRow[] = opRows.map((r) => ({
+      id: String(r.id),
+      opNumber: formatOpNumber(Number(r.order_number)),
+      productionDate: toIsoDate(r.production_date),
+      batchCode: String(r.batch_code ?? ""),
+      expiresAt: r.expires_at ? toIsoDate(r.expires_at) : "",
+      productName: String(r.product_name),
+      productUnit: String(r.product_unit),
+      productNcm: String(r.product_ncm ?? ""),
+      quantityMilli: Number(r.quantity_milli),
+      unitCostCents: Number(r.unit_cost_cents),
+      totalCostCents: Number(r.total_cost_cents),
+      actorName: String(r.actor_name),
+      status: r.reversed_at ? "Estornada" : "Confirmada",
+    }));
+
+    const consumptions: ProductionConsumptionReportRow[] = consRows.map((c) => ({
+      opNumber: formatOpNumber(Number(c.order_number)),
+      productionDate: toIsoDate(c.production_date),
+      productName: String(c.product_name),
+      componentName: String(c.component_name),
+      componentUnit: String(c.component_unit),
+      componentNcm: String(c.component_ncm ?? ""),
+      plannedQuantityMilli: Number(c.planned_quantity_milli),
+      actualQuantityMilli: Number(c.actual_quantity_milli),
+      unitCostCents: Number(c.unit_cost_cents),
+      totalCostCents: Number(c.total_cost_cents),
+    }));
+
+    const active = orders.filter((o) => o.status === "Confirmada");
+    const accounting: ProductionAccountingRow[] = active.map((o) => ({
+      opNumber: o.opNumber,
+      productionDate: o.productionDate,
+      debitAccount: "1.1.04.03 Estoque de Produtos Acabados",
+      creditAccount: "1.1.04.02 Estoque de Insumos / Matéria-Prima",
+      amountCents: o.totalCostCents,
+      history: `${o.opNumber} · Produção de ${(o.quantityMilli / 1000).toLocaleString("pt-BR")} ${o.productUnit} de ${o.productName} (${o.batchCode})`,
+    }));
+
+    return {
+      reportId: "production-orders",
+      generatedAt: new Date().toISOString(),
+      site,
+      from,
+      to,
+      summary: {
+        activeOrdersCount: active.length,
+        reversedOrdersCount: orders.length - active.length,
+        totalProducedUnitsMilli: active.reduce((s, o) => s + o.quantityMilli, 0),
+        totalCostCents: active.reduce((s, o) => s + o.totalCostCents, 0),
+        distinctProductsCount: new Set(active.map((o) => o.productName)).size,
+      },
+      orders,
+      consumptions,
+      accounting,
+    };
+  }
+
+  productionOrdersToSpec(data: ProductionOrdersReportResponse): TabularReportSpec {
+    return {
+      filenameBase: `fecho-producao-bloco-k-${data.from}-a-${data.to}`,
+      title: "Produção e Consumo de Insumos (Bloco K / Contábil)",
+      subtitle: `Período de ${formatDateBrIso(data.from)} até ${formatDateBrIso(data.to)}`,
+      site: data.site,
+      generatedAt: data.generatedAt,
+      summary: [
+        { label: "OPs Confirmadas", value: String(data.summary.activeOrdersCount) },
+        { label: "OPs Estornadas", value: String(data.summary.reversedOrdersCount) },
+        { label: "Produtos Distintos", value: String(data.summary.distinctProductsCount) },
+        { label: "Custo Total Produzido", value: formatMoneyBr(data.summary.totalCostCents) },
+      ],
+      sheets: [
+        {
+          name: "K230 Itens Produzidos",
+          columns: [
+            { key: "opNumber", label: "OP", width: 10 },
+            { key: "productionDate", label: "Data", format: "date", width: 12 },
+            { key: "batchCode", label: "Lote", width: 16 },
+            { key: "productName", label: "Produto Acabado", width: 26 },
+            { key: "productNcm", label: "NCM", width: 10 },
+            { key: "productUnit", label: "UN", width: 6 },
+            { key: "quantityMilli", label: "Qtd. Prod.", format: "milli", width: 12, total: true },
+            { key: "unitCostCents", label: "Custo Unit.", format: "money", width: 13 },
+            { key: "totalCostCents", label: "Custo Total", format: "money", width: 14, total: true },
+            { key: "status", label: "Situação", width: 12 },
+          ],
+          rows: data.orders,
+        },
+        {
+          name: "K235 Insumos Consumidos",
+          columns: [
+            { key: "opNumber", label: "OP", width: 10 },
+            { key: "productionDate", label: "Data", format: "date", width: 12 },
+            { key: "productName", label: "Produto Acabado", width: 24 },
+            { key: "componentName", label: "Insumo", width: 24 },
+            { key: "componentNcm", label: "NCM", width: 10 },
+            { key: "componentUnit", label: "UN", width: 6 },
+            { key: "plannedQuantityMilli", label: "Previsto", format: "milli", width: 12 },
+            { key: "actualQuantityMilli", label: "Real", format: "milli", width: 12, total: true },
+            { key: "unitCostCents", label: "Custo Unit.", format: "money", width: 13 },
+            { key: "totalCostCents", label: "Custo Total", format: "money", width: 14, total: true },
+          ],
+          rows: data.consumptions,
+        },
+        {
+          name: "Partidas Contabeis",
+          columns: [
+            { key: "opNumber", label: "OP", width: 10 },
+            { key: "productionDate", label: "Data", format: "date", width: 12 },
+            { key: "debitAccount", label: "Conta Débito", width: 32 },
+            { key: "creditAccount", label: "Conta Crédito", width: 32 },
+            { key: "amountCents", label: "Valor", format: "money", width: 14, total: true },
+            { key: "history", label: "Histórico", width: 42 },
+          ],
+          rows: data.accounting,
         },
       ],
     };

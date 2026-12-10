@@ -457,6 +457,31 @@ export const commandSchema = z.discriminatedUnion("type", [
       .min(1)
       .max(36),
   }),
+  z.object({
+    type: z.literal("production.create"),
+    productId: id,
+    productionDate: z.iso.date(),
+    quantityMilli: quantity,
+    batchCode: z.string().trim().max(60).optional(),
+    expiresAt: z.iso.date().nullable().optional(),
+    notes: z.string().trim().max(500).optional(),
+    consumptions: z
+      .array(
+        z
+          .object({
+            componentId: id,
+            actualQuantityMilli: quantity,
+          })
+          .strict(),
+      )
+      .max(50)
+      .optional(),
+  }),
+  z.object({
+    type: z.literal("production.reverse"),
+    productionOrderId: id,
+    reason,
+  }),
 ]);
 export const envelopeSchema = z
   .object({ commandId: id, command: commandSchema })

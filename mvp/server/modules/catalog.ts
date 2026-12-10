@@ -34,8 +34,7 @@ function configuration(
     "Serviço não controla estoque nem gera preparo.",
   );
   ensure(
-    kind !== "preparado" ||
-      (!fields.stockControl && fields.unit === "UN" && route !== "nenhum"),
+    kind !== "preparado" || (fields.unit === "UN" && route !== "nenhum"),
     "Preparado exige ficha por UN e destino de produção.",
   );
   return { kind, route, minimum };
@@ -251,11 +250,8 @@ export async function handleCatalog(
         )
       ).rowCount;
       ensure(
-        !ownRecipe ||
-          (config.kind === "preparado" &&
-            !command.stockControl &&
-            command.unit === "UN"),
-        "Produto com ficha deve permanecer preparado, por unidade e sem baixa direta.",
+        !ownRecipe || (config.kind === "preparado" && command.unit === "UN"),
+        "Produto com ficha deve permanecer preparado e por unidade.",
       );
       ensure(
         !usedAsIngredient ||
@@ -323,9 +319,9 @@ export async function handleCatalog(
       repo.version(p, command.expectedVersion);
       ensure(
         p.unit === "UN" &&
-          !p.stock_control &&
-          !["servico", "insumo"].includes(p.kind),
-        "Ficha simples exige produto por unidade, sem baixa direta do próprio saldo.",
+          (p.kind === "preparado" ||
+            (!p.stock_control && !["servico", "insumo"].includes(p.kind))),
+        "Ficha técnica exige produto preparado ou por unidade sem controle direto.",
       );
       ensure(
         new Set(command.components.map((x) => x.productId)).size ===

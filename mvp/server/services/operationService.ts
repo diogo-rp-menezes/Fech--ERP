@@ -16,6 +16,7 @@ import { handleFiscalPurchase } from "./fiscalPurchases.js";
 import type { Config } from "../config.js";
 import { handleInventory } from "./inventory.js";
 import { handlePayables } from "./payables.js";
+import { handleProduction } from "./production.js";
 const trainingCommands = [
   "catalog.seedDemo",
   "fiscal.classificationTrial",
@@ -45,6 +46,7 @@ const permissions: Record<string, Role[]> = {
   "customer.update": ["Gerente", "Caixa"],
   "order.customer": ["Gerente", "Caixa"],
   "payable.pay": ["Gerente", "Caixa"],
+  "production.create": ["Gerente", "Cozinha"],
 };
 export class OperationService {
   constructor(
@@ -211,6 +213,9 @@ export class OperationService {
       case "payable.cancel":
       case "payable.importFromPurchase":
         return handlePayables(repo, actor, command);
+      case "production.create":
+      case "production.reverse":
+        return handleProduction(repo, actor, command);
     }
   }
 }

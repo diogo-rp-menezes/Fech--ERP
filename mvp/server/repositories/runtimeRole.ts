@@ -125,6 +125,22 @@ export async function provisionRuntimeRole(
       await c.query(
         "GRANT INSERT,UPDATE ON suppliers,payables,payable_payments TO " + role,
       );
+    if (
+      (await c.query("SELECT to_regclass('public.production_orders') AS name"))
+        .rows[0].name
+    ) {
+      await c.query(
+        "GRANT INSERT ON production_orders,production_consumptions TO " + role,
+      );
+      await c.query(
+        "GRANT UPDATE (reversed_at, reversal_reason, reversed_by, reversal_stock_movement_id) ON production_orders TO " +
+          role,
+      );
+      await c.query(
+        "GRANT UPDATE (reversal_stock_movement_id) ON production_consumptions TO " +
+          role,
+      );
+    }
     await c.query(
       "GRANT UPDATE ON site,users,terminals,login_attempts,products,customers,shifts,orders,tickets,sales,fiscal_documents TO " +
         role,

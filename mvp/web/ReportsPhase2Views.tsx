@@ -3,6 +3,7 @@ import type {
   InventoryCutoffReportResponse,
   PayablesAgingReportResponse,
   PaymentReconciliationReportResponse,
+  ProductionOrdersReportResponse,
   PurchasesCostReportResponse,
   RecipesReportResponse,
   SalesHourlyOperatorReportResponse,
@@ -23,6 +24,7 @@ export type Phase2ReportPayload =
   | TeamTerminalsReportResponse
   | SuppliersReportResponse
   | PayablesAgingReportResponse
+  | ProductionOrdersReportResponse
   | PaymentReconciliationReportResponse
   | ShiftPerformanceReportResponse
   | StockMovementsReportResponse
@@ -824,6 +826,172 @@ export function ReportPhase2Content({ data }: { data: Phase2ReportPayload }) {
               </table>
             </div>
           </div>
+        </>
+      );
+
+    case "production-orders":
+      return (
+        <>
+          <KpiGrid
+            items={[
+              {
+                label: "OPs Confirmadas",
+                value: String(data.summary.activeOrdersCount),
+                note:
+                  data.summary.reversedOrdersCount > 0
+                    ? `${data.summary.reversedOrdersCount} estornada(s)`
+                    : undefined,
+              },
+              {
+                label: "Produtos Distintos",
+                value: String(data.summary.distinctProductsCount),
+              },
+              {
+                label: "Quantidade Produzida",
+                value: fmtMilli(data.summary.totalProducedUnitsMilli),
+              },
+              {
+                label: "Custo Total Produzido",
+                value: brl(data.summary.totalCostCents),
+              },
+            ]}
+          />
+          <div className="bento-card reports-table-card">
+            <h3 style={{ padding: "12px 14px 0" }}>
+              K230 · Ordens de Produção (Itens Produzidos)
+            </h3>
+            <div className="reports-table-wrap">
+              <table className="reports-table">
+                <thead>
+                  <tr>
+                    <th>OP</th>
+                    <th>Data</th>
+                    <th>Lote</th>
+                    <th>Produto Acabado</th>
+                    <th>NCM</th>
+                    <th className="num">Qtd.</th>
+                    <th className="num">Custo Unit.</th>
+                    <th className="num">Custo Total</th>
+                    <th>Situação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.orders.map((o) => (
+                    <tr key={o.id}>
+                      <td className="mono">{o.opNumber}</td>
+                      <td>{formatDateBr(o.productionDate)}</td>
+                      <td className="mono">{o.batchCode || "—"}</td>
+                      <td>
+                        <strong>{o.productName}</strong>
+                      </td>
+                      <td className="mono">{o.productNcm || "—"}</td>
+                      <td className="num">
+                        {fmtMilli(o.quantityMilli)} {o.productUnit}
+                      </td>
+                      <td className="num">{brl(o.unitCostCents)}</td>
+                      <td className="num">
+                        <strong>{brl(o.totalCostCents)}</strong>
+                      </td>
+                      <td>
+                        <span
+                          className={
+                            o.status === "Confirmada"
+                              ? "nfce-badge-ok"
+                              : "payable-badge-danger"
+                          }
+                        >
+                          {o.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                  {!data.orders.length && (
+                    <tr>
+                      <td colSpan={9} className="empty">
+                        Nenhuma ordem de produção registrada neste período.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          {data.consumptions.length > 0 && (
+            <div className="bento-card reports-table-card">
+              <h3 style={{ padding: "12px 14px 0" }}>
+                K235 · Insumos Consumidos na Produção
+              </h3>
+              <div className="reports-table-wrap">
+                <table className="reports-table">
+                  <thead>
+                    <tr>
+                      <th>OP</th>
+                      <th>Produto Acabado</th>
+                      <th>Insumo</th>
+                      <th>NCM</th>
+                      <th className="num">Previsto</th>
+                      <th className="num">Real</th>
+                      <th className="num">Custo Unit.</th>
+                      <th className="num">Custo Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.consumptions.map((c, idx) => (
+                      <tr key={`${c.opNumber}-${idx}`}>
+                        <td className="mono">{c.opNumber}</td>
+                        <td>{c.productName}</td>
+                        <td>
+                          <strong>{c.componentName}</strong>
+                        </td>
+                        <td className="mono">{c.componentNcm || "—"}</td>
+                        <td className="num">
+                          {fmtMilli(c.plannedQuantityMilli)} {c.componentUnit}
+                        </td>
+                        <td className="num">
+                          {fmtMilli(c.actualQuantityMilli)} {c.componentUnit}
+                        </td>
+                        <td className="num">{brl(c.unitCostCents)}</td>
+                        <td className="num">{brl(c.totalCostCents)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          {data.accounting.length > 0 && (
+            <div className="bento-card reports-table-card">
+              <h3 style={{ padding: "12px 14px 0" }}>
+                Partidas Contábeis (Reclassificação de Estoque)
+              </h3>
+              <div className="reports-table-wrap">
+                <table className="reports-table">
+                  <thead>
+                    <tr>
+                      <th>OP</th>
+                      <th>Data</th>
+                      <th>Débito</th>
+                      <th>Crédito</th>
+                      <th className="num">Valor</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.accounting.map((a) => (
+                      <tr key={a.opNumber}>
+                        <td className="mono">{a.opNumber}</td>
+                        <td>{formatDateBr(a.productionDate)}</td>
+                        <td>{a.debitAccount}</td>
+                        <td>{a.creditAccount}</td>
+                        <td className="num">
+                          <strong>{brl(a.amountCents)}</strong>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </>
       );
   }

@@ -32,6 +32,7 @@ export const reportIds = [
   "fiscal-books",
   "accountant-package",
   "inventory-cutoff",
+  "production-orders",
   "audit-trail",
 ] as const;
 export type ReportId = (typeof reportIds)[number];
@@ -292,6 +293,13 @@ export const REPORT_CATALOG: readonly ReportMeta[] = [
     category: "contabeis",
     title: "Inventário Valorizado na Data de Corte (Bloco H)",
     subtitle: "Posição histórica reconstruída na data de corte valorizada a custo para fechamento.",
+    allowedRoles: ["Gerente", "Contador"],
+  },
+  {
+    id: "production-orders",
+    category: "contabeis",
+    title: "Produção e Consumo de Insumos (Bloco K / Contábil)",
+    subtitle: "Ordens de produção (K230), insumos consumidos (K235) e partidas contábeis de reclassificação de estoque.",
     allowedRoles: ["Gerente", "Contador"],
   },
   {
@@ -990,4 +998,60 @@ export type PayablesAgingReportResponse = {
     remainingCents: number;
   }>;
   rows: PayablesAgingRow[];
+};
+
+export type ProductionOrderReportRow = {
+  id: string;
+  opNumber: string;
+  productionDate: string;
+  batchCode: string;
+  expiresAt: string;
+  productName: string;
+  productUnit: string;
+  productNcm: string;
+  quantityMilli: number;
+  unitCostCents: number;
+  totalCostCents: number;
+  actorName: string;
+  status: string;
+};
+
+export type ProductionConsumptionReportRow = {
+  opNumber: string;
+  productionDate: string;
+  productName: string;
+  componentName: string;
+  componentUnit: string;
+  componentNcm: string;
+  plannedQuantityMilli: number;
+  actualQuantityMilli: number;
+  unitCostCents: number;
+  totalCostCents: number;
+};
+
+export type ProductionAccountingRow = {
+  opNumber: string;
+  productionDate: string;
+  debitAccount: string;
+  creditAccount: string;
+  amountCents: number;
+  history: string;
+};
+
+export type ProductionOrdersReportResponse = {
+  reportId: "production-orders";
+  generatedAt: string;
+  site: ReportSiteInfo;
+  from: string;
+  to: string;
+  summary: {
+    activeOrdersCount: number;
+    reversedOrdersCount: number;
+    totalProducedUnitsMilli: number;
+    totalCostCents: number;
+    distinctProductsCount: number;
+  };
+  orders: ProductionOrderReportRow[];
+  consumptions: ProductionConsumptionReportRow[];
+  accounting: ProductionAccountingRow[];
 };

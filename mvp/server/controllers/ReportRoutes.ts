@@ -270,4 +270,17 @@ export function registerReports(
       phase2.payablesAgingToSpec(data),
     );
   });
+
+  app.get("/v1/reports/production-orders", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const query = periodQuerySchema.parse(req.query);
+    const data = await phase2.productionOrdersReport(
+      actor,
+      query.from,
+      query.to,
+    );
+    return sendReport(reply, query.format, data, () =>
+      phase2.productionOrdersToSpec(data),
+    );
+  });
 }

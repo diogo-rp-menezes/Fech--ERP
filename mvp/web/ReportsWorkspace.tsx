@@ -186,6 +186,7 @@ export function ReportsWorkspace({ role }: { role: Role }) {
       case "shift-performance":
       case "purchases-cost":
       case "sales-hourly-operator":
+      case "production-orders":
         p.set("from", from);
         p.set("to", to);
         break;
@@ -419,6 +420,7 @@ export function ReportsWorkspace({ role }: { role: Role }) {
               "stock-movements",
               "purchases-cost",
               "sales-hourly-operator",
+              "production-orders",
               "audit-trail",
             ].includes(selectedId) && (
               <>

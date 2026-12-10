@@ -445,9 +445,10 @@ export function CatalogManagement({
                   />
                 </TaskLauncher>
 
-                {!p.stock_control &&
-                  p.unit === "UN" &&
-                  !["servico", "insumo"].includes(p.kind) && (
+                {p.unit === "UN" &&
+                  (p.kind === "preparado" ||
+                    (!p.stock_control &&
+                      !["servico", "insumo"].includes(p.kind))) && (
                     <TaskLauncher
                       title={`Ficha simples · ${p.code} ${p.name}`}
                       label="Ficha"
@@ -766,7 +767,9 @@ function RecipeEditor({
       .map((r) => ({ productId: r.component_id, quantity: r.quantity })),
   );
   const [lookupIndex, setLookupIndex] = useState<number | null>(null);
-  const stockProducts = state.products.filter((p) => p.stock_control && p.active);
+  const stockProducts = state.products.filter(
+    (p) => p.stock_control && p.active && p.id !== product.id,
+  );
   return (
     <>
       <WorkspaceForm

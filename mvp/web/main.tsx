@@ -25,6 +25,7 @@ import { SalesWorkspace } from "./SalesWorkspace.js";
 import { ShiftConferenceWorkspace } from "./ShiftConferenceWorkspace.js";
 import { ReportsWorkspace } from "./ReportsWorkspace.js";
 import { PayablesWorkspace } from "./PayablesWorkspace.js";
+import { ProductionWorkspace } from "./ProductionWorkspace.js";
 import { CatalogManagement } from "./CatalogManagement.js";
 import { EntriesWorkspace } from "./FiscalPurchaseWorkspace.js";
 import { FiscalManagement } from "./FiscalManagement.js";
@@ -355,6 +356,9 @@ function App() {
   const pages = [
     ...(operating ? ["salão"] : []),
     ...(state.actor.role !== "Contador" ? ["cozinha"] : []),
+    ...(manager || state.actor.role === "Cozinha" || state.actor.role === "Contador"
+      ? ["produção"]
+      : []),
     ...(cashier ? ["caixa"] : []),
     ...(finance ? ["conferência", "vendas", "gestão", "relatórios", "fiado", "pagar"] : []),
     ...(manager ? ["entradas", "cadastros", "equipe"] : []),
@@ -424,6 +428,7 @@ function App() {
                     {
                       salão: "Atendimento da casa",
                       cozinha: "Fila da cozinha",
+                      produção: "Produção em lote (OP)",
                       caixa: "Caixa atual",
                       conferência: "Conferência de caixas",
                       vendas: "Vendas e documentos fiscais",
@@ -1080,6 +1085,16 @@ function App() {
                   role={state.actor.role}
                   openShift={shift}
                   revision={state.revision}
+                  locked={locked}
+                  submit={submit}
+                />
+              </ModuleView>
+            )}
+            {opened.includes("produção") && (
+              <ModuleView name="produção" active={page === "produção"}>
+                <ProductionWorkspace
+                  state={state}
+                  active={page === "produção"}
                   locked={locked}
                   submit={submit}
                 />
