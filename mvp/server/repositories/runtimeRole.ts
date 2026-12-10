@@ -107,6 +107,13 @@ export async function provisionRuntimeRole(
         .rows[0].name
     )
       await c.query("GRANT INSERT,UPDATE ON inventory_counts TO " + role);
+    if (
+      (await c.query("SELECT to_regclass('public.payables') AS name")).rows[0]
+        .name
+    )
+      await c.query(
+        "GRANT INSERT,UPDATE ON suppliers,payables,payable_payments TO " + role,
+      );
     await c.query(
       "GRANT UPDATE ON site,users,terminals,login_attempts,products,customers,shifts,orders,tickets,sales,fiscal_documents TO " +
         role,

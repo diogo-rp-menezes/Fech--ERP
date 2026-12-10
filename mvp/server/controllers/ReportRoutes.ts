@@ -261,4 +261,13 @@ export function registerReports(
       phase2.auditTrailToSpec(data),
     );
   });
+
+  app.get("/v1/reports/payables-aging", { schema }, async (req, reply) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const query = fiadoAgingQuerySchema.parse(req.query);
+    const data = await phase2.payablesAgingReport(actor, query.referenceDate);
+    return sendReport(reply, query.format, data, () =>
+      phase2.payablesAgingToSpec(data),
+    );
+  });
 }

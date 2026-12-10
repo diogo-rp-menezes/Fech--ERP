@@ -2,6 +2,7 @@ import { z } from "zod";
 import { classificationInput } from "./fiscalClassification.js";
 import { fiscalProductData } from "./fiscalCatalog.js";
 import { cnpjPattern } from "./fiscalIdentity.js";
+import { payableCategorySchema, payableMethodSchema } from "./payables.js";
 const id = z.uuid();
 const cents = z.number().int().min(0).max(1_000_000_000);
 const quantity = z.number().int().positive().max(1_000_000_000);
@@ -321,6 +322,136 @@ export const commandSchema = z.discriminatedUnion("type", [
     reference: reason,
   }),
   z.object({ type: z.literal("user.active"), userId: id, active: z.boolean() }),
+  z.object({
+    type: z.literal("supplier.create"),
+    name: z.string().trim().min(1).max(120),
+    tradeName: z.string().trim().max(120).optional(),
+    cnpj: z
+      .string()
+      .trim()
+      .refine((v) => !v || cnpjPattern.test(v), "Informe um CNPJ com 14 dígitos.")
+      .optional(),
+    phone: z.string().trim().max(30).optional(),
+    email: z
+      .string()
+      .trim()
+      .max(200)
+      .refine(
+        (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+        "E-mail inválido.",
+      )
+      .optional(),
+    defaultTermDays: z.number().int().min(0).max(365).optional(),
+    notes: z.string().trim().max(1000).optional(),
+  }),
+  z.object({
+    type: z.literal("supplier.update"),
+    supplierId: id,
+    expectedVersion: version,
+    name: z.string().trim().min(1).max(120),
+    tradeName: z.string().trim().max(120).optional(),
+    cnpj: z
+      .string()
+      .trim()
+      .refine((v) => !v || cnpjPattern.test(v), "Informe um CNPJ com 14 dígitos.")
+      .optional(),
+    phone: z.string().trim().max(30).optional(),
+    email: z
+      .string()
+      .trim()
+      .max(200)
+      .refine(
+        (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+        "E-mail inválido.",
+      )
+      .optional(),
+    defaultTermDays: z.number().int().min(0).max(365).optional(),
+    notes: z.string().trim().max(1000).optional(),
+    active: z.boolean(),
+  }),
+  z.object({
+    type: z.literal("payable.create"),
+    supplierId: id.nullable().optional(),
+    supplierName: z.string().trim().min(1).max(120),
+    supplierCnpj: z
+      .string()
+      .trim()
+      .refine((v) => !v || cnpjPattern.test(v), "Informe um CNPJ com 14 dígitos.")
+      .optional(),
+    documentNumber: z.string().trim().max(60).optional(),
+    description: z.string().trim().min(1).max(200),
+    category: payableCategorySchema,
+    issueDate: z.iso.date(),
+    dueDate: z.iso.date(),
+    amountCents: z.number().int().positive().max(1_000_000_000),
+    installments: z.number().int().min(1).max(36).optional(),
+    intervalDays: z.number().int().min(1).max(365).optional(),
+    notes: z.string().trim().max(1000).optional(),
+  }),
+  z.object({
+    type: z.literal("payable.update"),
+    payableId: id,
+    expectedVersion: version,
+    supplierId: id.nullable().optional(),
+    supplierName: z.string().trim().min(1).max(120),
+    supplierCnpj: z
+      .string()
+      .trim()
+      .refine((v) => !v || cnpjPattern.test(v), "Informe um CNPJ com 14 dígitos.")
+      .optional(),
+    documentNumber: z.string().trim().max(60).optional(),
+    description: z.string().trim().min(1).max(200),
+    category: payableCategorySchema,
+    issueDate: z.iso.date(),
+    dueDate: z.iso.date(),
+    amountCents: z.number().int().positive().max(1_000_000_000),
+    notes: z.string().trim().max(1000).optional(),
+  }),
+  z.object({
+    type: z.literal("payable.pay"),
+    payableId: id,
+    expectedVersion: version,
+    amountCents: z.number().int().positive().max(1_000_000_000),
+    method: payableMethodSchema,
+    paidDate: z.iso.date(),
+    reference: z.string().trim().max(120).optional(),
+    notes: z.string().trim().max(500).optional(),
+    fromCashDrawer: z.boolean().optional(),
+    ...reviewedShift,
+  }),
+  z.object({
+    type: z.literal("payable.reversePayment"),
+    payableId: id,
+    paymentId: id,
+    expectedVersion: version,
+    reason,
+    returnToCashDrawer: z.boolean().optional(),
+    ...reviewedShift,
+  }),
+  z.object({
+    type: z.literal("payable.cancel"),
+    payableId: id,
+    expectedVersion: version,
+    reason,
+  }),
+  z.object({
+    type: z.literal("payable.importFromPurchase"),
+    purchaseId: id,
+    category: payableCategorySchema,
+    notes: z.string().trim().max(1000).optional(),
+    installments: z
+      .array(
+        z
+          .object({
+            dueDate: z.iso.date(),
+            amountCents: z.number().int().positive().max(1_000_000_000),
+            documentNumber: z.string().trim().max(60).optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(36),
+  }),
 ]);
 export const envelopeSchema = z
   .object({ commandId: id, command: commandSchema })

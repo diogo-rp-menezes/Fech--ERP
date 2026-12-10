@@ -24,6 +24,7 @@ import { CashMovementForm, ShiftCloseForm } from "./FinancialForms.js";
 import { SalesWorkspace } from "./SalesWorkspace.js";
 import { ShiftConferenceWorkspace } from "./ShiftConferenceWorkspace.js";
 import { ReportsWorkspace } from "./ReportsWorkspace.js";
+import { PayablesWorkspace } from "./PayablesWorkspace.js";
 import { CatalogManagement } from "./CatalogManagement.js";
 import { EntriesWorkspace } from "./FiscalPurchaseWorkspace.js";
 import { FiscalManagement } from "./FiscalManagement.js";
@@ -355,7 +356,7 @@ function App() {
     ...(operating ? ["salão"] : []),
     ...(state.actor.role !== "Contador" ? ["cozinha"] : []),
     ...(cashier ? ["caixa"] : []),
-    ...(finance ? ["conferência", "vendas", "gestão", "relatórios", "fiado"] : []),
+    ...(finance ? ["conferência", "vendas", "gestão", "relatórios", "fiado", "pagar"] : []),
     ...(manager ? ["entradas", "cadastros", "equipe"] : []),
     // TODO(remocao-futura): aba "fiscal" oculta temporariamente; edição fiscal integrada ao cadastro do produto.
     ...(training && manager ? ["laboratório"] : []),
@@ -427,7 +428,9 @@ function App() {
                       conferência: "Conferência de caixas",
                       vendas: "Vendas e documentos fiscais",
                       gestão: "Conferência do dia",
+                      relatórios: "Relatórios gerenciais e contábeis",
                       fiado: "Clientes e recebimentos",
+                      pagar: "Contas a pagar",
                       entradas: "Entrada de mercadorias",
                       cadastros: "Produtos e estoque",
                       equipe: "Pessoas e acessos",
@@ -1067,6 +1070,18 @@ function App() {
                   locked={locked}
                   submit={submit}
                   form={form}
+                />
+              </ModuleView>
+            )}
+            {opened.includes("pagar") && (
+              <ModuleView name="pagar" active={page === "pagar"}>
+                <PayablesWorkspace
+                  active={page === "pagar"}
+                  role={state.actor.role}
+                  openShift={shift}
+                  revision={state.revision}
+                  locked={locked}
+                  submit={submit}
                 />
               </ModuleView>
             )}

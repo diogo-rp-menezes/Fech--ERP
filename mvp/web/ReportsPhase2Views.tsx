@@ -1,6 +1,7 @@
 import type {
   AuditTrailReportResponse,
   InventoryCutoffReportResponse,
+  PayablesAgingReportResponse,
   PaymentReconciliationReportResponse,
   PurchasesCostReportResponse,
   RecipesReportResponse,
@@ -21,6 +22,7 @@ export type Phase2ReportPayload =
   | RecipesReportResponse
   | TeamTerminalsReportResponse
   | SuppliersReportResponse
+  | PayablesAgingReportResponse
   | PaymentReconciliationReportResponse
   | ShiftPerformanceReportResponse
   | StockMovementsReportResponse
@@ -717,6 +719,104 @@ export function ReportPhase2Content({ data }: { data: Phase2ReportPayload }) {
                     <tr>
                       <td colSpan={6} className="empty">
                         Nenhum evento de auditoria encontrado neste período.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      );
+
+    case "payables-aging":
+      return (
+        <>
+          <KpiGrid
+            items={[
+              {
+                label: "Títulos em Aberto",
+                value: String(data.summary.openCount),
+                note: `Ref. ${formatDateBr(data.referenceDate)}`,
+              },
+              {
+                label: "Total a Pagar",
+                value: brl(data.summary.totalRemainingCents),
+              },
+              {
+                label: "Vencidos",
+                value: brl(data.summary.overdueCents),
+              },
+              {
+                label: "Próximos 7 dias",
+                value: brl(data.summary.due7DaysCents),
+              },
+              {
+                label: "8 a 30 dias",
+                value: brl(data.summary.due8To30DaysCents),
+              },
+            ]}
+          />
+          {data.byCategory.length > 0 && (
+            <HorizontalDistributionChart
+              title="Saldo a pagar por categoria"
+              items={data.byCategory.map((c) => ({
+                label: `${c.label} (${c.count})`,
+                value: c.remainingCents,
+              }))}
+              formatValue={brl}
+            />
+          )}
+          <div className="bento-card reports-table-card">
+            <div className="reports-table-wrap">
+              <table className="reports-table">
+                <thead>
+                  <tr>
+                    <th>Vencimento</th>
+                    <th>Faixa</th>
+                    <th>Fornecedor</th>
+                    <th>Documento</th>
+                    <th>Descrição</th>
+                    <th>Categoria</th>
+                    <th className="num">Original</th>
+                    <th className="num">Pago</th>
+                    <th className="num">Saldo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.rows.map((r) => (
+                    <tr key={r.id}>
+                      <td>{formatDateBr(r.dueDate)}</td>
+                      <td>
+                        <span
+                          className={
+                            r.daysUntilDue < 0
+                              ? "stock-warn-badge"
+                              : r.daysUntilDue <= 7
+                                ? "stock-warn-badge"
+                                : "nfce-badge-ok"
+                          }
+                        >
+                          {r.bucket}
+                        </span>
+                      </td>
+                      <td>
+                        <strong>{r.supplierName}</strong>
+                      </td>
+                      <td className="mono">{r.documentNumber || "—"}</td>
+                      <td>{r.description}</td>
+                      <td>{r.categoryLabel}</td>
+                      <td className="num">{brl(r.amountCents)}</td>
+                      <td className="num">{brl(r.paidCents)}</td>
+                      <td className="num">
+                        <strong>{brl(r.remainingCents)}</strong>
+                      </td>
+                    </tr>
+                  ))}
+                  {!data.rows.length && (
+                    <tr>
+                      <td colSpan={9} className="empty">
+                        Nenhum título a pagar em aberto nesta data de referência.
                       </td>
                     </tr>
                   )}

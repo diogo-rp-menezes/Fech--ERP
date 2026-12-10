@@ -22,6 +22,7 @@ export const reportIds = [
   "abc-products",
   "stock-position",
   "fiado-aging",
+  "payables-aging",
   "payment-reconciliation",
   "shift-performance",
   "stock-movements",
@@ -255,6 +256,13 @@ export const REPORT_CATALOG: readonly ReportMeta[] = [
     category: "gerenciais",
     title: "Vendas por Faixa Horária e Operador",
     subtitle: "Picos de movimento por hora do dia e faturamento/ticket por operador de caixa.",
+    allowedRoles: ["Gerente", "Contador"],
+  },
+  {
+    id: "payables-aging",
+    category: "gerenciais",
+    title: "Contas a Pagar por Vencimento",
+    subtitle: "Títulos em aberto, vencidos, próximos 7 dias e distribuição por categoria de despesa.",
     allowedRoles: ["Gerente", "Contador"],
   },
   {
@@ -944,4 +952,42 @@ export type AuditTrailReportResponse = {
     distinctActions: number;
   };
   rows: AuditTrailRow[];
+};
+
+export type PayablesAgingRow = {
+  id: string;
+  supplierName: string;
+  documentNumber: string;
+  description: string;
+  category: string;
+  categoryLabel: string;
+  dueDate: string;
+  daysUntilDue: number;
+  bucket: string;
+  status: string;
+  amountCents: number;
+  paidCents: number;
+  remainingCents: number;
+};
+
+export type PayablesAgingReportResponse = {
+  reportId: "payables-aging";
+  generatedAt: string;
+  site: ReportSiteInfo;
+  referenceDate: string;
+  summary: {
+    openCount: number;
+    totalRemainingCents: number;
+    overdueCents: number;
+    due7DaysCents: number;
+    due8To30DaysCents: number;
+    dueOver30DaysCents: number;
+  };
+  byCategory: Array<{
+    category: string;
+    label: string;
+    count: number;
+    remainingCents: number;
+  }>;
+  rows: PayablesAgingRow[];
 };

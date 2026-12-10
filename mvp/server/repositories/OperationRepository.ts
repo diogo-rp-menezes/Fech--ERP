@@ -65,10 +65,12 @@ export class OperationRepository {
     reason: string,
     saleId?: string,
   ) {
+    const id = randomUUID();
     await this.client.query(
       "INSERT INTO cash_movements(id,shift_id,sale_id,amount_cents,kind,reason) VALUES($1,$2,$3,$4,$5,$6)",
-      [randomUUID(), shiftId, saleId, amount, kind, reason],
+      [id, shiftId, saleId, amount, kind, reason],
     );
+    return id;
   }
   async stock(
     productId: string,

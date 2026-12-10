@@ -21,6 +21,7 @@ import { envelopeSchema } from "../shared/commands.js";
 import { classificationInput } from "../shared/fiscalClassification.js";
 import { registerFiscalOperation } from "./controllers/FiscalOperationRoutes.js";
 import { registerInventory } from "./controllers/InventoryRoutes.js";
+import { registerPayables } from "./controllers/PayablesRoutes.js";
 import { registerReports } from "./controllers/ReportRoutes.js";
 import { classifyProduct } from "./services/fiscalClassification.js";
 import { validateEnvironment } from "./trainingEnvironment.js";
@@ -68,6 +69,7 @@ export async function createApp(config: Config, db: Database, logger = true) {
   await app.register(websocket, { options: { maxPayload: 1024 } });
   const auth = new AuthService(db);
   registerInventory(app, db, auth);
+  registerPayables(app, db, auth);
   registerReports(app, db, auth);
   const operations = new OperationController(
     auth,

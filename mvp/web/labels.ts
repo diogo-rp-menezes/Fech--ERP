@@ -33,6 +33,14 @@ const actions: Record<string, string> = {
   "user.active": "Situação do usuário",
   "user.create": "Criação de usuário",
   "terminal.register": "Cadastro de terminal",
+  "supplier.create": "Cadastro de fornecedor",
+  "supplier.update": "Alteração de fornecedor",
+  "payable.create": "Lançamento de conta a pagar",
+  "payable.update": "Alteração de conta a pagar",
+  "payable.pay": "Baixa de conta a pagar",
+  "payable.reversePayment": "Estorno de pagamento a fornecedor",
+  "payable.cancel": "Cancelamento de conta a pagar",
+  "payable.importFromPurchase": "Geração de contas a pagar por NF-e",
 };
 export const actionLabel = (action: string) =>
   actions[action] ?? "Operação registrada";

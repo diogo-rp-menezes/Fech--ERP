@@ -6,6 +6,8 @@ import type {
   InventoryCutoffReportResponse,
   InventoryCutoffRow,
   OperatorSalesRow,
+  PayablesAgingReportResponse,
+  PayablesAgingRow,
   PaymentReconciliationDayRow,
   PaymentReconciliationReportResponse,
   PurchaseCostEvolutionRow,
@@ -24,6 +26,11 @@ import type {
   TeamTerminalsReportResponse,
 } from "../../shared/reports.js";
 import type { Database } from "../repositories/Database.js";
+import {
+  diffDaysIso,
+  PAYABLE_CATEGORY_LABELS,
+  type PayableCategory,
+} from "../../shared/payables.js";
 import {
   formatDateBrIso,
   formatMoneyBr,
@@ -1193,6 +1200,146 @@ export class ReportPhase2Service {
             { key: "detailSummary", label: "Detalhes", width: 40 },
           ],
           rows: data.rows,
+        },
+      ],
+    };
+  }
+
+  // 21. Gerencial: Contas a Pagar por Vencimento
+  async payablesAgingReport(
+    actor: Actor,
+    referenceDate?: string,
+  ): Promise<PayablesAgingReportResponse> {
+    this.assertRole(actor, ["Gerente", "Contador"]);
+    const site = await this.getSite();
+    const refDate = referenceDate ?? businessDate(new Date());
+
+    const { rows } = await this.db.pool.query(
+      `SELECT id, supplier_name, document_number, description, category,
+              due_date, status, amount_cents, paid_cents
+         FROM payables
+        WHERE status IN ('aberto', 'parcial')
+        ORDER BY due_date ASC, created_at ASC`,
+    );
+
+    let overdueCents = 0;
+    let due7DaysCents = 0;
+    let due8To30DaysCents = 0;
+    let dueOver30DaysCents = 0;
+    const catMap = new Map<
+      string,
+      { category: string; label: string; count: number; remainingCents: number }
+    >();
+
+    const mapped: PayablesAgingRow[] = rows.map((r) => {
+      const amountCents = Number(r.amount_cents);
+      const paidCents = Number(r.paid_cents);
+      const remainingCents = Math.max(0, amountCents - paidCents);
+      const dueDate = toIsoDate(r.due_date);
+      const daysUntilDue = diffDaysIso(refDate, dueDate);
+      let bucket = "Acima de 30 dias";
+      if (daysUntilDue < 0) {
+        bucket = "Vencido";
+        overdueCents += remainingCents;
+      } else if (daysUntilDue <= 7) {
+        bucket = daysUntilDue === 0 ? "Vence hoje" : "Próximos 7 dias";
+        due7DaysCents += remainingCents;
+      } else if (daysUntilDue <= 30) {
+        bucket = "8 a 30 dias";
+        due8To30DaysCents += remainingCents;
+      } else {
+        dueOver30DaysCents += remainingCents;
+      }
+      const cat = String(r.category) as PayableCategory;
+      const catLabel = PAYABLE_CATEGORY_LABELS[cat] ?? cat;
+      const cur = catMap.get(cat) ?? {
+        category: cat,
+        label: catLabel,
+        count: 0,
+        remainingCents: 0,
+      };
+      cur.count += 1;
+      cur.remainingCents += remainingCents;
+      catMap.set(cat, cur);
+
+      return {
+        id: String(r.id),
+        supplierName: String(r.supplier_name),
+        documentNumber: String(r.document_number ?? ""),
+        description: String(r.description),
+        category: cat,
+        categoryLabel: catLabel,
+        dueDate,
+        daysUntilDue,
+        bucket,
+        status: String(r.status),
+        amountCents,
+        paidCents,
+        remainingCents,
+      };
+    });
+
+    const totalRemainingCents =
+      overdueCents + due7DaysCents + due8To30DaysCents + dueOver30DaysCents;
+
+    return {
+      reportId: "payables-aging",
+      generatedAt: new Date().toISOString(),
+      site,
+      referenceDate: refDate,
+      summary: {
+        openCount: mapped.length,
+        totalRemainingCents,
+        overdueCents,
+        due7DaysCents,
+        due8To30DaysCents,
+        dueOver30DaysCents,
+      },
+      byCategory: Array.from(catMap.values()).sort(
+        (a, b) => b.remainingCents - a.remainingCents,
+      ),
+      rows: mapped,
+    };
+  }
+
+  payablesAgingToSpec(data: PayablesAgingReportResponse): TabularReportSpec {
+    return {
+      filenameBase: `fecho-contas-a-pagar-${data.referenceDate}`,
+      title: "Contas a Pagar por Vencimento",
+      subtitle: `Data de referência: ${formatDateBrIso(data.referenceDate)}`,
+      site: data.site,
+      generatedAt: data.generatedAt,
+      summary: [
+        { label: "Títulos em Aberto", value: String(data.summary.openCount) },
+        { label: "Total a Pagar", value: formatMoneyBr(data.summary.totalRemainingCents) },
+        { label: "Vencidos", value: formatMoneyBr(data.summary.overdueCents) },
+        { label: "Próx. 7 dias", value: formatMoneyBr(data.summary.due7DaysCents) },
+        { label: "8 a 30 dias", value: formatMoneyBr(data.summary.due8To30DaysCents) },
+      ],
+      sheets: [
+        {
+          name: "Títulos em Aberto",
+          columns: [
+            { key: "dueDate", label: "Vencimento", format: "date", width: 12 },
+            { key: "bucket", label: "Faixa", width: 16 },
+            { key: "supplierName", label: "Fornecedor", width: 26 },
+            { key: "documentNumber", label: "Documento", width: 16 },
+            { key: "description", label: "Descrição", width: 28 },
+            { key: "categoryLabel", label: "Categoria", width: 20 },
+            { key: "amountCents", label: "Original", format: "money", width: 14, total: true },
+            { key: "paidCents", label: "Pago", format: "money", width: 14, total: true },
+            { key: "remainingCents", label: "Saldo", format: "money", width: 14, total: true },
+          ],
+          rows: data.rows,
+        },
+        {
+          name: "Por Categoria",
+          columns: [
+            { key: "label", label: "Categoria", width: 26 },
+            { key: "count", label: "Títulos", format: "integer", width: 10, total: true },
+            { key: "remainingCents", label: "Saldo a Pagar", format: "money", width: 16, total: true },
+          ],
+          rows: data.byCategory,
         },
       ],
     };

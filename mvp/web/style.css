@@ -3734,3 +3734,215 @@ button.customer-choice[aria-pressed="true"] {
     display: block !important;
   }
 }
+
+
+/* === Módulo de Contas a Pagar === */
+.payables-workspace {
+  display: grid;
+  gap: 16px;
+}
+
+.payables-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.payables-kpi-card {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 14px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.payables-kpi-card:hover {
+  border-color: var(--green);
+  filter: none;
+}
+
+.payables-kpi-card.is-selected {
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(23, 61, 49, 0.16);
+}
+
+.payables-kpi-card.payables-kpi-danger {
+  border-color: #d98276;
+  background: #fff7f6;
+}
+
+.payables-kpi-card.payables-kpi-danger .payables-kpi-val {
+  color: #a33327;
+}
+
+.payables-kpi-card.payables-kpi-warn {
+  border-color: #e4b566;
+  background: #fffbf2;
+}
+
+.payables-kpi-val {
+  font-size: 20px;
+  font-weight: 750;
+  color: var(--green);
+}
+
+.payables-toolbar-card {
+  display: grid;
+  gap: 12px;
+}
+
+.payables-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.payables-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.payables-filter-row label {
+  display: grid;
+  gap: 4px;
+  min-width: 150px;
+  flex: 1 1 160px;
+}
+
+.payables-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.payable-row-overdue {
+  background: #fff9f8;
+}
+
+.payable-badge-danger {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  background: #fde8e6;
+  color: #a33327;
+  margin-top: 3px;
+}
+
+.payable-badge-muted {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #ebeef0;
+  color: #56685f;
+}
+
+.payable-installment-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 650;
+  background: #e7eee9;
+  color: var(--green);
+}
+
+.payables-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.payables-full-col {
+  grid-column: 1 / -1;
+}
+
+.payables-preview-box {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.payables-preview-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.payable-installment-pill {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.payables-summary-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.payables-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.payables-inline-box {
+  display: grid;
+  gap: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.payables-nfe-inst-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  gap: 10px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .payables-form-grid,
+  .payables-nfe-inst-row {
+    grid-template-columns: 1fr;
+  }
+}

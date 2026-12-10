@@ -165,6 +165,7 @@ export function ReportsWorkspace({ role }: { role: Role }) {
         p.set("onlyControlled", onlyControlled);
         break;
       case "fiado-aging":
+      case "payables-aging":
         p.set("referenceDate", referenceDate);
         break;
       case "fiscal-books":
@@ -467,7 +468,8 @@ export function ReportsWorkspace({ role }: { role: Role }) {
               </label>
             )}
 
-            {selectedId === "fiado-aging" && (
+            {(selectedId === "fiado-aging" ||
+              selectedId === "payables-aging") && (
               <label>
                 <span>Data-base</span>
                 <input
