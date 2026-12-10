@@ -5,6 +5,12 @@ import type {
   FiscalPurchaseLine,
 } from "../shared/fiscalCatalog.js";
 import type { Product, State } from "../shared/views.js";
+import {
+  calculateConvertedUnitCost,
+  inferPurchaseConversionFactor,
+  isDifferentUnit,
+  suggestStoreProductName,
+} from "../shared/purchaseConversion.js";
 import { api, brl, decimal, envelope, formatDateBr } from "./api.js";
 import { field, Panel, type FormHandler, type Submit } from "./components.js";
 import { TaskLauncher, TaskWindow, WorkspaceForm } from "./Workspace.js";
@@ -1108,13 +1114,40 @@ function PurchaseCreateProductForm({
   onCreated: () => void;
 }) {
   const defaultUnit = inferStoreUnit(line.unit);
+  const [unit, setUnit] = useState<"UN" | "KG" | "L">(defaultUnit);
+  const [name, setName] = useState(() =>
+    suggestStoreProductName(line.unit, line.description, defaultUnit),
+  );
   const [kind, setKind] = useState<"revenda" | "insumo">("revenda");
   const [route, setRoute] = useState<"balcao" | "cozinha" | "nenhum">("balcao");
-  const defaultCost = formatUnitValue(line.unitValue);
-  const suggestedPrice =
-    line.unitValue && Number(line.unitValue) > 0
-      ? (Number(line.unitValue) * 2).toFixed(2).replace(".", ",")
-      : "0,00";
+  const [packFactor, setPackFactor] = useState(() =>
+    inferPurchaseConversionFactor(line.unit, line.description, defaultUnit),
+  );
+  const nfeUnitPrice =
+    line.unitValue && Number(line.unitValue) > 0 ? Number(line.unitValue) : 0;
+  const parsedFactor = Number(packFactor.trim().replace(",", "."));
+  const unitDiffers = isDifferentUnit(line.unit, unit);
+  const computedCost = calculateConvertedUnitCost(
+    nfeUnitPrice,
+    line.unit,
+    unit,
+    parsedFactor,
+  );
+  const autoCost =
+    computedCost !== null ? computedCost.toFixed(2).replace(".", ",") : "";
+  const autoPrice =
+    computedCost !== null
+      ? (computedCost * 2).toFixed(2).replace(".", ",")
+      : "";
+  const [costText, setCostText] = useState(autoCost || "0,00");
+  const [priceText, setPriceText] = useState(autoPrice || "0,00");
+  const [costEdited, setCostEdited] = useState(false);
+  const [priceEdited, setPriceEdited] = useState(false);
+
+  useEffect(() => {
+    if (!costEdited) setCostText(autoCost || "0,00");
+    if (!priceEdited) setPriceText(autoPrice || "0,00");
+  }, [autoCost, autoPrice, costEdited, priceEdited]);
 
   return (
     <WorkspaceForm
@@ -1220,11 +1253,24 @@ function PurchaseCreateProductForm({
     >
       <p className="muted">
         Item {line.number} da NF-e: <strong>{line.description}</strong> ·{" "}
-        {line.quantity} {line.unit} · NCM {line.ncm}
+        {line.quantity} {line.unit}
+        {nfeUnitPrice > 0
+          ? ` (R$ ${nfeUnitPrice.toFixed(2).replace(".", ",")}/${line.unit})`
+          : ""}{" "}
+        · NCM {line.ncm}
         {line.cest ? ` · CEST ${line.cest}` : ""}
         {line.gtin ? ` · GTIN ${line.gtin}` : ""}
       </p>
-      {field("Nome do produto na loja", "name", "text", line.description)}
+      <label>
+        Nome do produto na loja
+        <input
+          name="name"
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
+      </label>
       <div className="est-grid est-grid-2">
         <label>
           Tipo operacional
@@ -1260,18 +1306,87 @@ function PurchaseCreateProductForm({
           </select>
         </label>
       </div>
+      {unitDiffers && (
+        <div className="payables-preview-box">
+          <strong>
+            Conversão de embalagem: NF-e em {line.unit} → venda/estoque em{" "}
+            {unit}
+          </strong>
+          <label>
+            Quantas {unit} vêm em 1 {line.unit}? (para calcular custo por {unit})
+            <input
+              type="text"
+              value={packFactor}
+              onChange={(e) => {
+                setPackFactor(e.target.value);
+                setCostEdited(false);
+                setPriceEdited(false);
+              }}
+              placeholder="Ex: 12"
+            />
+          </label>
+          {computedCost === null && nfeUnitPrice > 0 && (
+            <p className="muted">
+              Informe o fator acima para dividir R${" "}
+              {nfeUnitPrice.toFixed(2).replace(".", ",")}/{line.unit} em custo
+              por {unit}.
+            </p>
+          )}
+        </div>
+      )}
       <div className="est-grid est-grid-sefaz">
         <label>
           Unidade na loja
-          <select name="unit" defaultValue={defaultUnit}>
+          <select
+            name="unit"
+            value={unit}
+            onChange={(e) => {
+              const nextU = e.target.value as "UN" | "KG" | "L";
+              setUnit(nextU);
+              setPackFactor(
+                inferPurchaseConversionFactor(
+                  line.unit,
+                  line.description,
+                  nextU,
+                ),
+              );
+              setCostEdited(false);
+              setPriceEdited(false);
+            }}
+          >
             <option value="UN">UN</option>
             <option value="KG">KG</option>
             <option value="L">L</option>
           </select>
         </label>
-        {field("Custo unitário (R$)", "cost", "text", defaultCost || "0,00")}
-        {kind === "revenda" &&
-          field("Preço de venda (R$)", "price", "text", suggestedPrice)}
+        <label>
+          Custo unitário (R$ / {unit})
+          <input
+            name="cost"
+            type="text"
+            value={costText}
+            onChange={(e) => {
+              setCostEdited(true);
+              setCostText(e.target.value);
+            }}
+            required
+          />
+        </label>
+        {kind === "revenda" && (
+          <label>
+            Preço de venda (R$ / {unit})
+            <input
+              name="price"
+              type="text"
+              value={priceText}
+              onChange={(e) => {
+                setPriceEdited(true);
+                setPriceText(e.target.value);
+              }}
+              required
+            />
+          </label>
+        )}
       </div>
       {field("Estoque mínimo", "minimum", "text", "0")}
       <label className="check">
@@ -1315,13 +1430,34 @@ function PurchaseReceiveForm({
   submit: Submit;
 }) {
   const [commercialQty, setCommercialQty] = useState(line.remainingCommercial);
-  const [factor, setFactor] = useState(
-    line.unit.toUpperCase() === product.unit ? "1" : "",
+  const [factor, setFactor] = useState(() =>
+    inferPurchaseConversionFactor(line.unit, line.description, product.unit),
   );
+  const nfeUnitPrice =
+    line.unitValue && Number(line.unitValue) > 0 ? Number(line.unitValue) : 0;
+  const parsedFactor = Number(factor.trim().replace(",", "."));
+  const computedCost = calculateConvertedUnitCost(
+    nfeUnitPrice,
+    line.unit,
+    product.unit,
+    parsedFactor,
+  );
+  const autoCost =
+    computedCost !== null ? computedCost.toFixed(2).replace(".", ",") : "";
+  const [unitCostText, setUnitCostText] = useState(autoCost);
+  const [costEdited, setCostEdited] = useState(false);
+
+  useEffect(() => {
+    if (!costEdited) setUnitCostText(autoCost);
+  }, [autoCost, costEdited]);
+
   const preview =
-    /^\d+(?:\.\d{1,4})?$/.test(commercialQty) &&
-    /^\d+(?:\.\d{1,6})?$/.test(factor)
-      ? (Number(commercialQty) * Number(factor)).toLocaleString("pt-BR", {
+    /^\d+(?:\.\d{1,4})?$/.test(commercialQty.trim().replace(",", ".")) &&
+    /^\d+(?:\.\d{1,6})?$/.test(factor.trim().replace(",", "."))
+      ? (
+          Number(commercialQty.trim().replace(",", ".")) *
+          Number(factor.trim().replace(",", "."))
+        ).toLocaleString("pt-BR", {
           maximumFractionDigits: 3,
         })
       : "—";
@@ -1378,15 +1514,19 @@ function PurchaseReceiveForm({
       <p className="muted">
         Entrada prevista no estoque: {preview} {product.unit}
       </p>
-      {field(
-        `Custo unitário por ${product.unit} (R$, opcional)`,
-        "unitCost",
-        "text",
-        line.unit.toUpperCase() === product.unit
-          ? formatUnitValue(line.unitValue)
-          : "",
-        false,
-      )}
+      <label>
+        Custo unitário por {product.unit} (R$, opcional)
+        <input
+          name="unitCost"
+          type="text"
+          value={unitCostText}
+          onChange={(e) => {
+            setCostEdited(true);
+            setUnitCostText(e.target.value);
+          }}
+          placeholder="Ex: 3,26"
+        />
+      </label>
       {field(
         "Observação do recebimento",
         "reason",
@@ -1404,13 +1544,7 @@ function inferConversionFactor(
   line: FiscalPurchaseLine,
   targetUnit: string,
 ): string {
-  const nfeUnit = line.unit.trim().toUpperCase();
-  if (nfeUnit === targetUnit.toUpperCase()) return "1";
-  const match = line.description.match(
-    /(?:C\/|COM\s+|X\s*|\/\s*)(\d{1,4})(?:\b|UN|PC|LT|ML|G|KG)/i,
-  );
-  if (match && Number(match[1]) > 0) return match[1];
-  return "";
+  return inferPurchaseConversionFactor(line.unit, line.description, targetUnit);
 }
 
 function lineStatus(
@@ -1707,7 +1841,9 @@ function PurchaseWizardItemStage({
 
   // New product inline fields
   const defaultStoreUnit = inferStoreUnit(line.unit);
-  const [newName, setNewName] = useState(line.description);
+  const [newName, setNewName] = useState(() =>
+    suggestStoreProductName(line.unit, line.description, defaultStoreUnit),
+  );
   const [newKind, setNewKind] = useState<"revenda" | "insumo">("revenda");
   const [newRoute, setNewRoute] = useState<"balcao" | "cozinha" | "nenhum">(
     "balcao",
@@ -1738,7 +1874,14 @@ function PurchaseWizardItemStage({
   const validQty = Number.isFinite(parsedQty) && parsedQty > 0;
 
   const calculatedUnitCost =
-    nfeUnitPrice > 0 && validFactor ? nfeUnitPrice / parsedFactor : nfeUnitPrice;
+    calculateConvertedUnitCost(
+      nfeUnitPrice,
+      line.unit,
+      targetUnit,
+      parsedFactor,
+    ) ?? 0;
+  const needsFactorForCost =
+    isDifferentUnit(line.unit, targetUnit) && !validFactor && nfeUnitPrice > 0;
   const autoCostText =
     calculatedUnitCost > 0
       ? calculatedUnitCost.toFixed(2).replace(".", ",")
@@ -2158,6 +2301,15 @@ function PurchaseWizardItemStage({
                     </select>
                   </label>
                 </div>
+                {needsFactorForCost && (
+                  <p className="error" role="status">
+                    Nota em {line.unit} (R${" "}
+                    {nfeUnitPrice.toFixed(2).replace(".", ",")}/{line.unit}) e
+                    produto em {newUnit}. Informe o fator de conversão abaixo (
+                    {newUnit} por {line.unit}) para calcular o custo e preço por{" "}
+                    {newUnit}.
+                  </p>
+                )}
                 <div className="est-grid est-grid-3">
                   <label>
                     Custo unitário (R$ / {newUnit})
