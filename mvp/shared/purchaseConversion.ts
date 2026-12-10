@@ -31,6 +31,20 @@ export function isBulkUnit(nfeUnit: string): boolean {
 }
 
 /**
+ * Sugere o tipo operacional na loja ao cadastrar produto a partir de NF-e:
+ * itens em KG/G ou cuja descrição indica explicitamente insumo iniciam como "insumo".
+ */
+export function inferStoreProductKind(
+  nfeUnit: string,
+  description: string,
+): "revenda" | "insumo" {
+  const u = nfeUnit.trim().toUpperCase();
+  if (u === "KG" || u === "G" || u === "GR") return "insumo";
+  if (/\bINSUMO\b/i.test(description)) return "insumo";
+  return "revenda";
+}
+
+/**
  * Infere o fator de conversão (quantas unidades da loja vêm em 1 unidade da NF-e).
  * Evita falsos positivos com volumes/pesos como "350ML", "500G", "2L".
  */

@@ -8,6 +8,7 @@ import type { Product, State } from "../shared/views.js";
 import {
   calculateConvertedUnitCost,
   inferPurchaseConversionFactor,
+  inferStoreProductKind,
   isDifferentUnit,
   suggestStoreProductName,
 } from "../shared/purchaseConversion.js";
@@ -1230,12 +1231,15 @@ function PurchaseCreateProductForm({
   onCreated: () => void;
 }) {
   const defaultUnit = inferStoreUnit(line.unit);
+  const defaultKind = inferStoreProductKind(line.unit, line.description);
   const [unit, setUnit] = useState<"UN" | "KG" | "L">(defaultUnit);
   const [name, setName] = useState(() =>
     suggestStoreProductName(line.unit, line.description, defaultUnit),
   );
-  const [kind, setKind] = useState<"revenda" | "insumo">("revenda");
-  const [route, setRoute] = useState<"balcao" | "cozinha" | "nenhum">("balcao");
+  const [kind, setKind] = useState<"revenda" | "insumo">(defaultKind);
+  const [route, setRoute] = useState<"balcao" | "cozinha" | "nenhum">(
+    defaultKind === "insumo" ? "nenhum" : "balcao",
+  );
   const [packFactor, setPackFactor] = useState(() =>
     inferPurchaseConversionFactor(line.unit, line.description, defaultUnit),
   );
@@ -1957,12 +1961,15 @@ function PurchaseWizardItemStage({
 
   // New product inline fields
   const defaultStoreUnit = inferStoreUnit(line.unit);
+  const defaultStoreKind = inferStoreProductKind(line.unit, line.description);
   const [newName, setNewName] = useState(() =>
     suggestStoreProductName(line.unit, line.description, defaultStoreUnit),
   );
-  const [newKind, setNewKind] = useState<"revenda" | "insumo">("revenda");
+  const [newKind, setNewKind] = useState<"revenda" | "insumo">(
+    defaultStoreKind,
+  );
   const [newRoute, setNewRoute] = useState<"balcao" | "cozinha" | "nenhum">(
-    "balcao",
+    defaultStoreKind === "insumo" ? "nenhum" : "balcao",
   );
   const [newUnit, setNewUnit] = useState<"UN" | "KG" | "L">(defaultStoreUnit);
   const [newStockControl, setNewStockControl] = useState(true);

@@ -265,22 +265,33 @@ export async function handleCatalog(
             command.unit === p.unit),
         "Ingrediente de ficha deve permanecer ativo, com estoque e mesma unidade. Revise as fichas antes de alterar.",
       );
-      if (config.kind !== p.kind)
-        ensure(
-          !(
+      if (config.kind !== p.kind) {
+        const revendaInsumoSwap =
+          ["revenda", "insumo"].includes(p.kind) &&
+          ["revenda", "insumo"].includes(config.kind);
+        const hasOrders = Boolean(
+          (
             await c.query(
               "SELECT 1 FROM orders WHERE items @> $1::jsonb LIMIT 1",
               [JSON.stringify([{ productId: p.id }])],
             )
-          ).rowCount &&
-            !(
-              await c.query(
-                "SELECT 1 FROM stock_movements WHERE product_id=$1 LIMIT 1",
-                [p.id],
-              )
-            ).rowCount,
+          ).rowCount,
+        );
+        const hasStockMoves = revendaInsumoSwap
+          ? false
+          : Boolean(
+              (
+                await c.query(
+                  "SELECT 1 FROM stock_movements WHERE product_id=$1 LIMIT 1",
+                  [p.id],
+                )
+              ).rowCount,
+            );
+        ensure(
+          !hasOrders && !hasStockMoves,
           "Preserve o tipo de produto com histórico; cadastre outro item para nova operação.",
         );
+      }
       ensure(
         p.unit === command.unit || Number(p.quantity) === 0,
         "Zere e confira o estoque antes de trocar a unidade.",
