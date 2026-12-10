@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { businessDate } from "../shared/domain.js";
 import type {
   FiscalPurchase,
   FiscalPurchaseLine,
 } from "../shared/fiscalCatalog.js";
 import type { Product, State } from "../shared/views.js";
-import { api, brl, decimal, envelope } from "./api.js";
+import { api, brl, decimal, envelope, formatDateBr } from "./api.js";
 import { field, Panel, type FormHandler, type Submit } from "./components.js";
 import { TaskLauncher, TaskWindow, WorkspaceForm } from "./Workspace.js";
 import { LookupControl, LookupModal } from "./LookupModal.js";
@@ -44,8 +45,11 @@ export function EntriesWorkspace({
   const [notes, setNotes] = useState<FiscalPurchase[]>();
   const [modalNoteId, setModalNoteId] = useState("");
   const [detail, setDetail] = useState<Detail>();
+  const todayIso = () => businessDate(new Date());
   const [noteFilter, setNoteFilter] = useState<NoteFilter>("all");
   const [noteQuery, setNoteQuery] = useState("");
+  const [dateFrom, setDateFrom] = useState(todayIso);
+  const [dateTo, setDateTo] = useState(todayIso);
   const [supplierLookupOpen, setSupplierLookupOpen] = useState(false);
   const noteQueryInputRef = useRef<HTMLInputElement>(null);
   const [reload, setReload] = useState(0);
@@ -92,20 +96,33 @@ export function EntriesWorkspace({
   const doneNotesCount = totalNotes - openNotesCount;
   const totalOpenItems = allNotes.reduce((sum, n) => sum + noteOpenCount(n), 0);
 
-  const filteredNotes = allNotes.filter((n) => {
-    const isOpen = noteOpenCount(n) > 0;
-    if (noteFilter === "open" && !isOpen) return false;
-    if (noteFilter === "done" && isOpen) return false;
+  const baseFilteredNotes = allNotes.filter((n) => {
+    if (dateFrom && n.issuedDate < dateFrom) return false;
+    if (dateTo && n.issuedDate > dateTo) return false;
     const q = noteQuery.trim().toLocaleLowerCase();
     if (!q) return true;
     return (
       n.supplier.toLocaleLowerCase().includes(q) ||
-      n.issuedDate.includes(q) ||
-      n.key.includes(q)
+      n.key.includes(q) ||
+      formatDateBr(n.issuedDate).includes(q) ||
+      n.issuedDate.includes(q)
     );
   });
 
-  const supplierEntries = Array.from(
+  const filteredTotalCount = baseFilteredNotes.length;
+  const filteredOpenCount = baseFilteredNotes.filter(
+    (n) => noteOpenCount(n) > 0,
+  ).length;
+  const filteredDoneCount = filteredTotalCount - filteredOpenCount;
+
+  const filteredNotes = baseFilteredNotes.filter((n) => {
+    const isOpen = noteOpenCount(n) > 0;
+    if (noteFilter === "open" && !isOpen) return false;
+    if (noteFilter === "done" && isOpen) return false;
+    return true;
+  });
+
+  const supplierLookupItems = Array.from(
     allNotes.reduce((map, n) => {
       const prev = map.get(n.supplier) ?? { count: 0, open: 0 };
       prev.count += 1;
@@ -115,38 +132,13 @@ export function EntriesWorkspace({
     }, new Map<string, { count: number; open: number }>()),
   ).map(([supplier, stats]) => ({
     value: supplier,
-    code: "Fornecedor",
     label: supplier,
-    meta:
+    detail:
       stats.open > 0
-        ? `${stats.count} nota(s) · ${stats.open} em aberto`
-        : `${stats.count} nota(s) concluída(s)`,
+        ? `${stats.open} nota(s) com itens pendentes`
+        : "Todas as notas deste fornecedor estão concluídas",
+    meta: `${stats.count} nota(s)`,
   }));
-
-  const dateEntries = Array.from(
-    allNotes.reduce((map, n) => {
-      map.set(n.issuedDate, (map.get(n.issuedDate) ?? 0) + 1);
-      return map;
-    }, new Map<string, number>()),
-  ).map(([issuedDate, count]) => ({
-    value: issuedDate,
-    code: "Data",
-    label: issuedDate,
-    meta: `${count} nota(s)`,
-  }));
-
-  const keyEntries = allNotes.map((n) => {
-    const open = noteOpenCount(n);
-    return {
-      value: n.key,
-      code: "Chave",
-      label: `${n.supplier} · ${n.issuedDate}`,
-      meta: `${n.key} · ${open > 0 ? `${open}/${n.count} pendentes` : "Concluída"}`,
-      searchText: `${n.supplier} ${n.issuedDate} ${n.key}`,
-    };
-  });
-
-  const filterLookupItems = [...supplierEntries, ...dateEntries, ...keyEntries];
 
   const current = detail?.id === modalNoteId ? detail : undefined;
 
@@ -275,11 +267,40 @@ export function EntriesWorkspace({
         </section>
 
         <section className="bento-card entries-bento-filters">
-          <p className="bento-eyebrow">FILTRAR NOTAS FISCAIS</p>
+          <div className="entries-filter-head">
+            <p className="bento-eyebrow">FILTRAR NOTAS FISCAIS</p>
+            <div className="entries-filter-shortcuts">
+              <button
+                type="button"
+                className="link entries-inline-link"
+                disabled={training}
+                onClick={() => {
+                  const today = todayIso();
+                  setDateFrom(today);
+                  setDateTo(today);
+                }}
+              >
+                Hoje
+              </button>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                className="link entries-inline-link"
+                disabled={training}
+                onClick={() => {
+                  setNoteQuery("");
+                  setDateFrom("");
+                  setDateTo("");
+                }}
+              >
+                Limpar
+              </button>
+            </div>
+          </div>
           <label className="entries-search-label">
-            Fornecedor, data ou chave
+            Fornecedor ou chave
             <LookupControl
-              title="Fornecedor, data ou chave"
+              title="Fornecedor"
               disabled={training || !allNotes.length}
               onOpen={() => setSupplierLookupOpen(true)}
             >
@@ -287,11 +308,33 @@ export function EntriesWorkspace({
                 ref={noteQueryInputRef}
                 value={noteQuery}
                 onChange={(e) => setNoteQuery(e.target.value)}
-                placeholder="Buscar ou F2 (fornecedor, data, chave)…"
+                placeholder="Fornecedor (F2) ou chave…"
                 disabled={training}
               />
             </LookupControl>
           </label>
+          <div className="entries-period-grid">
+            <label className="entries-search-label">
+              De
+              <input
+                type="date"
+                value={dateFrom}
+                max={dateTo || undefined}
+                onChange={(e) => setDateFrom(e.target.value)}
+                disabled={training}
+              />
+            </label>
+            <label className="entries-search-label">
+              Até
+              <input
+                type="date"
+                value={dateTo}
+                min={dateFrom || undefined}
+                onChange={(e) => setDateTo(e.target.value)}
+                disabled={training}
+              />
+            </label>
+          </div>
           <div
             className="catalog-chips"
             role="group"
@@ -299,13 +342,13 @@ export function EntriesWorkspace({
           >
             {(
               [
-                { key: "all", label: `Todas (${totalNotes})` },
+                { key: "all", label: `Todas (${filteredTotalCount})` },
                 {
                   key: "open",
-                  label: `Em aberto (${openNotesCount})`,
-                  warn: openNotesCount > 0,
+                  label: `Em aberto (${filteredOpenCount})`,
+                  warn: filteredOpenCount > 0,
                 },
-                { key: "done", label: `Concluídas (${doneNotesCount})` },
+                { key: "done", label: `Concluídas (${filteredDoneCount})` },
               ] as { key: NoteFilter; label: string; warn?: boolean }[]
             ).map((c) => (
               <button
@@ -370,8 +413,9 @@ export function EntriesWorkspace({
                         </span>
                       </div>
                       <span className="purchase-note-meta">
-                        Emissão {note.issuedDate} · {note.count} item(ns) ·
-                        Progresso {pct}% · Chave …{note.key.slice(-12)}
+                        Emissão {formatDateBr(note.issuedDate)} · {note.count}{" "}
+                        item(ns) · Progresso {pct}% · Chave …
+                        {note.key.slice(-12)}
                       </span>
                     </div>
                     <div className="purchase-note-hub-action">
@@ -395,7 +439,21 @@ export function EntriesWorkspace({
             )}
             {(notes?.length ?? 0) > 0 && filteredNotes.length === 0 && (
               <p className="empty report-empty">
-                Nenhuma nota encontrada para o filtro atual.
+                Nenhuma nota encontrada para o período/filtro atual.{" "}
+                {(dateFrom || dateTo || noteQuery || noteFilter !== "all") && (
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => {
+                      setNoteQuery("");
+                      setDateFrom("");
+                      setDateTo("");
+                      setNoteFilter("all");
+                    }}
+                  >
+                    Ver todas as notas
+                  </button>
+                )}
               </p>
             )}
           </Panel>
@@ -425,12 +483,12 @@ export function EntriesWorkspace({
 
           <LookupModal
             open={supplierLookupOpen}
-            title="Filtrar por fornecedor, data ou chave (F2)"
-            placeholder="Digite fornecedor, data (AAAA-MM-DD) ou chave…"
+            title="Selecionar fornecedor (F2)"
+            placeholder="Buscar fornecedor…"
             selectedValue={noteQuery}
             allowClear
-            clearLabel="Limpar filtro (mostrar todas)"
-            items={filterLookupItems}
+            clearLabel="Todos os fornecedores"
+            items={supplierLookupItems}
             onSelect={(val) => setNoteQuery(val)}
             onClose={() => {
               setSupplierLookupOpen(false);
@@ -545,7 +603,7 @@ export function FiscalPurchaseWorkspace({
               aria-pressed={selected === note.id}
               onClick={() => setSelected(note.id)}
             >
-              {note.supplier} · {note.issuedDate} · {noteOpenCount(note)}/
+              {note.supplier} · {formatDateBr(note.issuedDate)} · {noteOpenCount(note)}/
               {note.count} pendentes
             </button>
           ))}
@@ -1484,7 +1542,7 @@ function PurchaseWizardModal({
           </div>
         </div>
         <p className="muted purchase-wizard-key">
-          Emissão {current.issuedDate} · Chave {current.key}
+          Emissão {formatDateBr(current.issuedDate)} · Chave {current.key}
         </p>
       </div>
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { businessDate } from "../shared/domain.js";
 import type { Sale, Shift } from "../shared/views.js";
 import { api, brl } from "./api.js";
@@ -8,6 +8,7 @@ import { ReversalForm } from "./FinancialForms.js";
 import { fiscalLabel } from "./labels.js";
 import { SaleNfceActions } from "./SaleNfceActions.js";
 import { TaskDetails, WorkspaceForm } from "./Workspace.js";
+import { LookupControl, LookupModal } from "./LookupModal.js";
 
 type StatusFilter =
   | "all"
@@ -83,6 +84,8 @@ export function SalesWorkspace({
   const [reload, setReload] = useState(0);
 
   const [query, setQuery] = useState("");
+  const [saleLookupOpen, setSaleLookupOpen] = useState(false);
+  const queryInputRef = useRef<HTMLInputElement>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("all");
 
@@ -325,12 +328,19 @@ export function SalesWorkspace({
               <div className="sales-filter-row">
                 <label className="catalog-search-field">
                   Buscar venda, comanda, item ou NFC-e
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Código, mesa, comanda, item, protocolo ou referência…"
-                  />
+                  <LookupControl
+                    title="Vendas"
+                    disabled={!sales.length}
+                    onOpen={() => setSaleLookupOpen(true)}
+                  >
+                    <input
+                      ref={queryInputRef}
+                      type="search"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Código, mesa, comanda, item ou F2…"
+                    />
+                  </LookupControl>
                 </label>
                 <label className="sales-payment-filter">
                   Forma de pagamento
@@ -524,6 +534,29 @@ export function SalesWorkspace({
           })}
         </Panel>
       </div>
+      <LookupModal
+        open={saleLookupOpen}
+        title="Consultar venda no período (F2)"
+        placeholder="Buscar por código, item ou chave…"
+        selectedValue={query}
+        allowClear
+        clearLabel="Mostrar todas as vendas"
+        items={sales.map((s) => ({
+          value: s.id.slice(0, 8),
+          code: s.id.slice(0, 8),
+          label: s.snapshot.items
+            .map((i) => `${i.quantityMilli / 1000}× ${i.name}`)
+            .join(" · "),
+          detail: saleBadge(s).label,
+          meta: brl(s.total_cents),
+          searchText: `${s.id} ${s.access_key ?? ""}`,
+        }))}
+        onSelect={(val) => setQuery(val)}
+        onClose={() => {
+          setSaleLookupOpen(false);
+          requestAnimationFrame(() => queryInputRef.current?.focus());
+        }}
+      />
     </div>
   );
 }

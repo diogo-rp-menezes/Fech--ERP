@@ -4,4 +4,17 @@
   --green: #173d31;
   --line: #dce3d9;
   --muted: #56685f;
+
+  /* Padrão Tipográfico Global (Fechô ERP) */
+  --font-body: 13px;
+  --font-eyebrow: 10px;
+  --font-card-title: 16px;
+  --font-section-title: 14px;
+  --font-card-body: 12.5px;
+  --font-kpi-label: 10px;
+  --font-kpi-value: 18px;
+  --font-label: 11.5px;
+  --font-control: 12.5px;
+  --font-button: 13px;
+  --font-chip: 12px;
 }

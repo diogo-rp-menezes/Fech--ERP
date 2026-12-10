@@ -15,6 +15,7 @@ import {
 } from "../shared/customer-input.js";
 import { CustomerLimitInput, CustomerPhoneInput } from "./CustomerInputs.js";
 import { Panel, field, type Submit, type FormHandler } from "./components.js";
+import { LookupControl, LookupModal } from "./LookupModal.js";
 type Editor = { mode: "create" } | { mode: "edit"; customer: Customer };
 type Props = {
   state: State;
@@ -46,7 +47,11 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
     [inactive, setInactive] = useState(false),
     [selectedId, setSelectedId] = useState(""),
     [editor, setEditor] = useState<Editor | null>(null),
-    [receipt, setReceipt] = useState<Customer | null>(null);
+    [receipt, setReceipt] = useState<Customer | null>(null),
+    [clientLookupOpen, setClientLookupOpen] = useState(false),
+    [debtorLookupOpen, setDebtorLookupOpen] = useState(false);
+  const clientQueryRef = useRef<HTMLInputElement>(null);
+  const debtorQueryRef = useRef<HTMLInputElement>(null);
   const detail = useRef<HTMLElement>(null);
   const manager = state.actor.role === "Gerente",
     cashier = manager || state.actor.role === "Caixa";
@@ -238,18 +243,25 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
         </TaskWindow>
       )}
       {area === "clients" ? (
-        <div className="workspace customer-workspace">
+        <div className="workspace customer-workspace customer-workspace-hub">
           <Panel
-            title="Selecione um cliente"
+            title="Clientes cadastrados"
             filters={
               <>
                 <label>
                   Buscar clientes
-                  <input
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Nome, telefone ou e-mail"
-                  />
+                  <LookupControl
+                    title="Clientes"
+                    disabled={!state.customers.length}
+                    onOpen={() => setClientLookupOpen(true)}
+                  >
+                    <input
+                      ref={clientQueryRef}
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Nome, telefone ou F2"
+                    />
+                  </LookupControl>
                 </label>
                 <label className="check">
                   <input
@@ -263,7 +275,7 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
             }
           >
             <p className="muted">
-              Busque e selecione para consultar os dados ou editar o cadastro.
+              Selecione um cliente para consultar os saldos ou editar o cadastro.
             </p>
             <div className="customer-list">
               {state.customers
@@ -301,16 +313,14 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
               </p>
             )}
           </Panel>
-          <section
-            className="panel customer-detail"
-            ref={detail}
-            tabIndex={-1}
-            aria-labelledby="customer-detail-title"
+          <TaskWindow
+            open={Boolean(selected) && !editor}
+            title={selected ? `Dados do cliente · ${selected.name}` : "Dados do cliente"}
+            onClose={() => setSelectedId("")}
+            compact
           >
-            <h2 id="customer-detail-title">Dados do cliente</h2>
-            {selected ? (
-              <>
-                <h3>{selected.name}</h3>
+            {selected && (
+              <section className="customer-detail-modal" ref={detail} tabIndex={-1}>
                 <p>
                   {selected.active ? "Cliente ativo" : "Cliente inativo"} ·{" "}
                   {identity(selected)}
@@ -340,32 +350,26 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
                 {selected.notes && (
                   <p className="customer-notes">{selected.notes}</p>
                 )}
-                {cashier && (
-                  <button
-                    disabled={locked}
-                    type="button"
-                    onClick={() =>
-                      setEditor({ mode: "edit", customer: { ...selected } })
-                    }
-                  >
-                    Editar cliente
-                  </button>
-                )}
+                <div className="row-actions">
+                  {cashier && (
+                    <button
+                      disabled={locked}
+                      type="button"
+                      onClick={() =>
+                        setEditor({ mode: "edit", customer: { ...selected } })
+                      }
+                    >
+                      Editar cliente
+                    </button>
+                  )}
+                </div>
                 <p className="muted">
                   Para registrar um pagamento, acesse Receber fiado no topo
                   desta área.
                 </p>
-              </>
-            ) : (
-              <div className="empty customer-empty">
-                <h3>Qual cliente deseja consultar?</h3>
-                <p>
-                  Selecione um nome na lista. Os dados e a ação de editar
-                  aparecerão aqui.
-                </p>
-              </div>
+              </section>
             )}
-          </section>
+          </TaskWindow>
         </div>
       ) : (
         <div className="workspace customer-workspace fiado-bento-main">
@@ -374,11 +378,18 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
               filters={
                 <label>
                   Buscar fiados
-                  <input
-                    value={receiptQuery}
-                    onChange={(e) => setReceiptQuery(e.target.value)}
-                    placeholder="Nome, telefone ou e-mail"
-                  />
+                  <LookupControl
+                    title="Fiados em aberto"
+                    disabled={!debtors.length}
+                    onOpen={() => setDebtorLookupOpen(true)}
+                  >
+                    <input
+                      ref={debtorQueryRef}
+                      value={receiptQuery}
+                      onChange={(e) => setReceiptQuery(e.target.value)}
+                      placeholder="Nome, telefone ou F2"
+                    />
+                  </LookupControl>
                 </label>
               }
             >
@@ -476,6 +487,49 @@ export function CustomerManagement({ state, locked, submit, form }: Props) {
             </section>
         </div>
       )}
+      <LookupModal
+        open={clientLookupOpen}
+        title="Consultar cliente (F2)"
+        placeholder="Buscar por nome, telefone ou e-mail…"
+        selectedValue={query}
+        allowClear
+        clearLabel="Mostrar todos os clientes"
+        items={state.customers
+          .filter((c) => inactive || c.active)
+          .map((c) => ({
+            value: c.name,
+            code: c.active ? "Ativo" : "Inativo",
+            label: c.name,
+            detail: identity(c),
+            meta: brl(c.debt_cents),
+            searchText: `${c.name} ${c.phone} ${c.email}`,
+          }))}
+        onSelect={(val) => setQuery(val)}
+        onClose={() => {
+          setClientLookupOpen(false);
+          requestAnimationFrame(() => clientQueryRef.current?.focus());
+        }}
+      />
+      <LookupModal
+        open={debtorLookupOpen}
+        title="Consultar fiado em aberto (F2)"
+        placeholder="Buscar por nome ou telefone…"
+        selectedValue={receiptQuery}
+        allowClear
+        clearLabel="Mostrar todos os fiados"
+        items={debtors.map((c) => ({
+          value: c.name,
+          label: c.name,
+          detail: identity(c),
+          meta: brl(c.debt_cents),
+          searchText: `${c.name} ${c.phone} ${c.email}`,
+        }))}
+        onSelect={(val) => setReceiptQuery(val)}
+        onClose={() => {
+          setDebtorLookupOpen(false);
+          requestAnimationFrame(() => debtorQueryRef.current?.focus());
+        }}
+      />
     </div>
   );
 }

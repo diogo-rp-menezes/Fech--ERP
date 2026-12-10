@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { businessDate } from "../shared/domain.js";
 import type { ClosedShiftDetail, ShiftConference } from "../shared/views.js";
-import { api, brl, decimal } from "./api.js";
+import { api, brl, decimal, formatDateBr } from "./api.js";
 import { Panel } from "./components.js";
 import { TaskWindow } from "./Workspace.js";
+import { LookupControl, LookupModal } from "./LookupModal.js";
 
 type ConferenceFilter =
   | "all"
@@ -97,6 +98,8 @@ export function ShiftConferenceWorkspace({
   const [reload, setReload] = useState(0);
 
   const [query, setQuery] = useState("");
+  const [shiftLookupOpen, setShiftLookupOpen] = useState(false);
+  const queryInputRef = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState<ConferenceFilter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [initialModalTab, setInitialModalTab] = useState<"detail" | "review">(
@@ -164,6 +167,7 @@ export function ShiftConferenceWorkspace({
       if (!q) return true;
       const hay = [
         s.operator_name,
+        formatDateBr(s.business_date),
         s.business_date,
         s.id,
         s.reason ?? "",
@@ -326,12 +330,19 @@ export function ShiftConferenceWorkspace({
               <div className="catalog-search-row">
                 <label className="catalog-search-field">
                   Buscar por operador, data ou observação
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Nome do operador, conferente, turno ou motivo…"
-                  />
+                  <LookupControl
+                    title="Fechamentos"
+                    disabled={!shifts.length}
+                    onOpen={() => setShiftLookupOpen(true)}
+                  >
+                    <input
+                      ref={queryInputRef}
+                      type="search"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Operador, turno, motivo ou F2…"
+                    />
+                  </LookupControl>
                 </label>
               </div>
               <div
@@ -399,7 +410,7 @@ export function ShiftConferenceWorkspace({
                   <article className="list-row conference-row" key={s.id}>
                     <div className="conference-cell-main">
                       <strong>
-                        {s.business_date} · {s.operator_name}
+                        {formatDateBr(s.business_date)} · {s.operator_name}
                       </strong>
                       <span className="muted">
                         Turno {s.id.slice(0, 8)} ·{" "}
@@ -488,6 +499,29 @@ export function ShiftConferenceWorkspace({
           }}
         />
       )}
+      <LookupModal
+        open={shiftLookupOpen}
+        title="Consultar fechamento de caixa (F2)"
+        placeholder="Buscar por operador, data ou turno…"
+        selectedValue={query}
+        allowClear
+        clearLabel="Mostrar todos os fechamentos"
+        items={shifts.map((s) => ({
+          value: s.id.slice(0, 8),
+          code: formatDateBr(s.business_date),
+          label: `${s.operator_name} · Turno ${s.id.slice(0, 8)}`,
+          detail: s.conferences[0]?.status ?? "Pendente",
+          meta: brl(
+            s.conferences[0]?.cash_counted_cents ?? s.counted_cents ?? 0,
+          ),
+          searchText: `${s.operator_name} ${formatDateBr(s.business_date)} ${s.business_date} ${s.id}`,
+        }))}
+        onSelect={(val) => setQuery(val)}
+        onClose={() => {
+          setShiftLookupOpen(false);
+          requestAnimationFrame(() => queryInputRef.current?.focus());
+        }}
+      />
     </div>
   );
 }
@@ -615,7 +649,7 @@ function ShiftConferenceDetailModal({
   return (
     <TaskWindow
       open
-      title={`Conferência · ${shift.business_date} · ${shift.operator_name}`}
+      title={`Conferência · ${formatDateBr(shift.business_date)} · ${shift.operator_name}`}
       onClose={onClose}
     >
       <div className="establishment-modal">

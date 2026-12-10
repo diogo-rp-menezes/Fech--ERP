@@ -11,8 +11,15 @@ export type LookupItem = {
   value: string;
   code?: string;
   label: string;
+  detail?: string;
   meta?: string;
+  group?: string;
   searchText?: string;
+};
+
+export type LookupGroup = {
+  key: string;
+  label: string;
 };
 
 function normalize(value: string) {
@@ -24,6 +31,8 @@ export function LookupModal({
   title,
   placeholder = "Buscar por código ou nome…",
   items,
+  groups,
+  defaultGroup = "all",
   selectedValue,
   emptyMessage = "Nenhum registro encontrado.",
   allowClear = false,
@@ -35,6 +44,8 @@ export function LookupModal({
   title: string;
   placeholder?: string;
   items: LookupItem[];
+  groups?: LookupGroup[];
+  defaultGroup?: string;
   selectedValue?: string;
   emptyMessage?: string;
   allowClear?: boolean;
@@ -43,30 +54,38 @@ export function LookupModal({
   onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
+  const [activeGroup, setActiveGroup] = useState(defaultGroup);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(() => {
     const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
-    if (!terms.length) return items;
-    return items.filter((item) => {
+    const byGroup =
+      groups && activeGroup !== "all"
+        ? items.filter((item) => item.group === activeGroup)
+        : items;
+    if (!terms.length) return byGroup;
+    const matchItem = (item: LookupItem) => {
       const haystack = normalize(
-        `${item.code ?? ""} ${item.label} ${item.meta ?? ""} ${item.searchText ?? ""}`,
+        `${item.code ?? ""} ${item.label} ${item.detail ?? ""} ${item.meta ?? ""} ${item.searchText ?? ""}`,
       );
       return terms.every((term) => haystack.includes(term));
-    });
-  }, [items, query]);
+    };
+    const groupMatches = byGroup.filter(matchItem);
+    return groupMatches.length > 0 ? groupMatches : items.filter(matchItem);
+  }, [items, groups, activeGroup, query]);
 
   useEffect(() => {
     if (!open) return;
     setQuery("");
+    setActiveGroup(defaultGroup);
     const currentIdx = selectedValue
       ? items.findIndex((i) => i.value === selectedValue)
       : -1;
     setActiveIndex(currentIdx >= 0 ? currentIdx : 0);
     requestAnimationFrame(() => inputRef.current?.focus());
-  }, [open, items, selectedValue]);
+  }, [open, items, selectedValue, defaultGroup]);
 
   useEffect(() => {
     setActiveIndex((prev) =>
@@ -131,6 +150,30 @@ export function LookupModal({
             </button>
           )}
         </div>
+        {groups && groups.length > 0 && (
+          <div
+            className="lookup-groups"
+            role="tablist"
+            aria-label="Filtrar categoria da consulta"
+          >
+            {groups.map((g) => (
+              <button
+                key={g.key}
+                type="button"
+                role="tab"
+                aria-selected={activeGroup === g.key}
+                className={`chip ${activeGroup === g.key ? "chip-active" : ""}`}
+                onClick={() => {
+                  setActiveGroup(g.key);
+                  setActiveIndex(0);
+                  inputRef.current?.focus();
+                }}
+              >
+                {g.label}
+              </button>
+            ))}
+          </div>
+        )}
         <p className="lookup-hint muted">
           Use <kbd>↑</kbd> <kbd>↓</kbd> para navegar, <kbd>Enter</kbd> para
           selecionar e <kbd>Esc</kbd> para fechar.
@@ -159,9 +202,16 @@ export function LookupModal({
               >
                 <span className="lookup-item-main">
                   {item.code && (
-                    <span className="product-code">{item.code}</span>
+                    <span className="product-code lookup-item-code">
+                      {item.code}
+                    </span>
                   )}
-                  <strong>{item.label}</strong>
+                  <span className="lookup-item-text">
+                    <strong>{item.label}</strong>
+                    {item.detail && (
+                      <span className="lookup-item-detail">{item.detail}</span>
+                    )}
+                  </span>
                 </span>
                 {item.meta && (
                   <span className="lookup-item-meta">{item.meta}</span>

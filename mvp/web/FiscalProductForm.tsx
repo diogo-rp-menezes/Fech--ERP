@@ -5,7 +5,7 @@ import type {
   FiscalProfile,
 } from "../shared/fiscalCatalog.js";
 import type { FiscalCode } from "../shared/fiscalClassification.js";
-import { api } from "./api.js";
+import { api, formatDateBr } from "./api.js";
 import { field, type Submit, type FormHandler } from "./components.js";
 import { WorkspaceForm, TaskWindow, useWindowEditState } from "./Workspace.js";
 import { LookupControl } from "./LookupModal.js";
@@ -330,7 +330,7 @@ export function FiscalProductHistory({ id }: { id: string }) {
             {profile.status === "approved" ? "Aprovada" : "Rascunho"}
           </strong>
           <p>
-            {profile.effectiveFrom} · {profile.actor}
+            {formatDateBr(profile.effectiveFrom)} · {profile.actor}
           </p>
           <FiscalProfileValues data={profile.data} />
           {profile.reviewReference && (
@@ -368,7 +368,7 @@ export function FiscalProductApproval({
       })}
     >
       <p>
-        Versão {reviewed.revision} · vigência proposta {reviewed.effectiveFrom}
+        Versão {reviewed.revision} · vigência proposta {formatDateBr(reviewed.effectiveFrom)}
       </p>
       <FiscalProfileValues data={reviewed.data} />
       {field("Referência da revisão fiscal", "reference")}

@@ -1,8 +1,8 @@
 import { WorkspaceForm, TaskLauncher } from "./Workspace.js";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Product, State } from "../shared/views.js";
 import type { FiscalProductSummary } from "../shared/fiscalCatalog.js";
-import { api, decimal, brl } from "./api.js";
+import { api, decimal, brl, formatDateBr } from "./api.js";
 import { Panel, field, type Submit, type FormHandler } from "./components.js";
 import { InventoryWorkspace } from "./InventoryWorkspace.js";
 import {
@@ -66,6 +66,8 @@ export function CatalogManagement({
 }: Props) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterKey>("all");
+  const [productLookupOpen, setProductLookupOpen] = useState(false);
+  const queryInputRef = useRef<HTMLInputElement>(null);
   const [showInactive, setShowInactive] = useState(false);
 
   const operation = (d: FormData) => ({
@@ -293,11 +295,18 @@ export function CatalogManagement({
             <div className="catalog-search-row">
               <label className="catalog-search-field">
                 Buscar produtos
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Código ou nome do produto"
-                />
+                <LookupControl
+                  title="Produtos"
+                  disabled={!baseList.length}
+                  onOpen={() => setProductLookupOpen(true)}
+                >
+                  <input
+                    ref={queryInputRef}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Código ou nome (F2)"
+                  />
+                </LookupControl>
               </label>
               <label className="check catalog-inactive-toggle">
                 <input
@@ -472,6 +481,27 @@ export function CatalogManagement({
           );
         })}
       </Panel>
+      <LookupModal
+        open={productLookupOpen}
+        title="Consultar produto (F2)"
+        placeholder="Buscar por código ou nome…"
+        selectedValue={query}
+        allowClear
+        clearLabel="Mostrar todos os produtos"
+        items={baseList.map((p) => ({
+          value: p.code,
+          code: p.code,
+          label: p.name,
+          detail: `${kindLabels[p.kind]} · ${p.unit}${p.stock_control ? ` · Saldo ${p.quantity}` : ""}`,
+          meta: brl(p.price_cents),
+          searchText: `${p.code} ${p.name}`,
+        }))}
+        onSelect={(val) => setQuery(val)}
+        onClose={() => {
+          setProductLookupOpen(false);
+          requestAnimationFrame(() => queryInputRef.current?.focus());
+        }}
+      />
     </div>
   );
 }
@@ -565,7 +595,7 @@ function EditProductModal({
               {fiscalData.item.requiresReview
                 ? "Cadastro vigente exige revisão"
                 : fiscalData.item.effective
-                  ? `Cadastro aprovado em vigor · versão ${fiscalData.item.effective.revision} · desde ${fiscalData.item.effective.effectiveFrom}`
+                  ? `Cadastro aprovado em vigor · versão ${fiscalData.item.effective.revision} · desde ${formatDateBr(fiscalData.item.effective.effectiveFrom)}`
                   : "Sem cadastro aprovado em vigor"}
             </p>
             <div className="row">

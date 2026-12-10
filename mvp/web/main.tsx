@@ -8,7 +8,7 @@ import {
 } from "./Workspace.js";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { api, ApiError, envelope, decimal, brl } from "./api.js";
+import { api, ApiError, envelope, decimal, brl, formatDateBr } from "./api.js";
 import { businessDate, totals, roles } from "../shared/domain.js";
 import type { Command, Envelope } from "../shared/commands.js";
 import type { State, Order, Report } from "../shared/views.js";
@@ -671,7 +671,7 @@ function App() {
                           </div>
                           <div>
                             <dt>Data operacional</dt>
-                            <dd>{shift.business_date}</dd>
+                            <dd>{formatDateBr(shift.business_date)}</dd>
                           </div>
                           {shift.previous_shift_id && (
                             <>
@@ -873,7 +873,7 @@ function App() {
                             : brl(previousShift.retained_cents)}
                         </strong>
                         <p className="muted">
-                          {previousShift.business_date} ·{" "}
+                          {formatDateBr(previousShift.business_date)} ·{" "}
                           {previousShift.operator_name}
                           {previousShift.handover
                             ? ` · ${previousShift.handover}`

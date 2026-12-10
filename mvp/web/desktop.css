@@ -91,7 +91,7 @@ html:has(.desktop-shell) {
   display: none;
 }
 .desktop-shell h1 {
-  font-size: 20px;
+  font-size: 18px;
   margin: 0;
   letter-spacing: -0.35px;
 }
@@ -149,17 +149,19 @@ html:has(.desktop-shell) {
   gap: 12px;
 }
 .desktop-shell .panel {
-  border-radius: 8px;
-  padding: 16px;
+  border-radius: 12px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   min-height: 0;
   height: 100%;
   overflow: hidden;
 }
-.desktop-shell .panel > h2 {
-  font-size: 16px;
-  margin: 0 0 12px;
+.desktop-shell .panel > h2,
+.desktop-shell .panel-head h2 {
+  font-size: var(--font-card-title);
+  line-height: 1.2;
+  margin: 0 0 10px;
   flex-shrink: 0;
 }
 .desktop-shell .panel-filters,

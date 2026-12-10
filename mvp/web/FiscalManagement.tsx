@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   FiscalProductSummary,
   FiscalReference,
 } from "../shared/fiscalCatalog.js";
-import { api } from "./api.js";
+import { api, formatDateBr } from "./api.js";
 import { Panel, type FormHandler, type Submit } from "./components.js";
 import { TaskLauncher, WorkspaceForm } from "./Workspace.js";
 import {
@@ -13,6 +13,7 @@ import {
   FiscalProfileValues,
 } from "./FiscalProductForm.js";
 import { FiscalPurchaseWorkspace } from "./FiscalPurchaseWorkspace.js";
+import { LookupControl, LookupModal } from "./LookupModal.js";
 
 type Props = {
   initialProduct?: string;
@@ -40,6 +41,8 @@ export function FiscalManagement({
   const [catalog, setCatalog] = useState<Catalog>();
   const [productId, setProductId] = useState(initialProduct ?? "");
   const [search, setSearch] = useState("");
+  const [fiscalLookupOpen, setFiscalLookupOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [reload, setReload] = useState(0);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -98,12 +101,19 @@ export function FiscalManagement({
           filters={
             <label>
               Buscar produto fiscal
-              <input
-                type="search"
-                placeholder="Código ou nome"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
+              <LookupControl
+                title="Produto fiscal"
+                disabled={!catalog?.products.length}
+                onOpen={() => setFiscalLookupOpen(true)}
+              >
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  placeholder="Código, nome ou F2"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </LookupControl>
             </label>
           }
           toolbar={
@@ -177,7 +187,7 @@ export function FiscalManagement({
                     ? "Cadastro aprovado em vigor"
                     : "Sem cadastro aprovado em vigor"}
                 {product.effective &&
-                  ` · versão ${product.effective.revision} · desde ${product.effective.effectiveFrom}`}
+                  ` · versão ${product.effective.revision} · desde ${formatDateBr(product.effective.effectiveFrom)}`}
               </p>
               {product.effective && (
                 <FiscalProfileValues data={product.effective.data} />
@@ -186,14 +196,14 @@ export function FiscalManagement({
                 <p>
                   Rascunho versão {draft.revision} · NCM{" "}
                   {draft.data.ncm ?? "pendente"} · vigência proposta{" "}
-                  {draft.effectiveFrom}
+                  {formatDateBr(draft.effectiveFrom)}
                 </p>
               )}
               {product.latest?.status === "approved" &&
                 product.latest.effectiveFrom > catalog.date && (
                   <p>
                     Versão {product.latest.revision} programada para{" "}
-                    {product.latest.effectiveFrom}.
+                    {formatDateBr(product.latest.effectiveFrom)}.
                   </p>
                 )}
               <div className="row">
@@ -231,6 +241,26 @@ export function FiscalManagement({
           )}
         </Panel>
       )}
+      <LookupModal
+        open={fiscalLookupOpen}
+        title="Consultar produto fiscal (F2)"
+        placeholder="Buscar por código ou nome…"
+        selectedValue={search}
+        allowClear
+        clearLabel="Mostrar todos os produtos"
+        items={(catalog?.products ?? []).map((p) => ({
+          value: p.code,
+          code: p.code,
+          label: p.name,
+          meta: p.latest?.status ?? "Sem perfil",
+          searchText: `${p.code} ${p.name}`,
+        }))}
+        onSelect={(val) => setSearch(val)}
+        onClose={() => {
+          setFiscalLookupOpen(false);
+          requestAnimationFrame(() => searchInputRef.current?.focus());
+        }}
+      />
     </div>
   );
 }

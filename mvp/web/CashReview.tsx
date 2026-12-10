@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Shift } from "../shared/views.js";
+import { formatDateBr } from "./api.js";
 export function reviewedShiftFields(shift: Shift | undefined) {
   if (!shift) throw Error("Abra o caixa antes de confirmar valores.");
   return { shiftId: shift.id, expectedShiftVersion: shift.version };
@@ -35,7 +36,7 @@ export function CashReview({
         <p>
           <strong>Caixa conferido · {review.id.slice(0, 8)}</strong>
           <br />
-          {review.operator_name} · data operacional {review.business_date}
+          {review.operator_name} · data operacional {formatDateBr(review.business_date)}
         </p>
       )}
       {!current ? (
@@ -53,7 +54,7 @@ export function CashReview({
             <strong>
               {current.id.slice(0, 8)} · {current.operator_name}
             </strong>{" "}
-            · {current.business_date}
+            · {formatDateBr(current.business_date)}
           </p>
           <button
             type="button"
