@@ -1739,6 +1739,10 @@ function ImportFromNfeModal({
 }) {
   const [candidates, setCandidates] = useState<PurchasePayableCandidate[]>([]);
   const [loading, setLoading] = useState(false);
+  const [nfeFilter, setNfeFilter] = useState<"pendentes" | "geradas" | "todas">(
+    "pendentes",
+  );
+  const [nfeSearch, setNfeSearch] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [category, setCategory] = useState<PayableCategory>("fornecedores");
   const [notes, setNotes] = useState("");
@@ -1753,6 +1757,8 @@ function ImportFromNfeModal({
     setError("");
     setSelectedId("");
     setInstallments([]);
+    setNfeFilter("pendentes");
+    setNfeSearch("");
     setLoading(true);
     void api<{ purchases: PurchasePayableCandidate[] }>(
       "payables/purchases-available",
@@ -1765,6 +1771,27 @@ function ImportFromNfeModal({
       )
       .finally(() => setLoading(false));
   }, [open]);
+
+  const pendingCount = useMemo(
+    () => candidates.filter((c) => !c.alreadyLinked).length,
+    [candidates],
+  );
+  const linkedCount = candidates.length - pendingCount;
+
+  const visibleCandidates = useMemo(() => {
+    const q = nfeSearch.trim().toLowerCase();
+    return candidates.filter((c) => {
+      if (nfeFilter === "pendentes" && c.alreadyLinked) return false;
+      if (nfeFilter === "geradas" && !c.alreadyLinked) return false;
+      if (!q) return true;
+      return (
+        c.supplierName.toLowerCase().includes(q) ||
+        c.documentNumber.toLowerCase().includes(q) ||
+        c.issuerCnpj.includes(q) ||
+        c.accessKey.includes(q)
+      );
+    });
+  }, [candidates, nfeFilter, nfeSearch]);
 
   function selectCandidate(c: PurchasePayableCandidate) {
     setSelectedId(c.purchaseId);
@@ -1832,48 +1859,91 @@ function ImportFromNfeModal({
           </p>
         )}
         {!loading && candidates.length > 0 && (
-          <table className="reports-table">
-            <thead>
-              <tr>
-                <th>Emissão</th>
-                <th>Fornecedor</th>
-                <th>Documento</th>
-                <th className="num">Valor NF</th>
-                <th>Situação</th>
-                <th>Ação</th>
-              </tr>
-            </thead>
-            <tbody>
-              {candidates.map((c) => (
-                <tr key={c.purchaseId}>
-                  <td>{formatDateBr(c.issuedDate)}</td>
-                  <td>
-                    <strong>{c.supplierName}</strong>
-                    <div className="muted mono">{formatCnpj(c.issuerCnpj)}</div>
-                  </td>
-                  <td className="mono">{c.documentNumber || "NF-e"}</td>
-                  <td className="num">{brl(c.totalCents)}</td>
-                  <td>
-                    {c.alreadyLinked ? (
-                      <span className="nfce-badge-ok">Já gerada</span>
-                    ) : (
-                      <span className="stock-warn-badge">Disponível</span>
-                    )}
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="small secondary"
-                      disabled={c.alreadyLinked}
-                      onClick={() => selectCandidate(c)}
-                    >
-                      {selectedId === c.purchaseId ? "Selecionada" : "Selecionar"}
-                    </button>
-                  </td>
+          <>
+            <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+              <div className="payables-filter-chips">
+                <button
+                  type="button"
+                  className={`small ${nfeFilter === "pendentes" ? "" : "secondary"}`}
+                  onClick={() => setNfeFilter("pendentes")}
+                >
+                  Pendentes ({pendingCount})
+                </button>
+                <button
+                  type="button"
+                  className={`small ${nfeFilter === "geradas" ? "" : "secondary"}`}
+                  onClick={() => setNfeFilter("geradas")}
+                >
+                  Já geradas ({linkedCount})
+                </button>
+                <button
+                  type="button"
+                  className={`small ${nfeFilter === "todas" ? "" : "secondary"}`}
+                  onClick={() => setNfeFilter("todas")}
+                >
+                  Todas ({candidates.length})
+                </button>
+              </div>
+              <input
+                type="search"
+                placeholder="Buscar fornecedor, nº NF ou CNPJ…"
+                value={nfeSearch}
+                onChange={(e) => setNfeSearch(e.target.value)}
+                style={{ minWidth: 230 }}
+              />
+            </div>
+            <table className="reports-table">
+              <thead>
+                <tr>
+                  <th>Emissão</th>
+                  <th>Fornecedor</th>
+                  <th>Documento</th>
+                  <th className="num">Valor NF</th>
+                  <th>Situação</th>
+                  <th>Ação</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {!visibleCandidates.length && (
+                  <tr>
+                    <td colSpan={6} className="empty">
+                      {nfeFilter === "pendentes" && !nfeSearch
+                        ? "Todas as NF-e importadas já tiveram contas a pagar geradas."
+                        : "Nenhuma NF-e encontrada para este filtro."}
+                    </td>
+                  </tr>
+                )}
+                {visibleCandidates.map((c) => (
+                  <tr key={c.purchaseId}>
+                    <td>{formatDateBr(c.issuedDate)}</td>
+                    <td>
+                      <strong>{c.supplierName}</strong>
+                      <div className="muted mono">{formatCnpj(c.issuerCnpj)}</div>
+                    </td>
+                    <td className="mono">{c.documentNumber || "NF-e"}</td>
+                    <td className="num">{brl(c.totalCents)}</td>
+                    <td>
+                      {c.alreadyLinked ? (
+                        <span className="nfce-badge-ok">Já gerada</span>
+                      ) : (
+                        <span className="stock-warn-badge">Pendente</span>
+                      )}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="small secondary"
+                        disabled={c.alreadyLinked}
+                        onClick={() => selectCandidate(c)}
+                      >
+                        {selectedId === c.purchaseId ? "Selecionada" : "Selecionar"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         )}
 
         {selected && (
