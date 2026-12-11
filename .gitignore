@@ -19,3 +19,6 @@ desktop/.validation/
 mvp/.local/
 mvp/.training/
 /.validation/
+installer/bin/
+installer/staging/
+installer/out/
