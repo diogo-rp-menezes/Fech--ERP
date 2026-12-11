@@ -55,6 +55,12 @@ const actions: Record<string, string> = {
   "production.complete": "Finalização de ordem de produção (baixa de insumos e entrada de acabado)",
   "production.cancel": "Cancelamento de ordem de produção em aberto",
   "production.reverse": "Estorno de ordem de produção concluída",
+  "tef.config": "Configuração do TEF PayGo",
+  "tef.authorize": "Autorização TEF (CRT)",
+  "tef.confirm": "Confirmação TEF (CNF)",
+  "tef.undo": "Desfazimento TEF (NCN)",
+  "tef.cancel": "Cancelamento TEF (CNC)",
+  "tef.admin": "Menu administrativo TEF (ADM)",
 };
 export const actionLabel = (action: string) =>
   actions[action] ?? "Operação registrada";

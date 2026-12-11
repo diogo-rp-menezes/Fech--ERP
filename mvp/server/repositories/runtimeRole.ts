@@ -201,6 +201,14 @@ export async function provisionRuntimeRole(
         "GRANT SELECT,INSERT,UPDATE,DELETE ON rbac_roles TO " + role,
       );
     }
+    if (
+      (await c.query("SELECT to_regclass('public.tef_configs') AS name"))
+        .rows[0].name
+    ) {
+      await c.query(
+        "GRANT SELECT,INSERT,UPDATE ON tef_configs,tef_transactions TO " + role,
+      );
+    }
     await c.query(
       "GRANT UPDATE ON site,users,terminals,login_attempts,products,customers,shifts,orders,tickets,sales,fiscal_documents TO " +
         role,

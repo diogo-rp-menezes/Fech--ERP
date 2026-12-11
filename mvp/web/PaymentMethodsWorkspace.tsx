@@ -24,6 +24,7 @@ import {
 } from "../shared/paymentMethods.js";
 import { api, brl, decimal } from "./api.js";
 import { TaskWindow } from "./Workspace.js";
+import { TefAdminPanel } from "./TefAdminPanel.js";
 
 function bpsToInput(bps: number): string {
   return (bps / 100).toFixed(2).replace(".", ",");
@@ -47,6 +48,7 @@ export function PaymentMethodsWorkspace({
   submit: (command: Command) => Promise<boolean>;
 }) {
   const isManager = role === "Gerente";
+  const [subTab, setSubTab] = useState<"methods" | "tef">("methods");
   const [methods, setMethods] = useState<PaymentMethodRow[]>([]);
   const [accounts, setAccounts] = useState<FinancialAccountRow[]>([]);
   const [showInactive, setShowInactive] = useState(false);
@@ -167,6 +169,32 @@ export function PaymentMethodsWorkspace({
         </div>
       </div>
 
+      <div className="team-tabs-bar" role="tablist" aria-label="Formas e TEF">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === "methods"}
+          className={`inv-filter-chip ${subTab === "methods" ? "active" : ""}`}
+          onClick={() => setSubTab("methods")}
+        >
+          Formas, Bandeiras &amp; Taxas ({methods.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === "tef"}
+          className={`inv-filter-chip ${subTab === "tef" ? "active" : ""}`}
+          onClick={() => setSubTab("tef")}
+        >
+          TEF PayGo · Homologação &amp; Logs
+        </button>
+      </div>
+
+      {subTab === "tef" && (
+        <TefAdminPanel active={active && subTab === "tef"} locked={locked} revision={revision} />
+      )}
+
+      {subTab === "methods" && (
       <section className="bento-card">
         <div className="banking-section-head">
           <div>
@@ -360,6 +388,7 @@ export function PaymentMethodsWorkspace({
           })}
         </div>
       </section>
+      )}
 
       <PaymentMethodFormModal
         target={editingMethod}

@@ -6,8 +6,11 @@ import {
   CARD_BRAND_LABELS,
   isCardPaymentType,
   type CardBrand,
+  type IntegrationMode,
   type PaymentMethodRow,
+  type PaymentType,
 } from "../shared/paymentMethods.js";
+import type { TefConfigRow, TefTransactionRow } from "../shared/tef.js";
 import { api, brl, decimal } from "./api.js";
 import { type Submit, type FormHandler } from "./components.js";
 import {
@@ -16,11 +19,14 @@ import {
   reviewedShiftFields,
 } from "./CashReview.js";
 import { LookupControl, LookupModal } from "./LookupModal.js";
+import { TefReceiptModal, type TefReceiptItem } from "./TefReceiptModal.js";
 
 type PaymentLine = {
   uid: string;
   paymentMethodId?: string;
   method: Payment["method"];
+  paymentType?: PaymentType;
+  integrationMode: IntegrationMode;
   label: string;
   isCard: boolean;
   allowsInstallments: boolean;
@@ -30,6 +36,7 @@ type PaymentLine = {
   reference: string;
   brand: CardBrand | "";
   installments: number;
+  tefTx?: TefTransactionRow;
 };
 
 function centsToInput(cents: number): string {
@@ -159,6 +166,10 @@ export function PaymentDialog({
   const [discard, setDiscard] = useState(false);
   const [availableMethods, setAvailableMethods] =
     useState<PaymentMethodRow[]>(FALLBACK_METHODS);
+  const [tefConfig, setTefConfig] = useState<TefConfigRow | null>(null);
+  const [tefBusyUid, setTefBusyUid] = useState("");
+  const [tefError, setTefError] = useState("");
+  const [tefReceipts, setTefReceipts] = useState<TefReceiptItem[]>([]);
   const [discountRaw, setDiscountRaw] = useState("0,00");
   const [service, setService] = useState(false);
   const [customerId, setCustomerId] = useState(quote.customer_id ?? "");
@@ -167,6 +178,8 @@ export function PaymentDialog({
     {
       uid: "init-cash",
       method: "dinheiro",
+      paymentType: "dinheiro",
+      integrationMode: "nenhum",
       label: "Dinheiro",
       isCard: false,
       allowsInstallments: false,
@@ -189,6 +202,11 @@ export function PaymentDialog({
   useEffect(() => {
     dialog.current?.showModal();
     let mounted = true;
+    api<{ config: TefConfigRow }>("tef/config")
+      .then((res) => {
+        if (mounted) setTefConfig(res.config);
+      })
+      .catch(() => {});
     api<{ paymentMethods: PaymentMethodRow[] }>("payment-methods")
       .then((res) => {
         if (!mounted || !res.paymentMethods.length) return;
@@ -238,6 +256,7 @@ export function PaymentDialog({
             ...(l.allowsInstallments && l.installments > 1
               ? { installments: l.installments }
               : {}),
+            ...(l.tefTx ? { tefTransactionId: l.tefTx.id } : {}),
           };
           return p;
         })
@@ -258,15 +277,124 @@ export function PaymentDialog({
     return { amounts, paid, change, issue, validPayments };
   }, [quote.items, discountRaw, service, lines, customerId, state.customers]);
 
+  const tefActive = Boolean(tefConfig && tefConfig.provider !== "disabled");
   const remainingCents = Math.max(0, computed.amounts.totalCents - computed.paid);
-  const hasExternal = lines.some(
+  const hasManualExternal = lines.some(
     (l) =>
       (l.method === "cartao" || l.method === "pix") &&
-      decimalSafe(l.amount) > 0,
+      decimalSafe(l.amount) > 0 &&
+      !(tefActive && l.integrationMode === "tef" && l.tefTx),
   );
+  const hasUnapprovedTef = lines.some(
+    (l) =>
+      tefActive &&
+      l.integrationMode === "tef" &&
+      decimalSafe(l.amount) > 0 &&
+      !l.tefTx,
+  );
+  const authorizedTefLines = lines.filter((l) => Boolean(l.tefTx));
   const hasFiado = lines.some(
     (l) => l.method === "fiado" && decimalSafe(l.amount) > 0,
   );
+
+  async function authorizeLineTef(line: PaymentLine) {
+    const amountCents = decimalSafe(line.amount);
+    if (amountCents <= 0) {
+      setTefError("Informe um valor maior que zero antes de acionar o TEF.");
+      return;
+    }
+    setTefBusyUid(line.uid);
+    setTefError("");
+    try {
+      const preferredType =
+        line.paymentType &&
+        ["debito", "credito", "pix", "vale_alimentacao", "vale_refeicao"].includes(
+          line.paymentType,
+        )
+          ? (line.paymentType as
+              | "debito"
+              | "credito"
+              | "pix"
+              | "vale_alimentacao"
+              | "vale_refeicao")
+          : undefined;
+      const res = await api<{ transaction: TefTransactionRow }>("tef/authorize", {
+        orderId: quote.id,
+        shiftId: currentShift?.id,
+        paymentMethodId: line.paymentMethodId,
+        amountCents,
+        preferredType,
+        installments: line.installments,
+        documentNumber: String(quote.order_number),
+      });
+      const tx = res.transaction;
+      if (tx.status !== "authorized_pending_confirm" && tx.status !== "confirmed") {
+        setTefError(tx.status_message || "Transação TEF não autorizada.");
+        return;
+      }
+      setLines((prev) =>
+        prev.map((l) =>
+          l.uid === line.uid
+            ? {
+                ...l,
+                tefTx: tx,
+                brand: (tx.card_brand as CardBrand | null) ?? l.brand,
+                installments: tx.installments || l.installments,
+                reference: tx.nsu_host
+                  ? `TEF NSU ${tx.nsu_host}`
+                  : tx.auth_code
+                    ? `TEF AUT ${tx.auth_code}`
+                    : "TEF",
+              }
+            : l,
+        ),
+      );
+    } catch (e) {
+      setTefError(e instanceof Error ? e.message : "Erro ao comunicar com o TEF.");
+    } finally {
+      setTefBusyUid("");
+    }
+  }
+
+  async function undoLineTef(line: PaymentLine) {
+    if (!line.tefTx) return;
+    setTefBusyUid(line.uid);
+    setTefError("");
+    try {
+      await api("tef/undo", {
+        transactionId: line.tefTx.id,
+        reason: "Desistência / remoção da linha no checkout (NCN)",
+      });
+      setLines((prev) =>
+        prev.map((l) =>
+          l.uid === line.uid ? { ...l, tefTx: undefined, reference: "" } : l,
+        ),
+      );
+    } catch (e) {
+      setTefError(
+        e instanceof Error ? e.message : "Erro ao desfazer transação TEF (NCN).",
+      );
+    } finally {
+      setTefBusyUid("");
+    }
+  }
+
+  async function discardAndUndoAllTef() {
+    setTefError("");
+    for (const l of authorizedTefLines) {
+      if (l.tefTx) {
+        try {
+          await api("tef/undo", {
+            transactionId: l.tefTx.id,
+            reason: "Desistência do recebimento no PDV (NCN)",
+          });
+        } catch {
+          // Mantém visível no banner de pendências do Caixa se PayGo estiver offline
+        }
+      }
+    }
+    close();
+  }
 
   function addPaymentMethod(pm: PaymentMethodRow) {
     setEdited(true);
@@ -282,6 +410,8 @@ export function PaymentDialog({
           uid: crypto.randomUUID(),
           paymentMethodId: pm.id || undefined,
           method: pm.base_method,
+          paymentType: pm.payment_type,
+          integrationMode: pm.integration_mode,
           label: pm.name,
           isCard: isCardPaymentType(pm.payment_type),
           allowsInstallments: pm.allows_installments,
@@ -322,6 +452,8 @@ export function PaymentDialog({
         uid: crypto.randomUUID(),
         paymentMethodId: pm.id || undefined,
         method: pm.base_method,
+        paymentType: pm.payment_type,
+        integrationMode: pm.integration_mode,
         label: pm.name,
         isCard: isCardPaymentType(pm.payment_type),
         allowsInstallments: pm.allows_installments,
@@ -395,8 +527,14 @@ export function PaymentDialog({
               >
                 Continuar recebimento
               </button>
-              <button type="button" className="danger" onClick={close}>
-                Descartar dados e voltar
+              <button
+                type="button"
+                className="danger"
+                onClick={() => void discardAndUndoAllTef()}
+              >
+                {authorizedTefLines.length > 0
+                  ? `Desfazer ${authorizedTefLines.length} TEF (NCN) e voltar`
+                  : "Descartar dados e voltar"}
               </button>
             </div>
           </div>
@@ -426,10 +564,17 @@ export function PaymentDialog({
               "Envie ou descarte explicitamente o rascunho antes de receber.",
             );
           if (computed.issue) throw Error(computed.issue);
-          if (hasExternal && !externalConfirmed)
+          if (hasUnapprovedTef)
+            throw Error(
+              "Passe todos os pagamentos TEF no PinPad antes de confirmar o recebimento.",
+            );
+          if (hasManualExternal && !externalConfirmed)
             throw Error(
               "Confirme que o pagamento foi aprovado no equipamento externo.",
             );
+          const tefIds = authorizedTefLines
+            .map((l) => l.tefTx?.id)
+            .filter((x): x is string => Boolean(x));
           if (
             await submit({
               type: "sale.pay",
@@ -448,10 +593,36 @@ export function PaymentDialog({
                   : {}),
                 ...(p.brand ? { brand: p.brand as CardBrand } : {}),
                 ...(p.installments ? { installments: p.installments } : {}),
+                ...(p.tefTransactionId
+                  ? { tefTransactionId: p.tefTransactionId }
+                  : {}),
               })),
             })
-          )
-            close();
+          ) {
+            if (tefIds.length > 0 && tefConfig?.auto_confirm !== false) {
+              try {
+                await api("tef/confirm", { transactionIds: tefIds });
+              } catch {
+                // Fica listado no TefPendingBanner do Caixa para resolução CNF/NCN
+              }
+            }
+            const receipts: TefReceiptItem[] = authorizedTefLines
+              .filter(
+                (l) =>
+                  l.tefTx &&
+                  (l.tefTx.receipt_customer || l.tefTx.receipt_merchant),
+              )
+              .map((l) => ({
+                title: `${l.label} · ${brl(l.tefTx!.amount_cents)} · NSU ${l.tefTx!.nsu_host || "-"}`,
+                receiptCustomer: l.tefTx!.receipt_customer,
+                receiptMerchant: l.tefTx!.receipt_merchant,
+              }));
+            if (receipts.length > 0 && tefConfig?.print_two_copies !== false) {
+              setTefReceipts(receipts);
+            } else {
+              close();
+            }
+          }
         })}
       >
         <div className="payment-fields">
@@ -542,7 +713,7 @@ export function PaymentDialog({
                         Completar {brl(remainingCents)}
                       </button>
                     )}
-                    {lines.length > 1 && (
+                    {lines.length > 1 && !line.tefTx && (
                       <button
                         type="button"
                         className="secondary small"
@@ -560,34 +731,36 @@ export function PaymentDialog({
                       autoFocus={idx === 0}
                       inputMode="decimal"
                       value={line.amount}
+                      disabled={Boolean(line.tefTx)}
                       onChange={(e) =>
                         updateLine(line.uid, { amount: e.target.value })
                       }
                       required
                     />
                   </label>
-                  {(line.method === "cartao" || line.method === "pix") && (
-                    <label>
-                      <span>
-                        {line.method === "pix"
-                          ? "Referência / ID PIX *"
-                          : "NSU / Autorização *"}
-                      </span>
-                      <input
-                        value={line.reference}
-                        placeholder={
-                          line.method === "pix"
-                            ? "Ex.: comprovante PIX"
-                            : "Ex.: NSU ou nº autorização"
-                        }
-                        required={decimalSafe(line.amount) > 0}
-                        onChange={(e) =>
-                          updateLine(line.uid, { reference: e.target.value })
-                        }
-                      />
-                    </label>
-                  )}
-                  {line.isCard && (
+                  {(line.method === "cartao" || line.method === "pix") &&
+                    !(tefActive && line.integrationMode === "tef") && (
+                      <label>
+                        <span>
+                          {line.method === "pix"
+                            ? "Referência / ID PIX *"
+                            : "NSU / Autorização *"}
+                        </span>
+                        <input
+                          value={line.reference}
+                          placeholder={
+                            line.method === "pix"
+                              ? "Ex.: comprovante PIX"
+                              : "Ex.: NSU ou nº autorização"
+                          }
+                          required={decimalSafe(line.amount) > 0}
+                          onChange={(e) =>
+                            updateLine(line.uid, { reference: e.target.value })
+                          }
+                        />
+                      </label>
+                    )}
+                  {line.isCard && !(tefActive && line.integrationMode === "tef") && (
                     <label>
                       <span>Bandeira (opcional)</span>
                       <select
@@ -612,6 +785,7 @@ export function PaymentDialog({
                       <span>Parcelas</span>
                       <select
                         value={line.installments}
+                        disabled={Boolean(line.tefTx)}
                         onChange={(e) =>
                           updateLine(line.uid, {
                             installments: Number(e.target.value) || 1,
@@ -630,6 +804,54 @@ export function PaymentDialog({
                     </label>
                   )}
                 </div>
+                {tefActive && line.integrationMode === "tef" && (
+                  <div
+                    className={`tef-line-bar ${line.tefTx ? "" : "pending-auth"}`}
+                  >
+                    {line.tefTx ? (
+                      <>
+                        <div className="tef-line-meta">
+                          <strong>✓ TEF Aprovado</strong> ·{" "}
+                          {line.tefTx.brand_raw || line.label} ·{" "}
+                          {line.tefTx.installments}x · NSU{" "}
+                          {line.tefTx.nsu_host || "-"} · Aut.{" "}
+                          {line.tefTx.auth_code || "-"}
+                        </div>
+                        <button
+                          type="button"
+                          className="secondary small"
+                          disabled={tefBusyUid !== ""}
+                          onClick={() => void undoLineTef(line)}
+                        >
+                          {tefBusyUid === line.uid
+                            ? "Desfazendo…"
+                            : "Desfazer (NCN)"}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <div className="tef-line-meta muted">
+                          Modalidade, bandeira e autorização serão preenchidos
+                          automaticamente pelo PayGo.
+                        </div>
+                        <button
+                          type="button"
+                          className="small"
+                          disabled={
+                            locked ||
+                            tefBusyUid !== "" ||
+                            decimalSafe(line.amount) <= 0
+                          }
+                          onClick={() => void authorizeLineTef(line)}
+                        >
+                          {tefBusyUid === line.uid
+                            ? "Aguardando PinPad / PayGo…"
+                            : "Passar no PinPad (TEF)"}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -691,7 +913,12 @@ export function PaymentDialog({
             }}
           />
 
-          {hasExternal && (
+          {tefError && (
+            <p role="alert" className="error">
+              {tefError}
+            </p>
+          )}
+          {hasManualExternal && (
             <label className="check">
               <input
                 type="checkbox"
@@ -727,12 +954,27 @@ export function PaymentDialog({
           </button>
           <button
             type="submit"
-            disabled={locked || stale || cash.stale || !!computed.issue}
+            disabled={
+              locked ||
+              stale ||
+              cash.stale ||
+              !!computed.issue ||
+              hasUnapprovedTef ||
+              tefBusyUid !== ""
+            }
           >
             Confirmar recebimento
           </button>
         </div>
       </form>
+      <TefReceiptModal
+        open={tefReceipts.length > 0}
+        receipts={tefReceipts}
+        onClose={() => {
+          setTefReceipts([]);
+          close();
+        }}
+      />
     </dialog>
   );
 }

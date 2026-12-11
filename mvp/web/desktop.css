@@ -2854,3 +2854,130 @@ button.window-close {
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================================
+   TEF PayGo Integration (Admin, Pending Banner, Receipts & Checkout)
+   ============================================================================ */
+.tef-admin-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tef-config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+.tef-config-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.tef-config-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tef-pending-banner {
+  grid-column: 1 / -1;
+  background: #fff8eb;
+  border: 1px solid #d97706;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tef-pending-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tef-pending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tef-pending-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #f3d299;
+}
+.tef-receipt-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.tef-receipts-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 62vh;
+  overflow: auto;
+}
+.tef-receipt-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tef-receipt-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+.tef-slip-box {
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: #fffef9;
+  padding: 10px 12px;
+}
+.tef-slip-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.tef-slip-pre {
+  margin: 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  color: #111;
+}
+.tef-line-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f0f6f2;
+  border: 1px solid #b7d7c2;
+  margin-top: 6px;
+}
+.tef-line-bar.pending-auth {
+  background: #f8faf8;
+  border-color: var(--line);
+}
+.tef-line-meta {
+  font-size: 12px;
+  color: var(--ink);
+}

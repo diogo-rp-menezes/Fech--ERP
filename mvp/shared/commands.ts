@@ -266,6 +266,7 @@ export const commandSchema = z.discriminatedUnion("type", [
             installments: z.number().int().min(1).max(24).optional(),
             authCode: z.string().trim().max(40).optional(),
             tpIntegra: z.enum(["1", "2"]).optional(),
+            tefTransactionId: id.optional(),
           })
           .strict(),
       )

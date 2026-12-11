@@ -178,8 +178,12 @@ export async function enrichSalePayments(
       ...(pm.destination_account_id
         ? { destinationAccountId: pm.destination_account_id }
         : {}),
-      ...(pm.acquirer ? { acquirer: pm.acquirer } : {}),
-      ...(pm.acquirer_cnpj ? { acquirerCnpj: pm.acquirer_cnpj } : {}),
+      ...(p.acquirer || pm.acquirer
+        ? { acquirer: p.acquirer || pm.acquirer }
+        : {}),
+      ...(p.acquirerCnpj || pm.acquirer_cnpj
+        ? { acquirerCnpj: p.acquirerCnpj || pm.acquirer_cnpj }
+        : {}),
       ...(tpIntegra ? { tpIntegra } : {}),
     };
   });

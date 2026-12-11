@@ -114,10 +114,60 @@ export async function handleSales(
         command.discountCents,
         command.service,
       );
+      // Se alguma linha vier vinculada a uma autorização TEF (PayGo), hidrata automaticamente
+      // bandeira, parcelas, cAut, CNPJ da adquirente e tpIntegra="1".
+      const hydratedPayments = [];
+      const linkedTefIds: string[] = [];
+      for (const p of command.payments) {
+        if (!p.tefTransactionId) {
+          hydratedPayments.push(p);
+          continue;
+        }
+        const tx = (
+          await c.query(
+            "SELECT * FROM tef_transactions WHERE id=$1 FOR UPDATE",
+            [p.tefTransactionId],
+          )
+        ).rows[0];
+        ensure(tx, "Autorização TEF informada não foi encontrada.", 404);
+        ensure(
+          tx.status === "authorized_pending_confirm" ||
+            tx.status === "confirmed",
+          `Transação TEF não está autorizada (status: ${tx.status}).`,
+          409,
+        );
+        ensure(
+          !tx.sale_id,
+          "Esta autorização TEF já foi vinculada a outra venda.",
+          409,
+        );
+        ensure(
+          Number(tx.amount_cents) === p.amountCents,
+          "Valor da linha de pagamento diverge do valor autorizado no TEF.",
+          409,
+        );
+        linkedTefIds.push(tx.id);
+        hydratedPayments.push({
+          ...p,
+          ...(tx.card_brand ? { brand: tx.card_brand } : {}),
+          installments: Number(tx.installments ?? p.installments ?? 1),
+          ...(tx.auth_code ? { authCode: tx.auth_code } : {}),
+          ...(tx.acquirer_name ? { acquirer: tx.acquirer_name } : {}),
+          ...(tx.acquirer_cnpj ? { acquirerCnpj: tx.acquirer_cnpj } : {}),
+          tpIntegra: "1" as const,
+          reference:
+            p.reference ||
+            (tx.nsu_host
+              ? `TEF NSU ${tx.nsu_host}`
+              : tx.auth_code
+                ? `TEF AUT ${tx.auth_code}`
+                : "TEF"),
+        });
+      }
       const enrichedPayments = await enrichSalePayments(
         c,
         String(shift.business_date).slice(0, 10),
-        command.payments,
+        hydratedPayments,
       );
       const payment = paymentTotals(amounts.totalCents, enrichedPayments);
       const credit =
@@ -158,6 +208,17 @@ export async function handleSales(
           credit,
         ],
       );
+      if (linkedTefIds.length > 0) {
+        await c.query(
+          `UPDATE tef_transactions
+              SET sale_id=$2,
+                  order_id=COALESCE(order_id, $3),
+                  shift_id=COALESCE(shift_id, $4),
+                  updated_at=now()
+            WHERE id = ANY($1::uuid[])`,
+          [linkedTefIds, id, order.id, shift.id],
+        );
+      }
       if (payment.cashCents)
         await repo.cash(
           shift.id,

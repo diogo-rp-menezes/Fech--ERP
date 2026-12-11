@@ -104,6 +104,7 @@ export type Payment = {
   acquirerCnpj?: string;
   tpIntegra?: "1" | "2";
   authCode?: string;
+  tefTransactionId?: string;
 };
 export function paymentTotals(totalCents: number, payments: Payment[]) {
   ensure(payments.length > 0, "Informe os recebimentos.");

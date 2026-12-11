@@ -28,6 +28,7 @@ import "./desktop.css";
 import { actionLabel } from "./labels.js";
 import { field } from "./components.js";
 import { TeamAccessWorkspace } from "./TeamAccessWorkspace.js";
+import { TefPendingBanner } from "./TefPendingBanner.js";
 import { CustomerManagement } from "./CustomerManagement.js";
 import { PaymentDialog } from "./PaymentDialog.js";
 import { DailyReconciliation } from "./DailyReconciliation.js";
@@ -655,6 +656,7 @@ function App() {
             {opened.includes("caixa") && (
               <ModuleView name="caixa" active={page === "caixa"}>
                 <div className="caixa-bento">
+                  <TefPendingBanner revision={state.revision} />
                   <section
                     className={`bento-card bento-hero ${shift ? "bento-hero-open" : "bento-hero-closed"}`}
                   >
