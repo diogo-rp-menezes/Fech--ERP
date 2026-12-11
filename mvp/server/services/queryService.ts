@@ -3,26 +3,38 @@ import { reconcileDay } from "../../shared/reconciliation.js";
 import { randomUUID } from "node:crypto";
 import { Database } from "../repositories/Database.js";
 import { ensure, type Actor } from "../../shared/domain.js";
+import { hasPermission } from "../../shared/rbac.js";
 export class QueryService {
   constructor(private db: Database) {}
   async state(actor: Actor) {
     return this.db.transaction(async (c) => {
-      const financial = ["Gerente", "Caixa", "Contador"].includes(actor.role);
-      const operational = ["Gerente", "Caixa", "Garçom"].includes(actor.role);
-      const products =
-        operational || actor.role === "Gerente"
-          ? (
-              await c.query(
-                `SELECT p.id,CASE WHEN p.product_number<10000 THEN lpad(p.product_number::text,4,'0') ELSE p.product_number::text END AS code,p.name,p.price_cents,p.unit,p.stock_control,p.active,p.version,p.quantity,p.kind,p.route,p.minimum_quantity${actor.role === "Gerente" ? ",p.cost_cents" : ""},
+      const financial =
+        hasPermission(actor, "caixa.view") ||
+        hasPermission(actor, "conference.view") ||
+        hasPermission(actor, "reports.view") ||
+        hasPermission(actor, "credit.manage");
+      const operational =
+        hasPermission(actor, "salao.view") ||
+        hasPermission(actor, "order.manage") ||
+        hasPermission(actor, "caixa.view") ||
+        hasPermission(actor, "catalog.manage") ||
+        hasPermission(actor, "inventory.manage");
+      const canSeeCost =
+        hasPermission(actor, "catalog.manage") ||
+        hasPermission(actor, "reports.view");
+      const products = operational
+        ? (
+            await c.query(
+              `SELECT p.id,CASE WHEN p.product_number<10000 THEN lpad(p.product_number::text,4,'0') ELSE p.product_number::text END AS code,p.name,p.price_cents,p.unit,p.stock_control,p.active,p.version,p.quantity,p.kind,p.route,p.minimum_quantity${canSeeCost ? ",p.cost_cents" : ""},
                   COALESCE((
                     SELECT jsonb_agg(jsonb_build_object('barcode', pb.barcode, 'label', pb.label) ORDER BY pb.created_at, pb.barcode)
                     FROM product_barcodes pb
                     WHERE pb.product_id = p.id
                   ), '[]'::jsonb) AS barcodes
                  FROM products p ORDER BY p.name`,
-              )
-            ).rows
-          : [];
+            )
+          ).rows
+        : [];
       const orders = operational
         ? (
             await c.query(
@@ -409,21 +421,163 @@ export class QueryService {
     });
   }
   async users(actor: Actor) {
-    ensure(actor.role === "Gerente", "Sem permissão.", 403);
+    ensure(
+      hasPermission(actor, "team.manage"),
+      "Sem permissão para consultar usuários.",
+      403,
+    );
     return (
       await this.db.pool.query(
-        "SELECT id,username,name,role,active FROM users ORDER BY name",
+        `SELECT u.id, u.username, u.name, u.role, u.active,
+                COUNT(s.token_hash) FILTER (WHERE s.expires_at > now())::int AS active_sessions,
+                la.failures AS failed_attempts,
+                la.locked_until
+           FROM users u
+           LEFT JOIN sessions s ON s.user_id = u.id
+           LEFT JOIN login_attempts la ON la.username = u.username
+          GROUP BY u.id, la.failures, la.locked_until
+          ORDER BY u.active DESC, u.name ASC`,
       )
     ).rows;
   }
-  async audit(actor: Actor) {
-    ensure(["Gerente", "Contador"].includes(actor.role), "Sem permissão.", 403);
+  async roles(actor: Actor) {
+    ensure(
+      hasPermission(actor, "team.manage"),
+      "Sem permissão para consultar papéis e permissões.",
+      403,
+    );
     return (
       await this.db.pool.query(
-        "SELECT a.*,u.name AS actor_name FROM audit a JOIN users u ON u.id=a.actor_id ORDER BY a.id DESC LIMIT 200",
+        `SELECT r.name, r.description, r.is_system, r.is_admin, r.permissions,
+                COUNT(u.id)::int AS users_count
+           FROM rbac_roles r
+           LEFT JOIN users u ON u.role = r.name
+          GROUP BY r.name
+          ORDER BY r.is_admin DESC, r.is_system DESC, r.name ASC`,
       )
     ).rows;
   }
+  async audit(
+    actor: Actor,
+    filters: {
+      from?: string;
+      to?: string;
+      actorId?: string;
+      category?: string;
+      q?: string;
+      limit?: number;
+      offset?: number;
+    } = {},
+  ) {
+    ensure(
+      hasPermission(actor, "team.manage") ||
+        hasPermission(actor, "reports.view"),
+      "Sem permissão.",
+      403,
+    );
+    const conds: string[] = [];
+    const params: unknown[] = [];
+    if (filters.from) {
+      params.push(filters.from);
+      conds.push(
+        `(a.created_at AT TIME ZONE 'America/Sao_Paulo')::date >= $${params.length}::date`,
+      );
+    }
+    if (filters.to) {
+      params.push(filters.to);
+      conds.push(
+        `(a.created_at AT TIME ZONE 'America/Sao_Paulo')::date <= $${params.length}::date`,
+      );
+    }
+    if (filters.actorId) {
+      params.push(filters.actorId);
+      conds.push(`a.actor_id = $${params.length}`);
+    }
+    const categoryPrefixes: Record<string, string[]> = {
+      vendas: ["order.", "sale.", "credit.", "customer."],
+      caixa: ["shift.", "cash."],
+      estoque: ["stock.", "inventory.", "product.", "recipe.", "catalog."],
+      financeiro: [
+        "payable.",
+        "supplier.",
+        "account.",
+        "receivable.",
+        "reconciliation.",
+        "paymentMethod.",
+      ],
+      producao: ["production.", "ticket."],
+      fiscal: ["fiscal."],
+      acessos: ["user.", "role.", "terminal.", "site."],
+    };
+    if (filters.category && filters.category !== "all") {
+      const prefixes = categoryPrefixes[filters.category];
+      if (prefixes?.length) {
+        const likes = prefixes.map((p) => {
+          params.push(`${p}%`);
+          return `a.action LIKE $${params.length}`;
+        });
+        conds.push(`(${likes.join(" OR ")})`);
+      }
+    }
+    if (filters.q?.trim()) {
+      params.push(`%${filters.q.trim().toLowerCase()}%`);
+      conds.push(
+        `(lower(a.action) LIKE $${params.length} OR lower(u.name) LIKE $${params.length} OR lower(a.detail::text) LIKE $${params.length})`,
+      );
+    }
+    const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
+    const limit = Math.min(Math.max(filters.limit ?? 100, 1), 1000);
+    const offset = Math.max(filters.offset ?? 0, 0);
+
+    const [eventsRes, countRes] = await Promise.all([
+      this.db.pool.query(
+        `SELECT a.*, u.name AS actor_name, u.role AS actor_role
+           FROM audit a
+           JOIN users u ON u.id = a.actor_id
+          ${where}
+          ORDER BY a.id DESC
+          LIMIT ${limit} OFFSET ${offset}`,
+        params,
+      ),
+      this.db.pool.query(
+        `SELECT COUNT(*)::int AS total
+           FROM audit a
+           JOIN users u ON u.id = a.actor_id
+          ${where}`,
+        params,
+      ),
+    ]);
+    return {
+      events: eventsRes.rows,
+      total: Number(countRes.rows[0]?.total ?? 0),
+    };
+  }
+}
+export function auditCSV(
+  events: Array<{
+    id: number;
+    created_at: string | Date;
+    actor_name: string;
+    actor_role?: string;
+    action: string;
+    entity_id?: string | null;
+    detail?: unknown;
+  }>,
+) {
+  return csv([
+    ["id", "data_hora", "operador", "papel", "acao", "entidade", "detalhes"],
+    ...events.map((e) => [
+      e.id,
+      new Date(e.created_at).toLocaleString("pt-BR", {
+        timeZone: "America/Sao_Paulo",
+      }),
+      e.actor_name,
+      e.actor_role ?? "",
+      e.action,
+      e.entity_id ?? "",
+      typeof e.detail === "string" ? e.detail : JSON.stringify(e.detail ?? {}),
+    ]),
+  ]);
 }
 const csvCell = (v: unknown) =>
   '"' +

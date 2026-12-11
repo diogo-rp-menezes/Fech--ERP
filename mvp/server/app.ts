@@ -314,6 +314,11 @@ export async function createApp(config: Config, db: Database, logger = true) {
   );
   app.get("/v1/audit", { schema: secured }, operations.audit.bind(operations));
   app.get("/v1/users", { schema: secured }, operations.users.bind(operations));
+  app.get(
+    "/v1/rbac/roles",
+    { schema: secured },
+    operations.roles.bind(operations),
+  );
   app.post(
     "/v1/users",
     {
@@ -324,6 +329,29 @@ export async function createApp(config: Config, db: Database, logger = true) {
     },
     access.createUser.bind(access),
   );
+  app.post(
+    "/v1/users/:id/credentials",
+    { schema: secured },
+    async (req) => {
+      const actor = await auth.actor(req.cookies.fecho);
+      const { id } = z.object({ id: z.uuid() }).parse(req.params);
+      return auth.resetUserCredentials(actor, id, req.body);
+    },
+  );
+  app.post("/v1/users/:id/unlock", { schema: secured }, async (req) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const { id } = z.object({ id: z.uuid() }).parse(req.params);
+    return auth.unlockUser(actor, id);
+  });
+  app.get("/v1/terminals", { schema: secured }, async (req) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    return { terminals: await auth.listTerminals(actor) };
+  });
+  app.post("/v1/terminals/:id/revoke", { schema: secured }, async (req) => {
+    const actor = await auth.actor(req.cookies.fecho);
+    const { id } = z.object({ id: z.uuid() }).parse(req.params);
+    return auth.revokeTerminal(actor, id);
+  });
   app.post(
     "/v1/terminals",
     {

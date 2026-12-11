@@ -5,6 +5,7 @@ import { AuthService } from "../services/authService.js";
 import { OperationService } from "../services/operationService.js";
 import {
   QueryService,
+  auditCSV,
   salesCSV,
   receiptsCSV,
   shiftsCSV,
@@ -151,15 +152,45 @@ export class OperationController extends BaseController {
     return this.success(reply, report);
   }
   async audit(request: FastifyRequest, reply: FastifyReply) {
-    return this.success(
-      reply,
-      await this.queries.audit(await this.actor(request)),
-    );
+    const query = z
+      .object({
+        from: z.iso.date().optional(),
+        to: z.iso.date().optional(),
+        actorId: z.uuid().optional(),
+        category: z.string().trim().max(40).optional(),
+        q: z.string().trim().max(120).optional(),
+        limit: z.coerce.number().int().min(1).max(1000).optional(),
+        offset: z.coerce.number().int().min(0).max(100_000).optional(),
+        format: z.enum(["json", "csv"]).optional(),
+      })
+      .parse(request.query);
+    const data = await this.queries.audit(await this.actor(request), {
+      ...query,
+      limit: query.format === "csv" ? 1000 : query.limit,
+      offset: query.format === "csv" ? 0 : query.offset,
+    });
+    if (query.format === "csv") {
+      const content = auditCSV(data.events);
+      reply
+        .header("Content-Type", "text/csv; charset=utf-8")
+        .header(
+          "Content-Disposition",
+          `attachment; filename="fecho-auditoria-${query.from ?? "inicio"}-a-${query.to ?? "hoje"}.csv"`,
+        );
+      return reply.send(content);
+    }
+    return this.success(reply, data);
   }
   async users(request: FastifyRequest, reply: FastifyReply) {
     return this.success(
       reply,
       await this.queries.users(await this.actor(request)),
+    );
+  }
+  async roles(request: FastifyRequest, reply: FastifyReply) {
+    return this.success(
+      reply,
+      await this.queries.roles(await this.actor(request)),
     );
   }
 }

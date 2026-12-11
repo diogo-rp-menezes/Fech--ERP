@@ -6,7 +6,8 @@ import { handleFiscal } from "../modules/fiscal.js";
 import { handleAccess } from "../modules/access.js";
 import { Database } from "../repositories/Database.js";
 import { OperationRepository } from "../repositories/OperationRepository.js";
-import { ensure, type Actor, type Role } from "../../shared/domain.js";
+import { ensure, type Actor } from "../../shared/domain.js";
+import { COMMAND_PERMISSION } from "../../shared/rbac.js";
 import type { Command, Envelope } from "../../shared/commands.js";
 import { digest } from "./authService.js";
 import { saveClassificationTrial } from "./fiscalClassification.js";
@@ -27,33 +28,14 @@ const trainingCommands = [
   "fiscal.supplierReviewRecord",
   "fiscal.supplierReviewEnd",
 ];
-const fiscalCommands: Record<string, Role[]> = {
-  "fiscal.productDraft": ["Gerente", "Contador"],
-  "fiscal.productApprove": ["Gerente", "Contador"],
-  "fiscal.purchaseImport": ["Gerente", "Contador"],
-  "fiscal.purchaseReview": ["Gerente", "Contador"],
-  "fiscal.purchaseReceive": ["Gerente"],
-  "fiscal.purchaseCancel": ["Gerente"],
-};
-const permissions: Record<string, Role[]> = {
-  ...fiscalCommands,
-  "order.open": ["Gerente", "Caixa", "Garçom"],
-  "order.name": ["Gerente", "Caixa", "Garçom"],
-  "order.send": ["Gerente", "Caixa", "Garçom"],
-  "ticket.advance": ["Gerente", "Cozinha", "Garçom"],
-  "shift.open": ["Gerente", "Caixa"],
-  "shift.close": ["Gerente", "Caixa"],
-  "cash.move": ["Gerente", "Caixa"],
-  "sale.pay": ["Gerente", "Caixa"],
-  "credit.receive": ["Gerente", "Caixa"],
-  "customer.create": ["Gerente", "Caixa"],
-  "customer.update": ["Gerente", "Caixa"],
-  "order.customer": ["Gerente", "Caixa"],
-  "payable.pay": ["Gerente", "Caixa"],
-  "production.create": ["Gerente", "Cozinha"],
-  "production.complete": ["Gerente", "Cozinha"],
-  "production.cancel": ["Gerente", "Cozinha"],
-};
+const fiscalOperationCommands = new Set([
+  "fiscal.productDraft",
+  "fiscal.productApprove",
+  "fiscal.purchaseImport",
+  "fiscal.purchaseReview",
+  "fiscal.purchaseReceive",
+  "fiscal.purchaseCancel",
+]);
 export class OperationService {
   constructor(
     private db: Database,
@@ -68,27 +50,35 @@ export class OperationService {
       404,
     );
     ensure(
-      !Object.hasOwn(fiscalCommands, command.type) ||
+      !fiscalOperationCommands.has(command.type) ||
         this.environment === "operation",
       "Esta função está disponível na operação da loja.",
       404,
     );
-    ensure(
-      (permissions[command.type] ?? ["Gerente"]).includes(actor.role),
-      "Perfil sem permissão para esta ação.",
-      403,
-    );
     const fingerprint = digest(JSON.stringify(command));
     return this.db.transaction(async (c) => {
-      // Revalida a identidade sob o mesmo bloqueio das operações e desativações.
+      // Revalida identidade e permissões RBAC sob o mesmo bloqueio transacional.
       const current = (
-        await c.query("SELECT active,role FROM users WHERE id=$1", [actor.id])
+        await c.query(
+          `SELECT u.active, u.role, r.is_admin, r.permissions
+             FROM users u
+             LEFT JOIN rbac_roles r ON r.name = u.role
+            WHERE u.id=$1`,
+          [actor.id],
+        )
       ).rows[0];
       ensure(
         current?.active && current.role === actor.role,
         "Acesso alterado. Entre novamente.",
         401,
       );
+      const requiredPermission = COMMAND_PERMISSION[command.type];
+      const allowed = Boolean(current.is_admin) ||
+        (requiredPermission
+          ? Array.isArray(current.permissions) &&
+            current.permissions.includes(requiredPermission)
+          : false);
+      ensure(allowed, "Perfil sem permissão para esta ação.", 403);
       const previous = (
         await c.query("SELECT * FROM commands WHERE id=$1", [
           envelope.commandId,
@@ -210,6 +200,11 @@ export class OperationService {
         return handleFiscalPurchase(repo.client, actor, command, repo);
       case "site.configure":
       case "user.active":
+      case "user.update":
+      case "user.revokeSessions":
+      case "role.create":
+      case "role.update":
+      case "role.delete":
         return handleAccess(repo, actor, command);
       case "supplier.create":
       case "supplier.update":

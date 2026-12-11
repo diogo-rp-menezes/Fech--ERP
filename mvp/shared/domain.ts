@@ -5,12 +5,14 @@ export const roles = [
   "Cozinha",
   "Contador",
 ] as const;
-export type Role = (typeof roles)[number];
+export type BuiltinRole = (typeof roles)[number];
+export type Role = string;
 export type Actor = {
   id: string;
   name: string;
   role: Role;
   terminalId?: string;
+  permissions?: string[];
 };
 export class DomainError extends Error {
   constructor(

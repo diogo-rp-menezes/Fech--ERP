@@ -1,4 +1,5 @@
 import type { Role } from "../shared/domain.js";
+import { hasPermission, NAV_ITEM_PERMISSION } from "../shared/rbac.js";
 
 export type NavItem = {
   id: string;
@@ -185,13 +186,20 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
 ];
 
-export function visibleNavGroups(role: Role, training: boolean): NavGroup[] {
+export function visibleNavGroups(
+  role: Role,
+  training: boolean,
+  permissions?: string[],
+): NavGroup[] {
+  const actor = { role, permissions };
   const result: NavGroup[] = [];
   for (const group of NAV_GROUPS) {
-    const items = group.items.filter(
-      (item) =>
-        item.roles.includes(role) && (!item.trainingOnly || training),
-    );
+    const items = group.items.filter((item) => {
+      if (item.trainingOnly && !training) return false;
+      const perm = NAV_ITEM_PERMISSION[item.id];
+      if (perm) return hasPermission(actor, perm);
+      return item.roles.includes(role);
+    });
     if (items.length > 0) {
       result.push({ ...group, items });
     }

@@ -19,13 +19,15 @@ import {
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { api, ApiError, envelope, decimal, brl, formatDateBr } from "./api.js";
-import { businessDate, totals, roles } from "../shared/domain.js";
+import { businessDate, totals } from "../shared/domain.js";
+import { hasPermission } from "../shared/rbac.js";
 import type { Command, Envelope } from "../shared/commands.js";
 import type { State, Order, Report } from "../shared/views.js";
 import "./style.css";
 import "./desktop.css";
 import { actionLabel } from "./labels.js";
 import { field } from "./components.js";
+import { TeamAccessWorkspace } from "./TeamAccessWorkspace.js";
 import { CustomerManagement } from "./CustomerManagement.js";
 import { PaymentDialog } from "./PaymentDialog.js";
 import { DailyReconciliation } from "./DailyReconciliation.js";
@@ -113,7 +115,7 @@ function App() {
     setPage(next);
     if (state) {
       const ctx = findNavContext(
-        visibleNavGroups(state.actor.role, training),
+        visibleNavGroups(state.actor.role, training, state.actor.permissions),
         next,
       );
       if (ctx) {
@@ -132,18 +134,6 @@ function App() {
         : group.items[0].id;
     selectPage(target);
   }
-  const [users, setUsers] = useState<
-      {
-        id: string;
-        username: string;
-        name: string;
-        role: string;
-        active: boolean;
-      }[]
-    >([]),
-    [audit, setAudit] = useState<
-      { id: number; action: string; actor_name: string; created_at: string }[]
-    >([]);
   const actorId = state?.actor.id;
   const report =
     reportResult &&
@@ -151,9 +141,13 @@ function App() {
     reportResult.data.date === date
       ? reportResult.data
       : null;
-  const manager = state?.actor.role === "Gerente",
-    cashier = manager || state?.actor.role === "Caixa",
-    finance = cashier || state?.actor.role === "Contador";
+  const manager = state ? hasPermission(state.actor, "team.manage") : false,
+    cashier = state
+      ? hasPermission(state.actor, "shift.operate") || manager
+      : false,
+    finance = state
+      ? hasPermission(state.actor, "reports.view") || cashier
+      : false;
   async function refresh() {
     try {
       const next = await api<State>("state");
@@ -178,12 +172,15 @@ function App() {
     } catch {
       setError("Pedido local ilegível. Procure o responsável antes de operar.");
     }
+    const permittedGroups = state
+      ? visibleNavGroups(state.actor.role, training, state.actor.permissions)
+      : [];
     const initialPage =
       state?.actor.role === "Cozinha"
         ? "cozinha"
         : state?.actor.role === "Contador"
           ? "gestão"
-          : "salão";
+          : (permittedGroups[0]?.items[0]?.id ?? "salão");
     setPage(initialPage);
     setOpened([initialPage]);
     let socket: WebSocket | undefined,
@@ -229,23 +226,6 @@ function App() {
       obsolete = true;
     };
   }, [actorId, date, finance, page, state?.revision]);
-  useEffect(() => {
-    if (!manager || !actorId || page !== "equipe") return;
-    let active = true;
-    void Promise.all([
-      api<typeof users>("users"),
-      api<typeof audit>("audit"),
-    ])
-      .then(([u, a]) => {
-        if (!active) return;
-        setUsers(u);
-        setAudit(a);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [actorId, manager, page, state?.revision]);
   useEffect(() => {
     if (!cashier || !actorId || training) return;
     let active = true;
@@ -400,7 +380,11 @@ function App() {
   const shift = state.shifts.find((s) => !s.closed_at);
   const previousShift = state.shifts.find((s) => !!s.closed_at);
   const order = state.orders.find((o) => o.id === selected);
-  const navGroups = visibleNavGroups(state.actor.role, training);
+  const navGroups = visibleNavGroups(
+    state.actor.role,
+    training,
+    state.actor.permissions,
+  );
   const navContext =
     findNavContext(navGroups, page) ??
     (navGroups[0]
@@ -1218,192 +1202,16 @@ function App() {
             )}
             {opened.includes("equipe") && (
               <ModuleView name="equipe" active={page === "equipe"}>
-                <div className="equipe-bento">
-                  <section className="bento-card bento-hero-open equipe-bento-hero">
-                    <div className="bento-card-head">
-                      <div>
-                        <p className="bento-eyebrow">PESSOAS E PERFIS</p>
-                        <h2>Equipe da loja</h2>
-                      </div>
-                      <span className="nfce-badge-ok">
-                        {users.filter((u) => u.active).length} ativo(s) de{" "}
-                        {users.length}
-                      </span>
-                    </div>
-                    <p className="muted">
-                      Crie acessos individuais por função (Gerente, Caixa,
-                      Garçom, Cozinha ou Contador) e controle quem opera a loja.
-                    </p>
-                    <div className="bento-hero-actions">
-                      <TaskLauncher
-                        title="Criar usuário"
-                        label="Novo usuário"
-                        className="primary"
-                        disabled={locked}
-                      >
-                        {" "}
-                        <WorkspaceForm
-                          onSubmit={form(async (d, f) => {
-                            await api("users", {
-                              username: d.get("username"),
-                              name: d.get("name"),
-                              password: d.get("password"),
-                              pin: d.get("pin"),
-                              role: d.get("role"),
-                            });
-                            f.reset();
-                            setMessage("Usuário criado.");
-                            setUsers(await api("users"));
-                          })}
-                        >
-                          {field("Nome", "name")}
-                          {field("Usuário", "username")}
-                          {field(
-                            "Senha (mínimo 12 caracteres)",
-                            "password",
-                            "password",
-                          )}
-                          {field("PIN (6 a 12 dígitos)", "pin", "password")}
-                          <label>
-                            Perfil
-                            <select name="role">
-                              {roles.map((r) => (
-                                <option key={r}>{r}</option>
-                              ))}
-                            </select>
-                          </label>
-                          <button disabled={locked}>Criar usuário</button>
-                        </WorkspaceForm>
-                      </TaskLauncher>
-                      <button
-                        type="button"
-                        className="secondary"
-                        onClick={() =>
-                          void run(async () => {
-                            setUsers(await api("users"));
-                            setAudit(await api("audit"));
-                          })
-                        }
-                      >
-                        Consultar usuários e auditoria
-                      </button>
-                    </div>
-                  </section>
-
-                  <section className="bento-card equipe-bento-terminal">
-                    <div className="bento-card-head">
-                      <div>
-                        <p className="bento-eyebrow">ACESSO RÁPIDO</p>
-                        <h2>Terminal de PIN</h2>
-                      </div>
-                    </div>
-                    <p className="muted">
-                      Autorize este navegador ou computador do balcão para
-                      troca rápida de operador usando apenas PIN.
-                    </p>
-                    <div className="bento-card-footer">
-                      <TaskLauncher
-                        title="Cadastrar terminal"
-                        label="Cadastrar este terminal"
-                        className="secondary"
-                        disabled={locked}
-                      >
-                        <WorkspaceForm
-                          onSubmit={form(async (d) => {
-                            await api("terminals", { name: d.get("name") });
-                            setMessage(
-                              "Este navegador foi cadastrado para troca por PIN.",
-                            );
-                          })}
-                        >
-                          {field("Nome deste terminal", "name")}
-                          <button className="secondary" disabled={locked}>
-                            Cadastrar este terminal
-                          </button>
-                        </WorkspaceForm>
-                      </TaskLauncher>
-                    </div>
-                  </section>
-
-                  <section className="bento-card equipe-bento-users">
-                    <div className="bento-card-head">
-                      <div>
-                        <p className="bento-eyebrow">CONTAS DE ACESSO</p>
-                        <h2>Usuários cadastrados</h2>
-                      </div>
-                      <span className="muted">{users.length} registro(s)</span>
-                    </div>
-                    <div className="equipe-scroll-list">
-                      {!users.length && (
-                        <p className="empty report-empty">
-                          Nenhum usuário carregado.
-                        </p>
-                      )}
-                      {users.map((u) => (
-                        <article className="equipe-user-row" key={u.id}>
-                          <div className="equipe-user-info">
-                            <strong>{u.name}</strong>
-                            <span className="muted">
-                              @{u.username} · {u.role}
-                            </span>
-                          </div>
-                          <div className="equipe-user-actions">
-                            <span
-                              className={
-                                u.active ? "nfce-badge-ok" : "badge-muted"
-                              }
-                            >
-                              {u.active ? "Ativo" : "Inativo"}
-                            </span>
-                            <button
-                              type="button"
-                              className="secondary small"
-                              disabled={locked}
-                              onClick={() =>
-                                void run(async () => {
-                                  await submit({
-                                    type: "user.active",
-                                    userId: u.id,
-                                    active: !u.active,
-                                  });
-                                  setUsers(await api("users"));
-                                })
-                              }
-                            >
-                              {u.active ? "Desativar" : "Reativar"}
-                            </button>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </section>
-
-                  <section className="bento-card equipe-bento-audit">
-                    <div className="bento-card-head">
-                      <div>
-                        <p className="bento-eyebrow">RASTREABILIDADE</p>
-                        <h2>Auditoria recente</h2>
-                      </div>
-                      <span className="muted">{audit.length} evento(s)</span>
-                    </div>
-                    <div className="equipe-scroll-list">
-                      {!audit.length && (
-                        <p className="empty report-empty">
-                          Nenhum evento de auditoria recente.
-                        </p>
-                      )}
-                      {audit.map((a) => (
-                        <div className="equipe-audit-row" key={a.id}>
-                          <strong>{actionLabel(a.action)}</strong>
-                          <span className="muted">
-                            {a.actor_name} ·{" "}
-                            {new Date(a.created_at).toLocaleString("pt-BR")}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                </div>
+                <TeamAccessWorkspace
+                  active={page === "equipe"}
+                  currentUserId={state.actor.id}
+                  revision={state.revision}
+                  locked={locked}
+                  submit={submit}
+                  onTerminalRegistered={(token) => {
+                    localStorage.setItem("fecho-terminal", token);
+                  }}
+                />
               </ModuleView>
             )}
           </div>

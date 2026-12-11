@@ -684,6 +684,33 @@ export const commandSchema = z.discriminatedUnion("type", [
     statementLineId: id,
     reason,
   }),
+  z.object({
+    type: z.literal("user.update"),
+    userId: id,
+    name: z.string().trim().min(1).max(120),
+    role: z.string().trim().min(2).max(40),
+    active: z.boolean(),
+  }),
+  z.object({
+    type: z.literal("user.revokeSessions"),
+    userId: id,
+  }),
+  z.object({
+    type: z.literal("role.create"),
+    name: z.string().trim().min(2).max(40),
+    description: z.string().trim().max(200).optional(),
+    permissions: z.array(z.string().trim().min(2).max(60)).max(60),
+  }),
+  z.object({
+    type: z.literal("role.update"),
+    name: z.string().trim().min(2).max(40),
+    description: z.string().trim().max(200).optional(),
+    permissions: z.array(z.string().trim().min(2).max(60)).max(60),
+  }),
+  z.object({
+    type: z.literal("role.delete"),
+    name: z.string().trim().min(2).max(40),
+  }),
 ]);
 export const envelopeSchema = z
   .object({ commandId: id, command: commandSchema })

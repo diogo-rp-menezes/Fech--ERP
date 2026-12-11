@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { ensure } from "../../shared/domain.js";
+import { hasPermission } from "../../shared/rbac.js";
 import { AuthService } from "../services/authService.js";
 import { BaseController } from "./BaseController.js";
 export class AuthController extends BaseController {
@@ -51,7 +52,11 @@ export class AuthController extends BaseController {
   }
   async createUser(request: FastifyRequest, reply: FastifyReply) {
     const actor = await this.auth.actor(request.cookies.fecho);
-    ensure(actor.role === "Gerente", "Apenas o gerente cria usuários.", 403);
+    ensure(
+      hasPermission(actor, "team.manage"),
+      "Perfil sem permissão para criar usuários.",
+      403,
+    );
     return this.success(
       reply,
       await this.auth.createUser(request.body, actor),
