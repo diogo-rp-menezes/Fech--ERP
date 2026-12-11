@@ -470,7 +470,15 @@ export function PaymentDialog({
   function updateLine(uid: string, patch: Partial<PaymentLine>) {
     setEdited(true);
     setLines((prev) =>
-      prev.map((l) => (l.uid === uid ? { ...l, ...patch } : l)),
+      prev.map((l) => {
+        if (l.uid !== uid) return l;
+        // Transação TEF já autorizada não pode ter valor ou parcelas alterados
+        if (l.tefTx) {
+          const { amount: _a, installments: _i, ...safePatch } = patch;
+          return { ...l, ...safePatch };
+        }
+        return { ...l, ...patch };
+      }),
     );
   }
 
@@ -670,7 +678,13 @@ export function PaymentDialog({
 
           {/* Botões rápidos de formas de pagamento */}
           <div className="pm-quick-bar">
-            <span className="pm-quick-label">Adicionar forma de pagamento:</span>
+            <span className="pm-quick-label">
+              {remainingCents > 0 &&
+              authorizedTefLines.length > 0 &&
+              lines.every((l) => Boolean(l.tefTx))
+                ? `Faltam ${brl(remainingCents)} — selecione outra forma de pagamento para completar:`
+                : "Adicionar forma de pagamento:"}
+            </span>
             <div className="pm-quick-buttons">
               {availableMethods.map((pm) => (
                 <button
@@ -698,7 +712,7 @@ export function PaymentDialog({
                 <div className="pm-line-head">
                   <strong>{line.label}</strong>
                   <div className="pm-line-head-actions">
-                    {remainingCents > 0 && (
+                    {remainingCents > 0 && !line.tefTx && (
                       <button
                         type="button"
                         className="ncm-link-btn"
