@@ -18,7 +18,7 @@ const files = [
   .filter(
     (f) =>
       f !== "docs/atual/produto/mvp-baseline.json" &&
-      !/^(validacao|material-investidor)\//.test(f) &&
+      !/^(legado|validacao|material-investidor)\//.test(f) &&
       /\.(js|cjs|mjs|ts|cts|tsx|css|json|yaml|yml|md|html|py|sql|sh|ps1|cmd|service|timer|xml|csv|puml|svg)$|(^|\/)Dockerfile$|(^|\/)\.(gitignore|gitattributes|dockerignore|env\.example)$/.test(
         f,
       ),

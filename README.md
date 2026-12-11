@@ -18,8 +18,23 @@ Para executar e empacotar o aplicativo Windows, veja [desktop/README.md](desktop
 - [Implantação, backups e recuperação](docs/atual/operacao/mvp-implantacao.md)
 - [Entregas e aceites do piloto](docs/atual/produto/mvp-backlog.md)
 - [Índice completo da documentação](docs/README.md)
+- [Checkpoint de validação operacional](CHECKPOINT_VALIDACAO_OPERACIONAL.md)
 
 A aprovação do MVP depende de equipamentos reais, estabelecimento, emissão externa conferida e dez dias operacionais acompanhados. Esses aceites não são declarados por testes de navegador.
+
+## Estrutura do repositório
+
+| Pasta / Arquivo | Papel |
+|---|---|
+| `mvp/` | Aplicação operacional principal (servidor Fastify, PostgreSQL com 31 migrações, WebSocket e frontend React/Vite) |
+| `desktop/` | Aplicativo cliente desktop em Electron |
+| `installer/` | Empacotador e assistente gráfico do instalador unificado Windows (`FechoERP-Setup.exe`) |
+| `docs/` | Documentação organizada em [`docs/atual/`](docs/atual/README.md) e [`docs/legado/`](docs/legado/README.md) |
+| `tools/` | Ferramentas auxiliares de apoio operacional (ex.: gerador de NF-e de entrada para testes) |
+| `scripts/` | Scripts PowerShell, testes de inicialização (`*.test.mjs`) e build do protótipo (`build.py`) |
+| `*.cmd` | Atalhos Windows para iniciar/parar o servidor local, modo treinamento e gerar o instalador |
+| `src/`, `tests/`, `Fecho_ERP_v10_16.html`, `Fecho_ERP_v10_17.html` | Base preservada da demonstração para investidores e sua suíte de testes (`node --test tests/*.test.cjs`) |
+| `legado/` | Arquivo histórico de pacotes, validações antigas e backups ZIP da fase do protótipo |
 
 ## Demonstração preservada
 

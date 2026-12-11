@@ -1,6 +1,5 @@
 node_modules/
-entrada/
-base/
+legado/zips-e-entradas-antigas/
 fecho*.zip
 *.tmp
 __pycache__/
