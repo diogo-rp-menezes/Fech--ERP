@@ -279,15 +279,94 @@ async function assembleSingleExe(stubExe, zipPath, finalExe) {
   log(`SHA256: ${sha256}`);
 }
 
+async function reassembleWithNewStub(stubExe, existingFinalExe) {
+  const st = statSync(existingFinalExe);
+  const { openSync, readSync, closeSync } = await import("node:fs");
+  const fd = openSync(existingFinalExe, "r");
+  let oldOffset = 0n;
+  let oldLength = 0n;
+  try {
+    const footer = Buffer.alloc(32);
+    readSync(fd, footer, 0, 32, st.size - 32);
+    if (footer.toString("ascii", 0, 16) !== SFX_MAGIC) {
+      throw new Error("FechoERP-Setup.exe existente não possui trailer SFX válido.");
+    }
+    oldOffset = footer.readBigInt64LE(16);
+    oldLength = footer.readBigInt64LE(24);
+  } finally {
+    closeSync(fd);
+  }
+
+  const tmpOut = `${existingFinalExe}.new`;
+  const stubStat = statSync(stubExe);
+  const out = createWriteStream(tmpOut);
+
+  await new Promise((resolvePromise, rejectPromise) => {
+    const rs = createReadStream(stubExe);
+    rs.on("error", rejectPromise);
+    rs.on("end", resolvePromise);
+    rs.pipe(out, { end: false });
+  });
+
+  await new Promise((resolvePromise, rejectPromise) => {
+    const rs = createReadStream(existingFinalExe, {
+      start: Number(oldOffset),
+      end: Number(oldOffset + oldLength) - 1,
+    });
+    rs.on("error", rejectPromise);
+    rs.on("end", resolvePromise);
+    rs.pipe(out, { end: false });
+  });
+
+  const newFooter = Buffer.alloc(32);
+  newFooter.write(SFX_MAGIC, 0, 16, "ascii");
+  newFooter.writeBigInt64LE(BigInt(stubStat.size), 16);
+  newFooter.writeBigInt64LE(oldLength, 24);
+  out.write(newFooter);
+
+  await new Promise((resolvePromise, rejectPromise) => {
+    out.on("error", rejectPromise);
+    out.on("finish", resolvePromise);
+    out.end();
+  });
+
+  const { renameSync } = await import("node:fs");
+  rmSync(existingFinalExe, { force: true });
+  renameSync(tmpOut, existingFinalExe);
+
+  const hash = createHash("sha256");
+  await new Promise((resolvePromise, rejectPromise) => {
+    const rs = createReadStream(existingFinalExe);
+    rs.on("data", (chunk) => hash.update(chunk));
+    rs.on("error", rejectPromise);
+    rs.on("end", resolvePromise);
+  });
+  const sha256 = hash.digest("hex");
+  writeFileSync(`${existingFinalExe}.sha256`, `${sha256}  FechoERP-Setup.exe\n`, "utf8");
+  const finalStat = statSync(existingFinalExe);
+  log(`SUCESSO (--update-stub)! Atualizado: ${existingFinalExe} (${(finalStat.size / (1024 * 1024)).toFixed(1)} MB)`);
+  log(`SHA256: ${sha256}`);
+}
+
 async function main() {
   const args = new Set(process.argv.slice(2));
   const compileOnly = args.has("--compile-only");
+  const updateStub = args.has("--update-stub");
 
   log("Compilando binários nativos Windows (.NET Framework 4.x)...");
   const { serviceExe, uninstallExe, stubExe } = compileCSharpBinaries();
 
   if (compileOnly) {
     log("Modo --compile-only concluído.");
+    return;
+  }
+
+  if (updateStub) {
+    const finalExe = join(outDir, "FechoERP-Setup.exe");
+    if (!existsSync(finalExe)) {
+      throw new Error("FechoERP-Setup.exe ainda não existe. Execute o build completo primeiro.");
+    }
+    await reassembleWithNewStub(stubExe, finalExe);
     return;
   }
 

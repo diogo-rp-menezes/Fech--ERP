@@ -1,6 +1,6 @@
 # Fechô ERP desktop
 
-Cliente Electron do servidor local da loja. A interface, a autenticação e as transações continuam no servidor `mvp/`. Decisão: [ADR 022](../docs/adr/022-cliente-electron.md).
+Cliente Electron do servidor local da loja. A interface, a autenticação e as transações continuam no servidor `mvp/`. Decisão: [ADR 022](../docs/atual/arquitetura/adr/022-cliente-electron.md).
 
 ## Usar
 

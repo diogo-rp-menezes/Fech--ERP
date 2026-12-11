@@ -4,9 +4,9 @@ Aplicação separada da demonstração v10.17. O servidor da loja mantém a auto
 
 **Estado:** implementação para ensaio e implantação assistida. Os testes automatizados não encerram os aceites de equipamento, recuperação física e dez dias de piloto.
 
-As correções do primeiro ensaio (várias comandas por mesa, fundo retido, modal de recebimento, clientes e tipos de produto) estão em [roteiro de atualização e teste](../docs/mvp-correcao-ensaio-2026-10-29.md). No treinamento, em **Laboratório → Produtos para ensaio**, o gerente pode carregar produtos e fichas. A repetição preserva o saldo. `pnpm test:feedback` exercita essa jornada em banco temporário e integra `verify:local`.
+As correções do primeiro ensaio (várias comandas por mesa, fundo retido, modal de recebimento, clientes e tipos de produto) estão em [roteiro de atualização e teste](../docs/legado/mvp-historico/mvp-correcao-ensaio-2026-10-29.md). No treinamento, em **Laboratório → Produtos para ensaio**, o gerente pode carregar produtos e fichas. A repetição preserva o saldo. `pnpm test:feedback` exercita essa jornada em banco temporário e integra `verify:local`.
 
-Na operação, a aba **Fiscal** reúne [cadastros fiscais versionados e conferência de compras](../docs/fiscal-operacao.md). `pnpm test:fiscal-operation-ui` valida a jornada em navegador.
+Na operação, a aba **Fiscal** reúne [cadastros fiscais versionados e conferência de compras](../docs/atual/operacao/fiscal-operacao.md). `pnpm test:fiscal-operation-ui` valida a jornada em navegador.
 
 ## Iniciar no Windows para desenvolvimento
 
@@ -48,7 +48,7 @@ Se outra pessoa modificar um produto, ficha, contagem ou comanda durante a revis
 
 ## Importação assistida
 
-O [inventário com a loja aberta](../docs/inventario-com-loja-aberta.md) fica em **Cadastros → Estoque e inventário**. Inicie conectado, conte, salve no coletor e sincronize depois. O ajuste preserva as saídas posteriores à contagem. Movimento na janela exige recontagem do produto.
+O [inventário com a loja aberta](../docs/atual/operacao/inventario-com-loja-aberta.md) fica em **Cadastros → Estoque e inventário**. Inicie conectado, conte, salve no coletor e sincronize depois. O ajuste preserva as saídas posteriores à contagem. Movimento na janela exige recontagem do produto.
 
 Converta a origem para o formato de `infra/catalog.example.json`, até 500 produtos por lote. Valores monetários são centavos; quantidade é milésimos da unidade (`24000` significa 24 UN). Revise nome, unidade, custo, preço e inventário físico antes de aplicar.
 
@@ -93,8 +93,8 @@ Os testes criam bancos `fecho_test_*` e `fecho_restore_*` e removem somente os p
 
 Na raiz do repositório, a suíte original continua disponível por `node --test --test-concurrency=2 tests/*.test.cjs`. Evidências automatizadas do operacional ficam em `.validation/`, ignoradas pelo Git. Nenhum teste automatizado equivale a desligar fisicamente o roteador da loja ou restaurar outro computador.
 
-Veja `../docs/mvp-implantacao.md`, `../docs/mvp-backlog.md` e `../docs/adr/021-operacao-local.md` para implantação e aceites restantes.
+Veja `../docs/atual/operacao/mvp-implantacao.md`, `../docs/atual/produto/mvp-backlog.md` e `../docs/atual/arquitetura/adr/021-operacao-local.md` para implantação e aceites restantes.
 
-O [plano de execução local](../docs/fundacao-produto/plano-execucao-local.md) organiza as próximas entregas. `pnpm verify:local` inclui as jornadas fiscais, o turno de treinamento em três sessões Chromium e o ensaio de recuperação lógica. `pnpm verify:local --ci` usa as mesmas verificações de aplicação, com a recuperação exercitada no trabalho separado de continuidade.
+O [plano de execução local](../docs/atual/produto/fundacao-produto/plano-execucao-local.md) organiza as próximas entregas. `pnpm verify:local` inclui as jornadas fiscais, o turno de treinamento em três sessões Chromium e o ensaio de recuperação lógica. `pnpm verify:local --ci` usa as mesmas verificações de aplicação, com a recuperação exercitada no trabalho separado de continuidade.
 
-O procedimento de recuperação com WAL está em `../docs/mvp-recuperacao-pitr.md`. `pnpm verify:local --with-pitr` inclui esse ensaio na verificação local. Recuperação lógica recusa banco preenchido e usa transação única; PITR prepara um volume novo, pausa no alvo e exige conferência antes da promoção.
+O procedimento de recuperação com WAL está em `../docs/atual/operacao/mvp-recuperacao-pitr.md`. `pnpm verify:local --with-pitr` inclui esse ensaio na verificação local. Recuperação lógica recusa banco preenchido e usa transação única; PITR prepara um volume novo, pausa no alvo e exige conferência antes da promoção.

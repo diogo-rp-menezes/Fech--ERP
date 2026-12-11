@@ -89,11 +89,11 @@ namespace FechoERP.Installer
         {
             _cfg = cfg;
             Text = "Instalador do Fech\u00f4 ERP";
-            Size = new Size(860, 600);
-            MinimumSize = new Size(820, 560);
+            ClientSize = new Size(900, 590);
+            MinimumSize = new Size(860, 560);
             StartPosition = FormStartPosition.CenterScreen;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
+            FormBorderStyle = FormBorderStyle.Sizable;
+            MaximizeBox = true;
             BackColor = _bgCream;
             Font = new Font("Segoe UI", 9.5f);
 
@@ -125,6 +125,7 @@ namespace FechoERP.Installer
             var lblSub = new Label
             {
                 Text = "Instalador Unificado\nServidor & Cliente",
+                UseMnemonic = false,
                 ForeColor = Color.FromArgb(190, 225, 205),
                 Font = new Font("Segoe UI", 9f),
                 AutoSize = true,
@@ -164,7 +165,7 @@ namespace FechoERP.Installer
             var footer = new Panel
             {
                 Dock = DockStyle.Bottom,
-                Height = 60,
+                Height = 62,
                 BackColor = Color.White,
                 Padding = new Padding(16, 12, 16, 12)
             };
@@ -174,7 +175,7 @@ namespace FechoERP.Installer
             _btnCancel = new Button
             {
                 Text = "Cancelar",
-                Size = new Size(96, 34),
+                Size = new Size(100, 34),
                 Location = new Point(16, 14),
                 FlatStyle = FlatStyle.System
             };
@@ -187,12 +188,31 @@ namespace FechoERP.Installer
                 }
             };
 
+            var rightButtons = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(0, 2, 0, 0),
+                BackColor = Color.White
+            };
+
+            _btnBack = new Button
+            {
+                Text = "< Voltar",
+                Size = new Size(100, 34),
+                Margin = new Padding(0, 0, 8, 0),
+                FlatStyle = FlatStyle.System
+            };
+            _btnBack.Click += OnBackClick;
+
             _btnNext = new Button
             {
                 Text = "Avan\u00e7ar >",
-                Size = new Size(124, 34),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(490, 14),
+                Size = new Size(130, 34),
+                Margin = new Padding(0),
                 BackColor = _accentGreen,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat
@@ -200,19 +220,11 @@ namespace FechoERP.Installer
             _btnNext.FlatAppearance.BorderSize = 0;
             _btnNext.Click += OnNextClick;
 
-            _btnBack = new Button
-            {
-                Text = "< Voltar",
-                Size = new Size(96, 34),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(386, 14),
-                FlatStyle = FlatStyle.System
-            };
-            _btnBack.Click += OnBackClick;
+            rightButtons.Controls.Add(_btnBack);
+            rightButtons.Controls.Add(_btnNext);
 
             footer.Controls.Add(_btnCancel);
-            footer.Controls.Add(_btnBack);
-            footer.Controls.Add(_btnNext);
+            footer.Controls.Add(rightButtons);
 
             // Right Container
             var rightPanel = new Panel { Dock = DockStyle.Fill, BackColor = _bgCream };
@@ -273,19 +285,21 @@ namespace FechoERP.Installer
 
             _rbBoth = new RadioButton
             {
-                Text = "Servidor + Cliente (Recomendado para o computador principal da loja)",
+                Text = "Servidor + Cliente (Recomendado para o PC principal da loja)",
                 Font = new Font("Segoe UI", 10f, FontStyle.Bold),
                 ForeColor = _textDark,
                 Checked = true,
-                AutoSize = true,
-                Location = new Point(4, 78)
+                AutoSize = false,
+                Size = new Size(610, 24),
+                Location = new Point(4, 74)
             };
             var lblBothDesc = new Label
             {
                 Text = "Instala o banco PostgreSQL, o servi\u00e7o do servidor local com HTTPS e o aplicativo desktop.",
                 ForeColor = _textMuted,
-                AutoSize = true,
-                Location = new Point(26, 102)
+                AutoSize = false,
+                Size = new Size(590, 34),
+                Location = new Point(26, 98)
             };
 
             _rbServerOnly = new RadioButton
@@ -293,15 +307,17 @@ namespace FechoERP.Installer
                 Text = "Somente Servidor (M\u00e1quina dedicada da loja)",
                 Font = new Font("Segoe UI", 10f, FontStyle.Bold),
                 ForeColor = _textDark,
-                AutoSize = true,
-                Location = new Point(4, 134)
+                AutoSize = false,
+                Size = new Size(610, 24),
+                Location = new Point(4, 138)
             };
             var lblSrvDesc = new Label
             {
                 Text = "Instala PostgreSQL, Node.js embutido, certificado HTTPS e servi\u00e7o Windows sem abrir interface desktop.",
                 ForeColor = _textMuted,
-                AutoSize = true,
-                Location = new Point(26, 158)
+                AutoSize = false,
+                Size = new Size(590, 34),
+                Location = new Point(26, 162)
             };
 
             _rbClientOnly = new RadioButton
@@ -309,20 +325,22 @@ namespace FechoERP.Installer
                 Text = "Somente Cliente (Terminais / Caixas / Cozinha na rede local)",
                 Font = new Font("Segoe UI", 10f, FontStyle.Bold),
                 ForeColor = _textDark,
-                AutoSize = true,
-                Location = new Point(4, 190)
+                AutoSize = false,
+                Size = new Size(610, 24),
+                Location = new Point(4, 202)
             };
             var lblCliDesc = new Label
             {
                 Text = "Instala apenas o aplicativo desktop Electron e conecta ao servidor j\u00e1 instalado na rede.",
                 ForeColor = _textMuted,
-                AutoSize = true,
-                Location = new Point(26, 214)
+                AutoSize = false,
+                Size = new Size(590, 34),
+                Location = new Point(26, 226)
             };
 
-            var lblDir = new Label { Text = "Pasta de instala\u00e7\u00e3o:", AutoSize = true, Location = new Point(4, 256), ForeColor = _textDark };
-            _txtInstallDir = new TextBox { Text = _cfg.InstallDir, Location = new Point(4, 278), Width = 440 };
-            var btnBrowse = new Button { Text = "Procurar...", Location = new Point(452, 276), Size = new Size(92, 26) };
+            var lblDir = new Label { Text = "Pasta de instala\u00e7\u00e3o:", AutoSize = true, Location = new Point(4, 272), ForeColor = _textDark };
+            _txtInstallDir = new TextBox { Text = _cfg.InstallDir, Location = new Point(4, 294), Width = 490 };
+            var btnBrowse = new Button { Text = "Procurar...", Location = new Point(502, 292), Size = new Size(96, 28) };
             btnBrowse.Click += delegate
             {
                 using (var dlg = new FolderBrowserDialog { SelectedPath = _txtInstallDir.Text })
@@ -336,14 +354,14 @@ namespace FechoERP.Installer
                 Text = "Criar atalho na \u00c1rea de Trabalho",
                 Checked = true,
                 AutoSize = true,
-                Location = new Point(4, 322)
+                Location = new Point(4, 336)
             };
             _chkStartMenuShortcut = new CheckBox
             {
                 Text = "Criar atalhos no Menu Iniciar",
                 Checked = true,
                 AutoSize = true,
-                Location = new Point(4, 348)
+                Location = new Point(4, 364)
             };
 
             p.Controls.AddRange(new Control[] {
