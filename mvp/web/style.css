@@ -1952,6 +1952,19 @@ button.customer-choice[aria-pressed="true"] {
   margin: 0;
   pointer-events: none;
 }
+.order-receive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.order-receive-kbd {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #fff;
+  font-size: 11px;
+  padding: 1px 6px;
+}
 .salon-open-guest {
   flex: 1;
 }

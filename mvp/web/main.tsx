@@ -1334,6 +1334,25 @@ function OrderPanel({
       sending.current = false;
     }
   }
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key !== "F9" ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        event.repeat
+      )
+        return;
+      if (!cashier || !order.items.length || locked || draft.length > 0 || quote)
+        return;
+      event.preventDefault();
+      setQuote(order);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [cashier, order, locked, draft.length, quote]);
+
   return (
     <div className="salon-order-modal-grid">
       <div className="salon-order-modal-left">
@@ -1437,11 +1456,14 @@ function OrderPanel({
                 </p>
               )}
               <button
+                type="button"
                 disabled={locked || draft.length > 0}
                 className="order-receive"
+                aria-keyshortcuts="F9"
                 onClick={() => setQuote(order)}
               >
-                Receber e encerrar comanda
+                <span>Receber e encerrar comanda</span>
+                <kbd className="order-receive-kbd">F9</kbd>
               </button>
             </>
           )}
