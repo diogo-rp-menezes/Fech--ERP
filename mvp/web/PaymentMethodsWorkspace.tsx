@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { Role } from "../shared/domain.js";
 import type { Command } from "../shared/commands.js";
 import type { FinancialAccountRow } from "../shared/banking.js";
@@ -50,6 +50,9 @@ export function PaymentMethodsWorkspace({
   const [methods, setMethods] = useState<PaymentMethodRow[]>([]);
   const [accounts, setAccounts] = useState<FinancialAccountRow[]>([]);
   const [showInactive, setShowInactive] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<
+    "all" | "cards" | "instant" | "credit"
+  >("all");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -97,8 +100,73 @@ export function PaymentMethodsWorkspace({
     setReloadTick((t) => t + 1);
   }
 
+  const stats = useMemo(() => {
+    const active = methods.filter((m) => m.active);
+    const linked = active.filter((m) => Boolean(m.destination_account_id)).length;
+    const cards = active.filter((m) => isCardPaymentType(m.payment_type));
+    const avgCardBps = cards.length
+      ? Math.round(
+          cards.reduce((s, m) => s + m.default_fee_bps, 0) / cards.length,
+        )
+      : 0;
+    const totalBrandRules = active.reduce((s, m) => s + m.rates.length, 0);
+    const tefCount = active.filter((m) => m.integration_mode === "tef").length;
+    const posCount = active.filter((m) => m.integration_mode === "pos").length;
+    return {
+      activeCount: active.length,
+      linked,
+      cardsCount: cards.length,
+      avgCardBps,
+      totalBrandRules,
+      tefCount,
+      posCount,
+    };
+  }, [methods]);
+
+  const filteredMethods = useMemo(() => {
+    return methods.filter((m) => {
+      if (categoryFilter === "cards") return isCardPaymentType(m.payment_type);
+      if (categoryFilter === "instant")
+        return m.payment_type === "dinheiro" || m.payment_type === "pix";
+      if (categoryFilter === "credit") return m.payment_type === "fiado";
+      return true;
+    });
+  }, [methods, categoryFilter]);
+
   return (
     <div className="workspace pm-workspace">
+      {/* Faixa de KPIs em largura total */}
+      <div className="payables-kpi-grid">
+        <div className="bento-card payables-kpi-card">
+          <span className="bento-eyebrow">FORMAS ATIVAS NO PDV</span>
+          <strong>{stats.activeCount}</strong>
+          <span className="muted">
+            {stats.linked} vinculada(s) a conta bancária
+          </span>
+        </div>
+        <div className="bento-card payables-kpi-card">
+          <span className="bento-eyebrow">TAXA MÉDIA CARTÕES (MDR)</span>
+          <strong>{formatBps(stats.avgCardBps)}</strong>
+          <span className="muted">
+            {stats.cardsCount} modalidade(s) de cartão/vale
+          </span>
+        </div>
+        <div className="bento-card payables-kpi-card">
+          <span className="bento-eyebrow">REGRAS POR BANDEIRA</span>
+          <strong>{stats.totalBrandRules}</strong>
+          <span className="muted">Tarifas diferenciadas por bandeira/parcela</span>
+        </div>
+        <div className="bento-card payables-kpi-card">
+          <span className="bento-eyebrow">MODO DE INTEGRAÇÃO</span>
+          <strong>
+            {stats.tefCount > 0 ? `${stats.tefCount} TEF` : `${stats.posCount} POS`}
+          </strong>
+          <span className="muted">
+            {stats.tefCount} TEF · {stats.posCount} POS avulso
+          </span>
+        </div>
+      </div>
+
       <section className="bento-card">
         <div className="banking-section-head">
           <div>
@@ -131,6 +199,35 @@ export function PaymentMethodsWorkspace({
           </div>
         </div>
 
+        <div className="inv-filter-chips" style={{ marginBottom: 12 }}>
+          {(
+            [
+              ["all", `Todas (${methods.length})`],
+              [
+                "cards",
+                `Cartões & Vales (${methods.filter((m) => isCardPaymentType(m.payment_type)).length})`,
+              ],
+              [
+                "instant",
+                `Dinheiro & PIX (${methods.filter((m) => m.payment_type === "dinheiro" || m.payment_type === "pix").length})`,
+              ],
+              [
+                "credit",
+                `Fiado (${methods.filter((m) => m.payment_type === "fiado").length})`,
+              ],
+            ] as const
+          ).map(([k, lbl]) => (
+            <button
+              key={k}
+              type="button"
+              className={`inv-filter-chip ${categoryFilter === k ? "active" : ""}`}
+              onClick={() => setCategoryFilter(k)}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+
         {error && (
           <p className="notice" role="alert">
             {error}
@@ -144,7 +241,7 @@ export function PaymentMethodsWorkspace({
         {loading && <p className="muted">Atualizando…</p>}
 
         <div className="pm-cards-grid">
-          {methods.map((pm) => {
+          {filteredMethods.map((pm) => {
             const sample = calculatePaymentFee(
               10_000,
               pm.default_fee_bps,
@@ -184,13 +281,13 @@ export function PaymentMethodsWorkspace({
 
                 <div className="pm-card-metrics">
                   <div>
-                    <span>Taxa padrão (MDR)</span>
-                    <strong>
-                      {formatBps(pm.default_fee_bps)}
-                      {pm.default_fixed_fee_cents > 0
-                        ? ` + ${brl(pm.default_fixed_fee_cents)}`
-                        : ""}
-                    </strong>
+                    <span>Taxa padrão</span>
+                    <strong>{formatBps(pm.default_fee_bps)}</strong>
+                    {pm.default_fixed_fee_cents > 0 && (
+                      <small className="pm-fixed-fee">
+                        +{brl(pm.default_fixed_fee_cents)}
+                      </small>
+                    )}
                   </div>
                   <div>
                     <span>Liquidação</span>
@@ -220,12 +317,18 @@ export function PaymentMethodsWorkspace({
                       <strong>Parcelamento:</strong> até {pm.max_installments}x
                     </div>
                   )}
-                  {isCard && (
-                    <div>
-                      <strong>Taxas por bandeira:</strong>{" "}
-                      {pm.rates.length > 0
-                        ? `${pm.rates.length} regra(s) configurada(s)`
-                        : "Usando taxa padrão"}
+                  {isCard && pm.rates.length > 0 && (
+                    <div className="pm-brand-pills">
+                      {pm.rates.slice(0, 4).map((r) => (
+                        <span key={r.id} className="pm-brand-pill">
+                          {CARD_BRAND_LABELS[r.brand]} {formatBps(r.fee_bps)}
+                        </span>
+                      ))}
+                      {pm.rates.length > 4 && (
+                        <span className="pm-brand-pill">
+                          +{pm.rates.length - 4}
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
