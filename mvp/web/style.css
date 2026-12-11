@@ -1937,8 +1937,20 @@ button.customer-choice[aria-pressed="true"] {
   min-width: 0;
 }
 .salon-open-table {
-  width: 96px;
+  position: relative;
+  width: 122px;
   flex-shrink: 0;
+}
+.salon-open-table input {
+  padding-right: 42px;
+}
+.salon-open-table .salon-table-kbd {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  pointer-events: none;
 }
 .salon-open-guest {
   flex: 1;

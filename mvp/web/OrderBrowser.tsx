@@ -34,6 +34,7 @@ export function OrderBrowser({
   const [mapFilter, setMapFilter] = useState<MapFilter>("all");
   const root = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
+  const tableInput = useRef<HTMLInputElement>(null);
   const origin = useRef<HTMLElement | null>(null);
   const previousScroll = useRef(0);
   const options = useRef(new Map<string, HTMLDivElement>());
@@ -78,7 +79,6 @@ export function OrderBrowser({
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if (
-        event.key !== "F4" ||
         event.ctrlKey ||
         event.altKey ||
         event.metaKey ||
@@ -86,6 +86,14 @@ export function OrderBrowser({
         !visible()
       )
         return;
+      if (event.key === "F3") {
+        event.preventDefault();
+        if (open) close(false);
+        tableInput.current?.focus({ preventScroll: true });
+        tableInput.current?.select();
+        return;
+      }
+      if (event.key !== "F4") return;
       event.preventDefault();
       begin(
         document.activeElement instanceof HTMLElement
@@ -157,21 +165,26 @@ export function OrderBrowser({
                   guestName: String(data.get("guestName") ?? ""),
                 })
               ) {
+                const table = element.elements.namedItem("table");
+                if (table instanceof HTMLInputElement) table.value = "";
                 const name = element.elements.namedItem("guestName");
                 if (name instanceof HTMLInputElement) name.value = "";
               }
             })}
           >
             <div className="salon-open-field salon-open-table">
-              <label htmlFor={tableInputId} className="visually-hidden">
-                Número da mesa
+              <label htmlFor={tableInputId} className="salon-table-kbd">
+                <span className="visually-hidden">Número da mesa</span>{" "}
+                <kbd>F3</kbd>
               </label>
               <input
                 id={tableInputId}
+                ref={tableInput}
                 name="table"
                 type="number"
                 min={1}
                 required
+                aria-keyshortcuts="F3"
                 placeholder="Mesa nº"
               />
             </div>
