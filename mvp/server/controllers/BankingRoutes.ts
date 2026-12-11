@@ -8,7 +8,14 @@ import {
   listFinancialAccounts,
 } from "../services/banking.js";
 
+import { BANK_TRANSACTION_KIND_LABELS } from "../../shared/banking.js";
+
 const schema = { security: [{ session: [] }] };
+
+function csvCell(v: string): string {
+  const s = v.replaceAll('"', '""');
+  return /[";\r\n]/.test(s) ? `"${s}"` : s;
+}
 
 export function registerBanking(
   app: FastifyInstance,
@@ -55,7 +62,7 @@ export function registerBanking(
     };
   });
 
-  app.get("/v1/banking/transactions", { schema }, async (req) => {
+  app.get("/v1/banking/transactions", { schema }, async (req, reply) => {
     await requireFinanceReader(req);
     const query = z
       .object({
@@ -64,9 +71,53 @@ export function registerBanking(
         to: z.iso.date().optional(),
         kind: z.string().trim().max(40).optional(),
         q: z.string().trim().max(120).optional(),
-        limit: z.coerce.number().int().min(1).max(300).optional(),
+        limit: z.coerce.number().int().min(1).max(1000).optional(),
+        offset: z.coerce.number().int().min(0).max(100_000).optional(),
+        format: z.enum(["json", "csv"]).optional(),
       })
       .parse(req.query);
+    if (query.format === "csv") {
+      const data = await listBankTransactions(db.pool, {
+        ...query,
+        limit: 1000,
+        offset: 0,
+      });
+      const header = [
+        "Data",
+        "Conta",
+        "Tipo",
+        "Descricao",
+        "Referencia",
+        "Valor_R$",
+        "Saldo_Apos_R$",
+        "Conciliado",
+        "Operador",
+      ].join(";");
+      const body = data.transactions
+        .map((tx) =>
+          [
+            tx.transaction_date.split("-").reverse().join("/"),
+            tx.account_name ?? "",
+            BANK_TRANSACTION_KIND_LABELS[tx.kind] ?? tx.kind,
+            tx.description,
+            tx.reference,
+            (tx.amount_cents / 100).toFixed(2).replace(".", ","),
+            (tx.balance_after_cents / 100).toFixed(2).replace(".", ","),
+            tx.reconciled_at ? "Sim" : "Nao",
+            tx.actor_name ?? "Sistema",
+          ]
+            .map(csvCell)
+            .join(";"),
+        )
+        .join("\r\n");
+      reply
+        .header("Content-Type", "text/csv; charset=utf-8")
+        .header(
+          "Content-Disposition",
+          `attachment; filename="extrato-bancario-${query.from ?? "inicio"}-a-${query.to ?? "hoje"}.csv"`,
+        );
+      return "\uFEFF" + header + "\r\n" + body;
+    }
     return listBankTransactions(db.pool, query);
   });
 }

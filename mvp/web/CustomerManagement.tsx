@@ -679,17 +679,41 @@ function ReceiptForm({
           onChange={(e) => {
             const next = e.target.value as typeof method;
             setMethod(next);
-            if (next !== "dinheiro" && destination === "drawer") {
-              const bank =
-                accounts.find((a) => a.type === "conta_corrente") ??
-                accounts[0];
-              setDestination(bank ? `account:${bank.id}` : "");
-            } else if (next === "dinheiro" && !destination) {
-              const vault =
-                accounts.find((a) => a.type === "cofre") ?? accounts[0];
-              setDestination(
-                vault ? `account:${vault.id}` : shift ? "drawer" : "",
-              );
+            if (next === "dinheiro") {
+              const currentAcc = destination.startsWith("account:")
+                ? accounts.find(
+                    (a) => a.id === destination.slice("account:".length),
+                  )
+                : null;
+              if (!destination || (currentAcc && currentAcc.type !== "cofre")) {
+                const vault = accounts.find((a) => a.type === "cofre");
+                setDestination(
+                  vault
+                    ? `account:${vault.id}`
+                    : shift
+                      ? "drawer"
+                      : accounts[0]
+                        ? `account:${accounts[0].id}`
+                        : "",
+                );
+              }
+            } else {
+              const currentAcc = destination.startsWith("account:")
+                ? accounts.find(
+                    (a) => a.id === destination.slice("account:".length),
+                  )
+                : null;
+              if (
+                destination === "drawer" ||
+                !destination ||
+                (currentAcc && currentAcc.type === "cofre")
+              ) {
+                const bank =
+                  accounts.find((a) => a.type === "conta_corrente") ??
+                  accounts.find((a) => a.type === "carteira_digital") ??
+                  accounts[0];
+                setDestination(bank ? `account:${bank.id}` : "");
+              }
             }
           }}
         >

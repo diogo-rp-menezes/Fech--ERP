@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { Role } from "../shared/domain.js";
 import type { Command } from "../shared/commands.js";
 import {
@@ -79,6 +79,7 @@ export function BankingWorkspace({
   const [kindFilter, setKindFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [reloadTick, setReloadTick] = useState(0);
@@ -95,6 +96,12 @@ export function BankingWorkspace({
     let mounted = true;
     setLoading(true);
     setError("");
+
+    if (fromDate && toDate && fromDate > toDate) {
+      setError("A data inicial não pode ser posterior à data final.");
+      setLoading(false);
+      return;
+    }
 
     const qs = new URLSearchParams();
     if (selectedAccountId) qs.set("accountId", selectedAccountId);
@@ -128,6 +135,12 @@ export function BankingWorkspace({
         if (!mounted) return;
         setAccounts(accRes.accounts);
         setOpenDrawer(accRes.openDrawer ?? null);
+        if (
+          selectedAccountId &&
+          !accRes.accounts.some((a) => a.id === selectedAccountId)
+        ) {
+          setSelectedAccountId("");
+        }
         setTransactions(txRes.transactions);
         setSummary(txRes.summary);
       })
@@ -168,26 +181,77 @@ export function BankingWorkspace({
     [activeAccounts],
   );
 
+  const selectedAccount = useMemo(
+    () => accounts.find((a) => a.id === selectedAccountId) ?? null,
+    [accounts, selectedAccountId],
+  );
+
+  const csvHref = useMemo(() => {
+    const qs = new URLSearchParams({ format: "csv" });
+    if (selectedAccountId) qs.set("accountId", selectedAccountId);
+    if (fromDate) qs.set("from", fromDate);
+    if (toDate) qs.set("to", toDate);
+    if (kindFilter !== "all") qs.set("kind", kindFilter);
+    if (search.trim()) qs.set("q", search.trim());
+    return `/v1/banking/transactions?${qs.toString()}`;
+  }, [selectedAccountId, fromDate, toDate, kindFilter, search]);
+
+  async function loadMore() {
+    setLoadingMore(true);
+    try {
+      const qs = new URLSearchParams();
+      if (selectedAccountId) qs.set("accountId", selectedAccountId);
+      if (fromDate) qs.set("from", fromDate);
+      if (toDate) qs.set("to", toDate);
+      if (kindFilter !== "all") qs.set("kind", kindFilter);
+      if (search.trim()) qs.set("q", search.trim());
+      qs.set("offset", String(transactions.length));
+      qs.set("limit", "100");
+      const res = await api<{ transactions: BankTransactionRow[] }>(
+        `banking/transactions?${qs.toString()}`,
+      );
+      setTransactions((prev) => [...prev, ...res.transactions]);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Erro ao carregar mais lançamentos.",
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
   function notifyAndRefresh(msg: string) {
     setNotice(msg);
     setReloadTick((t) => t + 1);
   }
 
+  const headlineBalanceCents = selectedAccount
+    ? selectedAccount.current_balance_cents
+    : consolidatedCents;
+
   return (
     <div className="workspace banking-workspace">
-      {/* KPIs Consolidados */}
+      {/* KPIs Consolidados / Conta selecionada */}
       <div className="payables-kpi-grid">
         <div className="bento-card payables-kpi-card">
-          <span className="bento-eyebrow">SALDO CONSOLIDADO</span>
+          <span className="bento-eyebrow">
+            {selectedAccount
+              ? `SALDO ATUAL · ${selectedAccount.name.toUpperCase()}`
+              : "SALDO CONSOLIDADO (CONTAS E COFRE)"}
+          </span>
           <strong
             className={
-              consolidatedCents < 0 ? "inv-qty-neg" : "banking-kpi-total"
+              headlineBalanceCents < 0 ? "inv-qty-neg" : "banking-kpi-total"
             }
           >
-            {brl(consolidatedCents)}
+            {brl(headlineBalanceCents)}
           </strong>
           <span className="muted">
-            {activeAccounts.length} conta(s) ativa(s)
+            {selectedAccount
+              ? FINANCIAL_ACCOUNT_TYPE_LABELS[selectedAccount.type]
+              : openDrawer
+                ? `${activeAccounts.length} conta(s) · c/ gaveta: ${brl(consolidatedCents + openDrawer.balanceCents)}`
+                : `${activeAccounts.length} conta(s) ativa(s)`}
           </span>
         </div>
         <div className="bento-card payables-kpi-card">
@@ -390,12 +454,15 @@ export function BankingWorkspace({
             <p className="bento-eyebrow">RAZÃO IMUTÁVEL</p>
             <h2>
               Extrato de movimentações
-              {selectedAccountId
-                ? ` · ${accounts.find((a) => a.id === selectedAccountId)?.name ?? ""}`
-                : ""}
+              {selectedAccount ? ` · ${selectedAccount.name}` : ""}
             </h2>
           </div>
-          {loading && <span className="muted">Atualizando…</span>}
+          <div className="banking-actions-bar">
+            {loading && <span className="muted">Atualizando…</span>}
+            <a className="button secondary inv-export-btn" href={csvHref}>
+              Exportar CSV
+            </a>
+          </div>
         </div>
 
         <div className="banking-filters-row">
@@ -482,7 +549,17 @@ export function BankingWorkspace({
                       </span>
                     </td>
                     <td className="inv-col-reason">
-                      <div className="inv-reason-main">{tx.description}</div>
+                      <div className="inv-reason-main">
+                        {tx.description}
+                        {tx.reconciled_at && (
+                          <span
+                            className="inv-status-pill inv-status-ok"
+                            style={{ marginLeft: 6 }}
+                          >
+                            Conciliado
+                          </span>
+                        )}
+                      </div>
                       {tx.reference && (
                         <div className="inv-reason-actor">
                           Ref.: {tx.reference}
@@ -505,6 +582,20 @@ export function BankingWorkspace({
             </tbody>
           </table>
         </div>
+        {transactions.length < summary.count && (
+          <div className="inv-load-more">
+            <button
+              type="button"
+              className="secondary"
+              disabled={loadingMore}
+              onClick={() => void loadMore()}
+            >
+              {loadingMore
+                ? "Carregando…"
+                : `Carregar mais (${transactions.length} de ${summary.count})`}
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Modais */}
@@ -824,16 +915,19 @@ function TransferModal({
   const [reference, setReference] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState("");
+  const wasOpen = useRef(false);
 
   useEffect(() => {
-    if (!open) return;
-    setFromId(accounts[0]?.id ?? "");
-    setToId(accounts[1]?.id ?? "");
-    setAmount("");
-    setDate(todayIso());
-    setDescription("Depósito / Transferência");
-    setReference("");
-    setErr("");
+    if (open && !wasOpen.current) {
+      setFromId(accounts[0]?.id ?? "");
+      setToId(accounts[1]?.id ?? "");
+      setAmount("");
+      setDate(todayIso());
+      setDescription("Depósito / Transferência");
+      setReference("");
+      setErr("");
+    }
+    wasOpen.current = open;
   }, [open, accounts]);
 
   async function handleSubmit(e: FormEvent) {
@@ -984,17 +1078,20 @@ function ManualTransactionModal({
   const [reference, setReference] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState("");
+  const wasOpen = useRef(false);
 
   useEffect(() => {
-    if (!open) return;
-    setAccountId(defaultAccountId || accounts[0]?.id || "");
-    setDirection("entrada");
-    setKind("deposito_caixa");
-    setAmount("");
-    setDate(todayIso());
-    setDescription("");
-    setReference("");
-    setErr("");
+    if (open && !wasOpen.current) {
+      setAccountId(defaultAccountId || accounts[0]?.id || "");
+      setDirection("entrada");
+      setKind("deposito_caixa");
+      setAmount("");
+      setDate(todayIso());
+      setDescription("");
+      setReference("");
+      setErr("");
+    }
+    wasOpen.current = open;
   }, [open, defaultAccountId, accounts]);
 
   async function handleSubmit(e: FormEvent) {

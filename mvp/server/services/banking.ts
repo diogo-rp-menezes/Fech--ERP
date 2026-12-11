@@ -252,7 +252,8 @@ export async function handleBanking(
         "Já existe outra conta financeira cadastrada com este nome.",
         409,
       );
-      if (command.isDefault) {
+      const nextIsDefault = command.active ? Boolean(command.isDefault) : false;
+      if (nextIsDefault) {
         await c.query(
           "UPDATE financial_accounts SET is_default=false WHERE is_default=true AND id<>$1",
           [command.accountId],
@@ -271,7 +272,7 @@ export async function handleBanking(
           command.agency ?? "",
           command.accountNumber ?? "",
           command.pixKey ?? "",
-          Boolean(command.isDefault),
+          nextIsDefault,
           command.active,
           command.notes ?? "",
         ],
@@ -384,6 +385,7 @@ export async function listBankTransactions(
     kind?: string;
     q?: string;
     limit?: number;
+    offset?: number;
   },
 ): Promise<{
   transactions: BankTransactionRow[];
@@ -394,6 +396,12 @@ export async function listBankTransactions(
     count: number;
   };
 }> {
+  if (filters.from && filters.to) {
+    ensure(
+      filters.from <= filters.to,
+      "A data inicial não pode ser posterior à data final.",
+    );
+  }
   const conds: string[] = [];
   const params: unknown[] = [];
   if (filters.accountId) {
@@ -419,7 +427,8 @@ export async function listBankTransactions(
     );
   }
   const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
-  const limit = Math.min(Math.max(filters.limit ?? 100, 1), 300);
+  const limit = Math.min(Math.max(filters.limit ?? 100, 1), 1000);
+  const offset = Math.max(filters.offset ?? 0, 0);
 
   const [rowsRes, sumRes] = await Promise.all([
     pool.query(
@@ -429,7 +438,7 @@ export async function listBankTransactions(
          LEFT JOIN users u ON u.id = bt.actor_id
         ${where}
         ORDER BY bt.transaction_date DESC, bt.ledger_number DESC
-        LIMIT ${limit}`,
+        LIMIT ${limit} OFFSET ${offset}`,
       params,
     ),
     pool.query(
